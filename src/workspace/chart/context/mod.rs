@@ -1208,7 +1208,12 @@ impl ChartWorkspace {
         };
         let chart = &self.charts[index];
         let title = format!("{} · {}", chart.symbol, chart.source.display_name());
-        let rules = chart.chart.present_rules();
+        let rules: Vec<(crate::model::RuleId, String)> = chart
+            .chart
+            .present_rules()
+            .into_iter()
+            .map(|id| (id, self.rules.label(id)))
+            .collect();
         let inputs = chart::object_tree::Inputs {
             title: &chart.symbol,
             source: chart.source.display_name(),

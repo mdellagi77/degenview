@@ -42,6 +42,9 @@ const REPORT: &str = "ibkr.report";
 const DATA_COLUMNS: &str = "ibkr.dataColumns";
 /// The setting holding the page's views: which tables it shows, in what order and under what names.
 const VIEWS: &str = "ibkr.views";
+/// The setting holding the rules that put marks on a market's chart: the built-ins and the levels a
+/// person added. Local-only, like the statement.
+const RULES: &str = "ibkr.rules";
 
 /// The statement last read, as it is written down: the positions, the moment they were read so
 /// the tab can say how old they are, and what the account was worth in dollars when the app's rate
@@ -98,6 +101,9 @@ pub struct IbkrSnapshot {
     pub data_columns: Arc<DataColumns>,
     /// The page's tables: which are shown, in what order and under what names. Local-only.
     pub views: Arc<BrokerViews>,
+    /// The rules that turn the statement into chart marks: the built-ins and the levels a person
+    /// added. Local-only.
+    pub rules: Arc<crate::model::RuleSet>,
     /// Bumped whenever the statement, the raw-table columns or the views change. A page keeps the
     /// measured widths of a statement and measures them again only when this number moves.
     pub revision: u64,
@@ -172,12 +178,19 @@ impl IbkrHost {
             .and_then(|store| store.setting::<BrokerViews>(VIEWS))
             .unwrap_or_default()
             .merged();
+        let rules = store
+            .lock()
+            .ok()
+            .and_then(|store| store.setting::<crate::model::RuleSet>(RULES))
+            .unwrap_or_default()
+            .normalized();
         let token_saved = tokens.is_configured();
         let mut snapshot = IbkrSnapshot {
             query_id,
             token_saved,
             data_columns: Arc::new(data_columns),
             views: Arc::new(views),
+            rules: Arc::new(rules),
             revision: 1,
             ..IbkrSnapshot::default()
         };
@@ -211,11 +224,6 @@ impl IbkrHost {
     /// Moves the page's measurement cache past what it last saw.
     fn bump(&mut self) {
         self.snapshot.revision = self.snapshot.revision.wrapping_add(1);
-    }
-
-    /// The positions of the last statement, for the cost-basis line a chart draws.
-    pub fn positions(&self) -> Option<Arc<ParsedPositions>> {
-        self.snapshot.positions.clone()
     }
 
     /// Plants a statement, as a fetch that came back does, so a test needs no network. The
@@ -266,6 +274,15 @@ impl IbkrHost {
 
     /// Saves the page's views. The built-ins this version knows are merged in first, so a new table
     /// appears even in a store written before it existed.
+    /// Saves the rules that put marks on a chart. The built-ins are merged back in first, so a
+    /// stored set that lost one still has it.
+    pub fn set_rules(&mut self, rules: crate::model::RuleSet) {
+        let rules = rules.normalized();
+        self.save_setting(RULES, &rules);
+        self.snapshot.rules = Arc::new(rules);
+        self.bump();
+    }
+
     pub fn set_views(&mut self, views: BrokerViews) {
         let views = views.merged();
         self.save_setting(VIEWS, &views);

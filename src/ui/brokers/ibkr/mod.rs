@@ -13,6 +13,7 @@ mod data_table;
 mod not_charted;
 mod option_fills;
 mod positions;
+mod rule_editor;
 mod sold_options;
 mod summary;
 mod table_cache;
@@ -39,6 +40,8 @@ pub(super) struct Ibkr {
     data: data::DataState,
     /// Which tables the page shows, their order and their names.
     views: view_editor::ViewsState,
+    /// The rules a chart draws from the statement.
+    rules: rule_editor::RulesState,
     /// Measured table layouts, kept while the statement does not change.
     tables: table_cache::TableCache,
 }
@@ -50,6 +53,7 @@ impl Ibkr {
             skips_open: false,
             data: data::DataState::default(),
             views: view_editor::ViewsState::default(),
+            rules: rule_editor::RulesState::default(),
             tables: table_cache::TableCache::default(),
         }
     }
@@ -114,6 +118,11 @@ impl Ibkr {
         if let Some(views) = view_editor::show(ui.ctx(), &mut self.views) {
             host.set_views(views);
         }
+        if let Some(rules) =
+            rule_editor::show(ui.ctx(), &mut self.rules, snapshot.report.as_deref())
+        {
+            host.set_rules(rules);
+        }
         open_settings
     }
 
@@ -145,6 +154,9 @@ impl Ibkr {
         ui.add_space(6.0);
         ui.horizontal(|ui| {
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                if kit::push_button(ui, Some(Icon::Sliders), tr!("Rules"), true).clicked() {
+                    self.rules.open(snapshot);
+                }
                 if kit::push_button(ui, Some(Icon::Sliders), tr!("Views"), true).clicked() {
                     self.views.open(snapshot);
                 }

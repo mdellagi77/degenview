@@ -7,7 +7,6 @@
 //! nowhere else.
 
 use super::*;
-use crate::i18n::tr;
 
 /// The gap between the level and its label, and between the label and the plot's left edge.
 const MARGIN: f32 = 8.0;
@@ -38,32 +37,34 @@ fn place(plot: Rect, scale: &PriceScale, price: f64, size: Vec2) -> Option<(f32,
     (pill.bottom() <= plot.bottom()).then_some((y, pill))
 }
 
-/// Draws the level at `price` over `plot`. Returns whether it was drawn: a level above or below
-/// what the plot shows is not drawn at all.
+/// Draws the level at `price` over `plot`, called `label` and drawn in `colour`. Returns whether it
+/// was drawn: a level above or below what the plot shows is not drawn at all.
 pub(in crate::ui) fn paint(
     painter: &egui::Painter,
     plot: Rect,
     scale: &PriceScale,
     price: f64,
+    label: &str,
+    colour: Color32,
     format: PriceFormat,
 ) -> bool {
-    let label = format!("{}  {}", tr!("IBKR cost basis"), format.format(price));
-    let galley = painter.layout_no_wrap(label, FontId::proportional(FONT), theme::ACCENT);
+    let label = format!("{}  {}", label, format.format(price));
+    let galley = painter.layout_no_wrap(label, FontId::proportional(FONT), colour);
     let size = Vec2::new(galley.size().x + 2.0 * PAD_X, LABEL_HEIGHT);
     let Some((y, pill)) = place(plot, scale, price, size) else {
         return false;
     };
     painter.extend(Shape::dashed_line(
         &[Pos2::new(plot.left(), y), Pos2::new(plot.right(), y)],
-        Stroke::new(1.0, theme::with_alpha(theme::ACCENT, 0.8)),
+        Stroke::new(1.0, theme::with_alpha(colour, 0.8)),
         DASH,
         GAP,
     ));
-    painter.rect_filled(pill, 3.0, theme::with_alpha(theme::ACCENT, 0.14));
+    painter.rect_filled(pill, 3.0, theme::with_alpha(colour, 0.14));
     painter.galley(
         Pos2::new(pill.left() + PAD_X, pill.center().y - galley.size().y / 2.0),
         galley,
-        theme::ACCENT,
+        colour,
     );
     true
 }

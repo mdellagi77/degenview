@@ -18103,3 +18103,42 @@ msgstr "范围"
 msgctxt "window button"
 msgid "Minimize"
 msgstr "最小化"
+
+msgid "Accent"
+msgstr "强调色"
+
+msgid "Add level rule"
+msgstr "添加水平线规则"
+
+msgid "Column"
+msgstr "列"
+
+msgid "Define the marks a chart of a market draws from the statement. The app's own rules come first."
+msgstr "定义市场图表根据对账单绘制的标记。应用自带的规则排在前面。"
+
+msgid "My level"
+msgstr "我的水平线"
+
+msgid "No rules of your own yet."
+msgstr "还没有自定义规则。"
+
+msgid "Only rows where"
+msgstr "仅限满足以下条件的行"
+
+msgid "Refresh the statement to read its sections and columns."
+msgstr "刷新对账单以读取其分区和列。"
+
+msgid "Rules"
+msgstr "规则"
+
+msgid "Section"
+msgstr "分区"
+
+msgid "Symbol column"
+msgstr "符号列"
+
+msgid "The app's own rules"
+msgstr "应用自带的规则"
+
+msgid "Value column"
+msgstr "数值列"

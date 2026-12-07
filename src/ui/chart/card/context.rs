@@ -223,9 +223,8 @@ impl ChartCard {
         }
     }
 
-    /// The neutral marks the statement put on this chart, for tests.
-    #[cfg(test)]
-    pub fn statement_marks(&self) -> &[StatementMark] {
+    /// The neutral marks the statement put on this chart.
+    pub(crate) fn statement_marks(&self) -> &[StatementMark] {
         &self.statement_marks
     }
 
@@ -253,44 +252,18 @@ impl ChartCard {
         !self.hidden_rules.contains(&rule)
     }
 
-    /// The rules the statement gave this chart data for, in the Object tree's order. A chart with
-    /// nothing of a kind lists no row for it; hidden rules are still listed while their data stands.
+    /// The rules the statement gave this chart data for, in the order their marks were made. A
+    /// chart with nothing of a kind lists no row for it; hidden rules are still listed while their
+    /// data stands.
     pub fn present_rules(&self) -> Vec<RuleId> {
         let mut rules = Vec::new();
-        if self
-            .statement_marks
-            .iter()
-            .any(|mark| matches!(mark, StatementMark::Level { .. }))
-        {
-            rules.push(RuleId::CostBasis);
-        }
-        if self
-            .statement_marks
-            .iter()
-            .any(|mark| matches!(mark, StatementMark::Point { .. }))
-        {
-            rules.push(RuleId::Fills);
-        }
-        if self
-            .statement_marks
-            .iter()
-            .any(|mark| matches!(mark, StatementMark::Band(_)))
-        {
-            rules.push(RuleId::SoldOptions);
+        for mark in self.statement_marks.iter() {
+            let rule = mark.rule();
+            if !rules.contains(&rule) {
+                rules.push(rule);
+            }
         }
         rules
-    }
-
-    /// The cost-basis level to paint, when this chart shows it. A hidden level keeps its price, so
-    /// the Object tree can show it again without another statement read.
-    pub(super) fn statement_level(&self) -> Option<f64> {
-        if !self.shown(RuleId::CostBasis) {
-            return None;
-        }
-        self.statement_marks.iter().find_map(|mark| match mark {
-            StatementMark::Level { price } => Some(*price),
-            StatementMark::Point { .. } | StatementMark::Band(_) => None,
-        })
     }
 }
 

@@ -3,7 +3,7 @@ use crate::model::chart;
 use crate::model::chart::context::{QuickOrder, Target};
 use crate::model::paper::{PaperOrderSide, PaperOrderType};
 use crate::model::pine::command::NewScript;
-use crate::model::{Anchor, IndicatorKey, RuleId, StatementMark, Tool};
+use crate::model::{Anchor, IndicatorKey, LevelStyle, RuleId, StatementMark, Tool};
 use degenview_market_core::Kline;
 use eframe::egui::{OutputCommand, pos2, vec2};
 
@@ -1268,7 +1268,10 @@ fn the_tree_hides_one_statement_mark_and_keeps_its_data_and_the_other_marks() {
     rig.chart_mut(chart)
         .chart
         .set_statement_marks(std::sync::Arc::from([StatementMark::Level {
+            rule: RuleId::CostBasis,
             price: 187.4,
+            label: None,
+            style: LevelStyle::Accent,
         }]));
     let before = rig.workspace.history.steps();
     rig.workspace.apply_tree_action(
@@ -1284,7 +1287,12 @@ fn the_tree_hides_one_statement_mark_and_keeps_its_data_and_the_other_marks() {
     );
     assert_eq!(
         rig.chart_mut(chart).chart.statement_marks(),
-        [StatementMark::Level { price: 187.4 }],
+        [StatementMark::Level {
+            rule: RuleId::CostBasis,
+            price: 187.4,
+            label: None,
+            style: LevelStyle::Accent,
+        }],
         "the statement's level is kept, so the row can show it again"
     );
     assert_eq!(rig.workspace.history.steps(), before, "not an undo step");

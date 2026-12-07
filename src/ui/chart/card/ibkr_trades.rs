@@ -523,8 +523,8 @@ mod tests {
         if gallery_dir().is_none() {
             return;
         }
-        use crate::model::StatementMark;
         use crate::model::statement::mark::StatementSide;
+        use crate::model::{LevelStyle, RuleId, StatementMark};
         use crate::ui::chart::card::canvas_tests::{Harness, SIZE};
         use crate::ui::theme::AppTheme;
         use degenview_broker_core::{AssetCategory, Trade, TradeSide};
@@ -554,7 +554,10 @@ mod tests {
             })
             .collect();
             let marks: Vec<StatementMark> = std::iter::once(StatementMark::Level {
+                rule: RuleId::CostBasis,
                 price: bars[260].close,
+                label: None,
+                style: LevelStyle::Accent,
             })
             .chain(fills.iter().map(|trade| StatementMark::Point {
                 at_ms: trade.at_ms,

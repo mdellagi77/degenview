@@ -154,7 +154,10 @@ fn compared_markets_are_listed_after_the_symbol_in_the_order_the_list_holds_them
 fn the_statement_marks_the_chart_has_are_listed_under_the_broker_and_can_be_hidden() {
     let config = IndicatorConfig::default();
     let drawings = [named(1, "one")];
-    let rules = [RuleId::CostBasis, RuleId::Fills];
+    let rules = [
+        (RuleId::CostBasis, "Cost basis".to_owned()),
+        (RuleId::Fills, "Trades".to_owned()),
+    ];
     let mut hidden = BTreeSet::new();
     hidden.insert(RuleId::Fills);
     let mut input = inputs(&config, &[], &drawings);

@@ -825,6 +825,7 @@ fn row_icon(row: &Row) -> Icon {
             RuleId::CostBasis => Icon::LineHorizontal,
             RuleId::Fills => Icon::ArrowLeftRight,
             RuleId::SoldOptions => Icon::Bands,
+            RuleId::Custom(_) => Icon::LineHorizontal,
         },
         Key::Overlay(_) => Icon::Compare,
         Key::Group(_) => Icon::Folder,

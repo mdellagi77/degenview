@@ -19207,3 +19207,42 @@ msgstr "Área"
 msgctxt "window button"
 msgid "Minimize"
 msgstr "Minimizar"
+
+msgid "Accent"
+msgstr "Acento"
+
+msgid "Add level rule"
+msgstr "Añadir regla de nivel"
+
+msgid "Column"
+msgstr "Columna"
+
+msgid "Define the marks a chart of a market draws from the statement. The app's own rules come first."
+msgstr "Define las marcas que un gráfico de un mercado dibuja a partir del extracto. Las reglas propias de la app aparecen primero."
+
+msgid "My level"
+msgstr "Mi nivel"
+
+msgid "No rules of your own yet."
+msgstr "Aún no hay reglas propias."
+
+msgid "Only rows where"
+msgstr "Solo filas donde"
+
+msgid "Refresh the statement to read its sections and columns."
+msgstr "Actualiza el extracto para leer sus secciones y columnas."
+
+msgid "Rules"
+msgstr "Reglas"
+
+msgid "Section"
+msgstr "Sección"
+
+msgid "Symbol column"
+msgstr "Columna de símbolo"
+
+msgid "The app's own rules"
+msgstr "Las reglas de la app"
+
+msgid "Value column"
+msgstr "Columna de valor"

@@ -278,9 +278,11 @@ pub struct ChartWorkspace {
     /// The IBKR positions the cost-basis line and the fill arrows are drawn from; set by the window
     /// that draws this tab.
     ibkr: Option<Arc<Mutex<crate::host::ibkr::IbkrHost>>>,
-    /// The statement the charts were last told about, and its marks by market: the same statement
-    /// is read once, so a frame of a window that has not refreshed it costs a pointer compare.
-    ibkr_marks: Option<(Arc<degenview_broker_core::ParsedPositions>, ibkr::Marks)>,
+    /// The statement revision the charts were last told about, and its marks by market: the same
+    /// statement is read once, so a frame of a window that has not refreshed it costs a compare.
+    ibkr_marks: Option<(u64, ibkr::Marks)>,
+    /// The rules that turn the statement into marks, as the IBKR source last saved them.
+    rules: crate::model::RuleSet,
     /// The order sheet and the orders panel, and the venue they trade on.
     trade: TradeSide,
     /// The chart menu's state: the open menu, its messages, and the panels it toggles.
@@ -422,6 +424,7 @@ impl ChartWorkspace {
             fundamentals: None,
             ibkr: None,
             ibkr_marks: None,
+            rules: crate::model::RuleSet::default(),
             trade: TradeSide::default(),
             context: ContextState::default(),
             snapshot: SnapshotState::default(),

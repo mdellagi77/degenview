@@ -57,5 +57,5 @@ pub use indicators::{
     SUPERTREND_MULTIPLIER, SUPERTREND_PERIOD,
 };
 pub use indicators::{bollinger, ema, rsi, supertrend_flips};
-pub use statement::mark::{StatementBand, StatementMark, StatementRight};
-pub use statement::rule::{RuleId, RuleSet};
+pub use statement::mark::{LevelStyle, StatementBand, StatementMark, StatementRight};
+pub use statement::rule::{CellFilter, LevelRule, RuleId, RuleKind, RuleSet};

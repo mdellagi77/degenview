@@ -6,6 +6,8 @@
 
 use super::frame::FrameData;
 use super::*;
+use crate::i18n::tr;
+use crate::model::LevelStyle;
 
 /// Paints the statement's marks over `plot`: the cost-basis level, then the fills. A hidden kind is
 /// not drawn at all.
@@ -23,8 +25,29 @@ pub(in crate::ui) fn paint(
     if !bands.is_empty() {
         sold_options::paint(painter, plot, &bands);
     }
-    if let Some(price) = card.statement_level() {
-        cost_basis::paint(painter, plot, &view.scale, price, format);
+    // The levels, each in its own colour and under its own name.
+    for mark in card.statement_marks() {
+        if !card.shown(mark.rule()) {
+            continue;
+        }
+        if let StatementMark::Level {
+            price,
+            label,
+            style,
+            ..
+        } = mark
+        {
+            let label = label.as_deref().unwrap_or_else(|| tr!("IBKR cost basis"));
+            cost_basis::paint(
+                painter,
+                plot,
+                &view.scale,
+                *price,
+                label,
+                level_colour(*style),
+                format,
+            );
+        }
     }
     let arrows = card.trade_arrows(data, view, plot);
     if !arrows.is_empty() {
@@ -32,11 +55,20 @@ pub(in crate::ui) fn paint(
     }
 }
 
+/// What a level's style is drawn in.
+fn level_colour(style: LevelStyle) -> egui::Color32 {
+    match style {
+        LevelStyle::Accent => theme::ACCENT,
+        LevelStyle::Up => theme::UP,
+        LevelStyle::Down => theme::DOWN,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::model::statement::mark::StatementSide;
-    use crate::model::{ChartCanvas, RuleId, StatementBand};
+    use crate::model::{ChartCanvas, LevelStyle, RuleId, StatementBand};
     use crate::ui::chart::card::canvas_tests::{Harness, series};
     use crate::ui::chart::card::snapshot_tests::{dumped, settled};
 
@@ -55,7 +87,12 @@ mod tests {
     #[test]
     fn a_level_mark_draws_the_cost_basis_line() {
         let shapes = frame(|card| {
-            card.set_statement_marks(Arc::from([StatementMark::Level { price: price() }]))
+            card.set_statement_marks(Arc::from([StatementMark::Level {
+                rule: RuleId::CostBasis,
+                price: price(),
+                label: None,
+                style: LevelStyle::Accent,
+            }]))
         });
         assert!(
             shapes.iter().any(|shape| shape.contains("IBKR cost basis")),
@@ -66,7 +103,12 @@ mod tests {
     #[test]
     fn a_hidden_rule_is_not_painted() {
         let shapes = frame(|card| {
-            card.set_statement_marks(Arc::from([StatementMark::Level { price: price() }]));
+            card.set_statement_marks(Arc::from([StatementMark::Level {
+                rule: RuleId::CostBasis,
+                price: price(),
+                label: None,
+                style: LevelStyle::Accent,
+            }]));
             card.toggle_rule(RuleId::CostBasis);
         });
         assert!(
@@ -82,7 +124,12 @@ mod tests {
         let at_ms = candles[260].open_time + 20 * 60_000;
         let shapes = frame(|card| {
             card.set_statement_marks(Arc::from([
-                StatementMark::Level { price },
+                StatementMark::Level {
+                    rule: RuleId::CostBasis,
+                    price,
+                    label: None,
+                    style: LevelStyle::Accent,
+                },
                 StatementMark::Point {
                     at_ms,
                     price,
@@ -118,7 +165,12 @@ mod tests {
         };
         let shapes = frame(|card| {
             card.set_statement_marks(Arc::from([
-                StatementMark::Level { price },
+                StatementMark::Level {
+                    rule: RuleId::CostBasis,
+                    price,
+                    label: None,
+                    style: LevelStyle::Accent,
+                },
                 StatementMark::Band(StatementBand::from(&option)),
             ]));
         });

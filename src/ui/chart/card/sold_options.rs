@@ -1458,7 +1458,7 @@ mod tests {
     #[ignore = "writes pictures"]
     fn gallery_of_sold_options() {
         use crate::model::statement::mark::StatementSide;
-        use crate::model::{StatementBand, StatementMark};
+        use crate::model::{LevelStyle, RuleId, StatementBand, StatementMark};
         use crate::ui::chart::card::canvas_tests::{Harness, SIZE};
         use crate::ui::render_tests::{Screen, gallery_dir};
         use crate::ui::theme::AppTheme;
@@ -1518,7 +1518,10 @@ mod tests {
                 })
                 .collect();
             let marks: Vec<StatementMark> = std::iter::once(StatementMark::Level {
+                rule: RuleId::CostBasis,
                 price: bars[260].close,
+                label: None,
+                style: LevelStyle::Accent,
             })
             .chain(
                 options

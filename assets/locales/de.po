@@ -19372,3 +19372,42 @@ msgstr "Ausschnitt"
 msgctxt "window button"
 msgid "Minimize"
 msgstr "Minimieren"
+
+msgid "Accent"
+msgstr "Akzent"
+
+msgid "Add level rule"
+msgstr "Niveau-Regel hinzufügen"
+
+msgid "Column"
+msgstr "Spalte"
+
+msgid "Define the marks a chart of a market draws from the statement. The app's own rules come first."
+msgstr "Lege die Markierungen fest, die ein Chart eines Markts aus dem Auszug zeichnet. Die Regeln der App stehen zuerst."
+
+msgid "My level"
+msgstr "Mein Niveau"
+
+msgid "No rules of your own yet."
+msgstr "Noch keine eigenen Regeln."
+
+msgid "Only rows where"
+msgstr "Nur Zeilen, bei denen"
+
+msgid "Refresh the statement to read its sections and columns."
+msgstr "Aktualisiere den Auszug, um seine Abschnitte und Spalten zu lesen."
+
+msgid "Rules"
+msgstr "Regeln"
+
+msgid "Section"
+msgstr "Abschnitt"
+
+msgid "Symbol column"
+msgstr "Symbolspalte"
+
+msgid "The app's own rules"
+msgstr "Die Regeln der App"
+
+msgid "Value column"
+msgstr "Wertspalte"

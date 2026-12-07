@@ -17955,3 +17955,42 @@ msgstr ""
 msgctxt "window button"
 msgid "Minimize"
 msgstr ""
+
+msgid "Accent"
+msgstr ""
+
+msgid "Add level rule"
+msgstr ""
+
+msgid "Column"
+msgstr ""
+
+msgid "Define the marks a chart of a market draws from the statement. The app's own rules come first."
+msgstr ""
+
+msgid "My level"
+msgstr ""
+
+msgid "No rules of your own yet."
+msgstr ""
+
+msgid "Only rows where"
+msgstr ""
+
+msgid "Refresh the statement to read its sections and columns."
+msgstr ""
+
+msgid "Rules"
+msgstr ""
+
+msgid "Section"
+msgstr ""
+
+msgid "Symbol column"
+msgstr ""
+
+msgid "The app's own rules"
+msgstr ""
+
+msgid "Value column"
+msgstr ""

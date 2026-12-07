@@ -7,9 +7,9 @@
 //! the IBKR tab reads a new statement and nowhere else.
 
 use super::ChartWorkspace;
-use crate::host::ibkr::IbkrHost;
-use crate::model::{RuleSet, StatementMark};
-use degenview_broker_core::{ParsedPositions, market_key};
+use crate::host::ibkr::{IbkrHost, IbkrSnapshot};
+use crate::model::StatementMark;
+use degenview_broker_core::market_key;
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
@@ -30,11 +30,14 @@ impl ChartWorkspace {
     /// Hands each chart the marks its market's rules produce. A chart of anything but a market (an
     /// overlay card, a template) gets none: every rule is about a holding, and only a market is one.
     pub(in crate::workspace) fn sync_ibkr(&mut self) {
-        let report = self
+        let snapshot = self
             .ibkr
             .as_ref()
-            .and_then(|host| host.lock().ok()?.positions());
-        let marks = self.marks(report.as_ref());
+            .and_then(|host| Some(host.lock().ok()?.snapshot()));
+        if let Some(snapshot) = &snapshot {
+            self.rules = (*snapshot.rules).clone();
+        }
+        let marks = self.marks(snapshot.as_ref());
         for chart in &mut self.charts {
             let market = chart.is_market();
             let key = market_key(&chart.symbol);
@@ -48,31 +51,33 @@ impl ChartWorkspace {
 
     /// The statement's marks by market, gathered once per statement rather than once per chart and
     /// frame: a window redraws many times to the statement's one refresh.
-    fn marks(&mut self, report: Option<&Arc<ParsedPositions>>) -> Marks {
-        if let (Some(report), Some((known, marks))) = (report, self.ibkr_marks.as_ref())
-            && Arc::ptr_eq(known, report)
+    fn marks(&mut self, snapshot: Option<&IbkrSnapshot>) -> Marks {
+        let revision = snapshot.map_or(0, |snapshot| snapshot.revision);
+        if let Some((known, marks)) = &self.ibkr_marks
+            && *known == revision
         {
             return marks.clone();
         }
-        let by_market = match report {
-            Some(report) => RuleSet::default()
-                .by_market(report)
-                .into_iter()
-                .map(|(market, marks)| {
-                    let marks: Arc<[StatementMark]> = marks.into();
-                    (market, marks)
-                })
-                .collect(),
-            None => HashMap::new(),
-        };
+        let by_market = snapshot
+            .and_then(|snapshot| {
+                snapshot
+                    .positions
+                    .as_ref()
+                    .map(|typed| snapshot.rules.by_market(snapshot.report.as_deref(), typed))
+            })
+            .unwrap_or_default();
         let marks = Marks {
-            by_market: Arc::new(by_market),
+            by_market: Arc::new(
+                by_market
+                    .into_iter()
+                    .map(|(market, marks)| {
+                        let marks: Arc<[StatementMark]> = marks.into();
+                        (market, marks)
+                    })
+                    .collect(),
+            ),
         };
-        if let Some(report) = report {
-            self.ibkr_marks = Some((Arc::clone(report), marks.clone()));
-        } else {
-            self.ibkr_marks = None;
-        }
+        self.ibkr_marks = Some((revision, marks.clone()));
         marks
     }
 }
@@ -174,7 +179,7 @@ mod tests {
             .statement_marks()
             .iter()
             .find_map(|mark| match mark {
-                StatementMark::Level { price } => Some(*price),
+                StatementMark::Level { price, .. } => Some(*price),
                 StatementMark::Point { .. } | StatementMark::Band(_) => None,
             })
     }
@@ -237,7 +242,7 @@ mod tests {
             .statement_marks()
             .iter()
             .filter_map(|mark| match mark {
-                StatementMark::Level { price } => Some(*price),
+                StatementMark::Level { price, .. } => Some(*price),
                 StatementMark::Point { .. } | StatementMark::Band(_) => None,
             })
             .collect()
@@ -303,9 +308,9 @@ mod tests {
         chart(&mut workspace, DataSource::Alpaca, "AAPL");
         workspace.set_ibkr(&positions);
         workspace.sync_ibkr();
-        let report = positions.lock().expect("the host").positions();
-        let first = workspace.marks(report.as_ref());
-        let second = workspace.marks(report.as_ref());
+        let snapshot = positions.lock().expect("the host").snapshot();
+        let first = workspace.marks(Some(&snapshot));
+        let second = workspace.marks(Some(&snapshot));
         assert!(Arc::ptr_eq(&first.by_market, &second.by_market));
     }
     /// A statement of one short call of `symbol`: no shares, no fills, one band on the chart.

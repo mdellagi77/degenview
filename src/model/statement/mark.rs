@@ -6,7 +6,9 @@
 //! A kind is added here when a painter for it exists, never before: a mark the painter cannot draw
 //! is a mark the chart would silently lose.
 
+use super::rule::RuleId;
 use degenview_broker_core::{OptionRight, SoldOption};
+use serde::{Deserialize, Serialize};
 
 /// Which side of the market a fill was made on.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -22,11 +24,26 @@ pub enum StatementRight {
     Put,
 }
 
+/// The colour a level is drawn in.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+pub enum LevelStyle {
+    #[default]
+    Accent,
+    Up,
+    Down,
+}
+
 /// One mark on a chart, in the chart's own price and time terms.
 #[derive(Clone, Debug, PartialEq)]
 pub enum StatementMark {
     /// A horizontal price level.
-    Level { price: f64 },
+    Level {
+        rule: RuleId,
+        price: f64,
+        /// What the level says; `None` is the built-in cost-basis label.
+        label: Option<String>,
+        style: LevelStyle,
+    },
     /// A fill at one moment, at the price the statement reports, naming how much it was for.
     Point {
         at_ms: i64,
@@ -56,6 +73,17 @@ pub struct StatementBand {
     pub bought_back: Option<f64>,
     /// What the trade made, once it ended.
     pub profit: Option<f64>,
+}
+
+impl StatementMark {
+    /// The rule that produced this mark.
+    pub fn rule(&self) -> RuleId {
+        match self {
+            Self::Level { rule, .. } => *rule,
+            Self::Point { .. } => RuleId::Fills,
+            Self::Band(_) => RuleId::SoldOptions,
+        }
+    }
 }
 
 impl StatementBand {

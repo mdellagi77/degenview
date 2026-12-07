@@ -68,15 +68,6 @@ impl Section {
     }
 }
 
-/// A rule's row name.
-fn rule_label(rule: RuleId) -> &'static str {
-    match rule {
-        RuleId::CostBasis => tr!("Cost basis"),
-        RuleId::Fills => tr!("Trades"),
-        RuleId::SoldOptions => tr!("Options sold"),
-    }
-}
-
 #[derive(Clone, Debug, PartialEq)]
 pub struct Row {
     pub key: Key,
@@ -128,8 +119,8 @@ pub struct Inputs<'a> {
     pub source: &'a str,
     pub indicators: &'a IndicatorConfig,
     pub scripts: &'a [PineInstance],
-    /// The rules the chart has data for, in the order they are listed.
-    pub rules: &'a [RuleId],
+    /// The rules the chart has data for, each with its row name, in the order they are listed.
+    pub rules: &'a [(RuleId, String)],
     /// Which of those rules the chart hides.
     pub hidden_rules: &'a BTreeSet<RuleId>,
     /// The markets compared on the chart, in the order they are drawn.
@@ -161,9 +152,9 @@ pub fn every(inputs: &Inputs) -> Vec<Row> {
     let broker: Vec<Row> = inputs
         .rules
         .iter()
-        .map(|rule| Row {
+        .map(|(rule, label)| Row {
             shown: Some(!inputs.hidden_rules.contains(rule)),
-            ..Row::plain(Key::Rule(*rule), rule_label(*rule).to_owned())
+            ..Row::plain(Key::Rule(*rule), label.clone())
         })
         .collect();
     sections.push((Section::Broker, broker));

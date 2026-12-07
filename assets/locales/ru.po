@@ -19312,3 +19312,42 @@ msgstr "Область"
 msgctxt "window button"
 msgid "Minimize"
 msgstr "Свернуть"
+
+msgid "Accent"
+msgstr "Акцент"
+
+msgid "Add level rule"
+msgstr "Добавить правило уровня"
+
+msgid "Column"
+msgstr "Столбец"
+
+msgid "Define the marks a chart of a market draws from the statement. The app's own rules come first."
+msgstr "Задайте отметки, которые график рынка рисует по выписке. Сначала идут собственные правила приложения."
+
+msgid "My level"
+msgstr "Мой уровень"
+
+msgid "No rules of your own yet."
+msgstr "Своих правил пока нет."
+
+msgid "Only rows where"
+msgstr "Только строки, где"
+
+msgid "Refresh the statement to read its sections and columns."
+msgstr "Обновите выписку, чтобы прочитать её разделы и столбцы."
+
+msgid "Rules"
+msgstr "Правила"
+
+msgid "Section"
+msgstr "Раздел"
+
+msgid "Symbol column"
+msgstr "Столбец символа"
+
+msgid "The app's own rules"
+msgstr "Правила приложения"
+
+msgid "Value column"
+msgstr "Столбец значения"
