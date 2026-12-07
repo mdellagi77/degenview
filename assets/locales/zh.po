@@ -10156,9 +10156,6 @@ msgstr[0] "已读取脚本 · {count} 行"
 msgid "Read {name}'s instructions"
 msgstr "阅读 {name} 的说明"
 
-msgid "Read {when}"
-msgstr "读取于 {when}"
-
 msgid "Reading TradingView’s data…"
 msgstr "正在读取 TradingView 数据…"
 
@@ -15557,9 +15554,6 @@ msgstr "另外 {rest} 个"
 msgid "as of {date}"
 msgstr "截至 {date}"
 
-msgid "at an unknown time"
-msgstr "时间未知"
-
 msgid "at market"
 msgstr "按市价"
 
@@ -15921,9 +15915,6 @@ msgstr "你已批准"
 
 msgid "you declined it"
 msgstr "你已拒绝"
-
-msgid "{account} · read {when}"
-msgstr "{account} · 读取于 {when}"
 
 msgid "{action}: {target}"
 msgstr "{action}：{target}"
@@ -18184,3 +18175,312 @@ msgstr "最高值列"
 
 msgid "Shown in the table below."
 msgstr "显示在下面的表格中。"
+
+msgid ""
+"Ask for the Equity Summary in Base section in the Flex query on IBKR's site, "
+"then refresh."
+msgstr "在 IBKR 网站的 Flex 查询中请求“Equity Summary in Base”部分，然后刷新。"
+
+msgid "At the statement's mark: {options}"
+msgstr "按报表价格：{options}"
+
+msgid "Bonds"
+msgstr "债券"
+
+msgid "Bought back at"
+msgstr "回购价"
+
+msgid "Call"
+msgstr "认购"
+
+msgid "Cards"
+msgstr "卡片"
+
+msgid "Cash-secured puts"
+msgstr "现金担保认沽"
+
+msgid "Closed options"
+msgstr "已平仓期权"
+
+msgid "Coverage"
+msgstr "覆盖"
+
+msgid "Covered calls"
+msgstr "备兑认购"
+
+msgid "Detail"
+msgstr "详情"
+
+msgid "Expiries"
+msgstr "到期"
+
+msgid "Expiring: {options}"
+msgstr "即将到期：{options}"
+
+msgid "Filter holdings"
+msgstr "筛选持仓"
+
+msgid "Holding detail"
+msgstr "持仓详情"
+
+msgid "In the money"
+msgstr "价内"
+
+msgid "Its P&L is left out."
+msgid_plural "Their P&L is left out."
+msgstr[0] "其盈亏未显示。"
+
+msgid "Last read on {date}."
+msgstr "上次读取：{date}。"
+
+msgid "Long options"
+msgstr "买入期权"
+
+msgid "Measured at the statement's marks."
+msgstr "按报表中的价格计算。"
+
+msgid "Mixed"
+msgstr "混合"
+
+msgid "Moneyness"
+msgstr "价内外"
+
+msgid "Near the strike"
+msgstr "接近行权价"
+
+msgid "Next 30 days"
+msgstr "未来 30 天"
+
+msgid "No fill matches this filter."
+msgstr "没有符合此筛选的成交。"
+
+msgid "No holding matches “{filter}”."
+msgstr "没有与“{filter}”匹配的持仓。"
+
+msgid "No option expires in this range."
+msgstr "此范围内没有期权到期。"
+
+msgid "No shares are held; the contract is the whole card."
+msgstr "没有持有股票；整张卡片只有合约。"
+
+msgid "Open sold options expiring within 30 days, soonest first."
+msgstr "未来 30 天内到期的未平仓卖出期权，最早到期的在前。"
+
+msgid "Option legs"
+msgstr "期权腿"
+
+msgid "Options"
+msgstr "期权"
+
+msgid "Other holdings"
+msgstr "其他持仓"
+
+msgid "Out of the money"
+msgstr "价外"
+
+msgid "P&L at statement mark"
+msgstr "按报表价的盈亏"
+
+msgid "P&L at statement mark {amount}"
+msgstr "按报表价的盈亏 {amount}"
+
+msgid "P&L at statement mark {amount} ({percent})"
+msgstr "按报表价的盈亏 {amount}（{percent}）"
+
+msgid "P&L {amount}"
+msgstr "盈亏 {amount}"
+
+msgid "Put"
+msgstr "认沽"
+
+msgid "Raw statement rows"
+msgstr "报表原始行"
+
+msgid "Right and strike"
+msgstr "类型与行权价"
+
+msgid "Shares: {quantity}"
+msgstr "数量：{quantity}"
+
+msgid "Short calls"
+msgstr "卖出认购"
+
+msgid "Short puts"
+msgstr "卖出认沽"
+
+msgid "Short shares"
+msgstr "空头股票"
+
+msgid "Show tables"
+msgstr "显示表格"
+
+msgid "Sold at"
+msgstr "卖出价"
+
+msgid "Statement mark"
+msgstr "报表价"
+
+msgid "Statement read."
+msgstr "报表已读取。"
+
+msgid "Statement values, not live prices."
+msgstr "报表数值，非实时价格。"
+
+msgid "Tables"
+msgstr "表格"
+
+msgid "The account's value is not in this query."
+msgstr "此查询中没有账户价值。"
+
+msgid "The contracts the statement closed, and what each trade made."
+msgstr "报表中已平仓的合约，以及每笔交易的盈亏。"
+
+msgid "The last fills the statement carries, newest first."
+msgstr "报表中的最近成交，最新的在前。"
+
+msgid "The statement carries no fills."
+msgstr "报表中没有成交。"
+
+msgid "The statement is {count} day old"
+msgid_plural "The statement is {count} days old"
+msgstr[0] "报表已过去 {count} 天"
+
+msgid ""
+"The statement's Equity Summary in Base section carries no total for this "
+"account."
+msgstr "报表的“Equity Summary in Base”部分没有该账户的总额。"
+
+msgid "They are listed under Not charted."
+msgstr "它们列在“未绘图”下。"
+
+msgid "This holding has no mark in the statement, so its P&L is left out."
+msgstr "该持仓在报表中没有价格，因此不显示其盈亏。"
+
+msgid "This week"
+msgstr "本周"
+
+msgid "Weight"
+msgstr "占比"
+
+msgid "Your positions"
+msgstr "你的仓位"
+
+msgid "bought back at {price}"
+msgstr "回购价 {price}"
+
+msgid "break-even {price}"
+msgstr "持平价 {price}"
+
+msgid "cash cover unknown"
+msgstr "现金覆盖未知"
+
+msgid "cash secured"
+msgstr "现金担保"
+
+msgid "collected {amount}"
+msgstr "已收取 {amount}"
+
+msgid "cost basis {price}"
+msgstr "成本 {price}"
+
+msgid "cost {price}"
+msgstr "成本 {price}"
+
+msgid "covered {covered}/{contracts}"
+msgstr "已覆盖 {covered}/{contracts}"
+
+msgid "mark {price}"
+msgstr "价格 {price}"
+
+msgid "read {when}"
+msgstr "读取于 {when}"
+
+msgid "realized {amount}"
+msgstr "已实现 {amount}"
+
+msgid "sold at {premium}"
+msgstr "卖出价 {premium}"
+
+msgid "sold at {price}"
+msgstr "卖出价 {price}"
+
+msgid "sold {when}"
+msgstr "卖出 {when}"
+
+msgid "statement mark {price}"
+msgstr "报表价 {price}"
+
+msgid "uncovered"
+msgstr "未覆盖"
+
+msgid "value {amount}"
+msgstr "价值 {amount}"
+
+msgid "weight {percent}"
+msgstr "占比 {percent}"
+
+msgid "{amount} ({percent})"
+msgstr "{amount}（{percent}）"
+
+msgid "{contracts} contracts"
+msgstr "{contracts} 份合约"
+
+msgid "{count} expiring in 30 days"
+msgid_plural "{count} expiring in 30 days"
+msgstr[0] "{count} 个在 30 天内到期"
+
+msgid "{count} more closed trade"
+msgid_plural "{count} more closed trades"
+msgstr[0] "还有 {count} 笔已平仓交易"
+
+msgid "{count} more rows"
+msgstr "还有 {count} 行"
+
+msgid "{count} position"
+msgid_plural "{count} positions"
+msgstr[0] "{count} 个仓位"
+
+msgid "{count} position has no statement mark"
+msgid_plural "{count} positions have no statement mark"
+msgstr[0] "{count} 个仓位在报表中没有价格"
+
+msgid "{count} short option"
+msgid_plural "{count} short options"
+msgstr[0] "{count} 个卖出期权"
+
+msgid "{count} sold option expires within 7 days"
+msgid_plural "{count} sold options expire within 7 days"
+msgstr[0] "{count} 个卖出期权在 7 天内到期"
+
+msgid "{count} sold option is in the money"
+msgid_plural "{count} sold options are in the money"
+msgstr[0] "{count} 个卖出期权为价内"
+
+msgid "{count} sold option is within 2% of its strike"
+msgid_plural "{count} sold options are within 2% of their strike"
+msgstr[0] "{count} 个卖出期权距行权价不到 2%"
+
+msgid "{count} statement row has no chart"
+msgid_plural "{count} statement rows have no chart"
+msgstr[0] "{count} 行报表没有图表"
+
+msgid "{quantity} at {price} = {value}"
+msgstr "{quantity} × {price} = {value}"
+
+msgid "{quantity} held"
+msgstr "持有 {quantity}"
+
+msgid "{section}: {row}"
+msgstr "{section}：{row}"
+
+msgid "{strike} {right}"
+msgstr "{strike} {right}"
+
+msgid "{ticker} is {percent} of the account"
+msgstr "{ticker} 占账户的 {percent}"
+
+msgid "{underlying} {strike} Call"
+msgstr "{underlying} {strike} 认购"
+
+msgid "{underlying} {strike} Put"
+msgstr "{underlying} {strike} 认沽"

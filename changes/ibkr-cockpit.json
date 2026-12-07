@@ -1,0 +1,13 @@
+[
+  {
+    "kind": "new",
+    "rank": 7,
+    "text": {
+      "en": "The Broker tab's IBKR statement opens as a cockpit: what the account was worth, a short list of what needs attention, your holdings as cards with their option legs, the options expiring soon and the latest fills. The saved tables and the raw query panel are still there.",
+      "de": "Die IBKR-Seite des Broker-Tabs öffnet sich als Cockpit: der Kontowert, eine kurze Liste mit Dingen, die Aufmerksamkeit brauchen, deine Positionen als Karten mit ihren Optionsbeinen, die bald verfallenden Optionen und die letzten Ausführungen. Die gespeicherten Tabellen und der Bereich der Rohabfrage bleiben erhalten.",
+      "es": "La página de IBKR de la pestaña Bróker se abre como un panel: el valor de la cuenta, una breve lista de lo que requiere atención, tus posiciones en tarjetas con sus patas de opciones, las opciones que vencen pronto y las últimas ejecuciones. Las tablas guardadas y el panel de la consulta original siguen ahí.",
+      "ru": "Страница IBKR во вкладке «Брокер» открывается как кокпит: стоимость счёта, короткий список того, что требует внимания, ваши позиции в виде карточек с опционными ногами, ближайшие экспирации и последние исполнения. Сохранённые таблицы и панель исходного запроса остаются.",
+      "zh": "券商标签页的 IBKR 页面现在以驾驶舱形式打开：账户价值、需要注意的简短列表、以卡片展示的持仓及其期权腿、即将到期的期权和最近成交。已保存的表格和原始查询面板仍然保留。"
+    }
+  }
+]

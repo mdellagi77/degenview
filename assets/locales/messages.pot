@@ -9997,9 +9997,6 @@ msgstr[1] ""
 msgid "Read {name}'s instructions"
 msgstr ""
 
-msgid "Read {when}"
-msgstr ""
-
 msgid "Reading TradingView’s data…"
 msgstr ""
 
@@ -15290,9 +15287,6 @@ msgstr ""
 msgid "as of {date}"
 msgstr ""
 
-msgid "at an unknown time"
-msgstr ""
-
 msgid "at market"
 msgstr ""
 
@@ -15657,9 +15651,6 @@ msgid "you approved it"
 msgstr ""
 
 msgid "you declined it"
-msgstr ""
-
-msgid "{account} · read {when}"
 msgstr ""
 
 msgid "{action}: {target}"
@@ -18035,4 +18026,324 @@ msgid "High column"
 msgstr ""
 
 msgid "Shown in the table below."
+msgstr ""
+
+msgid ""
+"Ask for the Equity Summary in Base section in the Flex query on IBKR's site, "
+"then refresh."
+msgstr ""
+
+msgid "At the statement's mark: {options}"
+msgstr ""
+
+msgid "Bonds"
+msgstr ""
+
+msgid "Bought back at"
+msgstr ""
+
+msgid "Call"
+msgstr ""
+
+msgid "Cards"
+msgstr ""
+
+msgid "Cash-secured puts"
+msgstr ""
+
+msgid "Closed options"
+msgstr ""
+
+msgid "Coverage"
+msgstr ""
+
+msgid "Covered calls"
+msgstr ""
+
+msgid "Detail"
+msgstr ""
+
+msgid "Expiries"
+msgstr ""
+
+msgid "Expiring: {options}"
+msgstr ""
+
+msgid "Filter holdings"
+msgstr ""
+
+msgid "Holding detail"
+msgstr ""
+
+msgid "In the money"
+msgstr ""
+
+msgid "Its P&L is left out."
+msgid_plural "Their P&L is left out."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Last read on {date}."
+msgstr ""
+
+msgid "Long options"
+msgstr ""
+
+msgid "Measured at the statement's marks."
+msgstr ""
+
+msgid "Mixed"
+msgstr ""
+
+msgid "Moneyness"
+msgstr ""
+
+msgid "Near the strike"
+msgstr ""
+
+msgid "Next 30 days"
+msgstr ""
+
+msgid "No fill matches this filter."
+msgstr ""
+
+msgid "No holding matches “{filter}”."
+msgstr ""
+
+msgid "No option expires in this range."
+msgstr ""
+
+msgid "No shares are held; the contract is the whole card."
+msgstr ""
+
+msgid "Open sold options expiring within 30 days, soonest first."
+msgstr ""
+
+msgid "Option legs"
+msgstr ""
+
+msgid "Options"
+msgstr ""
+
+msgid "Other holdings"
+msgstr ""
+
+msgid "Out of the money"
+msgstr ""
+
+msgid "P&L at statement mark"
+msgstr ""
+
+msgid "P&L at statement mark {amount}"
+msgstr ""
+
+msgid "P&L at statement mark {amount} ({percent})"
+msgstr ""
+
+msgid "P&L {amount}"
+msgstr ""
+
+msgid "Put"
+msgstr ""
+
+msgid "Raw statement rows"
+msgstr ""
+
+msgid "Right and strike"
+msgstr ""
+
+msgid "Shares: {quantity}"
+msgstr ""
+
+msgid "Short calls"
+msgstr ""
+
+msgid "Short puts"
+msgstr ""
+
+msgid "Short shares"
+msgstr ""
+
+msgid "Show tables"
+msgstr ""
+
+msgid "Sold at"
+msgstr ""
+
+msgid "Statement mark"
+msgstr ""
+
+msgid "Statement read."
+msgstr ""
+
+msgid "Statement values, not live prices."
+msgstr ""
+
+msgid "Tables"
+msgstr ""
+
+msgid "The account's value is not in this query."
+msgstr ""
+
+msgid "The contracts the statement closed, and what each trade made."
+msgstr ""
+
+msgid "The last fills the statement carries, newest first."
+msgstr ""
+
+msgid "The statement carries no fills."
+msgstr ""
+
+msgid "The statement is {count} day old"
+msgid_plural "The statement is {count} days old"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid ""
+"The statement's Equity Summary in Base section carries no total for this "
+"account."
+msgstr ""
+
+msgid "They are listed under Not charted."
+msgstr ""
+
+msgid "This holding has no mark in the statement, so its P&L is left out."
+msgstr ""
+
+msgid "This week"
+msgstr ""
+
+msgid "Weight"
+msgstr ""
+
+msgid "Your positions"
+msgstr ""
+
+msgid "bought back at {price}"
+msgstr ""
+
+msgid "break-even {price}"
+msgstr ""
+
+msgid "cash cover unknown"
+msgstr ""
+
+msgid "cash secured"
+msgstr ""
+
+msgid "collected {amount}"
+msgstr ""
+
+msgid "cost basis {price}"
+msgstr ""
+
+msgid "cost {price}"
+msgstr ""
+
+msgid "covered {covered}/{contracts}"
+msgstr ""
+
+msgid "mark {price}"
+msgstr ""
+
+msgid "read {when}"
+msgstr ""
+
+msgid "realized {amount}"
+msgstr ""
+
+msgid "sold at {premium}"
+msgstr ""
+
+msgid "sold at {price}"
+msgstr ""
+
+msgid "sold {when}"
+msgstr ""
+
+msgid "statement mark {price}"
+msgstr ""
+
+msgid "uncovered"
+msgstr ""
+
+msgid "value {amount}"
+msgstr ""
+
+msgid "weight {percent}"
+msgstr ""
+
+msgid "{amount} ({percent})"
+msgstr ""
+
+msgid "{contracts} contracts"
+msgstr ""
+
+msgid "{count} expiring in 30 days"
+msgid_plural "{count} expiring in 30 days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{count} more closed trade"
+msgid_plural "{count} more closed trades"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{count} more rows"
+msgstr ""
+
+msgid "{count} position"
+msgid_plural "{count} positions"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{count} position has no statement mark"
+msgid_plural "{count} positions have no statement mark"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{count} short option"
+msgid_plural "{count} short options"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{count} sold option expires within 7 days"
+msgid_plural "{count} sold options expire within 7 days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{count} sold option is in the money"
+msgid_plural "{count} sold options are in the money"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{count} sold option is within 2% of its strike"
+msgid_plural "{count} sold options are within 2% of their strike"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{count} statement row has no chart"
+msgid_plural "{count} statement rows have no chart"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "{quantity} at {price} = {value}"
+msgstr ""
+
+msgid "{quantity} held"
+msgstr ""
+
+msgid "{section}: {row}"
+msgstr ""
+
+msgid "{strike} {right}"
+msgstr ""
+
+msgid "{ticker} is {percent} of the account"
+msgstr ""
+
+msgid "{underlying} {strike} Call"
+msgstr ""
+
+msgid "{underlying} {strike} Put"
 msgstr ""

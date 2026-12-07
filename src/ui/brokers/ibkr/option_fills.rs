@@ -109,7 +109,7 @@ pub(super) fn contract_parts(
 
 /// A strike as a contract writes it: `450`, `202.5`, `0.5` — never `450.00`, which reads like a
 /// price — and grouped where it runs to thousands.
-fn strike_text(strike: f64) -> String {
+pub(super) fn strike_text(strike: f64) -> String {
     let text = format!("{strike:.3}");
     group_thousands(text.trim_end_matches('0').trim_end_matches('.'))
 }

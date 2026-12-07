@@ -7,15 +7,21 @@
 //! The statement lives in `host::ibkr`, which owns the fetch, the statement last read and the token
 //! in the Keychain.
 
+mod account;
+mod activity;
+mod attention;
 mod bonds;
+mod cards;
 mod data;
 mod data_table;
+mod derive;
+mod detail;
+mod expiries;
 mod not_charted;
 mod option_fills;
 mod positions;
 mod rule_editor;
 mod sold_options;
-mod summary;
 mod table_cache;
 mod trades;
 mod view_editor;
@@ -26,12 +32,22 @@ use crate::clock::now_ms;
 use crate::host::ibkr::{IbkrHost, IbkrSnapshot};
 use crate::i18n::tr;
 use crate::model::broker_views::ViewId;
+use crate::service::notify::Notify;
 use crate::ui::icons::Icon;
-use crate::ui::kit::{self, size, time_text::relative_time};
+use crate::ui::kit::{self, size};
 use crate::ui::theme;
 use eframe::egui::{self, ScrollArea, Ui};
 
-/// What the page keeps between frames: whether the rows with no chart are unfolded.
+/// How the positions section is drawn: cards, or the saved tables the page has always shown.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+enum PositionsMode {
+    #[default]
+    Cards,
+    Tables,
+}
+
+/// What the page keeps between frames: how the positions are drawn, the search over the cards, the
+/// Expiries range and the Recent activity filter.
 pub(super) struct Ibkr {
     id: u64,
     /// Whether the rows the statement carried that no chart takes are unfolded.
@@ -44,6 +60,16 @@ pub(super) struct Ibkr {
     rules: rule_editor::RulesState,
     /// Measured table layouts, kept while the statement does not change.
     tables: table_cache::TableCache,
+    /// Cards, or the saved tables behind them.
+    positions: PositionsMode,
+    /// The search over the cards' tickers and names.
+    filter: String,
+    /// How far ahead the Expiries table looks.
+    expiries: expiries::Range,
+    /// Which fills Recent activity lists.
+    activity: activity::Filter,
+    /// The card whose detail sheet is open.
+    detail: Option<derive::CardId>,
 }
 
 impl Ibkr {
@@ -55,6 +81,11 @@ impl Ibkr {
             views: view_editor::ViewsState::default(),
             rules: rule_editor::RulesState::default(),
             tables: table_cache::TableCache::default(),
+            positions: PositionsMode::default(),
+            filter: String::new(),
+            expiries: expiries::Range::default(),
+            activity: activity::Filter::default(),
+            detail: None,
         }
     }
 
@@ -106,7 +137,7 @@ impl Ibkr {
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
                         centred(ui, |ui| {
-                            let (opened, change) = self.body(ui, snapshot, broker);
+                            let (opened, change) = self.body(ui, snapshot, broker, host);
                             open_settings = opened;
                             data_change = change;
                         });
@@ -123,18 +154,29 @@ impl Ibkr {
         {
             host.set_rules(rules);
         }
+        if let Some(id) = self.detail.clone() {
+            match detail::show(ui.ctx(), snapshot, &id) {
+                Some(detail::Outcome::Close) => self.detail = None,
+                Some(detail::Outcome::ShowTables) => {
+                    self.positions = PositionsMode::Tables;
+                    self.detail = None;
+                }
+                None => {}
+            }
+        }
         open_settings
     }
 
-    /// The page, from its heading down: what the statement is, what the account was worth, and the
-    /// tables the statement fills — the positions it holds, the shares it traded, the contracts it
-    /// bought and sold and the bonds it traded. Returns whether Open Settings was clicked and the
-    /// column choices the sheet changed.
+    /// The page, from its heading down: the cockpit (the account's statement value, what needs
+    /// attention, the holdings as cards and the options about to expire), then what the statement
+    /// last did, then the raw query panel at the foot. Returns whether Open Settings was clicked
+    /// and the column choices the sheet changed.
     fn body(
         &mut self,
         ui: &mut Ui,
         snapshot: &IbkrSnapshot,
         broker: Broker,
+        host: &mut IbkrHost,
     ) -> (bool, Option<data::DataChange>) {
         ui.add_space(PAGE_MARGIN);
         ui.spacing_mut().item_spacing.y = 0.0;
@@ -163,19 +205,31 @@ impl Ibkr {
             });
         });
         ui.add_space(8.0);
-        // What the account was worth, above the positions that add up to it. A statement whose query
-        // does not ask for the summary leaves the page exactly as it was.
-        if summary::card(ui, snapshot) {
-            ui.add_space(18.0);
-        }
         let mut open_settings = false;
+        let now = now_ms();
         if let Some(report) = &snapshot.positions {
-            views::page(ui, snapshot, report, &mut self.tables);
-            if snapshot.views.shown(ViewId::Trades) {
-                trades::notes(ui, report);
+            account::card(ui, snapshot, now);
+            ui.add_space(18.0);
+            if let Some(outcome) =
+                attention::card(ui, report, report.nav.as_ref(), snapshot.read_at, now)
+            {
+                ui.add_space(18.0);
+                match outcome {
+                    attention::Outcome::ShowTables => self.positions = PositionsMode::Tables,
+                    attention::Outcome::Refresh => {
+                        host.refresh(Notify::from(ui.ctx()));
+                        ui.ctx().request_repaint();
+                    }
+                }
             }
+            self.positions_section(ui, snapshot, report, now);
+            ui.add_space(18.0);
+            if expiries::section(ui, report, report.nav.as_ref(), now, &mut self.expiries) {
+                ui.add_space(18.0);
+            }
+            activity::section(ui, report, &mut self.activity);
             if !report.skipped.is_empty() || report.unreadable > 0 {
-                ui.add_space(10.0);
+                ui.add_space(18.0);
                 not_charted::section(ui, report, &mut self.skips_open);
             }
         } else {
@@ -207,6 +261,70 @@ impl Ibkr {
         let change = data::panel(ui, snapshot, &mut self.data, &mut self.tables);
         (open_settings, change)
     }
+
+    /// The holdings, as cards or as the saved tables, under the heading with the search and the
+    /// toggle that choose between them.
+    fn positions_section(
+        &mut self,
+        ui: &mut Ui,
+        snapshot: &IbkrSnapshot,
+        report: &degenview_broker_core::ParsedPositions,
+        now: i64,
+    ) {
+        ui.horizontal(|ui| {
+            ui.label(kit::text(
+                tr!("Your positions"),
+                15.0,
+                kit::SEMIBOLD,
+                theme::text_primary(),
+            ));
+            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                kit::segmented(
+                    ui,
+                    ui.scope_id().with("ibkr-positions-mode"),
+                    &[
+                        (PositionsMode::Cards, tr!("Cards")),
+                        (PositionsMode::Tables, tr!("Tables")),
+                    ],
+                    &mut self.positions,
+                );
+            });
+        });
+        ui.add_space(4.0);
+        match self.positions {
+            PositionsMode::Cards => {
+                ui.horizontal(|ui| {
+                    kit::search_field(
+                        ui,
+                        ui.scope_id().with("ibkr-holdings-filter"),
+                        &mut self.filter,
+                        tr!("Filter holdings"),
+                        220.0,
+                    );
+                });
+                ui.add_space(8.0);
+                if derive::cards(report).is_empty() {
+                    positions::empty(ui, report);
+                } else {
+                    cards::draw(
+                        ui,
+                        report,
+                        report.nav.as_ref(),
+                        now,
+                        &self.filter,
+                        &mut self.detail,
+                    );
+                }
+            }
+            PositionsMode::Tables => {
+                ui.add_space(4.0);
+                views::page(ui, snapshot, report, &mut self.tables);
+                if snapshot.views.shown(ViewId::Trades) {
+                    trades::notes(ui, report);
+                }
+            }
+        }
+    }
 }
 
 /// What the bar's Refresh button says it will do: the statement is IBKR's, and the two settings it
@@ -219,8 +337,9 @@ pub(super) fn refresh_tip(snapshot: &IbkrSnapshot) -> String {
     }
 }
 
-/// The line under the heading: what the statement is and how old it is. One being fetched says so,
-/// since IBKR can take half a minute to build one.
+/// The line under the heading: which account the statement is for. One being fetched says so,
+/// since IBKR can take half a minute to build one; the account's value card states how old the
+/// statement is.
 fn statement_note(snapshot: &IbkrSnapshot) -> String {
     if snapshot.reading {
         return tr!("Reading the statement…").to_owned();
@@ -232,13 +351,9 @@ fn statement_note(snapshot: &IbkrSnapshot) -> String {
             tr!("No statement has been read yet.").to_owned()
         };
     };
-    let read = match snapshot.read_at {
-        Some(at) => relative_time(now_ms(), at),
-        None => tr!("at an unknown time").to_owned(),
-    };
     match report.account() {
-        Some(account) => tr!("{account} · read {when}", account = account, when = read),
-        None => tr!("Read {when}", when = read),
+        Some(account) => account.to_owned(),
+        None => tr!("Statement read.").to_owned(),
     }
 }
 

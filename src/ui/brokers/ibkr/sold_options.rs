@@ -7,17 +7,18 @@
 //! positions list holds only what is still short, and [`SoldOption::is_closed`] names the rest — so
 //! the rows are the risk the account carries now.
 
+use super::derive;
 use super::option_fills::contract_parts;
 use super::positions::{price, shares};
 use crate::format;
-use crate::i18n::{tr, tr_n};
+use crate::i18n::tr;
 use crate::ui::kit::table::{self, col};
 use crate::ui::theme;
-use degenview_broker_core::{ParsedPositions, SoldOption, market_key};
+use degenview_broker_core::{ParsedPositions, SoldOption};
 use eframe::egui::Ui;
-use std::collections::HashMap;
 
-/// The milliseconds in a day, for the countdown and the expiry's own day.
+/// The milliseconds in a day, for the countdown tests.
+#[cfg(test)]
 const DAY_MS: i64 = 86_400_000;
 
 /// Whether the statement holds an option the account is still short: what the page asks before it
@@ -29,8 +30,8 @@ pub(super) fn any_open(report: &ParsedPositions) -> bool {
 /// The section's table at the page's own row height, since it is one of the page's tables. Every
 /// open short is in it, soonest expiry first, and the page scrolls rather than the table.
 pub(super) fn table(ui: &mut Ui, report: &ParsedPositions, now_ms: i64) {
-    let open = open(report);
-    let marks = marks(report);
+    let open = derive::open_sold(report);
+    let marks = derive::marks(report);
     let contracts: Vec<String> = open.iter().map(|option| contract_text(option)).collect();
     let days: Vec<String> = open
         .iter()
@@ -80,33 +81,6 @@ pub(super) fn table(ui: &mut Ui, report: &ParsedPositions, now_ms: i64) {
     );
 }
 
-/// The open shorts, soonest expiry first: the one the shares have the least time to reach, or to
-/// stay away from, is the one whose risk is closest. A day the statement leaves out sorts first
-/// rather than nowhere.
-fn open(report: &ParsedPositions) -> Vec<&SoldOption> {
-    let mut open: Vec<&SoldOption> = report
-        .options
-        .iter()
-        .filter(|option| !option.is_closed())
-        .collect();
-    open.sort_by_key(|option| option.expiry_ms);
-    open
-}
-
-/// The statement's mark for each market it holds, by [`market_key`]: what the shares stood at on
-/// the report date, which is the only price the page has for them.
-fn marks(report: &ParsedPositions) -> HashMap<String, f64> {
-    report
-        .positions
-        .iter()
-        .filter_map(|position| {
-            position
-                .mark_price
-                .map(|mark| (market_key(&position.symbol), mark))
-        })
-        .collect()
-}
-
 /// The contract as the row says it, the way the option fills table and the chart's band do: the
 /// underlying's ticker, the strike, whether it is a call or a put and the day it expires.
 fn contract_text(option: &SoldOption) -> String {
@@ -114,34 +88,15 @@ fn contract_text(option: &SoldOption) -> String {
         &option.underlying,
         option.right,
         option.strike,
-        expiry_day(option),
+        derive::expiry_day(option),
     )
-}
-
-/// The day the contract expires, counted from 1 January 1970: the expiry is the session's open on
-/// that day, so its UTC date is the day itself.
-fn expiry_day(option: &SoldOption) -> i64 {
-    option.expiry_ms.div_euclid(DAY_MS)
 }
 
 /// How long the trade has left, for the column beside its contract: the days from `now_ms` to the
 /// expiry, `Today` on its own day, and `Expired` for a statement read after it. A statement that
 /// carries no expiry has no countdown to give.
 fn expiry_text(option: &SoldOption, now_ms: i64) -> String {
-    if option.expiry_ms <= 0 {
-        return "—".to_owned();
-    }
-    let expiry_day = expiry_day(option);
-    let now_day = now_ms.div_euclid(DAY_MS);
-    if expiry_day < now_day {
-        return tr!("Expired").to_owned();
-    }
-    let days = expiry_day - now_day;
-    if days == 0 {
-        tr!("Today").to_owned()
-    } else {
-        tr_n!(days, "in {count} day", "in {count} days")
-    }
+    derive::expiry_text(option, now_ms)
 }
 
 /// How far the shares stood from the strike at the statement's mark, with the sign of the side they
@@ -158,6 +113,7 @@ fn signed_price(value: f64, currency: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::i18n::tr_n;
     use crate::ui::render_tests::Screen;
     use degenview_broker_core::{AssetCategory, OptionRight, ParsedPositions, Position};
     use degenview_market_core::calendar::days_from_civil;

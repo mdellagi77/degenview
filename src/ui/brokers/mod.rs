@@ -325,47 +325,332 @@ mod tests {
         // Tall enough for the whole page, so every table it carries is drawn rather than scrolled
         // out of the window.
         let mut screen = Clicker::new(vec2(1100.0, 1300.0));
-        {
-            let mut body = |ui: &mut Ui| {
-                let _ = tab.ui(ui, &mut host);
-            };
-            // Two frames: the first lays the page out, the second draws it where it sits.
-            screen.frame(Vec::new(), &mut body);
-            screen.frame(Vec::new(), &mut body);
-            assert!(
-                screen.words().contains(&"Interactive Brokers"),
-                "{:?}",
-                screen.words()
-            );
-            assert!(
-                !screen.words().contains(&tr!("Current positions")),
-                "the page is behind the picker: {:?}",
-                screen.words()
-            );
-            screen.click_text("Interactive Brokers", &mut body);
-        }
+        let mut body = |ui: &mut Ui| {
+            let _ = tab.ui(ui, &mut host);
+        };
+        // Two frames: the first lays the page out, the second draws it where it sits.
+        screen.frame(Vec::new(), &mut body);
+        screen.frame(Vec::new(), &mut body);
+        assert!(
+            screen.words().contains(&"Interactive Brokers"),
+            "{:?}",
+            screen.words()
+        );
+        assert!(
+            !screen.words().contains(&tr!("Current positions")),
+            "the page is behind the picker: {:?}",
+            screen.words()
+        );
+        screen.click_text("Interactive Brokers", &mut body);
         let words = screen.words();
+        // The cockpit opens on cards: the holding and its contract, not the tables behind them.
+        for expected in [
+            tr!("Your positions"),
+            tr!("Cards"),
+            tr!("Tables"),
+            tr!("Recent activity"),
+            "NU",
+            "NU 18 Call · Jan 15, 2027",
+            "Covered calls",
+        ] {
+            assert!(
+                words.iter().any(|text| *text == expected),
+                "{expected} is not on the cockpit: {words:?}"
+            );
+        }
         assert!(
-            words.iter().any(|text| *text == tr!("Current positions")),
+            !words.iter().any(|text| *text == tr!("Current positions")),
+            "the tables are behind the toggle: {words:?}"
+        );
+        // Tables brings the saved views back exactly as they were.
+        screen.click_text(tr!("Tables"), &mut body);
+        let words = screen.words();
+        for expected in [
+            tr!("Current positions"),
+            tr!("Options sold"),
+            "NU 18 Call · Jan 15, 2027",
+            tr!("Past trades"),
+            tr!("Bond fills"),
+            "US912828XG87",
+        ] {
+            assert!(
+                words.iter().any(|text| *text == expected),
+                "{expected} is not in the tables: {words:?}"
+            );
+        }
+    }
+
+    /// A query that asks for the fills but not the positions says which section is missing, rather
+    /// than reading as an account that holds nothing.
+    #[test]
+    fn a_statement_without_positions_names_the_section_to_ask_for() {
+        let mut host = host(Some(ParsedPositions {
+            sections: vec!["Trades".to_owned()],
+            trades: Vec::new(),
+            ..ParsedPositions::default()
+        }));
+        let mut tab = BrokerTab::new(1);
+        tab.view = View::Page(Broker::InteractiveBrokers);
+        let mut screen = Screen::new(vec2(1100.0, 900.0));
+        screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let output = screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let words = Screen::words(&output);
+        assert!(
+            words
+                .iter()
+                .any(|word| *word == tr!("The statement has no Open Positions section")),
             "{words:?}"
         );
-        assert!(words.contains(&"NU"), "{words:?}");
+    }
+
+    /// A statement that lists contracts but no shares still draws the contracts: the card is the
+    /// option and its leg, not a page saying there is nothing.
+    #[test]
+    fn a_statement_of_options_alone_draws_its_card() {
+        let mut host = host(Some(ParsedPositions {
+            options: vec![SoldOption {
+                underlying: "NU".to_owned(),
+                symbol: "NU    270115C00018000".to_owned(),
+                conid: None,
+                right: OptionRight::Call,
+                strike: 18.0,
+                expiry_ms: degenview_market_core::market::session::at_local(
+                    degenview_market_core::calendar::days_from_civil(2027, 1, 15),
+                    degenview_market_core::market::session::OPEN_MS,
+                ),
+                contracts: 1.0,
+                premium: 6.5,
+                currency: "USD".to_owned(),
+                sold_at_ms: None,
+                closed_at_ms: None,
+                bought_back: None,
+            }],
+            sections: vec!["Open Positions".to_owned()],
+            ..ParsedPositions::default()
+        }));
+        let mut tab = BrokerTab::new(1);
+        tab.view = View::Page(Broker::InteractiveBrokers);
+        let mut screen = Screen::new(vec2(1100.0, 900.0));
+        screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let output = screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let words = Screen::words(&output);
+        for expected in [
+            tr!("Your positions"),
+            "NU",
+            "NU 18 Call · Jan 15, 2027",
+            tr!("Short calls"),
+        ] {
+            assert!(
+                words.iter().any(|word| *word == expected),
+                "{expected} is not on the page: {words:?}"
+            );
+        }
+    }
+
+    /// The cockpit is drawn in the pseudo-locale without a cut label and without a literal that
+    /// slipped past `tr!`.
+    #[test]
+    fn the_cockpit_is_drawn_in_the_pseudo_locale() {
+        use crate::i18n::{Locale, with_locale};
+        let mut host = host(Some(cockpit_report()));
+        let mut tab = BrokerTab::new(1);
+        tab.view = View::Page(Broker::InteractiveBrokers);
+        let mut screen = Screen::new(vec2(1100.0, 1900.0));
+        let output = with_locale(Locale::PSEUDO, || {
+            screen.run(Vec::new(), |ui| {
+                let _ = tab.ui(ui, &mut host);
+            });
+            screen.run(Vec::new(), |ui| {
+                let _ = tab.ui(ui, &mut host);
+            })
+        });
         assert!(
-            words.iter().any(|text| *text == tr!("Options sold")),
-            "{words:?}"
+            Screen::truncated_text(&output).is_empty(),
+            "{:?}",
+            Screen::truncated_text(&output)
         );
-        assert!(words.contains(&"NU 18 Call · Jan 15, 2027"), "{words:?}");
-        assert!(
-            words.iter().any(|text| *text == tr!("Past trades")),
-            "{words:?}"
+        let words = Screen::words(&output);
+        let untranslated = Screen::untranslated(
+            &words,
+            &[
+                "Interactive Brokers",
+                "NU",
+                "SOFI",
+                "PATH",
+                "U1234567",
+                "Nu Holdings Ltd - Class A",
+                "SOFI Inc",
+                "PATH Inc",
+                "NU Inc",
+            ],
         );
-        // The bonds the statement carries are a table of their own, beside the shares' and the
-        // contracts' fills.
-        assert!(
-            words.iter().any(|text| *text == tr!("Bond fills")),
-            "{words:?}"
-        );
-        assert!(words.contains(&"US912828XG87"), "{words:?}");
+        assert!(untranslated.is_empty(), "{untranslated:?}");
+    }
+
+    /// The cockpit with something to raise, an expiry and a closed contract.
+    fn cockpit_report() -> ParsedPositions {
+        use degenview_broker_core::{SkipReason, Skipped};
+        let day = |year: i64, month: i64, day: i64| {
+            degenview_market_core::market::session::at_local(
+                degenview_market_core::calendar::days_from_civil(year, month, day),
+                degenview_market_core::market::session::OPEN_MS,
+            )
+        };
+        let stock = |symbol: &str, quantity: f64, mark: Option<f64>| Position {
+            account: "U1234567".to_owned(),
+            conid: None,
+            symbol: symbol.to_owned(),
+            description: format!("{symbol} Inc"),
+            category: AssetCategory::Stock,
+            listing_exchange: "NASDAQ".to_owned(),
+            currency: "EUR".to_owned(),
+            quantity,
+            cost_basis_price: mark.unwrap_or(12.0) * 0.8,
+            cost_basis_money: Some(mark.unwrap_or(12.0) * 0.8 * quantity),
+            mark_price: mark,
+            position_value: mark.map(|mark| mark * quantity),
+            report_date: None,
+        };
+        let sold = |underlying: &str,
+                    right: OptionRight,
+                    strike: f64,
+                    contracts: f64,
+                    premium: f64,
+                    expiry: i64,
+                    currency: &str| SoldOption {
+            underlying: underlying.to_owned(),
+            symbol: format!(
+                "{underlying:<6}270115{}{:08.0}",
+                right.letter(),
+                strike * 1000.0
+            ),
+            conid: None,
+            right,
+            strike,
+            expiry_ms: expiry,
+            contracts,
+            premium,
+            currency: currency.to_owned(),
+            sold_at_ms: Some(day(2026, 1, 5)),
+            closed_at_ms: None,
+            bought_back: None,
+        };
+        ParsedPositions {
+            positions: vec![
+                stock("NU", 300.0, Some(19.0)),
+                stock("SOFI", 100.0, Some(15.28)),
+                stock("PATH", 250.0, None),
+            ],
+            options: vec![
+                sold(
+                    "NU",
+                    OptionRight::Call,
+                    18.0,
+                    3.0,
+                    6.5,
+                    day(2026, 12, 10),
+                    "EUR",
+                ),
+                sold(
+                    "SOFI",
+                    OptionRight::Put,
+                    16.0,
+                    1.0,
+                    1.2,
+                    day(2026, 12, 24),
+                    "EUR",
+                ),
+            ],
+            trades: vec![Trade {
+                account: "U1234567".to_owned(),
+                conid: None,
+                symbol: "PATH".to_owned(),
+                category: AssetCategory::Stock,
+                currency: "EUR".to_owned(),
+                side: TradeSide::Buy,
+                quantity: 250.0,
+                price: 14.72,
+                at_ms: 1_770_126_000_000,
+            }],
+            option_fills: vec![
+                Trade {
+                    account: "U1234567".to_owned(),
+                    conid: None,
+                    symbol: "SOFI  270115C00015000".to_owned(),
+                    category: AssetCategory::Other("OPT".to_owned()),
+                    currency: "EUR".to_owned(),
+                    side: TradeSide::Sell,
+                    quantity: 2.0,
+                    price: 6.5,
+                    at_ms: 1_770_126_000_000,
+                },
+                Trade {
+                    account: "U1234567".to_owned(),
+                    conid: None,
+                    symbol: "SOFI  270115C00015000".to_owned(),
+                    category: AssetCategory::Other("OPT".to_owned()),
+                    currency: "EUR".to_owned(),
+                    side: TradeSide::Buy,
+                    quantity: 2.0,
+                    price: 2.5,
+                    at_ms: 1_770_212_400_000,
+                },
+            ],
+            skipped: vec![Skipped {
+                symbol: "AAPL  260116C00200000".to_owned(),
+                category: AssetCategory::Other("OPT".to_owned()),
+                reason: SkipReason::NotAChartable,
+            }],
+            sections: vec![
+                "Equity Summary in Base".to_owned(),
+                "Open Positions".to_owned(),
+                "Trades".to_owned(),
+            ],
+            nav: Some(Nav {
+                account: "U1234567".to_owned(),
+                currency: "EUR".to_owned(),
+                total: 100_000.0,
+                cash: Some(40_000.0),
+                stocks: Some(62_000.0),
+                options: Some(-2_000.0),
+                bonds: Some(0.0),
+                report_date: degenview_market_core::calendar::parse_iso8601("2026-12-02T00:00:00Z"),
+            }),
+            ..ParsedPositions::default()
+        }
+    }
+
+    /// The cockpit as a person sees it, with a card, an expiry, attention and a closed contract:
+    /// `DEGENVIEW_GALLERY_DIR=<dir> cargo test --lib broker_cockpit_gallery -- --ignored`.
+    #[test]
+    #[ignore = "writes images for a person to look at: DEGENVIEW_GALLERY_DIR=… cargo test --lib broker_cockpit_gallery -- --ignored"]
+    fn broker_cockpit_gallery() {
+        use crate::ui::render_tests::gallery_dir;
+        use crate::ui::theme::{AppTheme, apply};
+        let mut host = host(Some(cockpit_report()));
+        for (name, app_theme) in [("dark", AppTheme::Dark), ("light", AppTheme::Light)] {
+            let mut screen = Screen::new(vec2(1200.0, 1700.0));
+            apply(&screen.ctx, app_theme);
+            let mut tab = BrokerTab::new(1);
+            tab.view = View::Page(Broker::InteractiveBrokers);
+            screen.run(Vec::new(), |ui| {
+                let _ = tab.ui(ui, &mut host);
+            });
+            let page = screen.run(Vec::new(), |ui| {
+                let _ = tab.ui(ui, &mut host);
+            });
+            if gallery_dir().is_some() {
+                screen.save(&format!("broker-cockpit-{name}"), page);
+            }
+        }
     }
 
     /// A statement that is not set up points at the Settings page where the query id and token are
@@ -418,7 +703,7 @@ mod tests {
         }
     }
 
-    /// The raw query panel sits under the statement tables, where it can fold away.
+    /// The raw query panel sits under the statement, where it can fold away.
     #[test]
     fn the_query_panel_sits_below_the_statement_tables() {
         let mut host = host(Some(report()));
@@ -441,8 +726,8 @@ mod tests {
         let words = Screen::words(&output);
         let positions = words
             .iter()
-            .position(|word| word == "Current positions")
-            .expect("the positions table");
+            .position(|word| word == "Your positions")
+            .expect("the positions section");
         let query = words
             .iter()
             .position(|word| word == "What this query carries")

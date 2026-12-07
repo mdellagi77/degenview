@@ -10635,9 +10635,6 @@ msgstr[2] "Скрипт прочитан · {count} строк"
 msgid "Read {name}'s instructions"
 msgstr "Прочитать инструкции {name}"
 
-msgid "Read {when}"
-msgstr "Прочитано {when}"
-
 msgid "Reading TradingView’s data…"
 msgstr "Чтение данных TradingView…"
 
@@ -16330,9 +16327,6 @@ msgstr "и ещё {rest}"
 msgid "as of {date}"
 msgstr "по состоянию на {date}"
 
-msgid "at an unknown time"
-msgstr "в неизвестное время"
-
 msgid "at market"
 msgstr "по рынку"
 
@@ -16708,9 +16702,6 @@ msgstr "вы подтвердили"
 
 msgid "you declined it"
 msgstr "вы отклонили"
-
-msgid "{account} · read {when}"
-msgstr "{account} · прочитано {when}"
 
 msgid "{action}: {target}"
 msgstr "{action}: {target}"
@@ -19393,3 +19384,334 @@ msgstr "Столбец максимума"
 
 msgid "Shown in the table below."
 msgstr "Показано в таблице ниже."
+
+msgid ""
+"Ask for the Equity Summary in Base section in the Flex query on IBKR's site, "
+"then refresh."
+msgstr "Добавьте раздел «Equity Summary in Base» в запрос Flex на сайте IBKR, затем обновите."
+
+msgid "At the statement's mark: {options}"
+msgstr "По цене из отчёта: {options}"
+
+msgid "Bonds"
+msgstr "Облигации"
+
+msgid "Bought back at"
+msgstr "Выкуплено по"
+
+msgid "Call"
+msgstr "Колл"
+
+msgid "Cards"
+msgstr "Карточки"
+
+msgid "Cash-secured puts"
+msgstr "Обеспеченные путы"
+
+msgid "Closed options"
+msgstr "Закрытые опционы"
+
+msgid "Coverage"
+msgstr "Покрытие"
+
+msgid "Covered calls"
+msgstr "Покрытые коллы"
+
+msgid "Detail"
+msgstr "Подробнее"
+
+msgid "Expiries"
+msgstr "Экспирации"
+
+msgid "Expiring: {options}"
+msgstr "Истекают: {options}"
+
+msgid "Filter holdings"
+msgstr "Фильтр позиций"
+
+msgid "Holding detail"
+msgstr "Детали позиции"
+
+msgid "In the money"
+msgstr "В деньгах"
+
+msgid "Its P&L is left out."
+msgid_plural "Their P&L is left out."
+msgstr[0] "Его результат не показан."
+msgstr[1] "Их результат не показан."
+msgstr[2] "Их результат не показан."
+
+msgid "Last read on {date}."
+msgstr "Последнее чтение: {date}."
+
+msgid "Long options"
+msgstr "Длинные опционы"
+
+msgid "Measured at the statement's marks."
+msgstr "Измерено по ценам из отчёта."
+
+msgid "Mixed"
+msgstr "Смешанная"
+
+msgid "Moneyness"
+msgstr "Деньги"
+
+msgid "Near the strike"
+msgstr "Рядом со страйком"
+
+msgid "Next 30 days"
+msgstr "Следующие 30 дней"
+
+msgid "No fill matches this filter."
+msgstr "Нет исполнений по этому фильтру."
+
+msgid "No holding matches “{filter}”."
+msgstr "Нет позиций по запросу «{filter}»."
+
+msgid "No option expires in this range."
+msgstr "В этом диапазоне нет экспираций."
+
+msgid "No shares are held; the contract is the whole card."
+msgstr "Акций нет: вся карточка — это контракт."
+
+msgid "Open sold options expiring within 30 days, soonest first."
+msgstr "Открытые проданные опционы с экспирацией в ближайшие 30 дней, сначала ближайшие."
+
+msgid "Option legs"
+msgstr "Опционные ноги"
+
+msgid "Options"
+msgstr "Опционы"
+
+msgid "Other holdings"
+msgstr "Прочие активы"
+
+msgid "Out of the money"
+msgstr "Вне денег"
+
+msgid "P&L at statement mark"
+msgstr "P&L по цене из отчёта"
+
+msgid "P&L at statement mark {amount}"
+msgstr "P&L по цене из отчёта {amount}"
+
+msgid "P&L at statement mark {amount} ({percent})"
+msgstr "P&L по цене из отчёта {amount} ({percent})"
+
+msgid "P&L {amount}"
+msgstr "P&L {amount}"
+
+msgid "Put"
+msgstr "Пут"
+
+msgid "Raw statement rows"
+msgstr "Исходные строки отчёта"
+
+msgid "Right and strike"
+msgstr "Тип и страйк"
+
+msgid "Shares: {quantity}"
+msgstr "Кол-во: {quantity}"
+
+msgid "Short calls"
+msgstr "Непокрытые коллы"
+
+msgid "Short puts"
+msgstr "Непокрытые путы"
+
+msgid "Short shares"
+msgstr "Короткие акции"
+
+msgid "Show tables"
+msgstr "Показать таблицы"
+
+msgid "Sold at"
+msgstr "Продано по"
+
+msgid "Statement mark"
+msgstr "Цена из отчёта"
+
+msgid "Statement read."
+msgstr "Отчёт прочитан."
+
+msgid "Statement values, not live prices."
+msgstr "Значения из отчёта, а не живые цены."
+
+msgid "Tables"
+msgstr "Таблицы"
+
+msgid "The account's value is not in this query."
+msgstr "Стоимости счёта нет в этом запросе."
+
+msgid "The contracts the statement closed, and what each trade made."
+msgstr "Контракты, закрытые в отчёте, и результат каждой сделки."
+
+msgid "The last fills the statement carries, newest first."
+msgstr "Последние исполнения из отчёта, сначала новые."
+
+msgid "The statement carries no fills."
+msgstr "В отчёте нет исполнений."
+
+msgid "The statement is {count} day old"
+msgid_plural "The statement is {count} days old"
+msgstr[0] "Отчёту {count} день"
+msgstr[1] "Отчёту {count} дня"
+msgstr[2] "Отчёту {count} дней"
+
+msgid ""
+"The statement's Equity Summary in Base section carries no total for this "
+"account."
+msgstr "Раздел «Equity Summary in Base» отчёта не содержит итога для этого счёта."
+
+msgid "They are listed under Not charted."
+msgstr "Они перечислены в разделе «Без графика»."
+
+msgid "This holding has no mark in the statement, so its P&L is left out."
+msgstr "У этой позиции нет цены в отчёте, поэтому её результат не показан."
+
+msgid "This week"
+msgstr "На этой неделе"
+
+msgid "Weight"
+msgstr "Доля"
+
+msgid "Your positions"
+msgstr "Ваши позиции"
+
+msgid "bought back at {price}"
+msgstr "выкуплено по {price}"
+
+msgid "break-even {price}"
+msgstr "безубыток {price}"
+
+msgid "cash cover unknown"
+msgstr "обеспечение деньгами неизвестно"
+
+msgid "cash secured"
+msgstr "обеспечено деньгами"
+
+msgid "collected {amount}"
+msgstr "получено {amount}"
+
+msgid "cost basis {price}"
+msgstr "себестоимость {price}"
+
+msgid "cost {price}"
+msgstr "себестоимость {price}"
+
+msgid "covered {covered}/{contracts}"
+msgstr "покрыто {covered}/{contracts}"
+
+msgid "mark {price}"
+msgstr "цена {price}"
+
+msgid "read {when}"
+msgstr "{when} прочитан"
+
+msgid "realized {amount}"
+msgstr "реализовано {amount}"
+
+msgid "sold at {premium}"
+msgstr "продано по {premium}"
+
+msgid "sold at {price}"
+msgstr "продано по {price}"
+
+msgid "sold {when}"
+msgstr "продано {when}"
+
+msgid "statement mark {price}"
+msgstr "цена из отчёта {price}"
+
+msgid "uncovered"
+msgstr "не покрыто"
+
+msgid "value {amount}"
+msgstr "стоимость {amount}"
+
+msgid "weight {percent}"
+msgstr "доля {percent}"
+
+msgid "{amount} ({percent})"
+msgstr "{amount} ({percent})"
+
+msgid "{contracts} contracts"
+msgstr "{contracts} контрактов"
+
+msgid "{count} expiring in 30 days"
+msgid_plural "{count} expiring in 30 days"
+msgstr[0] "{count} истекает в течение 30 дней"
+msgstr[1] "{count} истекают в течение 30 дней"
+msgstr[2] "{count} истекают в течение 30 дней"
+
+msgid "{count} more closed trade"
+msgid_plural "{count} more closed trades"
+msgstr[0] "{count} ещё одна закрытая сделка"
+msgstr[1] "{count} ещё закрытые сделки"
+msgstr[2] "{count} ещё закрытых сделок"
+
+msgid "{count} more rows"
+msgstr "{count} ещё строк"
+
+msgid "{count} position"
+msgid_plural "{count} positions"
+msgstr[0] "{count} позиция"
+msgstr[1] "{count} позиции"
+msgstr[2] "{count} позиций"
+
+msgid "{count} position has no statement mark"
+msgid_plural "{count} positions have no statement mark"
+msgstr[0] "{count} позиция без цены в отчёте"
+msgstr[1] "{count} позиции без цены в отчёте"
+msgstr[2] "{count} позиций без цены в отчёте"
+
+msgid "{count} short option"
+msgid_plural "{count} short options"
+msgstr[0] "{count} проданный опцион"
+msgstr[1] "{count} проданных опциона"
+msgstr[2] "{count} проданных опционов"
+
+msgid "{count} sold option expires within 7 days"
+msgid_plural "{count} sold options expire within 7 days"
+msgstr[0] "{count} проданный опцион истекает в течение 7 дней"
+msgstr[1] "{count} проданных опциона истекают в течение 7 дней"
+msgstr[2] "{count} проданных опционов истекают в течение 7 дней"
+
+msgid "{count} sold option is in the money"
+msgid_plural "{count} sold options are in the money"
+msgstr[0] "{count} проданный опцион в деньгах"
+msgstr[1] "{count} проданных опциона в деньгах"
+msgstr[2] "{count} проданных опционов в деньгах"
+
+msgid "{count} sold option is within 2% of its strike"
+msgid_plural "{count} sold options are within 2% of their strike"
+msgstr[0] "{count} проданный опцион в пределах 2 % от страйка"
+msgstr[1] "{count} проданных опциона в пределах 2 % от страйка"
+msgstr[2] "{count} проданных опционов в пределах 2 % от страйка"
+
+msgid "{count} statement row has no chart"
+msgid_plural "{count} statement rows have no chart"
+msgstr[0] "{count} строка отчёта без графика"
+msgstr[1] "{count} строки отчёта без графика"
+msgstr[2] "{count} строк отчёта без графика"
+
+msgid "{quantity} at {price} = {value}"
+msgstr "{quantity} по {price} = {value}"
+
+msgid "{quantity} held"
+msgstr "{quantity} в наличии"
+
+msgid "{section}: {row}"
+msgstr "{section}: {row}"
+
+msgid "{strike} {right}"
+msgstr "{strike} {right}"
+
+msgid "{ticker} is {percent} of the account"
+msgstr "{ticker} — {percent} счёта"
+
+msgid "{underlying} {strike} Call"
+msgstr "{underlying} {strike} Колл"
+
+msgid "{underlying} {strike} Put"
+msgstr "{underlying} {strike} Пут"
