@@ -31,7 +31,7 @@ pub mod webhook;
 mod i18n_tests;
 
 pub use chart::appearance::ChartAppearance;
-pub use chart::broker_marks::{BrokerMark, BrokerMarks};
+pub use chart::broker_marks::BrokerMarks;
 pub use chart::canvas::ChartCanvas;
 pub use chart::kind::{ChartKind, ChartStyle, ChartType};
 pub use chart::layout::{ChartColumn, ChartConfig, ChartLayout, ChartStudies, LayoutSnapshot};
@@ -57,4 +57,5 @@ pub use indicators::{
     SUPERTREND_MULTIPLIER, SUPERTREND_PERIOD,
 };
 pub use indicators::{bollinger, ema, rsi, supertrend_flips};
-pub use statement::mark::{StatementBand, StatementMark, StatementRight, StatementSide};
+pub use statement::mark::{StatementBand, StatementMark, StatementRight};
+pub use statement::rule::{RuleId, RuleSet};

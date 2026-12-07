@@ -9,9 +9,9 @@
 
 use super::frame::FrameData;
 use super::*;
+use crate::model::RuleId;
 use crate::model::chart::events;
 use crate::model::statement::mark::{StatementMark, StatementSide};
-use degenview_broker_core::TradeSide;
 use eframe::egui::{pos2, vec2};
 
 /// The arrow's head: how long it is, half its height, and the line running into it.
@@ -69,7 +69,7 @@ impl ChartCard {
     /// Empty for a chart that is not a market, a statement with no fills of it, and a fill the plot
     /// has no room for.
     pub(super) fn trade_arrows(&self, data: &FrameData, view: &View, plot: Rect) -> Vec<Arrow> {
-        if !self.broker_marks.trades {
+        if !self.shown(RuleId::Fills) {
             return Vec::new();
         }
         let fills = self.fills();
@@ -114,45 +114,25 @@ impl ChartCard {
         merged(arrows)
     }
 
-    /// The statement's fills of this chart's market in chart terms: the neutral points it hands
-    /// over, or the old trades field until the workspace fills marks for every case.
+    /// The statement's fill marks in chart terms, in the order the statement wrote them.
     fn fills(&self) -> Vec<Fill> {
-        if self
-            .statement_marks
+        self.statement_marks
             .iter()
-            .any(|mark| matches!(mark, StatementMark::Point { .. }))
-        {
-            self.statement_marks
-                .iter()
-                .filter_map(|mark| match mark {
-                    StatementMark::Point {
-                        at_ms,
-                        price,
-                        quantity,
-                        side,
-                    } => Some(Fill {
-                        at_ms: *at_ms,
-                        price: *price,
-                        quantity: *quantity,
-                        side: *side,
-                    }),
-                    StatementMark::Level { .. } | StatementMark::Band(_) => None,
-                })
-                .collect()
-        } else {
-            self.ibkr_trades
-                .iter()
-                .map(|trade| Fill {
-                    at_ms: trade.at_ms,
-                    price: trade.price,
-                    quantity: trade.quantity,
-                    side: match trade.side {
-                        TradeSide::Buy => StatementSide::Buy,
-                        TradeSide::Sell => StatementSide::Sell,
-                    },
-                })
-                .collect()
-        }
+            .filter_map(|mark| match mark {
+                StatementMark::Point {
+                    at_ms,
+                    price,
+                    quantity,
+                    side,
+                } => Some(Fill {
+                    at_ms: *at_ms,
+                    price: *price,
+                    quantity: *quantity,
+                    side: *side,
+                }),
+                StatementMark::Level { .. } | StatementMark::Band(_) => None,
+            })
+            .collect()
     }
 }
 
@@ -349,27 +329,19 @@ mod tests {
     }
 
     #[test]
-    fn a_hidden_trade_mark_draws_no_arrow() {
+    fn a_hidden_fill_rule_draws_no_arrow() {
         use crate::ui::chart::card::canvas_tests::Harness;
-        use degenview_broker_core::{AssetCategory, Trade};
         let harness = Harness::new(crate::model::ChartCanvas::default());
         let candles = harness.candles.clone();
         let indicators = harness.indicators;
         let mut card = harness.card;
-        card.set_ibkr_trades(Arc::from(
-            vec![Trade {
-                account: "U1234567".to_owned(),
-                conid: Some(26_576_808),
-                symbol: "AAPL".to_owned(),
-                category: AssetCategory::Stock,
-                currency: "USD".to_owned(),
-                side: TradeSide::Buy,
-                quantity: 100.0,
-                price: candles[260].close,
-                at_ms: candles[260].open_time + 20 * 60_000,
-            }]
-            .into_boxed_slice(),
-        ));
+        let fill = StatementMark::Point {
+            at_ms: candles[260].open_time + 20 * 60_000,
+            price: candles[260].close,
+            quantity: 100.0,
+            side: StatementSide::Buy,
+        };
+        card.set_statement_marks(Arc::from([fill.clone()]));
         let view = card
             .view(
                 card.framing(),
@@ -397,13 +369,13 @@ mod tests {
             delay: None,
         };
         assert_eq!(card.trade_arrows(&data, &view, plot()).len(), 1);
-        card.toggle_broker_mark(crate::model::BrokerMark::Trades);
+        card.toggle_rule(crate::model::RuleId::Fills);
         assert!(
             card.trade_arrows(&data, &view, plot()).is_empty(),
             "hidden, the statement's fills are not laid out at all"
         );
-        // The data stays, so showing the mark again needs no new statement.
-        assert_eq!(card.ibkr_trades().len(), 1);
+        // The data stays, so showing the rule again needs no new statement.
+        assert_eq!(card.statement_marks(), [fill]);
     }
 
     #[test]
@@ -551,10 +523,11 @@ mod tests {
         if gallery_dir().is_none() {
             return;
         }
-        use crate::model::{StatementMark, StatementSide};
+        use crate::model::StatementMark;
+        use crate::model::statement::mark::StatementSide;
         use crate::ui::chart::card::canvas_tests::{Harness, SIZE};
         use crate::ui::theme::AppTheme;
-        use degenview_broker_core::{AssetCategory, Trade};
+        use degenview_broker_core::{AssetCategory, Trade, TradeSide};
         let _theme = crate::ui::theme::RestoreDefaultTheme;
         for (theme_name, app_theme) in [("dark", AppTheme::Dark), ("light", AppTheme::Light)] {
             let mut harness = Harness::new(crate::model::ChartCanvas::default());
@@ -593,10 +566,6 @@ mod tests {
                 },
             }))
             .collect();
-            harness
-                .card
-                .set_ibkr_trades(Arc::from(fills.into_boxed_slice()));
-            harness.card.set_cost_basis(Some(bars[260].close));
             harness.card.set_statement_marks(marks.into());
             let mut screen = Screen::new(SIZE);
             crate::ui::theme::apply(&screen.ctx, app_theme);

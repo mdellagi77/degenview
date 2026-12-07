@@ -26,13 +26,14 @@ fn inputs<'a>(
     drawings: &'a [Drawing],
 ) -> Inputs<'a> {
     static NO_OVERLAYS: std::sync::OnceLock<OverlayList> = std::sync::OnceLock::new();
+    static NO_RULES: BTreeSet<RuleId> = BTreeSet::new();
     Inputs {
         title: "BTCUSDT",
         source: "Binance",
         indicators: config,
         scripts,
-        broker: &[],
-        broker_marks: BrokerMarks::default(),
+        rules: &[],
+        hidden_rules: &NO_RULES,
         overlays: NO_OVERLAYS.get_or_init(OverlayList::new),
         drawings,
         price: PriceFormat::AUTO,
@@ -153,12 +154,12 @@ fn compared_markets_are_listed_after_the_symbol_in_the_order_the_list_holds_them
 fn the_statement_marks_the_chart_has_are_listed_under_the_broker_and_can_be_hidden() {
     let config = IndicatorConfig::default();
     let drawings = [named(1, "one")];
-    let broker = [BrokerMark::CostBasis, BrokerMark::Trades];
-    let mut marks = BrokerMarks::default();
-    marks.toggle(BrokerMark::Trades);
+    let rules = [RuleId::CostBasis, RuleId::Fills];
+    let mut hidden = BTreeSet::new();
+    hidden.insert(RuleId::Fills);
     let mut input = inputs(&config, &[], &drawings);
-    input.broker = &broker;
-    input.broker_marks = marks;
+    input.rules = &rules;
+    input.hidden_rules = &hidden;
     let rows = rows(&input, "");
     assert_eq!(
         labels(&rows),
@@ -173,17 +174,17 @@ fn the_statement_marks_the_chart_has_are_listed_under_the_broker_and_can_be_hidd
         ]
     );
     let row = |key| rows.iter().find(|row| row.key == key).unwrap();
-    assert_eq!(row(Key::Broker(BrokerMark::CostBasis)).shown, Some(true));
-    assert_eq!(row(Key::Broker(BrokerMark::Trades)).shown, Some(false));
-    // A mark has no lock, no tool and no delete: it is only shown or hidden.
-    assert_eq!(row(Key::Broker(BrokerMark::Trades)).locked, None);
-    assert_eq!(row(Key::Broker(BrokerMark::Trades)).tool, None);
+    assert_eq!(row(Key::Rule(RuleId::CostBasis)).shown, Some(true));
+    assert_eq!(row(Key::Rule(RuleId::Fills)).shown, Some(false));
+    // A rule has no lock, no tool and no delete: it is only shown or hidden.
+    assert_eq!(row(Key::Rule(RuleId::Fills)).locked, None);
+    assert_eq!(row(Key::Rule(RuleId::Fills)).tool, None);
     assert_eq!(row(Key::Heading(Section::Broker)).count, 2);
     // A mark the chart has no data for is not a row at all.
     assert!(
         !rows
             .iter()
-            .any(|row| row.key == Key::Broker(BrokerMark::SoldOptions))
+            .any(|row| row.key == Key::Rule(RuleId::SoldOptions))
     );
     // The filter finds one by name, and the section goes with it.
     let found = super::rows(&input, "trades");

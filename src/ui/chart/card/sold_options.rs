@@ -32,7 +32,7 @@ use super::frame::FrameData;
 use super::*;
 use crate::i18n::{datetime, tr};
 use crate::model::chart::events;
-use crate::model::{StatementBand, StatementMark, StatementRight};
+use crate::model::{RuleId, StatementBand, StatementMark, StatementRight};
 use degenview_market_core::calendar::civil_from_days;
 use degenview_market_core::market::session;
 use eframe::egui::{pos2, vec2};
@@ -108,7 +108,7 @@ impl ChartCard {
     /// cross what the plot shows. Empty for a chart that is not a market, and a statement with no
     /// short options of it.
     pub(super) fn sold_bands(&self, data: &FrameData, view: &View, plot: Rect) -> Vec<Band> {
-        if !self.broker_marks.sold_options {
+        if !self.shown(RuleId::SoldOptions) {
             return Vec::new();
         }
         let options = self.sold();
@@ -216,24 +216,15 @@ impl ChartCard {
         bands
     }
 
-    /// The statement's short options in neutral terms: the band marks it hands over, or the old
-    /// options field until the workspace fills marks for every case.
+    /// The statement's band marks in chart terms, in the order the statement wrote them.
     fn sold(&self) -> Vec<StatementBand> {
-        if self
-            .statement_marks
+        self.statement_marks
             .iter()
-            .any(|mark| matches!(mark, StatementMark::Band(_)))
-        {
-            self.statement_marks
-                .iter()
-                .filter_map(|mark| match mark {
-                    StatementMark::Band(band) => Some(band.clone()),
-                    StatementMark::Level { .. } | StatementMark::Point { .. } => None,
-                })
-                .collect()
-        } else {
-            self.sold_options.iter().map(StatementBand::from).collect()
-        }
+            .filter_map(|mark| match mark {
+                StatementMark::Band(band) => Some(band.clone()),
+                StatementMark::Level { .. } | StatementMark::Point { .. } => None,
+            })
+            .collect()
     }
 }
 
@@ -587,6 +578,15 @@ mod tests {
 
     fn plot() -> Rect {
         Rect::from_min_size(pos2(100.0, 40.0), vec2(400.0, 300.0))
+    }
+
+    /// Hands `card` the bands a statement would for `options`.
+    fn set_options(card: &mut ChartCard, options: &[SoldOption]) {
+        let marks: Vec<StatementMark> = options
+            .iter()
+            .map(|option| StatementMark::Band(StatementBand::from(option)))
+            .collect();
+        card.set_statement_marks(marks.into());
     }
 
     /// Six points a character, as the painter lays a label out.
@@ -997,7 +997,7 @@ mod tests {
         let mut sold = option(500.0, 5.0, 1.0);
         sold.sold_at_ms = Some(candles[1].open_time + 20 * 60_000);
         sold.expiry_ms = session::at_local(first + 2, session::OPEN_MS);
-        card.set_sold_options(Arc::from(vec![sold].into_boxed_slice()));
+        set_options(&mut card, &[sold]);
 
         let bands = card.sold_bands(&data, &view, plot());
         assert_eq!(bands.len(), 1, "{bands:#?}");
@@ -1058,15 +1058,15 @@ mod tests {
         let mut sold = option(104.0, 1.0, 1.0);
         sold.sold_at_ms = Some(candles[0].open_time + 20 * 60_000);
         sold.expiry_ms = session::at_local(first + 2, session::OPEN_MS);
-        card.set_sold_options(Arc::from(vec![sold].into_boxed_slice()));
+        set_options(&mut card, &[sold]);
         assert_eq!(card.sold_bands(&data, &view, plot()).len(), 1);
-        card.toggle_broker_mark(crate::model::BrokerMark::SoldOptions);
+        card.toggle_rule(RuleId::SoldOptions);
         assert!(
             card.sold_bands(&data, &view, plot()).is_empty(),
             "hidden, the statement's options are not laid out at all"
         );
         // The data stays, so showing the mark again needs no new statement.
-        assert_eq!(card.sold_options().len(), 1);
+        assert_eq!(card.statement_marks().len(), 1);
     }
 
     /// And a level under the plot, likewise: a put struck far below the shares keeps its curve, which
@@ -1083,7 +1083,7 @@ mod tests {
         sold.right = OptionRight::Put;
         sold.sold_at_ms = Some(candles[1].open_time + 20 * 60_000);
         sold.expiry_ms = session::at_local(first + 2, session::OPEN_MS);
-        card.set_sold_options(Arc::from(vec![sold].into_boxed_slice()));
+        set_options(&mut card, &[sold]);
 
         let bands = card.sold_bands(&data, &view, plot());
         assert_eq!(bands.len(), 1, "{bands:#?}");
@@ -1119,14 +1119,14 @@ mod tests {
         // Sold on the first session and expiring on the last day the plot draws.
         sold.sold_at_ms = Some(candles[0].open_time + 20 * 60_000);
         sold.expiry_ms = session::at_local(first + 2, session::OPEN_MS);
-        card.set_sold_options(Arc::from(vec![sold.clone()].into_boxed_slice()));
+        set_options(&mut card, &[sold.clone()]);
         let running = card.sold_bands(&data, &view, plot());
         assert_eq!(running.len(), 1, "{running:#?}");
         assert!(running[0].expires, "a running trade's expiry is a level");
         // The same option bought back on the second session: its band ends there, and on no day of
         // the chart's.
         sold.closed_at_ms = Some(candles[7].open_time + 20 * 60_000);
-        card.set_sold_options(Arc::from(vec![sold].into_boxed_slice()));
+        set_options(&mut card, &[sold]);
         let closed = card.sold_bands(&data, &view, plot());
         assert_eq!(closed.len(), 1, "{closed:#?}");
         assert!(!closed[0].expires, "{closed:#?}");
@@ -1318,7 +1318,7 @@ mod tests {
         // Sold on the second session's open, expiring at that session's close.
         sold.sold_at_ms = Some(candles[7].open_time + 20 * 60_000);
         sold.expiry_ms = session::at_local(first + 1, session::OPEN_MS);
-        card.set_sold_options(Arc::from(vec![sold].into_boxed_slice()));
+        set_options(&mut card, &[sold]);
 
         let bands = card.sold_bands(&data, &view, plot());
         assert_eq!(bands.len(), 1, "{bands:#?}");
@@ -1350,7 +1350,7 @@ mod tests {
         // been panned off the plot, the band still runs across it.
         sold.sold_at_ms = Some(candles[0].open_time + 20 * 60_000);
         sold.expiry_ms = session::at_local(first + 60, session::OPEN_MS);
-        card.set_sold_options(Arc::from(vec![sold].into_boxed_slice()));
+        set_options(&mut card, &[sold]);
         let sale_of = |view: &View| {
             card.sold_bands(&data, view, plot())
                 .into_iter()
@@ -1404,7 +1404,7 @@ mod tests {
         let mut sold = option(104.0, 1.0, 1.0);
         sold.sold_at_ms = Some(candles[7].open_time + 20 * 60_000);
         sold.expiry_ms = session::at_local(first + 9, session::OPEN_MS);
-        card.set_sold_options(Arc::from(vec![sold].into_boxed_slice()));
+        set_options(&mut card, &[sold]);
 
         let bands = card.sold_bands(&data, &view, plot());
         let band = &bands[0];
@@ -1429,7 +1429,7 @@ mod tests {
         // Expiring a week out, and bought back on the second session: the band ends there.
         sold.expiry_ms = session::at_local(first + 5, session::OPEN_MS);
         sold.closed_at_ms = Some(candles[7].open_time + 20 * 60_000);
-        card.set_sold_options(Arc::from(vec![sold.clone()].into_boxed_slice()));
+        set_options(&mut card, &[sold.clone()]);
 
         let bands = card.sold_bands(&data, &view, plot());
         assert_eq!(bands.len(), 1, "{bands:#?}");
@@ -1442,7 +1442,7 @@ mod tests {
         assert_eq!(band.right, moment::x_of(plot(), &view, 14.0), "{band:#?}");
         // The same option held on runs to the day it expires, past the plot's newest bar.
         sold.closed_at_ms = None;
-        card.set_sold_options(Arc::from(vec![sold].into_boxed_slice()));
+        set_options(&mut card, &[sold]);
         let open = &card.sold_bands(&data, &view, plot())[0];
         assert!(!open.closed, "{open:#?}");
         assert!(
@@ -1457,7 +1457,8 @@ mod tests {
     #[test]
     #[ignore = "writes pictures"]
     fn gallery_of_sold_options() {
-        use crate::model::{StatementBand, StatementMark, StatementSide};
+        use crate::model::statement::mark::StatementSide;
+        use crate::model::{StatementBand, StatementMark};
         use crate::ui::chart::card::canvas_tests::{Harness, SIZE};
         use crate::ui::render_tests::{Screen, gallery_dir};
         use crate::ui::theme::AppTheme;
@@ -1534,13 +1535,6 @@ mod tests {
                 },
             }))
             .collect();
-            harness
-                .card
-                .set_sold_options(Arc::from(options.into_boxed_slice()));
-            harness.card.set_cost_basis(Some(bars[260].close));
-            harness
-                .card
-                .set_ibkr_trades(Arc::from(fills.into_boxed_slice()));
             harness.card.set_statement_marks(marks.into());
             let mut screen = Screen::new(SIZE);
             crate::ui::theme::apply(&screen.ctx, app_theme);

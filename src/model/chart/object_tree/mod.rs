@@ -17,17 +17,17 @@ use crate::model::drawings::groups::{self, Item, Node, Place};
 use crate::model::drawings::synced::Reach;
 use crate::model::overlay::{OverlayId, OverlayList};
 use crate::model::pine::instance::PineInstance;
-use crate::model::{BrokerMark, BrokerMarks, BuiltIn, IndicatorConfig, IndicatorKey, Tool};
+use crate::model::{BuiltIn, IndicatorConfig, IndicatorKey, RuleId, Tool};
 use std::borrow::Cow;
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
 /// What a row stands for.
 #[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
 pub enum Key {
     Heading(Section),
     Symbol,
-    /// One of the marks the account's IBKR statement puts on this market.
-    Broker(BrokerMark),
+    /// One of the rules the account's statement puts on this market.
+    Rule(RuleId),
     /// A market compared on the chart, by its id on the chart.
     Overlay(OverlayId),
     Indicator(IndicatorKey),
@@ -68,12 +68,12 @@ impl Section {
     }
 }
 
-/// A broker mark's row name.
-fn broker_label(mark: BrokerMark) -> &'static str {
-    match mark {
-        BrokerMark::CostBasis => tr!("Cost basis"),
-        BrokerMark::Trades => tr!("Trades"),
-        BrokerMark::SoldOptions => tr!("Options sold"),
+/// A rule's row name.
+fn rule_label(rule: RuleId) -> &'static str {
+    match rule {
+        RuleId::CostBasis => tr!("Cost basis"),
+        RuleId::Fills => tr!("Trades"),
+        RuleId::SoldOptions => tr!("Options sold"),
     }
 }
 
@@ -128,10 +128,10 @@ pub struct Inputs<'a> {
     pub source: &'a str,
     pub indicators: &'a IndicatorConfig,
     pub scripts: &'a [PineInstance],
-    /// The statement's marks the chart has data for, in the order they are listed.
-    pub broker: &'a [BrokerMark],
-    /// Which of those marks the chart draws.
-    pub broker_marks: BrokerMarks,
+    /// The rules the chart has data for, in the order they are listed.
+    pub rules: &'a [RuleId],
+    /// Which of those rules the chart hides.
+    pub hidden_rules: &'a BTreeSet<RuleId>,
     /// The markets compared on the chart, in the order they are drawn.
     pub overlays: &'a OverlayList,
     pub drawings: &'a [Drawing],
@@ -156,14 +156,14 @@ pub fn every(inputs: &Inputs) -> Vec<Row> {
         }],
     ));
 
-    // The account's marks on this market. Only the kinds the statement gave it a row: a chart
+    // The account's rules for this market. Only the rules the statement gave it a row: a chart
     // with no holding, fill or sold option of a kind says nothing about it.
     let broker: Vec<Row> = inputs
-        .broker
+        .rules
         .iter()
-        .map(|mark| Row {
-            shown: Some(inputs.broker_marks.shown(*mark)),
-            ..Row::plain(Key::Broker(*mark), broker_label(*mark).to_owned())
+        .map(|rule| Row {
+            shown: Some(!inputs.hidden_rules.contains(rule)),
+            ..Row::plain(Key::Rule(*rule), rule_label(*rule).to_owned())
         })
         .collect();
     sections.push((Section::Broker, broker));
@@ -715,7 +715,7 @@ fn stack_of(key: Key) -> Option<Stack> {
         Key::Indicator(IndicatorKey::Script(_)) => Some(Stack::Scripts),
         Key::Heading(_)
         | Key::Symbol
-        | Key::Broker(_)
+        | Key::Rule(_)
         | Key::Drawing(_)
         | Key::Group(_)
         | Key::Indicator(IndicatorKey::BuiltIn(_)) => None,

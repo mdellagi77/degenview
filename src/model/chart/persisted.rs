@@ -8,9 +8,10 @@ use crate::model::overlay::OverlayList;
 use crate::model::pine::bundled;
 use crate::model::pine::instance::PineInstance;
 use crate::model::portfolio::card::PortfolioCard;
-use crate::model::{BrokerMarks, ChartAppearance, IndicatorConfig};
+use crate::model::{BrokerMarks, ChartAppearance, IndicatorConfig, RuleId};
 use degenview_market_core::DataSource;
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct PersistedChart {
@@ -56,9 +57,13 @@ pub struct PersistedChart {
     /// Provider artwork retained so a chart added to a watchlist keeps its image.
     #[serde(default)]
     pub image_url: Option<String>,
-    /// Which of an IBKR statement's marks the chart draws. Left out while all are shown, so a
-    /// layout this build writes for such a chart is what an older build writes.
-    #[serde(default, skip_serializing_if = "BrokerMarks::all_shown")]
+    /// The statement rules the chart hides. Left out while none are hidden, so a layout this
+    /// build writes for such a chart is what an older build writes.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub hidden_rules: BTreeSet<RuleId>,
+    /// A row stored before rules had ids kept three switches. Read so a hidden mark stays hidden;
+    /// never written again.
+    #[serde(default, skip_serializing)]
     pub broker_marks: BrokerMarks,
     /// A portfolio card (`symbol` is its key and `source` a placeholder); `None` for a market.
     #[serde(default)]
@@ -73,6 +78,13 @@ pub struct PersistedChart {
 }
 
 impl PersistedChart {
+    /// The rules the chart hides, with an older row's three switches brought into the set.
+    pub fn hidden_rules(&self) -> BTreeSet<RuleId> {
+        let mut hidden = self.hidden_rules.clone();
+        hidden.extend(self.broker_marks.hidden_rules());
+        hidden
+    }
+
     /// The chart's price-scale mode: the explicit one, else what the old log switch meant.
     pub fn price_scale_mode(&self) -> PriceScaleMode {
         self.scale_mode
@@ -136,6 +148,7 @@ mod tests {
             title: None,
             pm_series: Vec::new(),
             image_url: None,
+            hidden_rules: BTreeSet::new(),
             broker_marks: BrokerMarks::default(),
             card: None,
             overlays: Default::default(),
@@ -173,21 +186,28 @@ mod tests {
     }
 
     #[test]
-    fn a_hidden_statement_mark_round_trips_and_an_old_row_shows_every_mark() {
+    fn a_hidden_rule_round_trips_and_an_old_row_hides_the_same_mark() {
         let mut saved = chart();
-        saved.broker_marks.trades = false;
+        saved.hidden_rules.insert(RuleId::Fills);
         let json = serde_json::to_value(&saved).unwrap();
-        assert_eq!(json["broker_marks"]["trades"], false);
+        assert_eq!(json["hidden_rules"], serde_json::json!(["builtin.fills"]));
+        assert!(
+            json.get("broker_marks").is_none(),
+            "only the old key is read"
+        );
         let back: PersistedChart = serde_json::from_value(json).unwrap();
-        assert_eq!(back.broker_marks, saved.broker_marks);
+        assert_eq!(back.hidden_rules(), saved.hidden_rules());
         // A chart that hid nothing writes no key, so an older build reads the row it wrote.
         let json = serde_json::to_value(chart()).unwrap();
-        assert!(json.get("broker_marks").is_none());
-        // And a row written before the marks existed shows all of them.
+        assert!(json.get("hidden_rules").is_none());
+        // A row written with the old three switches hides the same rule now.
         let mut old = json;
-        old.as_object_mut().unwrap().remove("broker_marks");
+        old.as_object_mut().unwrap().insert(
+            "broker_marks".into(),
+            serde_json::json!({ "cost_basis": true, "trades": false, "sold_options": true }),
+        );
         let restored: PersistedChart = serde_json::from_value(old).unwrap();
-        assert!(restored.broker_marks.all_shown());
+        assert_eq!(restored.hidden_rules(), BTreeSet::from([RuleId::Fills]));
     }
 
     #[test]

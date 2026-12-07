@@ -1,24 +1,12 @@
-//! What a chart shows of the marks an IBKR statement puts on it.
-//!
-//! These are view state, not statement data: the workspace hands every market chart the cost
-//! basis, fills and sold options of its holding each frame whether or not they are drawn, so
-//! hiding a mark leaves it ready to be shown again without another statement read. A chart starts
-//! with all of them shown, and a layout keeps what the user chose.
+//! The three switches an older layout kept for a statement's marks, read so a hidden mark stays
+//! hidden after the marks became rules. New layouts keep the hidden rule ids instead.
 
 use serde::{Deserialize, Serialize};
+use std::collections::BTreeSet;
 
-/// The three kinds of mark a statement adds to a market chart.
-#[derive(Clone, Copy, Debug, Eq, Hash, PartialEq)]
-pub enum BrokerMark {
-    /// The dashed level at what a share of the market cost the account.
-    CostBasis,
-    /// The arrows at the prices the account bought and sold shares of it.
-    Trades,
-    /// The bands of the options the account sold against it.
-    SoldOptions,
-}
+use crate::model::statement::rule::RuleId;
 
-/// Which of a statement's marks a chart draws, one switch per kind.
+/// Which of a statement's marks an older layout drew, one switch per kind.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 #[serde(default)]
 pub struct BrokerMarks {
@@ -38,64 +26,31 @@ impl Default for BrokerMarks {
 }
 
 impl BrokerMarks {
-    /// Whether `mark` is drawn.
-    pub fn shown(self, mark: BrokerMark) -> bool {
-        match mark {
-            BrokerMark::CostBasis => self.cost_basis,
-            BrokerMark::Trades => self.trades,
-            BrokerMark::SoldOptions => self.sold_options,
-        }
-    }
-
-    /// Shows or hides `mark`.
-    pub fn set(&mut self, mark: BrokerMark, shown: bool) {
-        match mark {
-            BrokerMark::CostBasis => self.cost_basis = shown,
-            BrokerMark::Trades => self.trades = shown,
-            BrokerMark::SoldOptions => self.sold_options = shown,
-        }
-    }
-
-    /// Hides `mark` when it shows, and shows it when it is hidden.
-    pub fn toggle(&mut self, mark: BrokerMark) {
-        self.set(mark, !self.shown(mark));
-    }
-
     /// Whether every mark is drawn. A chart row that has not changed the defaults leaves the
     /// field out, so a layout an older build writes is unchanged and reads back the same.
     pub fn all_shown(&self) -> bool {
         *self == Self::default()
+    }
+
+    /// The rules these older switches hid, for a layout stored before rules had ids.
+    pub fn hidden_rules(self) -> BTreeSet<RuleId> {
+        let mut hidden = BTreeSet::new();
+        if !self.cost_basis {
+            hidden.insert(RuleId::CostBasis);
+        }
+        if !self.trades {
+            hidden.insert(RuleId::Fills);
+        }
+        if !self.sold_options {
+            hidden.insert(RuleId::SoldOptions);
+        }
+        hidden
     }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn a_chart_starts_with_every_mark_shown() {
-        let marks = BrokerMarks::default();
-        assert!(marks.all_shown());
-        for mark in [
-            BrokerMark::CostBasis,
-            BrokerMark::Trades,
-            BrokerMark::SoldOptions,
-        ] {
-            assert!(marks.shown(mark), "{mark:?}");
-        }
-    }
-
-    #[test]
-    fn each_mark_hides_and_shows_on_its_own() {
-        let mut marks = BrokerMarks::default();
-        marks.toggle(BrokerMark::Trades);
-        assert!(!marks.shown(BrokerMark::Trades));
-        assert!(marks.shown(BrokerMark::CostBasis));
-        assert!(marks.shown(BrokerMark::SoldOptions));
-        assert!(!marks.all_shown());
-        marks.set(BrokerMark::Trades, true);
-        assert!(marks.all_shown());
-    }
 
     #[test]
     fn an_old_row_reads_as_every_mark_shown() {
@@ -117,5 +72,18 @@ mod tests {
         let back: BrokerMarks =
             serde_json::from_value(serde_json::to_value(hidden).unwrap()).unwrap();
         assert_eq!(back, hidden);
+    }
+
+    #[test]
+    fn the_old_switches_become_hidden_rules() {
+        let marks = BrokerMarks {
+            cost_basis: true,
+            trades: false,
+            sold_options: false,
+        };
+        assert_eq!(
+            marks.hidden_rules(),
+            BTreeSet::from([RuleId::Fills, RuleId::SoldOptions])
+        );
     }
 }

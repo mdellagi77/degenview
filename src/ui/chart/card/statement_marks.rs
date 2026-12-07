@@ -35,10 +35,8 @@ pub(in crate::ui) fn paint(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::model::BrokerMark;
-    use crate::model::ChartCanvas;
-    use crate::model::StatementBand;
-    use crate::model::StatementSide;
+    use crate::model::statement::mark::StatementSide;
+    use crate::model::{ChartCanvas, RuleId, StatementBand};
     use crate::ui::chart::card::canvas_tests::{Harness, series};
     use crate::ui::chart::card::snapshot_tests::{dumped, settled};
 
@@ -55,42 +53,34 @@ mod tests {
     }
 
     #[test]
-    fn a_level_mark_paints_what_the_old_field_painted() {
-        let old = frame(|card| card.set_cost_basis(Some(price())));
-        let marked = frame(|card| {
+    fn a_level_mark_draws_the_cost_basis_line() {
+        let shapes = frame(|card| {
             card.set_statement_marks(Arc::from([StatementMark::Level { price: price() }]))
         });
-        assert_eq!(marked, old);
         assert!(
-            old.iter().any(|shape| shape.contains("IBKR cost basis")),
+            shapes.iter().any(|shape| shape.contains("IBKR cost basis")),
             "the level is on the chart"
         );
     }
 
     #[test]
-    fn a_point_mark_paints_what_the_old_trades_painted() {
-        use degenview_broker_core::{AssetCategory, Trade, TradeSide};
+    fn a_hidden_rule_is_not_painted() {
+        let shapes = frame(|card| {
+            card.set_statement_marks(Arc::from([StatementMark::Level { price: price() }]));
+            card.toggle_rule(RuleId::CostBasis);
+        });
+        assert!(
+            !shapes.iter().any(|shape| shape.contains("IBKR cost basis")),
+            "a hidden level stays hidden"
+        );
+    }
+
+    #[test]
+    fn a_point_mark_draws_a_fill() {
         let candles = series(300);
         let price = candles[260].close;
         let at_ms = candles[260].open_time + 20 * 60_000;
-        let old = frame(|card| {
-            card.set_cost_basis(Some(price));
-            card.set_ibkr_trades(Arc::from(
-                vec![Trade {
-                    account: "U1234567".to_owned(),
-                    conid: Some(26_576_808),
-                    symbol: "AAPL".to_owned(),
-                    category: AssetCategory::Stock,
-                    currency: "USD".to_owned(),
-                    side: TradeSide::Buy,
-                    quantity: 100.0,
-                    price,
-                    at_ms,
-                }]
-                .into_boxed_slice(),
-            ));
-        });
-        let marked = frame(|card| {
+        let shapes = frame(|card| {
             card.set_statement_marks(Arc::from([
                 StatementMark::Level { price },
                 StatementMark::Point {
@@ -101,15 +91,14 @@ mod tests {
                 },
             ]));
         });
-        assert_eq!(marked, old);
         assert!(
-            old.iter().any(|shape| shape.contains(" x ")),
+            shapes.iter().any(|shape| shape.contains(" x ")),
             "the fill is on the chart"
         );
     }
 
     #[test]
-    fn a_band_mark_paints_what_the_old_options_painted() {
+    fn a_band_mark_draws_the_sold_option() {
         use degenview_broker_core::{OptionRight, SoldOption};
         let candles = series(300);
         let price = candles[260].close;
@@ -127,35 +116,15 @@ mod tests {
             closed_at_ms: None,
             bought_back: None,
         };
-        let old = frame(|card| {
-            card.set_cost_basis(Some(price));
-            card.set_sold_options(Arc::from(vec![option.clone()].into_boxed_slice()));
-        });
-        let marked = frame(|card| {
+        let shapes = frame(|card| {
             card.set_statement_marks(Arc::from([
                 StatementMark::Level { price },
                 StatementMark::Band(StatementBand::from(&option)),
             ]));
         });
-        assert_eq!(marked, old);
         assert!(
-            old.iter().any(|shape| shape.contains("265")),
+            shapes.iter().any(|shape| shape.contains("265")),
             "the band is on the chart"
-        );
-    }
-
-    #[test]
-    fn a_hidden_level_is_not_painted_even_when_both_fields_hold_it() {
-        let shapes = frame(|card| {
-            card.set_cost_basis(Some(price()));
-            card.set_statement_marks(Arc::from([StatementMark::Level { price: price() }]));
-            let mut marks = card.broker_marks();
-            marks.set(BrokerMark::CostBasis, false);
-            card.set_broker_marks(marks);
-        });
-        assert!(
-            !shapes.iter().any(|shape| shape.contains("IBKR cost basis")),
-            "a hidden level stays hidden"
         );
     }
 }

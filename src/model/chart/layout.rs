@@ -1,8 +1,9 @@
+use crate::model::RuleId;
 use crate::model::indicators::IndicatorConfig;
 use crate::model::pine::instance::PineInstance;
 use degenview_market_core::{DataSource, Timeframe};
 use serde::{Deserialize, Serialize};
-use std::collections::HashSet;
+use std::collections::{BTreeSet, HashSet};
 
 /// One ordered column in the chart grid. Chart membership is keyed by the
 /// stable chart id, not by a symbol.
@@ -94,8 +95,12 @@ pub struct ChartConfig {
     pub scale_mode: crate::model::chart::price_scale::PriceScaleMode,
     #[serde(default)]
     pub appearance: crate::model::ChartAppearance,
-    /// Which of a statement's marks the chart draws: hiding one is a change to the layout.
-    #[serde(default, skip_serializing_if = "crate::model::BrokerMarks::all_shown")]
+    /// The statement rules the chart hides: hiding one is a change to the layout.
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub hidden_rules: BTreeSet<RuleId>,
+    /// A row stored before rules had ids kept three switches. Read so a hidden mark stays hidden;
+    /// never written again.
+    #[serde(default, skip_serializing)]
     pub broker_marks: crate::model::BrokerMarks,
     /// Set for a portfolio card; its kind, scope and range are part of the layout.
     #[serde(default)]
@@ -146,6 +151,20 @@ pub struct LayoutSnapshot {
     /// Linking is part of the layout: changing it is a change to be saved.
     #[serde(default)]
     pub sync: crate::model::ChartSyncSettings,
+}
+
+impl LayoutSnapshot {
+    /// Brings a snapshot stored before rules had ids into the shape this build compares: the old
+    /// three switches become hidden rules.
+    pub fn migrate_rules(&mut self) {
+        for config in &mut self.configs {
+            if !config.broker_marks.all_shown() {
+                let legacy = config.broker_marks.hidden_rules();
+                config.hidden_rules.extend(legacy);
+            }
+            config.broker_marks = crate::model::BrokerMarks::default();
+        }
+    }
 }
 
 /// Grid sizing math, ported from the Swift `ChartLayout` constants.
@@ -228,6 +247,7 @@ mod tests {
                     timeframe: None,
                     scale_mode: Default::default(),
                     appearance: crate::model::ChartAppearance::default(),
+                    hidden_rules: Default::default(),
                     broker_marks: Default::default(),
                     card: None,
                     overlays: Default::default(),
@@ -240,6 +260,7 @@ mod tests {
                     timeframe: None,
                     scale_mode: crate::model::chart::price_scale::PriceScaleMode::Logarithmic,
                     appearance: crate::model::ChartAppearance::default(),
+                    hidden_rules: Default::default(),
                     broker_marks: Default::default(),
                     card: None,
                     overlays: Default::default(),
@@ -270,6 +291,7 @@ mod tests {
                 timeframe: None,
                 scale_mode: Default::default(),
                 appearance: crate::model::ChartAppearance::default(),
+                hidden_rules: Default::default(),
                 broker_marks: Default::default(),
                 card: None,
                 overlays: Default::default(),
@@ -280,7 +302,7 @@ mod tests {
         };
         let mut other = base.clone();
         assert_eq!(base, other);
-        other.configs[0].broker_marks.trades = false;
+        other.configs[0].hidden_rules.insert(RuleId::Fills);
         assert_ne!(base, other, "hiding a statement mark is a layout change");
         let mut linked = base.clone();
         linked.sync.horizontal_zoom = false;

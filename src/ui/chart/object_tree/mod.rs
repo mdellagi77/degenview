@@ -16,7 +16,7 @@ use crate::model::chart::object_tree::{
 };
 use crate::model::drawings::groups::{Item, Place};
 use crate::model::drawings::synced::Reach;
-use crate::model::{BrokerMark, BuiltIn, IndicatorKey};
+use crate::model::{BuiltIn, IndicatorKey, RuleId};
 use crate::ui::drawing::sync;
 use crate::ui::icons::{self, Icon};
 use crate::ui::workspace::tool_sidebar::tool_icon;
@@ -785,7 +785,7 @@ fn row_buttons(row: &Row) -> Vec<Btn> {
     if matches!(row.key, Key::Heading(_)) {
         return buttons;
     }
-    if !matches!(row.key, Key::Symbol | Key::Broker(_)) {
+    if !matches!(row.key, Key::Symbol | Key::Rule(_)) {
         buttons.push(Btn::Delete);
     }
     if row.key.item().is_some() && row.locked.is_some() {
@@ -821,10 +821,10 @@ fn row_icon(row: &Row) -> Icon {
             BuiltIn::Ema | BuiltIn::Bollinger | BuiltIn::TrendFlips => Icon::ChartUptrend,
         },
         Key::Indicator(IndicatorKey::Script(_)) => Icon::AngleBrackets,
-        Key::Broker(mark) => match mark {
-            BrokerMark::CostBasis => Icon::LineHorizontal,
-            BrokerMark::Trades => Icon::ArrowLeftRight,
-            BrokerMark::SoldOptions => Icon::Bands,
+        Key::Rule(rule) => match rule {
+            RuleId::CostBasis => Icon::LineHorizontal,
+            RuleId::Fills => Icon::ArrowLeftRight,
+            RuleId::SoldOptions => Icon::Bands,
         },
         Key::Overlay(_) => Icon::Compare,
         Key::Group(_) => Icon::Folder,
@@ -1256,7 +1256,7 @@ impl Entry {
 /// The menu of a row, in groups with a divider between them.
 fn menu_entries(row: &Row, view: &View) -> Vec<Vec<Entry>> {
     // A statement's mark has no settings and cannot be removed here; its only act is the eye.
-    if matches!(row.key, Key::Broker(_)) {
+    if matches!(row.key, Key::Rule(_)) {
         return Vec::new();
     }
     let settings = |key| Entry {
@@ -1393,7 +1393,7 @@ fn row_menu(
     state: &mut TreeState,
     actions: &mut Vec<TreeAction>,
 ) {
-    if matches!(row.key, Key::Symbol | Key::Broker(_)) {
+    if matches!(row.key, Key::Symbol | Key::Rule(_)) {
         return;
     }
     // The entries are worked out only for a row whose menu is wanted.
@@ -1454,7 +1454,7 @@ fn heading_text(section: Section) -> &'static str {
 fn accessible_name(row: &Row) -> String {
     let kind = match row.key {
         Key::Symbol => tr!("Symbol"),
-        Key::Broker(_) => tr!("Broker"),
+        Key::Rule(_) => tr!("Broker"),
         Key::Overlay(_) => tr!("Compared symbol"),
         Key::Indicator(IndicatorKey::BuiltIn(_)) => tr!("Indicator"),
         Key::Indicator(IndicatorKey::Script(_)) => tr!("Script"),

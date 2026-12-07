@@ -62,6 +62,7 @@ mod tests {
                 title: None,
                 pm_series: Vec::new(),
                 image_url: None,
+                hidden_rules: Default::default(),
                 broker_marks: Default::default(),
                 card: None,
                 overlays: Default::default(),

@@ -1208,14 +1208,14 @@ impl ChartWorkspace {
         };
         let chart = &self.charts[index];
         let title = format!("{} · {}", chart.symbol, chart.source.display_name());
-        let broker = chart.chart.present_broker_marks();
+        let rules = chart.chart.present_rules();
         let inputs = chart::object_tree::Inputs {
             title: &chart.symbol,
             source: chart.source.display_name(),
             indicators: &chart.indicators,
             scripts: chart.chart.pine_instances(),
-            broker: &broker,
-            broker_marks: chart.chart.broker_marks(),
+            rules: &rules,
+            hidden_rules: chart.chart.hidden_rules(),
             overlays: &chart.overlays,
             drawings: &chart.drawings,
             price: chart.chart.appearance().price_format(),
@@ -1279,10 +1279,10 @@ impl ChartWorkspace {
                     self.apply_overlay_command(chart_id, OverlayCommand::SetVisible(id, !visible));
                 }
             }
-            TreeAction::ToggleShown(TreeKey::Broker(mark)) => {
+            TreeAction::ToggleShown(TreeKey::Rule(rule)) => {
                 // A view choice, like an indicator's eye: the statement's data stays, so showing
                 // it again needs no new read and there is nothing to undo.
-                self.charts[index].chart.toggle_broker_mark(mark);
+                self.charts[index].chart.toggle_rule(rule);
             }
             TreeAction::ToggleShown(_) => {}
             TreeAction::SetShown(ids, shown) => {

@@ -36,7 +36,8 @@ impl ChartWorkspace {
                     y_zoom: chart.chart.y_zoom(),
                     indicators: chart.indicators,
                     appearance: chart.chart.appearance(),
-                    broker_marks: chart.chart.broker_marks(),
+                    hidden_rules: chart.chart.hidden_rules().clone(),
+                    broker_marks: Default::default(),
                     drawings: chart.stored_drawings(),
                     pine_instances: chart.chart.pine_instances().to_vec(),
                     candle_count: chart.chart.visible_candles() as i64,
@@ -85,6 +86,7 @@ impl ChartWorkspace {
         if let Some(UnsavedBase { layout, drawings }) = unsaved {
             if let Some(mut layout) = layout {
                 self.complete_studies(&mut layout);
+                layout.migrate_rules();
                 self.layout.baseline = Some(layout);
             }
             if let Some(drawings) = drawings {
@@ -135,7 +137,8 @@ impl ChartWorkspace {
                     timeframe: chart.own_timeframe,
                     scale_mode: chart.scale_mode,
                     appearance: chart.chart.appearance(),
-                    broker_marks: chart.chart.broker_marks(),
+                    hidden_rules: chart.chart.hidden_rules().clone(),
+                    broker_marks: Default::default(),
                     card: chart.card,
                     overlays: chart.overlays.clone(),
                     studies: Some(ChartStudies::new(

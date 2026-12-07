@@ -344,6 +344,7 @@ impl Chart {
     ) -> Self {
         let (indicators, instances) = saved.opened_studies();
         let scale_mode = saved.price_scale_mode();
+        let hidden_rules = saved.hidden_rules();
         let mut chart = Self::blank(saved.id, saved.symbol, saved.source);
         chart.card = saved.card;
         chart.chart.set_title(saved.title);
@@ -355,7 +356,7 @@ impl Chart {
         chart.scale_mode = scale_mode;
         chart.chart.set_y_zoom(saved.y_zoom);
         chart.chart.set_appearance(saved.appearance);
-        chart.chart.set_broker_marks(saved.broker_marks);
+        chart.chart.set_hidden_rules(hidden_rules);
         chart.chart.set_pine_instances(instances);
         chart.chart.set_legend_collapsed(saved.legend_collapsed);
         chart.chart.set_visible_candles(saved.candle_count as usize);
@@ -1169,6 +1170,7 @@ mod tests {
                 },
             ],
             image_url: Some("https://img/fed.png".into()),
+            hidden_rules: Default::default(),
             broker_marks: Default::default(),
             overlays: Default::default(),
             legend_collapsed: false,
