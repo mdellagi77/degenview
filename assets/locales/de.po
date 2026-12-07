@@ -19411,3 +19411,18 @@ msgstr "Die Regeln der App"
 
 msgid "Value column"
 msgstr "Wertspalte"
+
+msgid "Add point rule"
+msgstr "Punkt-Regel hinzufügen"
+
+msgid "My point"
+msgstr "Mein Punkt"
+
+msgid "Time column"
+msgstr "Zeitspalte"
+
+msgid "Up arrow"
+msgstr "Pfeil nach oben"
+
+msgid "Down arrow"
+msgstr "Pfeil nach unten"

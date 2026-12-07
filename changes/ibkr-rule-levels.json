@@ -3,11 +3,11 @@
     "kind": "new",
     "rank": 6,
     "text": {
-      "en": "Add your own price levels to a chart from any section and column of the IBKR statement.",
-      "de": "Füge einem Chart eigene Kursniveaus aus jedem Abschnitt und jeder Spalte des IBKR-Auszugs hinzu.",
-      "es": "Añade tus propios niveles de precio a un gráfico desde cualquier sección y columna del extracto de IBKR.",
-      "ru": "Добавляйте на график собственные ценовые уровни из любого раздела и столбца выписки IBKR.",
-      "zh": "从 IBKR 对账单的任意分区和列，为图表添加你自己的价格水平线。"
+      "en": "Add your own price levels and points to a chart from any section and column of the IBKR statement.",
+      "de": "Füge einem Chart eigene Kursniveaus und Punkte aus jedem Abschnitt und jeder Spalte des IBKR-Auszugs hinzu.",
+      "es": "Añade tus propios niveles de precio y puntos a un gráfico desde cualquier sección y columna del extracto de IBKR.",
+      "ru": "Добавляйте на график собственные ценовые уровни и точки из любого раздела и столбца выписки IBKR.",
+      "zh": "从 IBKR 对账单的任意分区和列，为图表添加你自己的价格水平线和点。"
     }
   }
 ]

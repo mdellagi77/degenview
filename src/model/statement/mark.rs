@@ -24,6 +24,22 @@ pub enum StatementRight {
     Put,
 }
 
+/// How a point is drawn on the chart.
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
+pub enum PointShape {
+    #[default]
+    Dot,
+    Up,
+    Down,
+}
+
+/// What a point stands for: a fill the statement reports, or a mark a rule places.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum PointStyle {
+    Fill { quantity: f64, side: StatementSide },
+    Marker(PointShape),
+}
+
 /// The colour a level is drawn in.
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 pub enum LevelStyle {
@@ -44,12 +60,14 @@ pub enum StatementMark {
         label: Option<String>,
         style: LevelStyle,
     },
-    /// A fill at one moment, at the price the statement reports, naming how much it was for.
+    /// A point at one moment and price: a fill, or a mark a rule places.
     Point {
+        rule: RuleId,
         at_ms: i64,
         price: f64,
-        quantity: f64,
-        side: StatementSide,
+        /// What the point says beside it; `None` is a fill's own `quantity x price`.
+        label: Option<String>,
+        style: PointStyle,
     },
     /// A sold option's band: the strike, the premium, and the day its trade ends.
     Band(StatementBand),
@@ -79,8 +97,7 @@ impl StatementMark {
     /// The rule that produced this mark.
     pub fn rule(&self) -> RuleId {
         match self {
-            Self::Level { rule, .. } => *rule,
-            Self::Point { .. } => RuleId::Fills,
+            Self::Level { rule, .. } | Self::Point { rule, .. } => *rule,
             Self::Band(_) => RuleId::SoldOptions,
         }
     }

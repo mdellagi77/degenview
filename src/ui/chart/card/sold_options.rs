@@ -1458,7 +1458,7 @@ mod tests {
     #[ignore = "writes pictures"]
     fn gallery_of_sold_options() {
         use crate::model::statement::mark::StatementSide;
-        use crate::model::{LevelStyle, RuleId, StatementBand, StatementMark};
+        use crate::model::{LevelStyle, PointStyle, RuleId, StatementBand, StatementMark};
         use crate::ui::chart::card::canvas_tests::{Harness, SIZE};
         use crate::ui::render_tests::{Screen, gallery_dir};
         use crate::ui::theme::AppTheme;
@@ -1529,12 +1529,16 @@ mod tests {
                     .map(|option| StatementMark::Band(StatementBand::from(option))),
             )
             .chain(fills.iter().map(|trade| StatementMark::Point {
+                rule: RuleId::Fills,
                 at_ms: trade.at_ms,
                 price: trade.price,
-                quantity: trade.quantity,
-                side: match trade.side {
-                    TradeSide::Buy => StatementSide::Buy,
-                    TradeSide::Sell => StatementSide::Sell,
+                label: None,
+                style: PointStyle::Fill {
+                    quantity: trade.quantity,
+                    side: match trade.side {
+                        TradeSide::Buy => StatementSide::Buy,
+                        TradeSide::Sell => StatementSide::Sell,
+                    },
                 },
             }))
             .collect();

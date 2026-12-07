@@ -4,7 +4,9 @@
 
 use crate::host::ibkr::IbkrSnapshot;
 use crate::i18n::tr;
-use crate::model::{CellFilter, LevelRule, LevelStyle, RuleId, RuleKind, RuleSet};
+use crate::model::{
+    CellFilter, LevelRule, LevelStyle, PointRule, PointShape, RuleId, RuleKind, RuleSet,
+};
 use crate::ui::icons::{self, Icon};
 use crate::ui::kit::{self, sheet, size};
 use crate::ui::theme;
@@ -165,12 +167,22 @@ pub(super) fn show(
                     });
 
                 ui.add_space(6.0);
-                if kit::push_button(ui, Some(Icon::Plus), tr!("Add level rule"), true).clicked() {
-                    let level = first_level(report);
-                    let id = state.draft.add_level(tr!("My level").to_owned(), level);
-                    state.selected = Some(id);
-                    changed = true;
-                }
+                ui.horizontal(|ui| {
+                    if kit::push_button(ui, Some(Icon::Plus), tr!("Add level rule"), true).clicked()
+                    {
+                        let level = first_level(report);
+                        let id = state.draft.add_level(tr!("My level").to_owned(), level);
+                        state.selected = Some(id);
+                        changed = true;
+                    }
+                    if kit::push_button(ui, Some(Icon::Plus), tr!("Add point rule"), true).clicked()
+                    {
+                        let point = first_point(report);
+                        let id = state.draft.add_point(tr!("My point").to_owned(), point);
+                        state.selected = Some(id);
+                        changed = true;
+                    }
+                });
 
                 if let Some(id) = state.selected
                     && state.draft.rule(id).is_some()
@@ -197,37 +209,58 @@ pub(super) fn show(
     changed.then(|| state.draft.clone())
 }
 
-/// The first sensible section and columns for a new Level rule.
-fn first_level(report: Option<&Report>) -> LevelRule {
-    let section = report
+/// The report section a new rule starts on.
+fn first_section(report: Option<&Report>) -> String {
+    report
         .and_then(|report| report.sections.first())
         .map(|section| section.name.clone())
+        .unwrap_or_default()
+}
+
+/// The first column of `section` named by `preferred`, else its first column.
+fn first_column(report: Option<&Report>, section: &str, preferred: &[&str]) -> String {
+    let columns: Vec<String> = report
+        .and_then(|report| report.section(section))
+        .map(|section| section.columns.clone())
         .unwrap_or_default();
-    let column = |name: &str| {
-        report
-            .and_then(|report| report.section(&section))
-            .and_then(|section| {
-                section
-                    .columns
-                    .iter()
-                    .find(|column| column.eq_ignore_ascii_case(name))
-                    .cloned()
-                    .or_else(|| section.columns.first().cloned())
-            })
-            .unwrap_or_else(|| name.to_owned())
-    };
-    let symbol_column = column("Symbol");
-    let value_column = column("CostBasisPrice");
+    preferred
+        .iter()
+        .find_map(|name| {
+            columns
+                .iter()
+                .find(|column| column.eq_ignore_ascii_case(name))
+                .cloned()
+        })
+        .or_else(|| columns.first().cloned())
+        .unwrap_or_else(|| preferred.first().copied().unwrap_or("").to_owned())
+}
+
+/// The first sensible section and columns for a new Level rule.
+fn first_level(report: Option<&Report>) -> LevelRule {
+    let section = first_section(report);
     LevelRule {
+        symbol_column: first_column(report, &section, &["Symbol"]),
+        value_column: first_column(report, &section, &["CostBasisPrice"]),
         section,
-        symbol_column,
-        value_column,
         filter: None,
         style: LevelStyle::Accent,
     }
 }
 
-/// The fields of one custom Level rule. Returns the name and kind when any of them changed.
+/// The first sensible section and columns for a new Point rule.
+fn first_point(report: Option<&Report>) -> PointRule {
+    let section = first_section(report);
+    PointRule {
+        symbol_column: first_column(report, &section, &["Symbol", "UnderlyingSymbol"]),
+        time_column: first_column(report, &section, &["DateTime", "Date", "TradeDate"]),
+        value_column: first_column(report, &section, &["Price", "TradePrice", "Amount"]),
+        section,
+        filter: None,
+        shape: PointShape::Dot,
+    }
+}
+
+/// The fields of one custom rule. Returns the name and kind when any of them changed.
 fn editor(
     ui: &mut egui::Ui,
     id: RuleId,
@@ -235,11 +268,23 @@ fn editor(
     kind: RuleKind,
     report: Option<&Report>,
 ) -> Option<(String, RuleKind)> {
-    let RuleKind::Level(mut level) = kind else {
-        return None;
+    let mut changed = name_row(ui, id, &mut name);
+    let kind = match kind {
+        RuleKind::Level(mut level) => {
+            changed |= level_fields(ui, id, &mut level, report);
+            RuleKind::Level(level)
+        }
+        RuleKind::Point(mut point) => {
+            changed |= point_fields(ui, id, &mut point, report);
+            RuleKind::Point(point)
+        }
+        _ => return None,
     };
-    let mut changed = false;
+    changed.then_some((name, kind))
+}
 
+fn name_row(ui: &mut egui::Ui, id: RuleId, name: &mut String) -> bool {
+    let mut changed = false;
     ui.horizontal(|ui| {
         ui.label(kit::text(
             tr!("Name"),
@@ -253,7 +298,7 @@ fn editor(
                 kit::plain_field(
                     ui,
                     field,
-                    &mut name,
+                    name,
                     tr!("My level"),
                     size::BODY,
                     kit::REGULAR,
@@ -265,7 +310,11 @@ fn editor(
             changed = true;
         }
     });
+    changed
+}
 
+/// The section pull-down and the columns it carries, shared by every rule kind.
+fn section_fields(ui: &mut egui::Ui, section: &mut String, report: Option<&Report>) -> Vec<String> {
     let sections: Vec<String> = report
         .map(|report| {
             report
@@ -276,16 +325,100 @@ fn editor(
         })
         .unwrap_or_default();
     ui.add_space(6.0);
-    changed |= picker_row(ui, tr!("Section"), &sections, &mut level.section);
-    let columns: Vec<String> = report
-        .and_then(|report| report.section(&level.section))
+    let _ = picker_row(ui, tr!("Section"), &sections, section);
+    report
+        .and_then(|report| report.section(section))
         .map(|section| section.columns.clone())
-        .unwrap_or_default();
+        .unwrap_or_default()
+}
+
+fn level_fields(
+    ui: &mut egui::Ui,
+    id: RuleId,
+    level: &mut LevelRule,
+    report: Option<&Report>,
+) -> bool {
+    let mut changed = false;
+    let columns = section_fields(ui, &mut level.section, report);
     changed |= picker_row(ui, tr!("Symbol column"), &columns, &mut level.symbol_column);
     changed |= picker_row(ui, tr!("Value column"), &columns, &mut level.value_column);
+    changed |= filter_fields(ui, id, &mut level.filter, &columns);
 
     ui.add_space(6.0);
-    let mut filtered = level.filter.is_some();
+    let labels: Vec<String> = STYLES.iter().map(|style| style_label(*style)).collect();
+    let selected = STYLES
+        .iter()
+        .position(|style| *style == level.style)
+        .unwrap_or(0);
+    ui.horizontal(|ui| {
+        ui.label(kit::text(
+            tr!("Style"),
+            size::CAPTION,
+            kit::REGULAR,
+            theme::text_secondary(),
+        ));
+        if let Some(index) = kit::menu_picker_fitted(ui, 120.0, &labels, selected, true) {
+            level.style = STYLES[index];
+            changed = true;
+        }
+    });
+    changed
+}
+
+fn point_fields(
+    ui: &mut egui::Ui,
+    id: RuleId,
+    point: &mut PointRule,
+    report: Option<&Report>,
+) -> bool {
+    let mut changed = false;
+    let columns = section_fields(ui, &mut point.section, report);
+    changed |= picker_row(ui, tr!("Symbol column"), &columns, &mut point.symbol_column);
+    changed |= picker_row(ui, tr!("Time column"), &columns, &mut point.time_column);
+    changed |= picker_row(ui, tr!("Value column"), &columns, &mut point.value_column);
+    changed |= filter_fields(ui, id, &mut point.filter, &columns);
+
+    ui.add_space(6.0);
+    let labels: Vec<String> = SHAPES.iter().map(|shape| shape_label(*shape)).collect();
+    let selected = SHAPES
+        .iter()
+        .position(|shape| *shape == point.shape)
+        .unwrap_or(0);
+    ui.horizontal(|ui| {
+        ui.label(kit::text(
+            tr!("Shape"),
+            size::CAPTION,
+            kit::REGULAR,
+            theme::text_secondary(),
+        ));
+        if let Some(index) = kit::menu_picker_fitted(ui, 120.0, &labels, selected, true) {
+            point.shape = SHAPES[index];
+            changed = true;
+        }
+    });
+    changed
+}
+
+const SHAPES: [PointShape; 3] = [PointShape::Dot, PointShape::Up, PointShape::Down];
+
+fn shape_label(shape: PointShape) -> String {
+    match shape {
+        PointShape::Dot => tr!("Dot").to_owned(),
+        PointShape::Up => tr!("Up arrow").to_owned(),
+        PointShape::Down => tr!("Down arrow").to_owned(),
+    }
+}
+
+/// The optional `column = value` row filter, shared by every rule kind.
+fn filter_fields(
+    ui: &mut egui::Ui,
+    id: RuleId,
+    filter: &mut Option<CellFilter>,
+    columns: &[String],
+) -> bool {
+    let mut changed = false;
+    ui.add_space(6.0);
+    let mut filtered = filter.is_some();
     ui.horizontal(|ui| {
         let response = kit::switch(ui, &mut filtered, tr!("Only rows where"));
         ui.label(kit::text(
@@ -295,16 +428,16 @@ fn editor(
             theme::text_primary(),
         ));
         if response.clicked() {
-            level.filter = filtered.then(|| CellFilter {
+            *filter = filtered.then(|| CellFilter {
                 column: columns.first().cloned().unwrap_or_default(),
                 value: String::new(),
             });
             changed = true;
         }
     });
-    if let Some(filter) = &mut level.filter {
+    if let Some(filter) = filter {
         ui.add_space(4.0);
-        changed |= picker_row(ui, tr!("Column"), &columns, &mut filter.column);
+        changed |= picker_row(ui, tr!("Column"), columns, &mut filter.column);
         ui.horizontal(|ui| {
             ui.label(kit::text(
                 tr!("Value"),
@@ -331,27 +464,7 @@ fn editor(
             }
         });
     }
-
-    ui.add_space(6.0);
-    let labels: Vec<String> = STYLES.iter().map(|style| style_label(*style)).collect();
-    let selected = STYLES
-        .iter()
-        .position(|style| *style == level.style)
-        .unwrap_or(0);
-    ui.horizontal(|ui| {
-        ui.label(kit::text(
-            tr!("Style"),
-            size::CAPTION,
-            kit::REGULAR,
-            theme::text_secondary(),
-        ));
-        if let Some(index) = kit::menu_picker_fitted(ui, 120.0, &labels, selected, true) {
-            level.style = STYLES[index];
-            changed = true;
-        }
-    });
-
-    changed.then_some((name, RuleKind::Level(level)))
+    changed
 }
 
 /// A caption and a pull-down over `choices`, writing the chosen one back into `value`.
@@ -399,6 +512,8 @@ mod tests {
                     "AssetClass".into(),
                     "CostBasisPrice".into(),
                     "MarkPrice".into(),
+                    "DateTime".into(),
+                    "Price".into(),
                 ],
                 rows: vec![],
             }],
@@ -414,8 +529,19 @@ mod tests {
         state.open(&snapshot);
         let level = first_level(Some(report));
         let id = state.draft.add_level("Break even".to_owned(), level);
+        let point = first_point(Some(report));
+        state.draft.add_point("Entry".to_owned(), point);
         state.selected = Some(id);
         state
+    }
+
+    #[test]
+    fn a_new_point_starts_on_the_first_section_and_its_columns() {
+        let point = first_point(Some(&report()));
+        assert_eq!(point.section, "Open Positions");
+        assert_eq!(point.symbol_column, "Symbol");
+        assert_eq!(point.time_column, "DateTime");
+        assert_eq!(point.value_column, "Price");
     }
 
     #[test]

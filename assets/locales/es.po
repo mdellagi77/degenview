@@ -19246,3 +19246,18 @@ msgstr "Las reglas de la app"
 
 msgid "Value column"
 msgstr "Columna de valor"
+
+msgid "Add point rule"
+msgstr "Añadir regla de punto"
+
+msgid "My point"
+msgstr "Mi punto"
+
+msgid "Time column"
+msgstr "Columna de tiempo"
+
+msgid "Up arrow"
+msgstr "Flecha hacia arriba"
+
+msgid "Down arrow"
+msgstr "Flecha hacia abajo"

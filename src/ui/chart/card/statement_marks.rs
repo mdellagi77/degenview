@@ -5,9 +5,12 @@
 //! beside them.
 
 use super::frame::FrameData;
+use super::moment;
 use super::*;
 use crate::i18n::tr;
-use crate::model::LevelStyle;
+use crate::model::chart::events;
+use crate::model::{LevelStyle, PointShape, PointStyle};
+use eframe::egui::{pos2, vec2};
 
 /// Paints the statement's marks over `plot`: the cost-basis level, then the fills. A hidden kind is
 /// not drawn at all.
@@ -53,6 +56,103 @@ pub(in crate::ui) fn paint(
     if !arrows.is_empty() {
         ibkr_trades::paint(painter, plot, &arrows, format);
     }
+    let markers = markers(card, data, view, plot);
+    if !markers.is_empty() {
+        paint_markers(painter, plot, &markers);
+    }
+}
+
+/// A point a rule places, where it lies on this frame's plot.
+struct Placed {
+    at: Pos2,
+    label: String,
+    shape: PointShape,
+}
+
+/// The points whose rule places a mark, placed on the chart's own bars.
+fn markers(card: &ChartCard, data: &FrameData, view: &View, plot: Rect) -> Vec<Placed> {
+    let Some(calendar) = card.calendar(data) else {
+        return Vec::new();
+    };
+    let by_price = data
+        .constructed
+        .filter(|built| !built.series.chart_type.is_time_based());
+    card.statement_marks()
+        .iter()
+        .filter_map(|mark| {
+            let StatementMark::Point {
+                rule,
+                at_ms,
+                price,
+                label: Some(label),
+                style: PointStyle::Marker(shape),
+            } = mark
+            else {
+                return None;
+            };
+            if !card.shown(*rule) {
+                return None;
+            }
+            let (source, inside) = moment::bar_of_moment(*at_ms, data.candles, calendar)?;
+            let (bar, inside) = match by_price {
+                Some(built) => (events::constructed_bar_of(source, &built.series.bars)?, 0.5),
+                None => (source, inside),
+            };
+            let y = view.scale.y(*price);
+            if !y.is_finite() || !plot.y_range().contains(y) {
+                return None;
+            }
+            let x = moment::x_of(plot, view, bar as f32 + inside);
+            (plot.left()..=plot.right()).contains(&x).then_some(Placed {
+                at: pos2(x, y),
+                label: label.clone(),
+                shape: *shape,
+            })
+        })
+        .collect()
+}
+
+/// Draws each placed point: a dot or an arrow at the price, and its name beside it.
+fn paint_markers(painter: &egui::Painter, plot: Rect, markers: &[Placed]) {
+    let painter = painter.with_clip_rect(plot);
+    let font = FontId::proportional(10.5);
+    for marker in markers {
+        let colour = match marker.shape {
+            PointShape::Dot => theme::ACCENT,
+            PointShape::Up => theme::UP,
+            PointShape::Down => theme::DOWN,
+        };
+        match marker.shape {
+            PointShape::Dot => painter.circle_filled(marker.at, 3.0, colour),
+            PointShape::Up => painter.add(Shape::convex_polygon(
+                vec![
+                    marker.at,
+                    marker.at + vec2(-4.0, 7.0),
+                    marker.at + vec2(4.0, 7.0),
+                ],
+                colour,
+                Stroke::NONE,
+            )),
+            PointShape::Down => painter.add(Shape::convex_polygon(
+                vec![
+                    marker.at,
+                    marker.at + vec2(-4.0, -7.0),
+                    marker.at + vec2(4.0, -7.0),
+                ],
+                colour,
+                Stroke::NONE,
+            )),
+        };
+        let galley = painter.layout_no_wrap(marker.label.clone(), font.clone(), colour);
+        let size = galley.size() + vec2(10.0, 2.0);
+        let pill = Rect::from_min_size(pos2(marker.at.x + 6.0, marker.at.y - size.y / 2.0), size);
+        painter.rect_filled(pill, 3.0, theme::with_alpha(theme::surface(), 0.75));
+        painter.galley(
+            pos2(pill.left() + 5.0, pill.center().y - galley.size().y / 2.0),
+            galley,
+            colour,
+        );
+    }
 }
 
 /// What a level's style is drawn in.
@@ -68,7 +168,7 @@ fn level_colour(style: LevelStyle) -> egui::Color32 {
 mod tests {
     use super::*;
     use crate::model::statement::mark::StatementSide;
-    use crate::model::{ChartCanvas, LevelStyle, RuleId, StatementBand};
+    use crate::model::{ChartCanvas, LevelStyle, PointShape, PointStyle, RuleId, StatementBand};
     use crate::ui::chart::card::canvas_tests::{Harness, series};
     use crate::ui::chart::card::snapshot_tests::{dumped, settled};
 
@@ -131,16 +231,38 @@ mod tests {
                     style: LevelStyle::Accent,
                 },
                 StatementMark::Point {
+                    rule: RuleId::Fills,
                     at_ms,
                     price,
-                    quantity: 100.0,
-                    side: StatementSide::Buy,
+                    label: None,
+                    style: PointStyle::Fill {
+                        quantity: 100.0,
+                        side: StatementSide::Buy,
+                    },
                 },
             ]));
         });
         assert!(
             shapes.iter().any(|shape| shape.contains(" x ")),
             "the fill is on the chart"
+        );
+    }
+
+    #[test]
+    fn a_point_rule_draws_its_label() {
+        let candles = series(300);
+        let shapes = frame(|card| {
+            card.set_statement_marks(Arc::from([StatementMark::Point {
+                rule: RuleId::Custom(1),
+                at_ms: candles[260].open_time + 20 * 60_000,
+                price: candles[260].close,
+                label: Some("Alert".to_owned()),
+                style: PointStyle::Marker(PointShape::Dot),
+            }]));
+        });
+        assert!(
+            shapes.iter().any(|shape| shape.contains("Alert")),
+            "the point's name is on the chart"
         );
     }
 

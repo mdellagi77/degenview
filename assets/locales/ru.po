@@ -19351,3 +19351,18 @@ msgstr "Правила приложения"
 
 msgid "Value column"
 msgstr "Столбец значения"
+
+msgid "Add point rule"
+msgstr "Добавить правило точки"
+
+msgid "My point"
+msgstr "Моя точка"
+
+msgid "Time column"
+msgstr "Столбец времени"
+
+msgid "Up arrow"
+msgstr "Стрелка вверх"
+
+msgid "Down arrow"
+msgstr "Стрелка вниз"

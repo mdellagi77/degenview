@@ -11,7 +11,7 @@ use super::frame::FrameData;
 use super::*;
 use crate::model::RuleId;
 use crate::model::chart::events;
-use crate::model::statement::mark::{StatementMark, StatementSide};
+use crate::model::statement::mark::{PointStyle, StatementMark, StatementSide};
 use eframe::egui::{pos2, vec2};
 
 /// The arrow's head: how long it is, half its height, and the line running into it.
@@ -122,15 +122,15 @@ impl ChartCard {
                 StatementMark::Point {
                     at_ms,
                     price,
-                    quantity,
-                    side,
+                    style: PointStyle::Fill { quantity, side },
+                    ..
                 } => Some(Fill {
                     at_ms: *at_ms,
                     price: *price,
                     quantity: *quantity,
                     side: *side,
                 }),
-                StatementMark::Level { .. } | StatementMark::Band(_) => None,
+                _ => None,
             })
             .collect()
     }
@@ -336,10 +336,14 @@ mod tests {
         let indicators = harness.indicators;
         let mut card = harness.card;
         let fill = StatementMark::Point {
+            rule: crate::model::RuleId::Fills,
             at_ms: candles[260].open_time + 20 * 60_000,
             price: candles[260].close,
-            quantity: 100.0,
-            side: StatementSide::Buy,
+            label: None,
+            style: PointStyle::Fill {
+                quantity: 100.0,
+                side: StatementSide::Buy,
+            },
         };
         card.set_statement_marks(Arc::from([fill.clone()]));
         let view = card
@@ -560,12 +564,16 @@ mod tests {
                 style: LevelStyle::Accent,
             })
             .chain(fills.iter().map(|trade| StatementMark::Point {
+                rule: RuleId::Fills,
                 at_ms: trade.at_ms,
                 price: trade.price,
-                quantity: trade.quantity,
-                side: match trade.side {
-                    TradeSide::Buy => StatementSide::Buy,
-                    TradeSide::Sell => StatementSide::Sell,
+                label: None,
+                style: PointStyle::Fill {
+                    quantity: trade.quantity,
+                    side: match trade.side {
+                        TradeSide::Buy => StatementSide::Buy,
+                        TradeSide::Sell => StatementSide::Sell,
+                    },
                 },
             }))
             .collect();

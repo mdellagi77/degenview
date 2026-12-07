@@ -5,8 +5,11 @@
 //! the source (`ibkr.rules`) and evaluated once per statement, by market; the chart receives the
 //! marks and hides the rules it does not draw.
 
-use super::mark::{LevelStyle, StatementBand, StatementMark, StatementSide};
+use super::mark::{
+    LevelStyle, PointShape, PointStyle, StatementBand, StatementMark, StatementSide,
+};
 use crate::i18n::tr;
+use degenview_broker_core::ibkr::flex::parse_instant;
 use degenview_broker_core::{ParsedPositions, Report, TradeSide, market_key};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap};
@@ -84,6 +87,22 @@ pub enum RuleKind {
     SoldOptions,
     /// A level read from one column of a report section.
     Level(LevelRule),
+    /// A point read from a moment and a value column of a report section.
+    Point(PointRule),
+}
+
+/// One point a person adds: a section, the row that names the market, the moment and value it marks,
+/// an optional row filter and the shape of the mark.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct PointRule {
+    pub section: String,
+    pub symbol_column: String,
+    pub time_column: String,
+    pub value_column: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter: Option<CellFilter>,
+    #[serde(default)]
+    pub shape: PointShape,
 }
 
 /// One level a person adds: a section, the row that names the market, the value it draws at, an
@@ -129,10 +148,11 @@ impl Rule {
         }
     }
 
-    /// Whether this rule reads a report section rather than the typed statement.
-    fn level(&self) -> Option<&LevelRule> {
+    /// The section and symbol column this rule reads, when it reads the report.
+    fn report_source(&self) -> Option<(&str, &str)> {
         match &self.kind {
-            RuleKind::Level(level) => Some(level),
+            RuleKind::Level(level) => Some((&level.section, &level.symbol_column)),
+            RuleKind::Point(point) => Some((&point.section, &point.symbol_column)),
             _ => None,
         }
     }
@@ -197,6 +217,15 @@ impl RuleSet {
 
     /// Adds a Level rule and returns its new id.
     pub fn add_level(&mut self, name: String, level: LevelRule) -> RuleId {
+        self.add(name, RuleKind::Level(level))
+    }
+
+    /// Adds a Point rule and returns its new id.
+    pub fn add_point(&mut self, name: String, point: PointRule) -> RuleId {
+        self.add(name, RuleKind::Point(point))
+    }
+
+    fn add(&mut self, name: String, kind: RuleKind) -> RuleId {
         let id = RuleId::Custom(
             self.rules
                 .iter()
@@ -208,11 +237,7 @@ impl RuleSet {
                 .unwrap_or(0)
                 + 1,
         );
-        self.rules.push(Rule {
-            id,
-            name,
-            kind: RuleKind::Level(level),
-        });
+        self.rules.push(Rule { id, name, kind });
         id
     }
 
@@ -259,12 +284,12 @@ impl RuleSet {
         markets.extend(typed.trades.iter().map(|row| market_key(&row.symbol)));
         markets.extend(typed.options.iter().map(|option| option.market()));
         if let Some(report) = report {
-            for rule in self.rules.iter().filter_map(Rule::level) {
-                let Some(section) = report.section(&rule.section) else {
+            for (name, symbol_column) in self.rules.iter().filter_map(Rule::report_source) {
+                let Some(section) = report.section(name) else {
                     continue;
                 };
                 for row in 0..section.rows.len() {
-                    let symbol = section.text(row, &rule.symbol_column);
+                    let symbol = section.text(row, symbol_column);
                     if !symbol.trim().is_empty() {
                         markets.insert(market_key(symbol));
                     }
@@ -311,12 +336,16 @@ impl RuleSet {
                             .iter()
                             .filter(|trade| market_key(&trade.symbol) == key)
                             .map(|trade| StatementMark::Point {
+                                rule: rule.id,
                                 at_ms: trade.at_ms,
                                 price: trade.price,
-                                quantity: trade.quantity,
-                                side: match trade.side {
-                                    TradeSide::Buy => StatementSide::Buy,
-                                    TradeSide::Sell => StatementSide::Sell,
+                                label: None,
+                                style: PointStyle::Fill {
+                                    quantity: trade.quantity,
+                                    side: match trade.side {
+                                        TradeSide::Buy => StatementSide::Buy,
+                                        TradeSide::Sell => StatementSide::Sell,
+                                    },
                                 },
                             }),
                     );
@@ -335,6 +364,12 @@ impl RuleSet {
                         continue;
                     };
                     marks.extend(level_marks(report, level, rule, key));
+                }
+                RuleKind::Point(point) => {
+                    let Some(report) = report else {
+                        continue;
+                    };
+                    marks.extend(point_marks(report, point, rule, key));
                 }
             }
         }
@@ -383,6 +418,62 @@ fn level_marks(report: &Report, rule: &LevelRule, source: &Rule, key: &str) -> V
             price,
             label: Some(source.name.clone()),
             style: rule.style,
+        });
+    }
+    marks
+}
+
+/// The points one Point rule draws for `key`.
+fn point_marks(report: &Report, rule: &PointRule, source: &Rule, key: &str) -> Vec<StatementMark> {
+    let Some(section) = report.section(&rule.section) else {
+        return Vec::new();
+    };
+    let Some(symbol_column) = section.column(&rule.symbol_column) else {
+        return Vec::new();
+    };
+    let Some(time_column) = section.column(&rule.time_column) else {
+        return Vec::new();
+    };
+    let Some(value_column) = section.column(&rule.value_column) else {
+        return Vec::new();
+    };
+    let filter = match &rule.filter {
+        Some(filter) => {
+            let Some(column) = section.column(&filter.column) else {
+                return Vec::new();
+            };
+            Some((column, filter.value.as_str()))
+        }
+        None => None,
+    };
+    let mut marks = Vec::new();
+    for row in &section.rows {
+        let symbol = row.get(symbol_column).map_or("", |cell| cell.text());
+        if market_key(symbol) != key {
+            continue;
+        }
+        if let Some((column, value)) = filter
+            && !row
+                .get(column)
+                .is_some_and(|cell| cell.text().eq_ignore_ascii_case(value))
+        {
+            continue;
+        }
+        let Some(at_ms) = row
+            .get(time_column)
+            .and_then(|cell| parse_instant(cell.text()))
+        else {
+            continue;
+        };
+        let Some(price) = row.get(value_column).and_then(|cell| number(cell.text())) else {
+            continue;
+        };
+        marks.push(StatementMark::Point {
+            rule: source.id,
+            at_ms,
+            price,
+            label: Some(source.name.clone()),
+            style: PointStyle::Marker(rule.shape),
         });
     }
     marks
@@ -479,6 +570,37 @@ mod tests {
         }
     }
 
+    fn point_report() -> Report {
+        Report {
+            sections: vec![Section {
+                name: "Trades".into(),
+                columns: vec![
+                    "Symbol".into(),
+                    "AssetClass".into(),
+                    "DateTime".into(),
+                    "Price".into(),
+                ],
+                rows: vec![vec![
+                    Cell::Text("AAPL".into()),
+                    Cell::Text("STK".into()),
+                    Cell::Text("20261021;095643".into()),
+                    Cell::Text("187.4".into()),
+                ]],
+            }],
+        }
+    }
+
+    fn point(shape: PointShape) -> PointRule {
+        PointRule {
+            section: "Trades".into(),
+            symbol_column: "Symbol".into(),
+            time_column: "DateTime".into(),
+            value_column: "Price".into(),
+            filter: None,
+            shape,
+        }
+    }
+
     fn level(style: LevelStyle) -> LevelRule {
         LevelRule {
             section: "Open Positions".into(),
@@ -520,6 +642,20 @@ mod tests {
         // The filter keeps the stock row and drops the option row at 999.
         assert!(!marks.iter().any(|mark| matches!(mark,
             StatementMark::Level { price, .. } if *price == 999.0)));
+    }
+
+    #[test]
+    fn a_point_rule_reads_its_moment_value_and_shape() {
+        let mut set = RuleSet::default();
+        let id = set.add_point("Entry".into(), point(PointShape::Up));
+        let marks = set.evaluate(Some(&point_report()), &ParsedPositions::default(), "AAPL");
+        assert_eq!(marks.len(), 1);
+        assert!(matches!(
+            &marks[0],
+            StatementMark::Point { rule, at_ms, price, label: Some(label), style: PointStyle::Marker(PointShape::Up) }
+                if *rule == id && *at_ms == parse_instant("20261021;095643").unwrap()
+                    && *price == 187.4 && label == "Entry"
+        ));
     }
 
     #[test]

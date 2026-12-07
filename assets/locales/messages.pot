@@ -17994,3 +17994,18 @@ msgstr ""
 
 msgid "Value column"
 msgstr ""
+
+msgid "Add point rule"
+msgstr ""
+
+msgid "My point"
+msgstr ""
+
+msgid "Time column"
+msgstr ""
+
+msgid "Up arrow"
+msgstr ""
+
+msgid "Down arrow"
+msgstr ""
