@@ -262,6 +262,7 @@ mod tests {
                 category: AssetCategory::Stock,
                 listing_exchange: "NYSE".to_owned(),
                 currency: "USD".to_owned(),
+                fx_rate_to_base: None,
                 quantity: 300.0,
                 cost_basis_price: 12.003_333_3,
                 cost_basis_money: Some(3_601.0),
@@ -304,6 +305,7 @@ mod tests {
                 contracts: 3.0,
                 premium: 6.5,
                 currency: "USD".to_owned(),
+                fx_rate_to_base: None,
                 mark_price: None,
                 sold_at_ms: Some(1_770_212_400_000),
                 closed_at_ms: None,
@@ -527,6 +529,7 @@ mod tests {
                 contracts: 1.0,
                 premium: 6.5,
                 currency: "USD".to_owned(),
+                fx_rate_to_base: None,
                 mark_price: None,
                 sold_at_ms: None,
                 closed_at_ms: None,
@@ -615,6 +618,7 @@ mod tests {
             category: AssetCategory::Stock,
             listing_exchange: "NASDAQ".to_owned(),
             currency: "EUR".to_owned(),
+            fx_rate_to_base: None,
             quantity,
             cost_basis_price: mark.unwrap_or(12.0) * 0.8,
             cost_basis_money: Some(mark.unwrap_or(12.0) * 0.8 * quantity),
@@ -642,6 +646,7 @@ mod tests {
             contracts,
             premium,
             currency: currency.to_owned(),
+            fx_rate_to_base: None,
             mark_price: None,
             sold_at_ms: Some(day(2026, 1, 5)),
             closed_at_ms: None,
@@ -792,6 +797,37 @@ mod tests {
             screen.click_text(tr!("Open Settings"), &mut body);
         }
         assert_eq!(clicked, Some(BrokerTabAction::OpenSettings));
+    }
+
+    /// The page hands the option cards the app's own rate: a USD put in the EUR account shows its
+    /// assignment converted into the cash's currency, not "cash cover unknown".
+    #[test]
+    fn a_usd_put_in_the_eur_account_uses_the_apps_rate() {
+        let mut report = report();
+        let mut option = report.options.remove(0);
+        option.right = OptionRight::Put;
+        option.strike = 20.0;
+        option.contracts = 2.0;
+        option.currency = "USD".to_owned();
+        option.symbol = "NU    270115P00020000".to_owned();
+        report.options = vec![option];
+        let mut host = host(Some(report));
+        let mut tab = BrokerTab::new(1);
+        tab.view = View::Page(Broker::InteractiveBrokers);
+        let mut screen = Screen::new(vec2(1100.0, 900.0));
+        screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let output = screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let words = Screen::words(&output);
+        assert!(
+            words.iter().any(|word| {
+                word == "Assignment €3,691.40 of €24,915.03 cash · 15% · converted"
+            }),
+            "{words:?}"
+        );
     }
 
     /// The account's value is on the page above the positions: the statement's own figure, and the

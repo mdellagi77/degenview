@@ -435,6 +435,7 @@ mod tests {
             contracts: 3.0,
             premium: 6.5,
             currency: "USD".to_owned(),
+            fx_rate_to_base: None,
             mark_price: None,
             sold_at_ms: Some(candles[270].open_time + 20 * 60_000),
             closed_at_ms: None,

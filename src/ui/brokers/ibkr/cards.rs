@@ -8,7 +8,8 @@
 //! No card mixes shares with options, and the two dashboards lay out independently in two columns
 //! once the page is wide enough for a readable card each.
 
-use super::derive::{self, Coverage, Moneyness, OptionLeg, ShareCard};
+use super::bar;
+use super::derive::{self, CashContext, Coverage, Moneyness, OptionLeg, ShareCard};
 use super::text::{self, contract_parts, money, price, shares, signed_percent, whole_percent};
 use crate::format;
 use crate::i18n::{join_list, tr, tr_n};
@@ -22,14 +23,12 @@ const TWO_COLUMN_MIN_WIDTH: f32 = 900.0;
 /// The gap between the two columns and between two cards above each other.
 const CARD_GAP: f32 = 10.0;
 
-/// The shares dashboard: one card per stock holding, risk-first. `detail` is set to the underlying
-/// whose Detail was clicked.
+/// The shares dashboard: one card per stock holding, risk-first.
 pub(super) fn shares_section(
     ui: &mut Ui,
     report: &ParsedPositions,
     nav: Option<&Nav>,
     filter: &str,
-    detail: &mut Option<String>,
 ) {
     let cards = derive::share_cards(report);
     if cards.is_empty() {
@@ -68,7 +67,7 @@ pub(super) fn shares_section(
             .then_with(|| a.ticker.to_uppercase().cmp(&b.ticker.to_uppercase()))
     });
     layout(ui, &matching, |ui, card| {
-        share_card(ui, card, nav, detail);
+        share_card(ui, card, nav);
     });
 }
 
@@ -77,11 +76,11 @@ pub(super) fn shares_section(
 pub(super) fn options_section(
     ui: &mut Ui,
     report: &ParsedPositions,
-    nav: Option<&Nav>,
+    cash: CashContext,
     now_ms: i64,
     filter: &str,
 ) {
-    let legs = derive::option_legs(report, nav, now_ms);
+    let legs = derive::option_legs(report, cash, now_ms);
     if legs.is_empty() {
         return;
     }
@@ -117,7 +116,7 @@ pub(super) fn options_section(
             })
             .then_with(|| a.contract.strike.total_cmp(&b.contract.strike))
     });
-    layout(ui, &matching, |ui, leg| option_card(ui, leg, now_ms));
+    layout(ui, &matching, |ui, leg| option_card(ui, leg, cash, now_ms));
 }
 
 /// Draws `items` in two columns once the page is wide enough, one otherwise, keeping their order.
@@ -177,45 +176,38 @@ fn option_rank(leg: &OptionLeg) -> u8 {
 }
 
 /// One underlying's shares.
-fn share_card(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>, detail: &mut Option<String>) {
+fn share_card(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
     kit::card_frame(false).show(ui, |ui| {
         let width = ui.available_width();
         ui.set_width(width);
         ui.spacing_mut().item_spacing.y = 0.0;
-        heading(ui, card, detail);
+        heading(ui, card);
         states(ui, card, nav);
         figures(ui, card, nav);
     });
 }
 
-/// The ticker, what it is and the way into the share detail sheet.
-fn heading(ui: &mut Ui, card: &ShareCard, detail: &mut Option<String>) {
-    ui.horizontal(|ui| {
-        ui.vertical(|ui| {
-            ui.spacing_mut().item_spacing.y = 2.0;
-            ui.label(kit::text(
-                &card.ticker,
-                size::TITLE2 - 3.0,
-                kit::SEMIBOLD,
-                theme::text_primary(),
-            ));
-            if !card.description.trim().is_empty() {
-                ui.add(
-                    egui::Label::new(kit::text(
-                        &card.description,
-                        size::CAPTION + 0.5,
-                        kit::REGULAR,
-                        theme::text_secondary(),
-                    ))
-                    .wrap(),
-                );
-            }
-        });
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            if kit::push_button(ui, None, tr!("Detail"), true).clicked() {
-                *detail = Some(card.key.clone());
-            }
-        });
+/// The ticker and what it is.
+fn heading(ui: &mut Ui, card: &ShareCard) {
+    ui.vertical(|ui| {
+        ui.spacing_mut().item_spacing.y = 2.0;
+        ui.label(kit::text(
+            &card.ticker,
+            size::TITLE2 - 3.0,
+            kit::SEMIBOLD,
+            theme::text_primary(),
+        ));
+        if !card.description.trim().is_empty() {
+            ui.add(
+                egui::Label::new(kit::text(
+                    &card.description,
+                    size::CAPTION + 0.5,
+                    kit::REGULAR,
+                    theme::text_secondary(),
+                ))
+                .wrap(),
+            );
+        }
     });
 }
 
@@ -312,9 +304,8 @@ fn figures(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
 }
 
 /// One option leg: what it is, how it stands against the underlying, the premium or cost, the
-/// statement's last price, the gain or loss there, how long it has and what covers it. Everything
-/// the sheet used to say about an option is here, so the card has no way into one.
-fn option_card(ui: &mut Ui, leg: &OptionLeg, now_ms: i64) {
+/// statement's last price, the gain or loss there, how long it has and what covers it.
+fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
     kit::card_frame(false).show(ui, |ui| {
         let width = ui.available_width();
         ui.set_width(width);
@@ -359,10 +350,6 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, now_ms: i64) {
                 ));
             });
         });
-        if leg.expires_within_week() {
-            ui.add_space(6.0);
-            kit::status_badge(ui, tr!("Expires within 7 days"), kit::Tone::Warning);
-        }
         if let Some(amount) = leg.intrinsic {
             ui.add_space(6.0);
             ui.label(kit::text(
@@ -373,7 +360,16 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, now_ms: i64) {
             ));
         }
         option_figures(ui, leg);
-        status(ui, leg, now_ms);
+        expiry(ui, leg, now_ms);
+        assignment(ui, leg, cash);
+        if leg.last_price.is_none() {
+            note_colour(
+                ui,
+                tr!("No last price in the statement, so its P&L is left out.").to_owned(),
+                kit::ORANGE,
+            );
+        }
+        ui.add_space(2.0);
     });
 }
 
@@ -440,37 +436,77 @@ fn option_figures(ui: &mut Ui, leg: &OptionLeg) {
     });
 }
 
-/// The lines under the figures: how long the contract has, what covers a sold option and the cash
-/// taking a sold put's assignment would need. A leg with no last price says so rather than showing a
-/// gain the statement does not carry.
-fn status(ui: &mut Ui, leg: &OptionLeg, now_ms: i64) {
-    let expiry = match &leg.sold {
-        Some(option) => derive::expiry_text(option, now_ms),
-        None => match leg.days {
-            days if days < 0 => tr!("Expired").to_owned(),
-            0 => tr!("Today").to_owned(),
-            days => tr_n!(days, "in {count} day", "in {count} days"),
-        },
-    };
-    note_colour(
-        ui,
-        tr!("Expires {when}", when = expiry),
-        theme::text_secondary(),
-    );
+/// How far through its life the contract is, as a labelled bar: amber within the week, red once it
+/// has expired, neutral before then.
+fn expiry(ui: &mut Ui, leg: &OptionLeg, now_ms: i64) {
+    ui.add_space(8.0);
+    let colour = expiry_colour(leg.days);
+    ui.label(kit::text(
+        leg.expiry_label(),
+        size::CAPTION + 0.5,
+        kit::REGULAR,
+        colour,
+    ));
+    ui.add_space(3.0);
+    bar::progress(ui, leg.expiry_progress(now_ms), colour);
+}
 
+/// The colour of the expiry bar: the contract's own urgency, not the card's.
+fn expiry_colour(days: i64) -> egui::Color32 {
+    if days < 0 {
+        theme::DOWN
+    } else if days <= 7 {
+        kit::ORANGE
+    } else {
+        theme::text_secondary()
+    }
+}
+
+/// The cash a sold put's assignment would take, as a labelled bar against the account's cash. A put
+/// whose conversion or cash the statement cannot show keeps the plain line and no bar.
+fn assignment(ui: &mut Ui, leg: &OptionLeg, cash: CashContext) {
     if let Some(assignment) = leg.assignment {
         let coverage = leg.coverage.unwrap_or(Coverage::CashUnknown);
-        let line = tr!(
-            "Assignment cash {amount} · {cover}",
-            amount = money(assignment, &leg.currency),
-            cover = text::coverage_label(coverage, &leg.currency)
-        );
-        let colour = if coverage.is_full() {
-            theme::text_secondary()
-        } else {
-            kit::ORANGE
+        let Some(need) = leg.assignment_base else {
+            note_colour(
+                ui,
+                tr!(
+                    "Assignment cash {amount} · {cover}",
+                    amount = money(assignment, &leg.currency),
+                    cover = text::coverage_label(coverage, &leg.currency)
+                ),
+                kit::ORANGE,
+            );
+            return;
         };
+        let Some(available) = cash.nav.and_then(|nav| nav.cash) else {
+            note_colour(
+                ui,
+                tr!(
+                    "Assignment cash {amount} · {cover}",
+                    amount = money(assignment, &leg.currency),
+                    cover = text::coverage_label(coverage, &leg.currency)
+                ),
+                kit::ORANGE,
+            );
+            return;
+        };
+        let currency = cash
+            .nav
+            .map_or(leg.currency.as_str(), |nav| nav.currency.as_str());
+        let fraction = assignment_fraction(need, available);
+        let colour = assignment_colour(coverage);
+        let line = assignment_label(
+            need,
+            available,
+            coverage,
+            currency,
+            fraction,
+            leg.assignment_converted,
+        );
         note_colour(ui, line, colour);
+        ui.add_space(3.0);
+        bar::progress(ui, fraction, colour);
     } else if leg.is_sold() {
         if let Some(coverage) = leg.coverage {
             note_colour(
@@ -484,14 +520,69 @@ fn status(ui: &mut Ui, leg: &OptionLeg, now_ms: i64) {
             );
         }
     }
-    if leg.last_price.is_none() {
-        note_colour(
-            ui,
-            tr!("No last price in the statement, so its P&L is left out.").to_owned(),
-            kit::ORANGE,
-        );
+}
+
+/// How much of the available cash the assignment needs: `need / available`, kept to the bar's own
+/// 0…1. An assignment larger than the cash fills the bar and is short by the difference.
+fn assignment_fraction(need: f64, available: f64) -> f64 {
+    if need <= 0.0 {
+        return 0.0;
     }
-    ui.add_space(2.0);
+    if available <= 0.0 {
+        return 1.0;
+    }
+    (need / available).clamp(0.0, 1.0)
+}
+
+/// The cash bar's colour: the theme's gain green when the cash covers it, amber when it does not.
+fn assignment_colour(coverage: Coverage) -> egui::Color32 {
+    if coverage.is_full() {
+        theme::UP
+    } else {
+        kit::ORANGE
+    }
+}
+
+/// The cash bar's label, in the account's currency: what the assignment needs of the cash, its share
+/// of it, and — when there is not enough — the shortfall. `converted` says the need was translated
+/// from the option's own currency.
+fn assignment_label(
+    need: f64,
+    available: f64,
+    coverage: Coverage,
+    currency: &str,
+    fraction: f64,
+    converted: bool,
+) -> String {
+    let need = money(need, currency);
+    let available = money(available, currency);
+    let percent = whole_percent(fraction);
+    match (coverage, converted) {
+        (Coverage::CashShort { shortfall }, false) => tr!(
+            "Assignment {need} of {available} cash · short {shortfall}",
+            need = need,
+            available = available,
+            shortfall = money(shortfall, currency)
+        ),
+        (Coverage::CashShort { shortfall }, true) => tr!(
+            "Assignment {need} of {available} cash · short {shortfall} · converted",
+            need = need,
+            available = available,
+            shortfall = money(shortfall, currency)
+        ),
+        (_, false) => tr!(
+            "Assignment {need} of {available} cash · {percent}",
+            need = need,
+            available = available,
+            percent = percent
+        ),
+        (_, true) => tr!(
+            "Assignment {need} of {available} cash · {percent} · converted",
+            need = need,
+            available = available,
+            percent = percent
+        ),
+    }
 }
 
 /// One figure under its caption.
@@ -626,6 +717,7 @@ mod tests {
             category: AssetCategory::Stock,
             listing_exchange: "NASDAQ".to_owned(),
             currency: "USD".to_owned(),
+            fx_rate_to_base: None,
             quantity,
             cost_basis_price: cost,
             cost_basis_money: Some(cost * quantity),
@@ -653,6 +745,7 @@ mod tests {
             contracts,
             premium,
             currency: "USD".to_owned(),
+            fx_rate_to_base: None,
             mark_price: mark,
             sold_at_ms: None,
             closed_at_ms: None,
@@ -684,11 +777,10 @@ mod tests {
         screen: &mut Screen,
         report: &ParsedPositions,
         nav: Option<&Nav>,
-        detail: &mut Option<String>,
     ) -> eframe::egui::FullOutput {
         screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
-                shares_section(ui, report, nav, "", detail);
+                shares_section(ui, report, nav, "");
             });
         })
     }
@@ -700,7 +792,7 @@ mod tests {
     ) -> eframe::egui::FullOutput {
         screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
-                options_section(ui, report, nav, at(0), "");
+                options_section(ui, report, CashContext::new(nav, None), at(0), "");
             });
         })
     }
@@ -712,8 +804,7 @@ mod tests {
             ..ParsedPositions::default()
         };
         let mut screen = Screen::new(vec2(1200.0, 760.0));
-        let mut detail = None;
-        let words = Screen::words(&draw_shares(&mut screen, &report, None, &mut detail));
+        let words = Screen::words(&draw_shares(&mut screen, &report, None));
         for expected in [
             "NU",
             "Shares",
@@ -724,7 +815,6 @@ mod tests {
             "$4,041.00",
             "$441.00 (+12.3%)",
             "P&L at last price",
-            "Detail",
         ] {
             assert!(
                 words.iter().any(|word| word == expected),
@@ -735,10 +825,14 @@ mod tests {
             !words.iter().any(|word| word == "In the money"),
             "a share card is not an option card: {words:?}"
         );
+        assert!(
+            !words.iter().any(|word| word == "Detail"),
+            "a share card has no detail button: {words:?}"
+        );
     }
 
     /// The two dashboards never mix: a share and the contract sold against it are two cards, and
-    /// only the share has a way into the detail sheet.
+    /// neither has a Detail button.
     #[test]
     fn shares_and_options_are_drawn_as_separate_dashboards() {
         let report = ParsedPositions {
@@ -747,11 +841,10 @@ mod tests {
             ..ParsedPositions::default()
         };
         let mut screen = Screen::new(vec2(1200.0, 900.0));
-        let mut detail = None;
-        let share_words = Screen::words(&draw_shares(&mut screen, &report, None, &mut detail));
+        let share_words = Screen::words(&draw_shares(&mut screen, &report, None));
         assert!(
-            share_words.iter().any(|word| word == "Detail"),
-            "{share_words:?}"
+            !share_words.iter().any(|word| word == "Detail"),
+            "a share card has no detail button: {share_words:?}"
         );
         assert!(
             !share_words.iter().any(|word| word.contains("Call ·")),
@@ -807,8 +900,7 @@ mod tests {
             ..nav()
         };
         let mut screen = Screen::new(vec2(800.0, 1200.0));
-        let mut detail = None;
-        let output = draw_shares(&mut screen, &report, Some(&nav), &mut detail);
+        let output = draw_shares(&mut screen, &report, Some(&nav));
         let words = Screen::words(&output);
         assert!(
             words.iter().any(|word| word == "95% of the account"),
@@ -841,8 +933,7 @@ mod tests {
             ..ParsedPositions::default()
         };
         let mut screen = Screen::new(vec2(1200.0, 700.0));
-        let mut detail = None;
-        let output = draw_shares(&mut screen, &report, None, &mut detail);
+        let output = draw_shares(&mut screen, &report, None);
         let nu = Screen::position_of(&output, "NU").expect("NU");
         let sofi = Screen::position_of(&output, "SOFI").expect("SOFI");
         assert!(
@@ -864,8 +955,7 @@ mod tests {
             ..ParsedPositions::default()
         };
         let mut screen = Screen::new(vec2(1200.0, 760.0));
-        let mut detail = None;
-        let words = Screen::words(&draw_shares(&mut screen, &report, None, &mut detail));
+        let words = Screen::words(&draw_shares(&mut screen, &report, None));
         assert!(
             words
                 .iter()
@@ -882,7 +972,6 @@ mod tests {
     #[test]
     fn the_filter_narrows_the_cards() {
         let mut screen = Screen::new(vec2(1200.0, 760.0));
-        let mut detail = None;
         let report = ParsedPositions {
             positions: vec![
                 stock("NU", 300.0, 12.0, Some(13.47)),
@@ -892,7 +981,7 @@ mod tests {
         };
         let output = screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
-                shares_section(ui, &report, None, "nu", &mut detail);
+                shares_section(ui, &report, None, "nu");
             });
         });
         let words = Screen::words(&output);
@@ -901,7 +990,7 @@ mod tests {
 
         let output = screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
-                shares_section(ui, &report, None, "zzz", &mut detail);
+                shares_section(ui, &report, None, "zzz");
             });
         });
         let words = Screen::words(&output);
@@ -935,7 +1024,8 @@ mod tests {
         }
     }
 
-    /// A sold put states the cash its assignment needs, and whether the statement's cash covers it.
+    /// A sold put states the cash its assignment needs against the cash, as a bar and a label: the
+    /// shortfall when there is one, and the plain line when no cash can be compared.
     #[test]
     fn a_sold_put_states_the_assignment_cash_and_its_cover() {
         let report = ParsedPositions {
@@ -947,11 +1037,7 @@ mod tests {
         assert!(
             words
                 .iter()
-                .any(|word| word.contains("Assignment cash $3,600.00")),
-            "{words:?}"
-        );
-        assert!(
-            words.iter().any(|word| word.ends_with("cash secured")),
+                .any(|word| word == "Assignment $3,600.00 of $40,000.00 cash · 9%"),
             "{words:?}"
         );
 
@@ -961,7 +1047,7 @@ mod tests {
         assert!(
             words
                 .iter()
-                .any(|word| word.ends_with("cash short by $600.00")),
+                .any(|word| word == "Assignment $3,600.00 of $3,000.00 cash · short $600.00"),
             "{words:?}"
         );
 
@@ -969,12 +1055,58 @@ mod tests {
         assert!(
             words
                 .iter()
-                .any(|word| word.ends_with("cash cover unknown")),
+                .any(|word| word == "Assignment cash $3,600.00 · cash cover unknown"),
             "{words:?}"
         );
     }
 
-    /// An option expiring within the week says so, and the moneyness tones are red, amber and green.
+    /// A USD option in a EUR account is converted into the cash's currency for its bar and label.
+    #[test]
+    fn a_sold_put_in_another_currency_is_converted_for_its_bar() {
+        let mut option = put("NU", 20.0, 5.0, 20);
+        option.currency = "USD".to_owned();
+        let mut account = nav();
+        account.currency = "EUR".to_owned();
+        account.cash = Some(12_000.0);
+        let report = ParsedPositions {
+            options: vec![option],
+            ..ParsedPositions::default()
+        };
+        let mut screen = Screen::new(vec2(1200.0, 760.0));
+        let output = screen.run(Vec::new(), |ui| {
+            crate::ui::brokers::centred(ui, |ui| {
+                options_section(
+                    ui,
+                    &report,
+                    CashContext::new(Some(&account), Some(1.25)),
+                    at(0),
+                    "",
+                );
+            });
+        });
+        let words = Screen::words(&output);
+        assert!(
+            words
+                .iter()
+                .any(|word| word == "Assignment €8,000.00 of €12,000.00 cash · 67% · converted"),
+            "{words:?}"
+        );
+    }
+
+    /// The cash bar's fraction and colours: filled by the share of the cash the assignment needs,
+    /// green when covered and amber when short.
+    #[test]
+    fn the_cash_bar_fraction_and_colours_read_the_cover() {
+        assert!((assignment_fraction(2_000.0, 25_000.0) - 0.08).abs() < 1e-9);
+        assert!((assignment_fraction(30_000.0, 25_000.0) - 1.0).abs() < 1e-9);
+        assert_eq!(assignment_colour(Coverage::CashSecured), theme::UP);
+        assert_eq!(
+            assignment_colour(Coverage::CashShort { shortfall: 1.0 }),
+            kit::ORANGE
+        );
+    }
+
+    /// The expiry label and bar, and the moneyness tones: red, amber and green.
     #[test]
     fn the_option_states_its_expiry_and_its_moneyness_tone() {
         assert_eq!(text::moneyness_tone(Moneyness::InTheMoney), kit::Tone::Bad);
@@ -991,13 +1123,16 @@ mod tests {
         let mut screen = Screen::new(vec2(1200.0, 760.0));
         let words = Screen::words(&draw_options(&mut screen, &report, None));
         assert!(
-            words.iter().any(|word| word == "Expires within 7 days"),
+            words.iter().any(|word| word == "Expires in 3 days"),
             "{words:?}"
         );
         assert!(
             words.iter().any(|word| word == "Out of the money"),
             "{words:?}"
         );
+        assert_eq!(expiry_colour(31), theme::text_secondary());
+        assert_eq!(expiry_colour(3), kit::ORANGE);
+        assert_eq!(expiry_colour(-1), theme::DOWN);
     }
 
     #[test]

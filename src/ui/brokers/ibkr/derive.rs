@@ -19,6 +19,21 @@ pub const DAY_MS: i64 = 86_400_000;
 /// The shares a contract stands for.
 pub const SHARES_PER_CONTRACT: f64 = 100.0;
 
+/// What a comparison against the account's cash needs: the statement's cash and currency, and the
+/// app's rate from that currency to dollars when the statement itself carries no rate for an option.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct CashContext<'a> {
+    pub nav: Option<&'a Nav>,
+    /// Dollars per unit of the account's currency, from the app's own rate service.
+    pub usd_per_base: Option<f64>,
+}
+
+impl<'a> CashContext<'a> {
+    pub fn new(nav: Option<&'a Nav>, usd_per_base: Option<f64>) -> Self {
+        Self { nav, usd_per_base }
+    }
+}
+
 /// The day a moment falls on, counted from 1 January 1970.
 pub fn day_of(ms: i64) -> i64 {
     ms.div_euclid(DAY_MS)
@@ -38,19 +53,6 @@ pub fn expiry_day(option: &SoldOption) -> i64 {
 /// once the day has passed.
 pub fn days_to_expiry(option: &SoldOption, now_ms: i64) -> i64 {
     days_between(now_ms, option.expiry_ms)
-}
-
-/// How long an option has left, as the page writes it: `Today` on its own day, `Expired` once the
-/// day has passed, and the count of days otherwise.
-pub fn expiry_text(option: &SoldOption, now_ms: i64) -> String {
-    if option.expiry_ms <= 0 {
-        return "—".to_owned();
-    }
-    match days_to_expiry(option, now_ms) {
-        days if days < 0 => tr!("Expired").to_owned(),
-        0 => tr!("Today").to_owned(),
-        days => tr_n!(days, "in {count} day", "in {count} days"),
-    }
 }
 
 /// Where the shares stood at the statement's last price, against the strike.
@@ -235,6 +237,11 @@ pub struct OptionLeg {
     pub coverage: Option<Coverage>,
     /// The cash taking a sold put's assignment would need, in the option's currency.
     pub assignment: Option<f64>,
+    /// The same need in the account's currency, when the statement or the app's rate could convert
+    /// it: what the cash bar compares with [`Nav::cash`].
+    pub assignment_base: Option<f64>,
+    /// Whether [`assignment_base`](Self::assignment_base) was converted into the account's currency.
+    pub assignment_converted: bool,
     /// What the leg has gained or lost at the option's last price.
     pub pnl: Option<f64>,
 }
@@ -261,6 +268,38 @@ impl OptionLeg {
     /// Whether the contract expires within the week, which is the first thing the page raises.
     pub fn expires_within_week(&self) -> bool {
         (0..=7).contains(&self.days)
+    }
+
+    /// How long the contract has left, as the expiry bar labels it.
+    pub fn expiry_label(&self) -> String {
+        if self.days < 0 {
+            return tr!("Expired").to_owned();
+        }
+        if self.days == 0 {
+            return tr!("Expires today").to_owned();
+        }
+        tr_n!(
+            self.days,
+            "Expires in {count} day",
+            "Expires in {count} days"
+        )
+    }
+
+    /// How far through its life the contract is: the share of the time since it was sold, or — for
+    /// a leg with no sale date, such as one held long — the share of a 30-day window that has passed.
+    pub fn expiry_progress(&self, now_ms: i64) -> f64 {
+        let expiry = self.expiry_ms();
+        if let Some(sold) = self
+            .sold
+            .as_ref()
+            .and_then(|option| option.sold_at_ms)
+            .filter(|sold| *sold < expiry)
+        {
+            let total = (expiry - sold) as f64;
+            return ((now_ms - sold) as f64 / total).clamp(0.0, 1.0);
+        }
+        let days_left = days_between(now_ms, expiry).max(0);
+        (1.0 - (days_left as f64 / 30.0).clamp(0.0, 1.0)).clamp(0.0, 1.0)
     }
 }
 
@@ -344,11 +383,11 @@ fn place_share(cards: &mut Vec<ShareCard>, key: &str, ticker: &str) -> usize {
 /// Every option leg the account holds: the contracts it sold and the ones it holds long. `now_ms`
 /// decides how long each has left. One leg is one card, so nothing here mixes a contract with the
 /// shares under it.
-pub fn option_legs(report: &ParsedPositions, nav: Option<&Nav>, now_ms: i64) -> Vec<OptionLeg> {
+pub fn option_legs(report: &ParsedPositions, cash: CashContext, now_ms: i64) -> Vec<OptionLeg> {
     let marks = marks(report);
     let mut legs: Vec<OptionLeg> = open_sold(report)
         .into_iter()
-        .map(|option| sold_leg(option, report, nav, &marks, now_ms))
+        .map(|option| sold_leg(option, report, cash, &marks, now_ms))
         .collect();
     let long_positions = report.long_options.iter().chain(
         report
@@ -376,7 +415,7 @@ pub fn option_legs(report: &ParsedPositions, nav: Option<&Nav>, now_ms: i64) -> 
 fn sold_leg(
     option: &SoldOption,
     report: &ParsedPositions,
-    nav: Option<&Nav>,
+    cash: CashContext,
     marks: &std::collections::HashMap<String, f64>,
     now_ms: i64,
 ) -> OptionLeg {
@@ -388,6 +427,7 @@ fn sold_leg(
         last_price.map(|last| (option.premium - last) * option.contracts * SHARES_PER_CONTRACT);
     let assignment = (option.right == OptionRight::Put)
         .then(|| assignment_cash(option.strike, option.contracts));
+    let base = assignment.and_then(|need| assignment_base(option, need, cash));
     OptionLeg {
         description: report
             .positions
@@ -418,8 +458,10 @@ fn sold_leg(
             underlying_mark,
         ),
         days: days_to_expiry(option, now_ms),
-        coverage: Some(coverage(option, shares, nav)),
+        coverage: Some(coverage(option, shares, cash)),
         assignment,
+        assignment_base: base.map(|(amount, _)| amount),
+        assignment_converted: base.is_some_and(|(_, converted)| converted),
         pnl,
     }
 }
@@ -455,6 +497,8 @@ fn long_leg(
         days: days_between(now_ms, expiry_ms),
         coverage: None,
         assignment: None,
+        assignment_base: None,
+        assignment_converted: false,
         contract,
         sold: None,
         long: Some(position.clone()),
@@ -501,10 +545,32 @@ pub fn assignment_cash(strike: f64, contracts: f64) -> f64 {
     strike * contracts * SHARES_PER_CONTRACT
 }
 
+/// A sold put's assignment in the account's currency, and whether it was converted to get there. The
+/// statement's own `fxRateToBase` is used when the row carries one; otherwise only a USD option in a
+/// non-USD account can be converted, through the app's rate. `None` is a conversion the statement
+/// and the app together cannot make, never a guessed one.
+pub fn assignment_base(option: &SoldOption, need: f64, cash: CashContext) -> Option<(f64, bool)> {
+    let nav = cash.nav?;
+    let currency = option.currency.trim();
+    if currency.is_empty() || currency.eq_ignore_ascii_case(&nav.currency) {
+        return Some((need, false));
+    }
+    if let Some(rate) = option.fx_rate_to_base.filter(|rate| *rate > 0.0) {
+        return Some((need * rate, true));
+    }
+    if currency.eq_ignore_ascii_case("USD")
+        && !nav.currency.eq_ignore_ascii_case("USD")
+        && let Some(usd_per_base) = cash.usd_per_base.filter(|rate| *rate > 0.0)
+    {
+        return Some((need / usd_per_base, true));
+    }
+    None
+}
+
 /// How much of a sold option is covered: shares for a call, the statement's cash for a put. A put's
-/// assignment the statement cannot price — no cash figure, or another currency — is unknown, never
-/// assumed covered.
-pub fn coverage(option: &SoldOption, shares: f64, nav: Option<&Nav>) -> Coverage {
+/// assignment the statement cannot price — no cash figure, or a currency it cannot convert — is
+/// unknown, never assumed covered.
+pub fn coverage(option: &SoldOption, shares: f64, cash: CashContext) -> Coverage {
     match option.right {
         OptionRight::Call => {
             let covered = (shares.max(0.0) / SHARES_PER_CONTRACT).min(option.contracts);
@@ -519,7 +585,10 @@ pub fn coverage(option: &SoldOption, shares: f64, nav: Option<&Nav>) -> Coverage
         }
         OptionRight::Put => {
             let needed = assignment_cash(option.strike, option.contracts);
-            let Some(nav) = nav.filter(|nav| nav.currency == option.currency) else {
+            let Some((needed, _)) = assignment_base(option, needed, cash) else {
+                return Coverage::CashUnknown;
+            };
+            let Some(nav) = cash.nav else {
                 return Coverage::CashUnknown;
             };
             match nav.cash {
@@ -648,6 +717,7 @@ mod tests {
             category: AssetCategory::Stock,
             listing_exchange: "NASDAQ".to_owned(),
             currency: "USD".to_owned(),
+            fx_rate_to_base: None,
             quantity,
             cost_basis_price: cost,
             cost_basis_money: Some(cost * quantity),
@@ -686,6 +756,7 @@ mod tests {
             contracts,
             premium,
             currency: "USD".to_owned(),
+            fx_rate_to_base: None,
             mark_price: mark,
             sold_at_ms: None,
             closed_at_ms: None,
@@ -730,7 +801,7 @@ mod tests {
         assert_eq!(shares.len(), 2, "{shares:#?}");
         assert!(shares.iter().all(|card| card.stocks.len() == 1));
         assert!(shares.iter().all(|card| card.ticker != "OPT"));
-        let legs = option_legs(&report, None, at(0));
+        let legs = option_legs(&report, CashContext::default(), at(0));
         assert_eq!(legs.len(), 2, "{legs:#?}");
         assert!(legs.iter().all(OptionLeg::is_sold));
         assert_eq!(legs[0].underlying, "SOFI", "soonest expiry first");
@@ -746,7 +817,7 @@ mod tests {
             options: vec![option("NU", OptionRight::Call, 18.0, 1.0, 6.5, 20, None)],
             ..ParsedPositions::default()
         };
-        let legs = option_legs(&report, None, at(0));
+        let legs = option_legs(&report, CashContext::default(), at(0));
         assert_eq!(legs.len(), 2, "{legs:#?}");
         assert!(legs.iter().any(|leg| !leg.is_sold()));
         let long = legs
@@ -757,6 +828,28 @@ mod tests {
         assert_eq!(long.contracts, 2.0);
         assert_eq!(long.last_price, Some(4.5));
         assert_eq!(long.pnl, Some((4.5 - 3.0) * 2.0 * 100.0));
+    }
+
+    /// The expiry bar follows the sale when the statement has one, and a 30-day window otherwise.
+    #[test]
+    fn the_expiry_progress_follows_the_sale_or_a_30_day_window() {
+        let mut sold = option("NU", OptionRight::Call, 18.0, 1.0, 1.0, 30, None);
+        sold.sold_at_ms = Some(at(0));
+        let report = ParsedPositions {
+            options: vec![sold],
+            ..ParsedPositions::default()
+        };
+        let legs = option_legs(&report, CashContext::default(), at(15));
+        assert!((legs[0].expiry_progress(at(15)) - 0.5).abs() < 1e-9);
+        assert_eq!(legs[0].expiry_label(), "Expires in 15 days");
+
+        let long = ParsedPositions {
+            long_options: vec![long_option("NU    270115C00015000", 1.0, 3.0, Some(4.0))],
+            ..ParsedPositions::default()
+        };
+        let legs = option_legs(&long, CashContext::default(), at(0));
+        assert!((legs[0].expiry_progress(at(0)) - (1.0 - 14.0 / 30.0)).abs() < 1e-9);
+        assert_eq!(legs[0].expiry_progress(at(30)), 1.0);
     }
 
     /// A sold option's last price is the mark of the position row it came from, or the mark kept
@@ -799,42 +892,125 @@ mod tests {
     fn a_call_is_covered_by_the_shares_held_for_it() {
         let call = option("NU", OptionRight::Call, 18.0, 3.0, 6.5, 20, None);
         assert_eq!(
-            coverage(&call, 300.0, None),
+            coverage(&call, 300.0, CashContext::default()),
             Coverage::Shares {
                 covered: 3.0,
                 contracts: 3.0
             }
         );
         assert_eq!(
-            coverage(&call, 250.0, None),
+            coverage(&call, 250.0, CashContext::default()),
             Coverage::Shares {
                 covered: 2.5,
                 contracts: 3.0
             }
         );
-        assert_eq!(coverage(&call, 0.0, None), Coverage::Uncovered);
+        assert_eq!(
+            coverage(&call, 0.0, CashContext::default()),
+            Coverage::Uncovered
+        );
         // Only long shares cover a call: a short of them covers nothing.
-        assert_eq!(coverage(&call, -300.0, None), Coverage::Uncovered);
+        assert_eq!(
+            coverage(&call, -300.0, CashContext::default()),
+            Coverage::Uncovered
+        );
     }
 
     #[test]
     fn a_put_is_cash_secured_only_when_the_statement_says_so() {
         let put = option("NU", OptionRight::Put, 18.0, 2.0, 1.0, 20, None);
         assert_eq!(
-            coverage(&put, 0.0, Some(&nav(10_000.0, Some(3_600.0)))),
+            coverage(
+                &put,
+                0.0,
+                CashContext::new(Some(&nav(10_000.0, Some(3_600.0))), None)
+            ),
             Coverage::CashSecured
         );
         assert_eq!(
-            coverage(&put, 0.0, Some(&nav(10_000.0, Some(3_000.0)))),
+            coverage(
+                &put,
+                0.0,
+                CashContext::new(Some(&nav(10_000.0, Some(3_000.0))), None)
+            ),
             Coverage::CashShort { shortfall: 600.0 }
         );
         assert_eq!(
-            coverage(&put, 0.0, Some(&nav(10_000.0, None))),
+            coverage(
+                &put,
+                0.0,
+                CashContext::new(Some(&nav(10_000.0, None)), None)
+            ),
             Coverage::CashUnknown
         );
         let mut euros = nav(10_000.0, Some(10_000.0));
         euros.currency = "EUR".to_owned();
-        assert_eq!(coverage(&put, 0.0, Some(&euros)), Coverage::CashUnknown);
+        assert_eq!(
+            coverage(&put, 0.0, CashContext::new(Some(&euros), None)),
+            Coverage::CashUnknown
+        );
+    }
+
+    /// The account's cash is in its own currency: a USD option in a EUR account is converted with
+    /// the statement's `fxRateToBase` before it is compared with the cash.
+    #[test]
+    fn a_put_is_covered_when_the_statement_converts_its_currency() {
+        let mut put = option("NU", OptionRight::Put, 20.0, 5.0, 1.0, 20, None);
+        put.currency = "USD".to_owned();
+        put.fx_rate_to_base = Some(0.9);
+        let mut account = nav(100_000.0, Some(8_000.0));
+        account.currency = "EUR".to_owned();
+        let cash = CashContext::new(Some(&account), None);
+        let need = assignment_cash(put.strike, put.contracts);
+        assert_eq!(assignment_base(&put, need, cash), Some((9_000.0, true)));
+        assert_eq!(
+            coverage(&put, 0.0, cash),
+            Coverage::CashShort { shortfall: 1_000.0 }
+        );
+        account.cash = Some(9_000.0);
+        let cash = CashContext::new(Some(&account), None);
+        assert_eq!(coverage(&put, 0.0, cash), Coverage::CashSecured);
+    }
+
+    /// A USD option in a EUR account without a statement rate falls back to the app's own rate: the
+    /// need in dollars over dollars per euro.
+    #[test]
+    fn a_put_falls_back_to_the_apps_rate_for_a_usd_option() {
+        let mut put = option("NU", OptionRight::Put, 20.0, 5.0, 1.0, 20, None);
+        put.currency = "USD".to_owned();
+        let mut account = nav(100_000.0, Some(8_000.0));
+        account.currency = "EUR".to_owned();
+        let cash = CashContext::new(Some(&account), Some(1.25));
+        // $10,000 / 1.25 USD per EUR = €8,000, exactly the cash.
+        assert_eq!(assignment_base(&put, 10_000.0, cash), Some((8_000.0, true)));
+        assert_eq!(coverage(&put, 0.0, cash), Coverage::CashSecured);
+    }
+
+    /// A put in the account's own currency, or one whose currency the statement leaves empty, needs
+    /// no conversion. Anything else the statement cannot convert stays unknown.
+    #[test]
+    fn a_put_with_no_usable_rate_stays_unknown() {
+        let mut same = option("NU", OptionRight::Put, 18.0, 2.0, 1.0, 20, None);
+        same.currency = "EUR".to_owned();
+        let mut account = nav(100_000.0, Some(3_600.0));
+        account.currency = "EUR".to_owned();
+        assert_eq!(
+            assignment_base(&same, 3_600.0, CashContext::new(Some(&account), None)),
+            Some((3_600.0, false))
+        );
+
+        same.currency.clear();
+        assert_eq!(
+            assignment_base(&same, 3_600.0, CashContext::new(Some(&account), None)),
+            Some((3_600.0, false))
+        );
+
+        let mut sterling = option("NU", OptionRight::Put, 18.0, 2.0, 1.0, 20, None);
+        sterling.currency = "GBP".to_owned();
+        assert_eq!(
+            coverage(&sterling, 0.0, CashContext::new(Some(&account), None)),
+            Coverage::CashUnknown
+        );
     }
 
     #[test]

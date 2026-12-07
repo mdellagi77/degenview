@@ -1191,6 +1191,21 @@ fn another_accounts_rows_are_not_the_year_to_date_baseline() {
     assert_eq!(parsed.year_to_date, None, "{parsed:#?}");
 }
 
+/// The statement's own rate from an option's currency to the account's base is read with the row,
+/// for shares, the options sold and the options held long.
+#[test]
+fn a_rows_rate_to_the_accounts_currency_is_kept() {
+    let csv = "\
+Open Positions,Header,ClientAccountID,Asset Category,Symbol,Currency,Position,Cost Basis Price,Mark Price,Fx Rate To Base,Report Date
+Open Positions,Data,U1234567,STK,AAPL,USD,10,190,195,0.91,2026-12-02
+Open Positions,Data,U1234567,OPT,AAPL  260116C00200000,USD,-1,4.20,5.50,0.89,2026-12-02
+Open Positions,Data,U1234567,OPT,AAPL  260116P00180000,USD,1,3.10,3.40,0.88,2026-12-02";
+    let parsed = flex::parse(csv);
+    assert_eq!(parsed.positions[0].fx_rate_to_base, Some(0.91));
+    assert_eq!(parsed.options[0].fx_rate_to_base, Some(0.89));
+    assert_eq!(parsed.long_options[0].fx_rate_to_base, Some(0.88));
+}
+
 /// An option the account holds long is a position the page states, not a row it cannot chart: its
 /// symbol names the contract, and its cost basis and mark are the last price.
 #[test]

@@ -45,10 +45,11 @@ impl Range {
 pub(super) fn section(
     ui: &mut Ui,
     report: &ParsedPositions,
+    cash: derive::CashContext,
     now_ms: i64,
     range: &mut Range,
 ) -> bool {
-    let legs = derive::option_legs(report, report.nav.as_ref(), now_ms);
+    let legs = derive::option_legs(report, cash, now_ms);
     let within_month: Vec<&derive::OptionLeg> = legs
         .iter()
         .filter(|leg| leg.is_sold() && (0..=30).contains(&leg.days))
@@ -195,6 +196,7 @@ mod tests {
             category: AssetCategory::Stock,
             listing_exchange: "NASDAQ".to_owned(),
             currency: "USD".to_owned(),
+            fx_rate_to_base: None,
             quantity,
             cost_basis_price: mark,
             cost_basis_money: Some(mark * quantity),
@@ -215,6 +217,7 @@ mod tests {
             contracts,
             premium: 6.5,
             currency: "USD".to_owned(),
+            fx_rate_to_base: None,
             mark_price: None,
             sold_at_ms: None,
             closed_at_ms: None,
@@ -238,7 +241,7 @@ mod tests {
         let now = at(0);
         screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
-                section(ui, report, now, range);
+                section(ui, report, derive::CashContext::default(), now, range);
             });
         })
     }

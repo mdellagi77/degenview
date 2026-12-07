@@ -15380,11 +15380,6 @@ msgstr ""
 msgid "in {context}"
 msgstr ""
 
-msgid "in {count} day"
-msgid_plural "in {count} days"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "in {frame}"
 msgstr ""
 
@@ -17965,16 +17960,10 @@ msgstr ""
 msgid "Coverage"
 msgstr ""
 
-msgid "Detail"
-msgstr ""
-
 msgid "Expiries"
 msgstr ""
 
 msgid "Filter holdings"
-msgstr ""
-
-msgid "Holding detail"
 msgstr ""
 
 msgid "In the money"
@@ -18010,13 +17999,7 @@ msgstr ""
 msgid "Put"
 msgstr ""
 
-msgid "Raw statement rows"
-msgstr ""
-
 msgid "Right and strike"
-msgstr ""
-
-msgid "Shares: {quantity}"
 msgstr ""
 
 msgid "Sold at"
@@ -18057,16 +18040,10 @@ msgstr ""
 msgid "Your positions"
 msgstr ""
 
-msgid "bought back at {price}"
-msgstr ""
-
 msgid "cash cover unknown"
 msgstr ""
 
 msgid "cash secured"
-msgstr ""
-
-msgid "cost basis {price}"
 msgstr ""
 
 msgid "covered {covered}/{contracts}"
@@ -18075,25 +18052,10 @@ msgstr ""
 msgid "read {when}"
 msgstr ""
 
-msgid "realized {amount}"
-msgstr ""
-
-msgid "sold at {price}"
-msgstr ""
-
 msgid "uncovered"
 msgstr ""
 
-msgid "value {amount}"
-msgstr ""
-
-msgid "weight {percent}"
-msgstr ""
-
 msgid "{amount} ({percent})"
-msgstr ""
-
-msgid "{contracts} contracts"
 msgstr ""
 
 msgid "{count} expiring in 30 days"
@@ -18106,9 +18068,6 @@ msgid_plural "{count} more closed trades"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "{count} more rows"
-msgstr ""
-
 msgid "{count} position"
 msgid_plural "{count} positions"
 msgstr[0] ""
@@ -18119,19 +18078,7 @@ msgid_plural "{count} short options"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "{quantity} at {price} = {value}"
-msgstr ""
-
-msgid "{section}: {row}"
-msgstr ""
-
 msgid "{strike} {right}"
-msgstr ""
-
-msgid "{underlying} {strike} Call"
-msgstr ""
-
-msgid "{underlying} {strike} Put"
 msgstr ""
 
 
@@ -18145,15 +18092,6 @@ msgstr[0] ""
 msgstr[1] ""
 
 msgid "No holdings in the statement"
-msgstr ""
-
-msgid "Expires within 7 days"
-msgstr ""
-
-msgid "last price {price}"
-msgstr ""
-
-msgid "P&L at last price {amount} ({percent})"
 msgstr ""
 
 msgid "ITM by {amount}"
@@ -18182,12 +18120,6 @@ msgstr ""
 msgid "No share matches “{filter}”."
 msgstr ""
 
-msgid "Expires {when}"
-msgstr ""
-
-msgid "P&L at last price {amount}"
-msgstr ""
-
 msgid "One card per stock holding, shares only."
 msgstr ""
 
@@ -18207,4 +18139,25 @@ msgid "No option matches “{filter}”."
 msgstr ""
 
 msgid "P&L at last price"
+msgstr ""
+
+
+msgid "Expires today"
+msgstr ""
+
+msgid "Expires in {count} day"
+msgid_plural "Expires in {count} days"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "Assignment {need} of {available} cash · {percent}"
+msgstr ""
+
+msgid "Assignment {need} of {available} cash · short {shortfall}"
+msgstr ""
+
+msgid "Assignment {need} of {available} cash · {percent} · converted"
+msgstr ""
+
+msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
 msgstr ""

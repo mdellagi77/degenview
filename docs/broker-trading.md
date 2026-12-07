@@ -198,8 +198,8 @@ leg, sold or held long, and no card mixes the two. Both dashboards lay out in tw
 page is wide enough for a readable card each. Nothing in the cockpit is live: every figure is the
 statement's own, and a last price the statement lacks is left as a dash rather than guessed. The
 cockpit's pieces are `ui/brokers/ibkr/derive.rs` (the pure share groups, option legs, coverage,
-moneyness and intrinsic rules), `account.rs`, `cards.rs`, `expiries.rs`, `activity.rs` and
-`detail.rs`.
+moneyness, conversion and intrinsic rules), `account.rs`, `cards.rs`, `bar.rs` (the thin bar the
+option cards share), `expiries.rs`, `activity.rs` and `text.rs`.
 
 A signal sits on the card it belongs to, not in a separate list. A share card states a group that is
 a quarter of the account or more, and says when the statement carries no last price for it. An option
@@ -207,11 +207,12 @@ card states a contract expiring within seven days, one in the money or within 2%
 put whose assignment the statement's cash does not cover, and no last price. The moneyness badge is
 red in the money, amber near the strike and green out of it. An ITM option also states how far in the
 money it is (`ITM by $126.00`), from the statement's own underlying price. A sold put states the cash
-its assignment would need (`strike × contracts × 100`) and whether the account's cash covers it or
-leaves a shortfall; when the statement has no cash figure in that currency it says the cover is
-unknown rather than inventing one. The share cards keep a **Detail** sheet for the shares, the fills
-and the closed options of that underlying; an option card has no Detail, since the card carries the
-whole leg.
+its assignment would need (`strike × contracts × 100`) against the account's cash, as a thin bar and
+a label (`Assignment $2,000 of $25,000 cash · 8%`). The assignment is converted into the account's
+currency with the statement's `fxRateToBase` when the row carries one; a USD option in a non-USD
+account may fall back to the app's own rate (`nav_usd`); when neither converts it, the card says the
+cover is unknown and draws no bar rather than inventing one. The label marks a converted need
+(`· converted`). Neither card has a Detail button: each carries its own figures.
 
 The two dashboards are ordered risk-first. The shares put a group that is 25% of the account or more
 first, then one with no last price, then the rest, heaviest first. The options put a contract
@@ -276,7 +277,7 @@ never adds the positions up into a figure the statement did not state.
 | Piece | Where |
 | --- | --- |
 | Reading the CSV | `crates/broker-core` (`ibkr/flex.rs`, on `csv::parse_records`). Header-driven: every column is found by name in both spellings IBKR writes (`Cost Basis Price` and `costBasisPrice`), and a row that cannot be charted keeps its reason. Both shapes of the file read the same: several sections led by their name with `Header`/`Data` markers, and the one-section file whose first row is the column names. `parse_report` keeps every section, column and row in a `Report`; `parse` is the typed projection of it. |
-| The statement's types | `degenview_broker_core`: `statement` (the share positions, the long options, the fills, the rows not charted and why) and `option` (a short option's strike, expiry, premium and last price, what a closed one was bought back for, and so what it made). The words are the app's — `model/statement.rs` says what a reason reads as — and the statement is stored as it comes back from the crate. |
+| The statement's types | `degenview_broker_core`: `statement` (the share positions, the long options, the fills, the rows not charted and why; a position or short option also keeps the statement's `fxRateToBase`) and `option` (a short option's strike, expiry, premium, last price and conversion rate, what a closed one was bought back for, and so what it made). The words are the app's — `model/statement.rs` says what a reason reads as — and the statement is stored as it comes back from the crate. |
 | The account's value | `statement::Nav` holds the figure, the account's currency, what it splits into and the report date; `ibkr/flex.rs` keeps the latest day of the **Equity Summary in Base** section — or of `NAV in Base` / `NetAssetValue in Base` — for the account the positions are held in, and a row without a total is no figure at all. `statement::YearToDate` holds the summary's baseline and latest rows (the latest row before the year, or the first row of the year), or is absent with one row. `host/ibkr/mod.rs` converts the latest figure to dollars with the app's own `FxRateService` on the worker and caches both with the statement (`nav_usd`), so a restart draws both figures without a fetch; `ui/brokers/ibkr/account.rs` draws them and computes the year-to-date percent and sum. |
 | The fetch | `host/ibkr/mod.rs`: the query id (the local-only setting `ibkr.flexQueryId`, entered in Settings ▸ Brokers), the token (the operating system's secret store, entered there too) and the statement last read (the local-only settings `ibkr.statement` and `ibkr.report`, the second the statement as its delivery wrote it), so a restart shows what the account held without asking IBKR again while the token is still saved. Never iCloud. |
 | What a chart draws | `workspace/ibkr.rs` hands each market chart the cost basis of its holding, the fills of it and the options sold of it, gathered once per statement; `ui/chart/card/cost_basis.rs` draws the level, `ui/chart/card/ibkr_trades.rs` the arrows, `ui/chart/card/sold_options.rs` the option bands. Each kind is an eye-only row in the Object tree (**Cost basis**, **Trades**, **Options sold**) while the chart has data for it: hiding one keeps the statement's data, is per chart, and is saved with the layout. A chart shows all three until the user hides one. |

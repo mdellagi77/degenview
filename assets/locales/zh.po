@@ -15647,10 +15647,6 @@ msgstr "未来"
 msgid "in {context}"
 msgstr "在 {context} 中"
 
-msgid "in {count} day"
-msgid_plural "in {count} days"
-msgstr[0] "还有 {count} 天"
-
 msgid "in {frame}"
 msgstr "在 {frame} 中"
 
@@ -18117,17 +18113,11 @@ msgstr "已平仓期权"
 msgid "Coverage"
 msgstr "覆盖"
 
-msgid "Detail"
-msgstr "详情"
-
 msgid "Expiries"
 msgstr "到期"
 
 msgid "Filter holdings"
 msgstr "筛选持仓"
-
-msgid "Holding detail"
-msgstr "持仓详情"
 
 msgid "In the money"
 msgstr "价内"
@@ -18162,14 +18152,8 @@ msgstr "价外"
 msgid "Put"
 msgstr "认沽"
 
-msgid "Raw statement rows"
-msgstr "报表原始行"
-
 msgid "Right and strike"
 msgstr "类型与行权价"
-
-msgid "Shares: {quantity}"
-msgstr "数量：{quantity}"
 
 msgid "Sold at"
 msgstr "卖出价"
@@ -18209,17 +18193,11 @@ msgstr "占比"
 msgid "Your positions"
 msgstr "你的仓位"
 
-msgid "bought back at {price}"
-msgstr "回购价 {price}"
-
 msgid "cash cover unknown"
 msgstr "现金覆盖未知"
 
 msgid "cash secured"
 msgstr "现金担保"
-
-msgid "cost basis {price}"
-msgstr "成本 {price}"
 
 msgid "covered {covered}/{contracts}"
 msgstr "已覆盖 {covered}/{contracts}"
@@ -18227,26 +18205,11 @@ msgstr "已覆盖 {covered}/{contracts}"
 msgid "read {when}"
 msgstr "读取于 {when}"
 
-msgid "realized {amount}"
-msgstr "已实现 {amount}"
-
-msgid "sold at {price}"
-msgstr "卖出价 {price}"
-
 msgid "uncovered"
 msgstr "未覆盖"
 
-msgid "value {amount}"
-msgstr "价值 {amount}"
-
-msgid "weight {percent}"
-msgstr "占比 {percent}"
-
 msgid "{amount} ({percent})"
 msgstr "{amount}（{percent}）"
-
-msgid "{contracts} contracts"
-msgstr "{contracts} 份合约"
 
 msgid "{count} expiring in 30 days"
 msgid_plural "{count} expiring in 30 days"
@@ -18256,9 +18219,6 @@ msgid "{count} more closed trade"
 msgid_plural "{count} more closed trades"
 msgstr[0] "还有 {count} 笔已平仓交易"
 
-msgid "{count} more rows"
-msgstr "还有 {count} 行"
-
 msgid "{count} position"
 msgid_plural "{count} positions"
 msgstr[0] "{count} 个仓位"
@@ -18267,29 +18227,13 @@ msgid "{count} short option"
 msgid_plural "{count} short options"
 msgstr[0] "{count} 个卖出期权"
 
-msgid "{quantity} at {price} = {value}"
-msgstr "{quantity} × {price} = {value}"
-
-msgid "{section}: {row}"
-msgstr "{section}：{row}"
-
 msgid "{strike} {right}"
 msgstr "{strike} {right}"
-
-msgid "{underlying} {strike} Call"
-msgstr "{underlying} {strike} 认购"
-
-msgid "{underlying} {strike} Put"
-msgstr "{underlying} {strike} 认沽"
 
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "One card per stock holding, shares only."
 msgstr "每个股票持仓一张卡片，仅限股票。"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Expires within 7 days"
-msgstr "7 天内到期"
 
 #: src/ui/brokers/ibkr/text.rs src/ui/brokers/mod.rs
 msgid "Sold"
@@ -18306,14 +18250,6 @@ msgstr "现金还差 {amount}"
 #: src/ui/brokers/ibkr/cards.rs
 msgid "ITM by {amount}"
 msgstr "价内 {amount}"
-
-#: src/ui/brokers/ibkr/detail.rs
-msgid "P&L at last price {amount}"
-msgstr "按最新价计算的盈亏 {amount}"
-
-#: src/ui/brokers/ibkr/detail.rs
-msgid "P&L at last price {amount} ({percent})"
-msgstr "按最新价计算的盈亏 {amount}（{percent}）"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Assignment cash {amount} · {cover}"
@@ -18344,17 +18280,9 @@ msgstr "对账单中没有最新价，因此不显示盈亏。"
 msgid "{percent} of the account"
 msgstr "占账户 {percent}"
 
-#: src/ui/brokers/ibkr/detail.rs
-msgid "last price {price}"
-msgstr "最新价 {price}"
-
 #: src/ui/brokers/ibkr/cards.rs
 msgid "One card per option leg, soonest expiry first."
 msgstr "每个期权腿一张卡片，最早到期在前。"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Expires {when}"
-msgstr "到期 {when}"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "P&L at last price"
@@ -18376,3 +18304,23 @@ msgid_plural ""
 "{count} rows came without the header that names their columns, so no holding "
 "could be matched to them."
 msgstr[0] "{count} 行缺少列标题，因此无法匹配任何持仓。"
+
+
+msgid "Expires today"
+msgstr "今天到期"
+
+msgid "Expires in {count} day"
+msgid_plural "Expires in {count} days"
+msgstr[0] "{count} 天后到期"
+
+msgid "Assignment {need} of {available} cash · {percent}"
+msgstr "行权 {need}，现金 {available} · {percent}"
+
+msgid "Assignment {need} of {available} cash · short {shortfall}"
+msgstr "行权 {need}，现金 {available} · 还差 {shortfall}"
+
+msgid "Assignment {need} of {available} cash · {percent} · converted"
+msgstr "行权 {need}，现金 {available} · {percent} · 已换算"
+
+msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
+msgstr "行权 {need}，现金 {available} · 还差 {shortfall} · 已换算"

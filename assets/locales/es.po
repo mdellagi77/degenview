@@ -16488,11 +16488,6 @@ msgstr "en el futuro"
 msgid "in {context}"
 msgstr "en {context}"
 
-msgid "in {count} day"
-msgid_plural "in {count} days"
-msgstr[0] "en {count} día"
-msgstr[1] "en {count} días"
-
 msgid "in {frame}"
 msgstr "en {frame}"
 
@@ -19199,17 +19194,11 @@ msgstr "Opciones cerradas"
 msgid "Coverage"
 msgstr "Cobertura"
 
-msgid "Detail"
-msgstr "Detalle"
-
 msgid "Expiries"
 msgstr "Vencimientos"
 
 msgid "Filter holdings"
 msgstr "Filtrar posiciones"
-
-msgid "Holding detail"
-msgstr "Detalle de la posición"
 
 msgid "In the money"
 msgstr "En dinero"
@@ -19244,14 +19233,8 @@ msgstr "Fuera del dinero"
 msgid "Put"
 msgstr "Put"
 
-msgid "Raw statement rows"
-msgstr "Filas originales del extracto"
-
 msgid "Right and strike"
 msgstr "Tipo y precio de ejercicio"
-
-msgid "Shares: {quantity}"
-msgstr "Títulos: {quantity}"
 
 msgid "Sold at"
 msgstr "Vendido a"
@@ -19291,17 +19274,11 @@ msgstr "Peso"
 msgid "Your positions"
 msgstr "Tus posiciones"
 
-msgid "bought back at {price}"
-msgstr "recomprada a {price}"
-
 msgid "cash cover unknown"
 msgstr "cobertura en efectivo desconocida"
 
 msgid "cash secured"
 msgstr "garantizada con efectivo"
-
-msgid "cost basis {price}"
-msgstr "coste {price}"
 
 msgid "covered {covered}/{contracts}"
 msgstr "cubierto {covered}/{contracts}"
@@ -19309,26 +19286,11 @@ msgstr "cubierto {covered}/{contracts}"
 msgid "read {when}"
 msgstr "Leído {when}"
 
-msgid "realized {amount}"
-msgstr "realizado {amount}"
-
-msgid "sold at {price}"
-msgstr "vendida a {price}"
-
 msgid "uncovered"
 msgstr "sin cubrir"
 
-msgid "value {amount}"
-msgstr "valor {amount}"
-
-msgid "weight {percent}"
-msgstr "peso {percent}"
-
 msgid "{amount} ({percent})"
 msgstr "{amount} ({percent})"
-
-msgid "{contracts} contracts"
-msgstr "{contracts} contratos"
 
 msgid "{count} expiring in 30 days"
 msgid_plural "{count} expiring in 30 days"
@@ -19340,9 +19302,6 @@ msgid_plural "{count} more closed trades"
 msgstr[0] "{count} operación cerrada más"
 msgstr[1] "{count} operaciones cerradas más"
 
-msgid "{count} more rows"
-msgstr "{count} filas más"
-
 msgid "{count} position"
 msgid_plural "{count} positions"
 msgstr[0] "{count} posición"
@@ -19353,29 +19312,13 @@ msgid_plural "{count} short options"
 msgstr[0] "{count} opción vendida"
 msgstr[1] "{count} opciones vendidas"
 
-msgid "{quantity} at {price} = {value}"
-msgstr "{quantity} a {price} = {value}"
-
-msgid "{section}: {row}"
-msgstr "{section}: {row}"
-
 msgid "{strike} {right}"
 msgstr "{strike} {right}"
-
-msgid "{underlying} {strike} Call"
-msgstr "{underlying} {strike} Call"
-
-msgid "{underlying} {strike} Put"
-msgstr "{underlying} {strike} Put"
 
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "One card per stock holding, shares only."
 msgstr "Una tarjeta por posición de títulos, solo títulos."
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Expires within 7 days"
-msgstr "Vence en 7 días"
 
 #: src/ui/brokers/ibkr/text.rs src/ui/brokers/mod.rs
 msgid "Sold"
@@ -19392,14 +19335,6 @@ msgstr "faltan {amount} en efectivo"
 #: src/ui/brokers/ibkr/cards.rs
 msgid "ITM by {amount}"
 msgstr "En dinero por {amount}"
-
-#: src/ui/brokers/ibkr/detail.rs
-msgid "P&L at last price {amount}"
-msgstr "P&G al último precio {amount}"
-
-#: src/ui/brokers/ibkr/detail.rs
-msgid "P&L at last price {amount} ({percent})"
-msgstr "P&G al último precio {amount} ({percent})"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Assignment cash {amount} · {cover}"
@@ -19431,17 +19366,9 @@ msgstr "No hay último precio en el extracto, así que se omite el P&G."
 msgid "{percent} of the account"
 msgstr "{percent} de la cuenta"
 
-#: src/ui/brokers/ibkr/detail.rs
-msgid "last price {price}"
-msgstr "último precio {price}"
-
 #: src/ui/brokers/ibkr/cards.rs
 msgid "One card per option leg, soonest expiry first."
 msgstr "Una tarjeta por pata de opción, el vencimiento más próximo primero."
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Expires {when}"
-msgstr "Vencimiento: {when}"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "P&L at last price"
@@ -19464,3 +19391,24 @@ msgid_plural ""
 "could be matched to them."
 msgstr[0] "{count} fila llegó sin la cabecera que nombra sus columnas, así que no se pudo asignar ninguna posición."
 msgstr[1] "{count} filas llegaron sin la cabecera que nombra sus columnas, así que no se pudo asignar ninguna posición."
+
+
+msgid "Expires today"
+msgstr "Vence hoy"
+
+msgid "Expires in {count} day"
+msgid_plural "Expires in {count} days"
+msgstr[0] "Vence en {count} día"
+msgstr[1] "Vence en {count} días"
+
+msgid "Assignment {need} of {available} cash · {percent}"
+msgstr "Asignación {need} de {available} en efectivo · {percent}"
+
+msgid "Assignment {need} of {available} cash · short {shortfall}"
+msgstr "Asignación {need} de {available} en efectivo · faltan {shortfall}"
+
+msgid "Assignment {need} of {available} cash · {percent} · converted"
+msgstr "Asignación {need} de {available} en efectivo · {percent} · convertido"
+
+msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
+msgstr "Asignación {need} de {available} en efectivo · faltan {shortfall} · convertido"

@@ -9,11 +9,11 @@
 
 mod account;
 mod activity;
+mod bar;
 mod cards;
 mod data;
 mod data_table;
 mod derive;
-mod detail;
 mod expiries;
 mod not_charted;
 mod rule_editor;
@@ -47,8 +47,6 @@ pub(super) struct Ibkr {
     expiries: expiries::Range,
     /// Which fills Recent activity lists.
     activity: activity::Filter,
-    /// The share card whose detail sheet is open, by the underlying's market key.
-    detail: Option<String>,
 }
 
 impl Ibkr {
@@ -62,7 +60,6 @@ impl Ibkr {
             filter: String::new(),
             expiries: expiries::Range::default(),
             activity: activity::Filter::default(),
-            detail: None,
         }
     }
 
@@ -128,11 +125,6 @@ impl Ibkr {
         {
             host.set_rules(rules);
         }
-        if let Some(key) = self.detail.clone()
-            && detail::show(ui.ctx(), snapshot, &key)
-        {
-            self.detail = None;
-        }
         open_settings
     }
 
@@ -175,9 +167,13 @@ impl Ibkr {
         if let Some(report) = &snapshot.positions {
             account::card(ui, snapshot, now);
             ui.add_space(18.0);
-            self.positions_section(ui, report, now);
+            let cash = derive::CashContext::new(
+                report.nav.as_ref(),
+                snapshot.nav_usd.as_ref().map(|usd| usd.rate),
+            );
+            self.positions_section(ui, report, cash, now);
             ui.add_space(18.0);
-            if expiries::section(ui, report, now, &mut self.expiries) {
+            if expiries::section(ui, report, cash, now, &mut self.expiries) {
                 ui.add_space(18.0);
             }
             activity::section(ui, report, &mut self.activity);
@@ -220,6 +216,7 @@ impl Ibkr {
         &mut self,
         ui: &mut Ui,
         report: &degenview_broker_core::ParsedPositions,
+        cash: derive::CashContext,
         now: i64,
     ) {
         ui.label(kit::text(
@@ -240,25 +237,19 @@ impl Ibkr {
         });
         ui.add_space(8.0);
         let has_shares = !derive::share_cards(report).is_empty();
-        let has_options = !derive::option_legs(report, report.nav.as_ref(), now).is_empty();
+        let has_options = !derive::option_legs(report, cash, now).is_empty();
         if !has_shares && !has_options {
             cards::empty(ui, report);
             return;
         }
         if has_shares {
-            cards::shares_section(
-                ui,
-                report,
-                report.nav.as_ref(),
-                &self.filter,
-                &mut self.detail,
-            );
+            cards::shares_section(ui, report, report.nav.as_ref(), &self.filter);
         }
         if has_shares && has_options {
             ui.add_space(18.0);
         }
         if has_options {
-            cards::options_section(ui, report, report.nav.as_ref(), now, &self.filter);
+            cards::options_section(ui, report, cash, now, &self.filter);
         }
     }
 }

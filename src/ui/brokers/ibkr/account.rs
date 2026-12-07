@@ -347,6 +347,7 @@ mod tests {
             category: AssetCategory::Stock,
             listing_exchange: "NYSE".to_owned(),
             currency: "USD".to_owned(),
+            fx_rate_to_base: None,
             quantity: 300.0,
             cost_basis_price: 12.0,
             cost_basis_money: Some(3_600.0),

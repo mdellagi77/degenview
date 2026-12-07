@@ -100,6 +100,10 @@ pub struct Position {
     pub listing_exchange: String,
     /// The currency the position is priced in.
     pub currency: String,
+    /// The statement's rate from the position's currency to the account's base currency, when the
+    /// row carries one: what the page converts a sold put's assignment into the account's cash.
+    #[serde(default)]
+    pub fx_rate_to_base: Option<f64>,
     /// Shares held: negative for a short.
     pub quantity: f64,
     /// What a share cost, fees included: the line a chart draws.

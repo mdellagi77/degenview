@@ -751,6 +751,7 @@ fn position(header: &Header, record: &[String]) -> Result<Read, Skipped> {
             category,
             listing_exchange: field(header, record, "listingexchange").to_owned(),
             currency: field(header, record, "currency").to_owned(),
+            fx_rate_to_base: number(field(header, record, "fxratetobase")),
             quantity,
             cost_basis_price,
             cost_basis_money: number(field(header, record, "costbasismoney")),
@@ -797,6 +798,7 @@ fn long_option(
         category,
         listing_exchange: field(header, record, "listingexchange").to_owned(),
         currency: field(header, record, "currency").to_owned(),
+        fx_rate_to_base: number(field(header, record, "fxratetobase")),
         quantity,
         cost_basis_price,
         cost_basis_money: number(field(header, record, "costbasismoney")),
@@ -845,6 +847,7 @@ fn option(
         contracts: quantity.abs(),
         premium,
         currency: field(header, record, "currency").to_owned(),
+        fx_rate_to_base: number(field(header, record, "fxratetobase")),
         mark_price: number(field(header, record, "markprice")),
         sold_at_ms: None,
         // A row of the positions section is an option the account still holds short.

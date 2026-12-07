@@ -127,6 +127,11 @@ pub struct SoldOption {
     pub premium: f64,
     /// The currency the option was sold in.
     pub currency: String,
+    /// The statement's rate from the option's currency to the account's base currency, when the row
+    /// carries one: what a sold put's assignment is converted with before it meets the account's
+    /// cash.
+    #[serde(default)]
+    pub fx_rate_to_base: Option<f64>,
     /// The last price the statement puts on the contract, a share of it: the mark of the position
     /// row the short came from. Absent from a closed option, whose row the statement no longer
     /// holds, and from a statement written down before the mark was kept.
@@ -382,6 +387,8 @@ impl<'a> Short<'a> {
             contracts: self.sold,
             premium: self.sold_value / self.sold,
             currency: self.sale.currency.clone(),
+            // A trade the positions section no longer holds has no row to carry a rate.
+            fx_rate_to_base: None,
             // A trade the positions section no longer holds has no row to carry a mark.
             mark_price: None,
             sold_at_ms: Some(self.sale.at_ms),

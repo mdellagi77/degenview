@@ -68,7 +68,7 @@ pub(super) struct Row<'a> {
     pub fill: &'a Trade,
 }
 
-/// Every fill the filter holds, newest first: what the detail sheet reads for one underlying.
+/// Every fill the filter holds, newest first.
 pub(super) fn all_rows(report: &ParsedPositions, filter: Filter) -> Vec<Row<'_>> {
     let mut rows: Vec<Row<'_>> = report
         .trades

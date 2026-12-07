@@ -16419,12 +16419,6 @@ msgstr "в будущем"
 msgid "in {context}"
 msgstr "в {context}"
 
-msgid "in {count} day"
-msgid_plural "in {count} days"
-msgstr[0] "через {count} день"
-msgstr[1] "через {count} дня"
-msgstr[2] "через {count} дней"
-
 msgid "in {frame}"
 msgstr "в {frame}"
 
@@ -19299,17 +19293,11 @@ msgstr "Закрытые опционы"
 msgid "Coverage"
 msgstr "Покрытие"
 
-msgid "Detail"
-msgstr "Подробнее"
-
 msgid "Expiries"
 msgstr "Экспирации"
 
 msgid "Filter holdings"
 msgstr "Фильтр позиций"
-
-msgid "Holding detail"
-msgstr "Детали позиции"
 
 msgid "In the money"
 msgstr "В деньгах"
@@ -19344,14 +19332,8 @@ msgstr "Вне денег"
 msgid "Put"
 msgstr "Пут"
 
-msgid "Raw statement rows"
-msgstr "Исходные строки отчёта"
-
 msgid "Right and strike"
 msgstr "Тип и страйк"
-
-msgid "Shares: {quantity}"
-msgstr "Кол-во: {quantity}"
 
 msgid "Sold at"
 msgstr "Продано по"
@@ -19391,17 +19373,11 @@ msgstr "Доля"
 msgid "Your positions"
 msgstr "Ваши позиции"
 
-msgid "bought back at {price}"
-msgstr "выкуплено по {price}"
-
 msgid "cash cover unknown"
 msgstr "обеспечение деньгами неизвестно"
 
 msgid "cash secured"
 msgstr "обеспечено деньгами"
-
-msgid "cost basis {price}"
-msgstr "себестоимость {price}"
 
 msgid "covered {covered}/{contracts}"
 msgstr "покрыто {covered}/{contracts}"
@@ -19409,26 +19385,11 @@ msgstr "покрыто {covered}/{contracts}"
 msgid "read {when}"
 msgstr "{when} прочитан"
 
-msgid "realized {amount}"
-msgstr "реализовано {amount}"
-
-msgid "sold at {price}"
-msgstr "продано по {price}"
-
 msgid "uncovered"
 msgstr "не покрыто"
 
-msgid "value {amount}"
-msgstr "стоимость {amount}"
-
-msgid "weight {percent}"
-msgstr "доля {percent}"
-
 msgid "{amount} ({percent})"
 msgstr "{amount} ({percent})"
-
-msgid "{contracts} contracts"
-msgstr "{contracts} контрактов"
 
 msgid "{count} expiring in 30 days"
 msgid_plural "{count} expiring in 30 days"
@@ -19442,9 +19403,6 @@ msgstr[0] "{count} ещё одна закрытая сделка"
 msgstr[1] "{count} ещё закрытые сделки"
 msgstr[2] "{count} ещё закрытых сделок"
 
-msgid "{count} more rows"
-msgstr "{count} ещё строк"
-
 msgid "{count} position"
 msgid_plural "{count} positions"
 msgstr[0] "{count} позиция"
@@ -19457,29 +19415,13 @@ msgstr[0] "{count} проданный опцион"
 msgstr[1] "{count} проданных опциона"
 msgstr[2] "{count} проданных опционов"
 
-msgid "{quantity} at {price} = {value}"
-msgstr "{quantity} по {price} = {value}"
-
-msgid "{section}: {row}"
-msgstr "{section}: {row}"
-
 msgid "{strike} {right}"
 msgstr "{strike} {right}"
-
-msgid "{underlying} {strike} Call"
-msgstr "{underlying} {strike} Колл"
-
-msgid "{underlying} {strike} Put"
-msgstr "{underlying} {strike} Пут"
 
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "One card per stock holding, shares only."
 msgstr "Одна карточка на позицию акций, только акции."
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Expires within 7 days"
-msgstr "Истекает в течение 7 дней"
 
 #: src/ui/brokers/ibkr/text.rs src/ui/brokers/mod.rs
 msgid "Sold"
@@ -19496,14 +19438,6 @@ msgstr "не хватает {amount} денег"
 #: src/ui/brokers/ibkr/cards.rs
 msgid "ITM by {amount}"
 msgstr "В деньгах на {amount}"
-
-#: src/ui/brokers/ibkr/detail.rs
-msgid "P&L at last price {amount}"
-msgstr "P&L по последней цене {amount}"
-
-#: src/ui/brokers/ibkr/detail.rs
-msgid "P&L at last price {amount} ({percent})"
-msgstr "P&L по последней цене {amount} ({percent})"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Assignment cash {amount} · {cover}"
@@ -19536,17 +19470,9 @@ msgstr "В выписке нет последней цены, поэтому P&L
 msgid "{percent} of the account"
 msgstr "{percent} счёта"
 
-#: src/ui/brokers/ibkr/detail.rs
-msgid "last price {price}"
-msgstr "последняя цена {price}"
-
 #: src/ui/brokers/ibkr/cards.rs
 msgid "One card per option leg, soonest expiry first."
 msgstr "Одна карточка на опционную ногу, ближайший срок первым."
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Expires {when}"
-msgstr "Срок: {when}"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "P&L at last price"
@@ -19570,3 +19496,25 @@ msgid_plural ""
 msgstr[0] "{count} строка пришла без заголовка со своими столбцами, поэтому ни одна позиция не была сопоставлена."
 msgstr[1] "{count} строки пришли без заголовка со своими столбцами, поэтому ни одна позиция не была сопоставлена."
 msgstr[2] "{count} строк пришли без заголовка со своими столбцами, поэтому ни одна позиция не была сопоставлена."
+
+
+msgid "Expires today"
+msgstr "Истекает сегодня"
+
+msgid "Expires in {count} day"
+msgid_plural "Expires in {count} days"
+msgstr[0] "Истекает через {count} день"
+msgstr[1] "Истекает через {count} дня"
+msgstr[2] "Истекает через {count} дней"
+
+msgid "Assignment {need} of {available} cash · {percent}"
+msgstr "Исполнение {need} из {available} денег · {percent}"
+
+msgid "Assignment {need} of {available} cash · short {shortfall}"
+msgstr "Исполнение {need} из {available} денег · не хватает {shortfall}"
+
+msgid "Assignment {need} of {available} cash · {percent} · converted"
+msgstr "Исполнение {need} из {available} денег · {percent} · пересчитано"
+
+msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
+msgstr "Исполнение {need} из {available} денег · не хватает {shortfall} · пересчитано"
