@@ -21,6 +21,8 @@ use std::collections::BTreeSet;
 /// so a refresh keeps the choice.
 #[derive(Default)]
 pub(super) struct DataState {
+    /// Whether the whole panel is unfolded. `None` until the first draw, which opens it.
+    panel_open: Option<bool>,
     selected: Option<String>,
     columns_open: BTreeSet<String>,
     chooser: Option<Chooser>,
@@ -38,12 +40,6 @@ pub(super) struct DataChange {
     pub choices: SectionColumns,
 }
 
-/// What one frame of the panel produced.
-pub(super) struct PanelOutcome {
-    pub drawn: bool,
-    pub change: Option<DataChange>,
-}
-
 /// The panel, under the page's heading. `drawn` is false when no statement has been read, so the
 /// page leaves the room it would have taken rather than draw an empty card.
 pub(super) fn panel(
@@ -51,7 +47,7 @@ pub(super) fn panel(
     snapshot: &IbkrSnapshot,
     state: &mut DataState,
     cache: &mut TableCache,
-) -> PanelOutcome {
+) -> Option<DataChange> {
     let Some(report) = &snapshot.report else {
         // A statement written down before the report was kept: the typed page is unchanged, and
         // the next refresh fills the panel.
@@ -62,83 +58,114 @@ pub(super) fn panel(
                 kit::REGULAR,
                 theme::text_secondary(),
             ));
-            return PanelOutcome {
-                drawn: true,
-                change: None,
-            };
+            return None;
         }
-        return PanelOutcome {
-            drawn: false,
-            change: None,
-        };
+        return None;
     };
-    crate::ui::settings::card::section_title(
+    let open = *state.panel_open.get_or_insert(true);
+    let sections = tr_n!(report.sections.len(), "{count} section", "{count} sections");
+    let columns: usize = report
+        .sections
+        .iter()
+        .map(|section| section.columns.len())
+        .sum();
+    let columns = tr_n!(columns, "{count} column", "{count} columns");
+    let response = kit::disclosure::row(
         ui,
+        ui.scope_id().with("ibkr-data-panel"),
+        open,
         tr!("What this query carries"),
-        Some(tr!("The sections and columns the Flex statement returned.")),
+        tr!("The sections and columns the Flex statement returned."),
+        &[sections, columns],
+        true,
     );
-    state
-        .columns_open
-        .retain(|name| report.sections.iter().any(|section| &section.name == name));
-    for section in &report.sections {
-        let open = state.columns_open.contains(&section.name);
-        let rows = tr_n!(section.rows.len(), "{count} row", "{count} rows");
-        let columns = tr_n!(section.columns.len(), "{count} column", "{count} columns");
-        let response = kit::disclosure::row(
-            ui,
-            ui.scope_id()
-                .with(("ibkr-data-columns", section.name.as_str())),
-            open,
-            &section.name,
-            &rows,
-            &[columns],
-            true,
-        );
-        if response.clicked() {
-            if open {
-                state.columns_open.remove(&section.name);
-            } else {
-                state.columns_open.insert(section.name.clone());
+    if response.clicked() {
+        state.panel_open = Some(!open);
+    }
+    if open {
+        ui.add_space(2.0);
+        resolve_selected(report, state);
+        state
+            .columns_open
+            .retain(|name| report.sections.iter().any(|section| &section.name == name));
+        for section in &report.sections {
+            let open = state.columns_open.contains(&section.name);
+            let rows = tr_n!(section.rows.len(), "{count} row", "{count} rows");
+            let columns = tr_n!(section.columns.len(), "{count} column", "{count} columns");
+            let response = kit::disclosure::row(
+                ui,
+                ui.scope_id()
+                    .with(("ibkr-data-columns", section.name.as_str())),
+                open,
+                &section.name,
+                &rows,
+                &[columns],
+                true,
+            );
+            if response.clicked() {
+                if open {
+                    state.columns_open.remove(&section.name);
+                } else {
+                    state.columns_open.insert(section.name.clone());
+                }
+            }
+            if open && !section.columns.is_empty() {
+                ui.horizontal_top(|ui| {
+                    ui.add_space(kit::disclosure::BODY_INDENT);
+                    ui.add(
+                        egui::Label::new(kit::text(
+                            section.columns.join(" · "),
+                            size::CAPTION + 0.5,
+                            kit::REGULAR,
+                            theme::text_secondary(),
+                        ))
+                        .wrap(),
+                    );
+                });
+                ui.horizontal(|ui| {
+                    ui.add_space(kit::disclosure::BODY_INDENT);
+                    if kit::push_button(ui, Some(Icon::TableTool), tr!("Show as table"), true)
+                        .clicked()
+                    {
+                        state.selected = Some(section.name.clone());
+                    }
+                });
+            }
+            if !is_read_section(&section.name) {
+                let shown = state.selected.as_deref() == Some(section.name.as_str());
+                let (note, colour) = if shown {
+                    (tr!("Shown in the table below."), theme::text_secondary())
+                } else {
+                    (
+                        tr!("This app does not read this section yet."),
+                        theme::text_tertiary(),
+                    )
+                };
+                ui.horizontal_top(|ui| {
+                    ui.add_space(kit::disclosure::BODY_INDENT);
+                    ui.label(kit::text(note, size::CAPTION + 0.5, kit::REGULAR, colour));
+                });
             }
         }
-        if open && !section.columns.is_empty() {
-            ui.horizontal_top(|ui| {
-                ui.add_space(kit::disclosure::BODY_INDENT);
-                ui.add(
-                    egui::Label::new(kit::text(
-                        section.columns.join(" · "),
-                        size::CAPTION + 0.5,
-                        kit::REGULAR,
-                        theme::text_secondary(),
-                    ))
-                    .wrap(),
-                );
-            });
-            ui.horizontal(|ui| {
-                ui.add_space(kit::disclosure::BODY_INDENT);
-                if kit::push_button(ui, Some(Icon::TableTool), tr!("Show as table"), true).clicked()
-                {
-                    state.selected = Some(section.name.clone());
-                }
-            });
-        }
-        if !is_read_section(&section.name) {
-            ui.horizontal_top(|ui| {
-                ui.add_space(kit::disclosure::BODY_INDENT);
-                ui.label(kit::text(
-                    tr!("This app does not read this section yet."),
-                    size::CAPTION + 0.5,
-                    kit::REGULAR,
-                    theme::text_tertiary(),
-                ));
-            });
-        }
+        table_for_selected(ui, report, snapshot, state, cache);
     }
-    table_for_selected(ui, report, snapshot, state, cache);
-    let change = draw_chooser(ui.ctx(), state, report);
-    PanelOutcome {
-        drawn: true,
-        change,
+    draw_chooser(ui.ctx(), state, report)
+}
+
+/// Keeps the selected section valid and starts on the first one the typed tables do not read.
+fn resolve_selected(report: &Report, state: &mut DataState) {
+    if let Some(name) = &state.selected
+        && report.section(name).is_none()
+    {
+        state.selected = None;
+    }
+    if state.selected.is_none()
+        && let Some(section) = report
+            .sections
+            .iter()
+            .find(|section| !is_read_section(&section.name))
+    {
+        state.selected = Some(section.name.clone());
     }
 }
 
@@ -152,20 +179,6 @@ fn table_for_selected(
     state: &mut DataState,
     cache: &mut TableCache,
 ) {
-    if let Some(name) = &state.selected
-        && report.section(name).is_none()
-    {
-        state.selected = None;
-    }
-    if state.selected.is_none() {
-        if let Some(section) = report
-            .sections
-            .iter()
-            .find(|section| !is_read_section(&section.name))
-        {
-            state.selected = Some(section.name.clone());
-        }
-    }
     let Some(mut selected) = state.selected.as_ref().and_then(|name| {
         report
             .sections
@@ -509,7 +522,7 @@ mod tests {
             "2 columns",
             "Cash Transactions",
             "2 rows",
-            "This app does not read this section yet.",
+            "Shown in the table below.",
             // The table under the panel writes the section's own headers and cells.
             "ReportDate",
             "Amount",
@@ -521,6 +534,28 @@ mod tests {
                 "{expected} is not in the panel: {words:?}"
             );
         }
+    }
+
+    /// The whole panel folds away like its sections: the header stays, the rows go.
+    #[test]
+    fn the_whole_panel_folds_away() {
+        let snapshot = IbkrSnapshot {
+            report: Some(Arc::new(report())),
+            ..IbkrSnapshot::default()
+        };
+        let mut state = DataState {
+            panel_open: Some(false),
+            ..DataState::default()
+        };
+        let words = draw_with(&snapshot, &mut state);
+        assert!(
+            words.iter().any(|word| word == "What this query carries"),
+            "{words:?}"
+        );
+        assert!(
+            !words.iter().any(|word| word == "Open Positions"),
+            "the sections are folded: {words:?}"
+        );
     }
 
     /// A section's column names stay folded until its row is opened.
@@ -628,6 +663,12 @@ mod tests {
         let words = draw_with(&snapshot, &mut state);
         assert_eq!(state.selected.as_deref(), Some("Cash Transactions"));
         assert!(words.iter().any(|word| word == "12.34"), "{words:?}");
+        assert!(
+            words
+                .iter()
+                .any(|word| word == "This app does not read this section yet."),
+            "the unselected unread section still says so: {words:?}"
+        );
 
         state.selected = Some("Dividends".to_owned());
         let words = draw_with(&snapshot, &mut state);

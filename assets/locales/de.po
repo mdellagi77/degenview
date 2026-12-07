@@ -19450,3 +19450,6 @@ msgstr "Untere Spalte"
 
 msgid "High column"
 msgstr "Obere Spalte"
+
+msgid "Shown in the table below."
+msgstr "Unten in der Tabelle."

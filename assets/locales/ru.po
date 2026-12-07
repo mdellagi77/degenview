@@ -19390,3 +19390,6 @@ msgstr "Столбец минимума"
 
 msgid "High column"
 msgstr "Столбец максимума"
+
+msgid "Shown in the table below."
+msgstr "Показано в таблице ниже."

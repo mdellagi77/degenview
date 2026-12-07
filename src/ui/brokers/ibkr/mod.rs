@@ -168,15 +168,17 @@ impl Ibkr {
         if summary::card(ui, snapshot) {
             ui.add_space(18.0);
         }
-        // What the query carried, including a generic table for a section the typed tables below
-        // cannot show.
-        let data = data::panel(ui, snapshot, &mut self.data, &mut self.tables);
-        let change = data.change;
-        if data.drawn {
-            ui.add_space(18.0);
-        }
-
-        let Some(report) = &snapshot.positions else {
+        let mut open_settings = false;
+        if let Some(report) = &snapshot.positions {
+            views::page(ui, snapshot, report, &mut self.tables);
+            if snapshot.views.shown(ViewId::Trades) {
+                trades::notes(ui, report);
+            }
+            if !report.skipped.is_empty() || report.unreadable > 0 {
+                ui.add_space(10.0);
+                not_charted::section(ui, report, &mut self.skips_open);
+            }
+        } else {
             let area =
                 egui::Rect::from_min_size(ui.cursor().min, egui::vec2(ui.available_width(), 220.0));
             kit::empty_state(
@@ -191,25 +193,19 @@ impl Ibkr {
                 ),
             );
             ui.advance_cursor_after_rect(area);
-            let mut open_settings = false;
             ui.add_space(8.0);
             ui.vertical_centered(|ui| {
                 if kit::push_button(ui, None, tr!("Open Settings"), true).clicked() {
                     open_settings = true;
                 }
             });
-            return (open_settings, change);
-        };
+        }
 
-        views::page(ui, snapshot, report, &mut self.tables);
-        if snapshot.views.shown(ViewId::Trades) {
-            trades::notes(ui, report);
-        }
-        if !report.skipped.is_empty() || report.unreadable > 0 {
-            ui.add_space(10.0);
-            not_charted::section(ui, report, &mut self.skips_open);
-        }
-        (false, change)
+        // What the query carried, at the foot of the page: a section the typed tables do not read
+        // still has its own table here, and the whole panel folds away like its sections.
+        ui.add_space(18.0);
+        let change = data::panel(ui, snapshot, &mut self.data, &mut self.tables);
+        (open_settings, change)
     }
 }
 

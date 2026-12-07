@@ -18181,3 +18181,6 @@ msgstr "最低值列"
 
 msgid "High column"
 msgstr "最高值列"
+
+msgid "Shown in the table below."
+msgstr "显示在下面的表格中。"

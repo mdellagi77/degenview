@@ -18033,3 +18033,6 @@ msgstr ""
 
 msgid "High column"
 msgstr ""
+
+msgid "Shown in the table below."
+msgstr ""

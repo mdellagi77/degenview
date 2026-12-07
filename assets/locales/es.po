@@ -19285,3 +19285,6 @@ msgstr "Columna inferior"
 
 msgid "High column"
 msgstr "Columna superior"
+
+msgid "Shown in the table below."
+msgstr "Se muestra en la tabla de abajo."

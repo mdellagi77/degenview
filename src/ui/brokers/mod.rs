@@ -418,6 +418,41 @@ mod tests {
         }
     }
 
+    /// The raw query panel sits under the statement tables, where it can fold away.
+    #[test]
+    fn the_query_panel_sits_below_the_statement_tables() {
+        let mut host = host(Some(report()));
+        host.plant_report(degenview_broker_core::Report {
+            sections: vec![degenview_broker_core::Section {
+                name: "Open Positions".to_owned(),
+                columns: vec!["Symbol".to_owned()],
+                rows: vec![vec![degenview_broker_core::Cell::Text("NU".to_owned())]],
+            }],
+        });
+        let mut tab = BrokerTab::new(1);
+        tab.view = View::Page(Broker::InteractiveBrokers);
+        let mut screen = Screen::new(vec2(1100.0, 900.0));
+        screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let output = screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let words = Screen::words(&output);
+        let positions = words
+            .iter()
+            .position(|word| word == "Current positions")
+            .expect("the positions table");
+        let query = words
+            .iter()
+            .position(|word| word == "What this query carries")
+            .expect("the query panel");
+        assert!(
+            positions < query,
+            "the query panel is at the foot of the page: {words:?}"
+        );
+    }
+
     /// The picker in the pseudo-locale, 40% longer than English: nothing is cut, and no literal
     /// slipped past `tr!`.
     #[test]
