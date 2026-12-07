@@ -19261,3 +19261,27 @@ msgstr "Flecha hacia arriba"
 
 msgid "Down arrow"
 msgstr "Flecha hacia abajo"
+
+msgid "Add series rule"
+msgstr "Añadir regla de serie"
+
+msgid "My series"
+msgstr "Mi serie"
+
+msgid "Add band rule"
+msgstr "Añadir regla de banda"
+
+msgid "My band"
+msgstr "Mi banda"
+
+msgid "Start column"
+msgstr "Columna de inicio"
+
+msgid "End column"
+msgstr "Columna de fin"
+
+msgid "Low column"
+msgstr "Columna inferior"
+
+msgid "High column"
+msgstr "Columna superior"

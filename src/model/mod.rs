@@ -58,6 +58,8 @@ pub use indicators::{
 };
 pub use indicators::{bollinger, ema, rsi, supertrend_flips};
 pub use statement::mark::{
-    LevelStyle, PointShape, PointStyle, StatementBand, StatementMark, StatementRight,
+    MarkStyle, PointShape, PointStyle, StatementBand, StatementMark, StatementRight,
 };
-pub use statement::rule::{CellFilter, LevelRule, PointRule, RuleId, RuleKind, RuleSet};
+pub use statement::rule::{
+    BandRule, CellFilter, LevelRule, PointRule, RuleId, RuleKind, RuleSet, SeriesRule,
+};

@@ -40,9 +40,9 @@ pub enum PointStyle {
     Marker(PointShape),
 }
 
-/// The colour a level is drawn in.
+/// The colour a rule's level, series or band is drawn in.
 #[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
-pub enum LevelStyle {
+pub enum MarkStyle {
     #[default]
     Accent,
     Up,
@@ -58,7 +58,7 @@ pub enum StatementMark {
         price: f64,
         /// What the level says; `None` is the built-in cost-basis label.
         label: Option<String>,
-        style: LevelStyle,
+        style: MarkStyle,
     },
     /// A point at one moment and price: a fill, or a mark a rule places.
     Point {
@@ -68,6 +68,22 @@ pub enum StatementMark {
         /// What the point says beside it; `None` is a fill's own `quantity x price`.
         label: Option<String>,
         style: PointStyle,
+    },
+    /// A series of points joined in time, one per row the rule read.
+    Series {
+        rule: RuleId,
+        points: Vec<(i64, f64)>,
+        style: MarkStyle,
+    },
+    /// A shaded band between two moments and two prices.
+    BandRange {
+        rule: RuleId,
+        start_ms: i64,
+        end_ms: i64,
+        low: f64,
+        high: f64,
+        label: Option<String>,
+        style: MarkStyle,
     },
     /// A sold option's band: the strike, the premium, and the day its trade ends.
     Band(StatementBand),
@@ -97,7 +113,10 @@ impl StatementMark {
     /// The rule that produced this mark.
     pub fn rule(&self) -> RuleId {
         match self {
-            Self::Level { rule, .. } | Self::Point { rule, .. } => *rule,
+            Self::Level { rule, .. }
+            | Self::Point { rule, .. }
+            | Self::Series { rule, .. }
+            | Self::BandRange { rule, .. } => *rule,
             Self::Band(_) => RuleId::SoldOptions,
         }
     }

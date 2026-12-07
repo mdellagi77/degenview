@@ -5,7 +5,8 @@
 use crate::host::ibkr::IbkrSnapshot;
 use crate::i18n::tr;
 use crate::model::{
-    CellFilter, LevelRule, LevelStyle, PointRule, PointShape, RuleId, RuleKind, RuleSet,
+    BandRule, CellFilter, LevelRule, MarkStyle, PointRule, PointShape, RuleId, RuleKind, RuleSet,
+    SeriesRule,
 };
 use crate::ui::icons::{self, Icon};
 use crate::ui::kit::{self, sheet, size};
@@ -31,15 +32,15 @@ impl RulesState {
     }
 }
 
-fn style_label(style: LevelStyle) -> String {
+fn style_label(style: MarkStyle) -> String {
     match style {
-        LevelStyle::Accent => tr!("Accent").to_owned(),
-        LevelStyle::Up => tr!("Up").to_owned(),
-        LevelStyle::Down => tr!("Down").to_owned(),
+        MarkStyle::Accent => tr!("Accent").to_owned(),
+        MarkStyle::Up => tr!("Up").to_owned(),
+        MarkStyle::Down => tr!("Down").to_owned(),
     }
 }
 
-const STYLES: [LevelStyle; 3] = [LevelStyle::Accent, LevelStyle::Up, LevelStyle::Down];
+const STYLES: [MarkStyle; 3] = [MarkStyle::Accent, MarkStyle::Up, MarkStyle::Down];
 
 /// The sheet, when it is open. Returns the rules to save after an edit; Done or Esc closes it.
 pub(super) fn show(
@@ -182,6 +183,21 @@ pub(super) fn show(
                         state.selected = Some(id);
                         changed = true;
                     }
+                    if kit::push_button(ui, Some(Icon::Plus), tr!("Add series rule"), true)
+                        .clicked()
+                    {
+                        let series = first_series(report);
+                        let id = state.draft.add_series(tr!("My series").to_owned(), series);
+                        state.selected = Some(id);
+                        changed = true;
+                    }
+                    if kit::push_button(ui, Some(Icon::Plus), tr!("Add band rule"), true).clicked()
+                    {
+                        let band = first_band(report);
+                        let id = state.draft.add_band(tr!("My band").to_owned(), band);
+                        state.selected = Some(id);
+                        changed = true;
+                    }
                 });
 
                 if let Some(id) = state.selected
@@ -243,7 +259,7 @@ fn first_level(report: Option<&Report>) -> LevelRule {
         value_column: first_column(report, &section, &["CostBasisPrice"]),
         section,
         filter: None,
-        style: LevelStyle::Accent,
+        style: MarkStyle::Accent,
     }
 }
 
@@ -257,6 +273,34 @@ fn first_point(report: Option<&Report>) -> PointRule {
         section,
         filter: None,
         shape: PointShape::Dot,
+    }
+}
+
+/// The first sensible section and columns for a new Series rule.
+fn first_series(report: Option<&Report>) -> SeriesRule {
+    let section = first_section(report);
+    SeriesRule {
+        symbol_column: first_column(report, &section, &["Symbol", "UnderlyingSymbol"]),
+        time_column: first_column(report, &section, &["DateTime", "Date", "TradeDate"]),
+        value_column: first_column(report, &section, &["Price", "TradePrice", "Amount"]),
+        section,
+        filter: None,
+        style: MarkStyle::Accent,
+    }
+}
+
+/// The first sensible section and columns for a new Band rule.
+fn first_band(report: Option<&Report>) -> BandRule {
+    let section = first_section(report);
+    BandRule {
+        symbol_column: first_column(report, &section, &["Symbol", "UnderlyingSymbol"]),
+        start_column: first_column(report, &section, &["StartDate", "DateTime", "Date"]),
+        end_column: first_column(report, &section, &["EndDate", "Expiry", "DateTime", "Date"]),
+        low_column: first_column(report, &section, &["LowPrice", "Low", "Price"]),
+        high_column: first_column(report, &section, &["HighPrice", "High", "Price"]),
+        section,
+        filter: None,
+        style: MarkStyle::Accent,
     }
 }
 
@@ -277,6 +321,14 @@ fn editor(
         RuleKind::Point(mut point) => {
             changed |= point_fields(ui, id, &mut point, report);
             RuleKind::Point(point)
+        }
+        RuleKind::Series(mut series) => {
+            changed |= series_fields(ui, id, &mut series, report);
+            RuleKind::Series(series)
+        }
+        RuleKind::Band(mut band) => {
+            changed |= band_fields(ui, id, &mut band, report);
+            RuleKind::Band(band)
         }
         _ => return None,
     };
@@ -344,12 +396,58 @@ fn level_fields(
     changed |= picker_row(ui, tr!("Value column"), &columns, &mut level.value_column);
     changed |= filter_fields(ui, id, &mut level.filter, &columns);
 
-    ui.add_space(6.0);
+    changed |= style_fields(ui, &mut level.style);
+    changed
+}
+
+fn series_fields(
+    ui: &mut egui::Ui,
+    id: RuleId,
+    series: &mut SeriesRule,
+    report: Option<&Report>,
+) -> bool {
+    let mut changed = false;
+    let columns = section_fields(ui, &mut series.section, report);
+    changed |= picker_row(
+        ui,
+        tr!("Symbol column"),
+        &columns,
+        &mut series.symbol_column,
+    );
+    changed |= picker_row(ui, tr!("Time column"), &columns, &mut series.time_column);
+    changed |= picker_row(ui, tr!("Value column"), &columns, &mut series.value_column);
+    changed |= filter_fields(ui, id, &mut series.filter, &columns);
+    changed |= style_fields(ui, &mut series.style);
+    changed
+}
+
+fn band_fields(
+    ui: &mut egui::Ui,
+    id: RuleId,
+    band: &mut BandRule,
+    report: Option<&Report>,
+) -> bool {
+    let mut changed = false;
+    let columns = section_fields(ui, &mut band.section, report);
+    changed |= picker_row(ui, tr!("Symbol column"), &columns, &mut band.symbol_column);
+    changed |= picker_row(ui, tr!("Start column"), &columns, &mut band.start_column);
+    changed |= picker_row(ui, tr!("End column"), &columns, &mut band.end_column);
+    changed |= picker_row(ui, tr!("Low column"), &columns, &mut band.low_column);
+    changed |= picker_row(ui, tr!("High column"), &columns, &mut band.high_column);
+    changed |= filter_fields(ui, id, &mut band.filter, &columns);
+    changed |= style_fields(ui, &mut band.style);
+    changed
+}
+
+/// The colour picker shared by levels, series and bands.
+fn style_fields(ui: &mut egui::Ui, style: &mut MarkStyle) -> bool {
     let labels: Vec<String> = STYLES.iter().map(|style| style_label(*style)).collect();
     let selected = STYLES
         .iter()
-        .position(|style| *style == level.style)
+        .position(|other| *other == *style)
         .unwrap_or(0);
+    let mut changed = false;
+    ui.add_space(6.0);
     ui.horizontal(|ui| {
         ui.label(kit::text(
             tr!("Style"),
@@ -358,7 +456,7 @@ fn level_fields(
             theme::text_secondary(),
         ));
         if let Some(index) = kit::menu_picker_fitted(ui, 120.0, &labels, selected, true) {
-            level.style = STYLES[index];
+            *style = STYLES[index];
             changed = true;
         }
     });
@@ -531,6 +629,12 @@ mod tests {
         let id = state.draft.add_level("Break even".to_owned(), level);
         let point = first_point(Some(report));
         state.draft.add_point("Entry".to_owned(), point);
+        state
+            .draft
+            .add_series("Line".to_owned(), first_series(Some(report)));
+        state
+            .draft
+            .add_band("Range".to_owned(), first_band(Some(report)));
         state.selected = Some(id);
         state
     }
@@ -542,6 +646,18 @@ mod tests {
         assert_eq!(point.symbol_column, "Symbol");
         assert_eq!(point.time_column, "DateTime");
         assert_eq!(point.value_column, "Price");
+    }
+
+    #[test]
+    fn a_new_series_and_band_start_on_the_first_section_and_its_columns() {
+        let series = first_series(Some(&report()));
+        assert_eq!(series.time_column, "DateTime");
+        assert_eq!(series.value_column, "Price");
+        let band = first_band(Some(&report()));
+        assert_eq!(band.start_column, "DateTime");
+        assert_eq!(band.end_column, "DateTime");
+        assert_eq!(band.low_column, "Price");
+        assert_eq!(band.high_column, "Price");
     }
 
     #[test]

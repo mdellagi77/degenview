@@ -19366,3 +19366,27 @@ msgstr "Стрелка вверх"
 
 msgid "Down arrow"
 msgstr "Стрелка вниз"
+
+msgid "Add series rule"
+msgstr "Добавить правило серии"
+
+msgid "My series"
+msgstr "Моя серия"
+
+msgid "Add band rule"
+msgstr "Добавить правило полосы"
+
+msgid "My band"
+msgstr "Моя полоса"
+
+msgid "Start column"
+msgstr "Столбец начала"
+
+msgid "End column"
+msgstr "Столбец конца"
+
+msgid "Low column"
+msgstr "Столбец минимума"
+
+msgid "High column"
+msgstr "Столбец максимума"

@@ -18157,3 +18157,27 @@ msgstr "向上箭头"
 
 msgid "Down arrow"
 msgstr "向下箭头"
+
+msgid "Add series rule"
+msgstr "添加序列规则"
+
+msgid "My series"
+msgstr "我的序列"
+
+msgid "Add band rule"
+msgstr "添加区间规则"
+
+msgid "My band"
+msgstr "我的区间"
+
+msgid "Start column"
+msgstr "开始列"
+
+msgid "End column"
+msgstr "结束列"
+
+msgid "Low column"
+msgstr "最低值列"
+
+msgid "High column"
+msgstr "最高值列"

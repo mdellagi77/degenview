@@ -18009,3 +18009,27 @@ msgstr ""
 
 msgid "Down arrow"
 msgstr ""
+
+msgid "Add series rule"
+msgstr ""
+
+msgid "My series"
+msgstr ""
+
+msgid "Add band rule"
+msgstr ""
+
+msgid "My band"
+msgstr ""
+
+msgid "Start column"
+msgstr ""
+
+msgid "End column"
+msgstr ""
+
+msgid "Low column"
+msgstr ""
+
+msgid "High column"
+msgstr ""

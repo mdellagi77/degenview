@@ -528,7 +528,7 @@ mod tests {
             return;
         }
         use crate::model::statement::mark::StatementSide;
-        use crate::model::{LevelStyle, RuleId, StatementMark};
+        use crate::model::{MarkStyle, RuleId, StatementMark};
         use crate::ui::chart::card::canvas_tests::{Harness, SIZE};
         use crate::ui::theme::AppTheme;
         use degenview_broker_core::{AssetCategory, Trade, TradeSide};
@@ -561,7 +561,7 @@ mod tests {
                 rule: RuleId::CostBasis,
                 price: bars[260].close,
                 label: None,
-                style: LevelStyle::Accent,
+                style: MarkStyle::Accent,
             })
             .chain(fills.iter().map(|trade| StatementMark::Point {
                 rule: RuleId::Fills,

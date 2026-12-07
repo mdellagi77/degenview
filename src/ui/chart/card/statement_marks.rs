@@ -9,7 +9,7 @@ use super::moment;
 use super::*;
 use crate::i18n::tr;
 use crate::model::chart::events;
-use crate::model::{LevelStyle, PointShape, PointStyle};
+use crate::model::{MarkStyle, PointShape, PointStyle};
 use eframe::egui::{pos2, vec2};
 
 /// Paints the statement's marks over `plot`: the cost-basis level, then the fills. A hidden kind is
@@ -52,6 +52,8 @@ pub(in crate::ui) fn paint(
             );
         }
     }
+    paint_band_ranges(card, painter, data, view, plot);
+    paint_series(card, painter, data, view, plot);
     let arrows = card.trade_arrows(data, view, plot);
     if !arrows.is_empty() {
         ibkr_trades::paint(painter, plot, &arrows, format);
@@ -60,6 +62,40 @@ pub(in crate::ui) fn paint(
     if !markers.is_empty() {
         paint_markers(painter, plot, &markers);
     }
+}
+
+/// Where a statement moment falls on the bars this chart draws, in points.
+fn time_x(card: &ChartCard, data: &FrameData, view: &View, plot: Rect, at_ms: i64) -> Option<f32> {
+    let calendar = card.calendar(data)?;
+    let (source, inside) = moment::bar_of_moment(at_ms, data.candles, calendar)?;
+    let by_price = data
+        .constructed
+        .filter(|built| !built.series.chart_type.is_time_based());
+    let (bar, inside) = match by_price {
+        Some(built) => (events::constructed_bar_of(source, &built.series.bars)?, 0.5),
+        None => (source, inside),
+    };
+    Some(moment::x_of(plot, view, bar as f32 + inside))
+}
+
+/// Where a price falls on the plot, when the scale can place it.
+fn price_y(view: &View, price: f64) -> Option<f32> {
+    let y = view.scale.y(price);
+    y.is_finite().then_some(y)
+}
+
+/// A moment and price as a point on the plot, when both are inside it.
+fn place(
+    card: &ChartCard,
+    data: &FrameData,
+    view: &View,
+    plot: Rect,
+    at_ms: i64,
+    price: f64,
+) -> Option<Pos2> {
+    let x = time_x(card, data, view, plot, at_ms)?;
+    let y = price_y(view, price)?;
+    (plot.contains(pos2(x, y))).then_some(pos2(x, y))
 }
 
 /// A point a rule places, where it lies on this frame's plot.
@@ -71,12 +107,6 @@ struct Placed {
 
 /// The points whose rule places a mark, placed on the chart's own bars.
 fn markers(card: &ChartCard, data: &FrameData, view: &View, plot: Rect) -> Vec<Placed> {
-    let Some(calendar) = card.calendar(data) else {
-        return Vec::new();
-    };
-    let by_price = data
-        .constructed
-        .filter(|built| !built.series.chart_type.is_time_based());
     card.statement_marks()
         .iter()
         .filter_map(|mark| {
@@ -93,18 +123,9 @@ fn markers(card: &ChartCard, data: &FrameData, view: &View, plot: Rect) -> Vec<P
             if !card.shown(*rule) {
                 return None;
             }
-            let (source, inside) = moment::bar_of_moment(*at_ms, data.candles, calendar)?;
-            let (bar, inside) = match by_price {
-                Some(built) => (events::constructed_bar_of(source, &built.series.bars)?, 0.5),
-                None => (source, inside),
-            };
-            let y = view.scale.y(*price);
-            if !y.is_finite() || !plot.y_range().contains(y) {
-                return None;
-            }
-            let x = moment::x_of(plot, view, bar as f32 + inside);
-            (plot.left()..=plot.right()).contains(&x).then_some(Placed {
-                at: pos2(x, y),
+            let at = place(card, data, view, plot, *at_ms, *price)?;
+            Some(Placed {
+                at,
                 label: label.clone(),
                 shape: *shape,
             })
@@ -156,11 +177,99 @@ fn paint_markers(painter: &egui::Painter, plot: Rect, markers: &[Placed]) {
 }
 
 /// What a level's style is drawn in.
-fn level_colour(style: LevelStyle) -> egui::Color32 {
+fn level_colour(style: MarkStyle) -> egui::Color32 {
     match style {
-        LevelStyle::Accent => theme::ACCENT,
-        LevelStyle::Up => theme::UP,
-        LevelStyle::Down => theme::DOWN,
+        MarkStyle::Accent => theme::ACCENT,
+        MarkStyle::Up => theme::UP,
+        MarkStyle::Down => theme::DOWN,
+    }
+}
+
+/// Draws each Series rule as a line through its points, in its style's colour.
+fn paint_series(
+    card: &ChartCard,
+    painter: &egui::Painter,
+    data: &FrameData,
+    view: &View,
+    plot: Rect,
+) {
+    let painter = painter.with_clip_rect(plot);
+    for mark in card.statement_marks() {
+        if !card.shown(mark.rule()) {
+            continue;
+        }
+        if let StatementMark::Series { points, style, .. } = mark {
+            let colour = level_colour(*style);
+            let path: Vec<Pos2> = points
+                .iter()
+                .filter_map(|(at_ms, price)| place(card, data, view, plot, *at_ms, *price))
+                .collect();
+            if path.len() >= 2 {
+                painter.add(Shape::line(path, Stroke::new(1.5, colour)));
+            } else if let Some(point) = path.first() {
+                painter.circle_filled(*point, 2.5, colour);
+            }
+        }
+    }
+}
+
+/// Draws each Band rule as a shaded rectangle between its moments and prices, called by its name.
+fn paint_band_ranges(
+    card: &ChartCard,
+    painter: &egui::Painter,
+    data: &FrameData,
+    view: &View,
+    plot: Rect,
+) {
+    let painter = painter.with_clip_rect(plot);
+    let font = FontId::proportional(10.5);
+    for mark in card.statement_marks() {
+        if !card.shown(mark.rule()) {
+            continue;
+        }
+        let StatementMark::BandRange {
+            start_ms,
+            end_ms,
+            low,
+            high,
+            label,
+            style,
+            ..
+        } = mark
+        else {
+            continue;
+        };
+        let (Some(start), Some(end)) = (
+            time_x(card, data, view, plot, *start_ms),
+            time_x(card, data, view, plot, *end_ms),
+        ) else {
+            continue;
+        };
+        let (Some(low), Some(high)) = (price_y(view, *low), price_y(view, *high)) else {
+            continue;
+        };
+        let rect = Rect::from_min_max(
+            pos2(start.min(end), low.min(high)),
+            pos2(start.max(end), low.max(high)),
+        );
+        if !rect.intersects(plot) {
+            continue;
+        }
+        let colour = level_colour(*style);
+        painter.rect_filled(rect, 0.0, theme::with_alpha(colour, 0.10));
+        painter.rect_stroke(
+            rect,
+            0.0,
+            Stroke::new(1.0, theme::with_alpha(colour, 0.55)),
+            egui::StrokeKind::Inside,
+        );
+        if let Some(label) = label {
+            let galley = painter.layout_no_wrap(label.clone(), font.clone(), colour);
+            let at = pos2(rect.left() + 4.0, rect.top() + 3.0);
+            let pill = Rect::from_min_size(at, galley.size() + vec2(8.0, 2.0));
+            painter.rect_filled(pill, 3.0, theme::with_alpha(theme::surface(), 0.75));
+            painter.galley(at + vec2(4.0, 1.0), galley, colour);
+        }
     }
 }
 
@@ -168,8 +277,8 @@ fn level_colour(style: LevelStyle) -> egui::Color32 {
 mod tests {
     use super::*;
     use crate::model::statement::mark::StatementSide;
-    use crate::model::{ChartCanvas, LevelStyle, PointShape, PointStyle, RuleId, StatementBand};
-    use crate::ui::chart::card::canvas_tests::{Harness, series};
+    use crate::model::{ChartCanvas, MarkStyle, PointShape, PointStyle, RuleId, StatementBand};
+    use crate::ui::chart::card::canvas_tests::{Harness, gather, series};
     use crate::ui::chart::card::snapshot_tests::{dumped, settled};
 
     /// The close the level sits at: on the plot, so a mistake cannot hide in an undrawn mark.
@@ -191,7 +300,7 @@ mod tests {
                 rule: RuleId::CostBasis,
                 price: price(),
                 label: None,
-                style: LevelStyle::Accent,
+                style: MarkStyle::Accent,
             }]))
         });
         assert!(
@@ -207,7 +316,7 @@ mod tests {
                 rule: RuleId::CostBasis,
                 price: price(),
                 label: None,
-                style: LevelStyle::Accent,
+                style: MarkStyle::Accent,
             }]));
             card.toggle_rule(RuleId::CostBasis);
         });
@@ -228,7 +337,7 @@ mod tests {
                     rule: RuleId::CostBasis,
                     price,
                     label: None,
-                    style: LevelStyle::Accent,
+                    style: MarkStyle::Accent,
                 },
                 StatementMark::Point {
                     rule: RuleId::Fills,
@@ -267,6 +376,51 @@ mod tests {
     }
 
     #[test]
+    fn a_series_rule_draws_a_line() {
+        let candles = series(300);
+        let shapes = {
+            let mut harness = Harness::new(ChartCanvas::default());
+            harness
+                .card
+                .set_statement_marks(Arc::from([StatementMark::Series {
+                    rule: RuleId::Custom(2),
+                    points: vec![
+                        (candles[260].open_time + 20 * 60_000, candles[260].close),
+                        (candles[265].open_time + 20 * 60_000, candles[265].close),
+                        (candles[270].open_time + 20 * 60_000, candles[270].close),
+                    ],
+                    style: MarkStyle::Up,
+                }]));
+            let (shapes, _) = settled(&mut harness);
+            gather(&shapes)
+        };
+        assert!(
+            shapes.paths.iter().any(|path| path.len() >= 2),
+            "the series is one line"
+        );
+    }
+
+    #[test]
+    fn a_band_rule_draws_its_name_between_its_moments() {
+        let candles = series(300);
+        let shapes = frame(|card| {
+            card.set_statement_marks(Arc::from([StatementMark::BandRange {
+                rule: RuleId::Custom(3),
+                start_ms: candles[260].open_time + 20 * 60_000,
+                end_ms: candles[270].open_time + 20 * 60_000,
+                low: candles[260].close - 5.0,
+                high: candles[260].close + 5.0,
+                label: Some("Range".to_owned()),
+                style: MarkStyle::Accent,
+            }]));
+        });
+        assert!(
+            shapes.iter().any(|shape| shape.contains("Range")),
+            "the band's name is on the chart"
+        );
+    }
+
+    #[test]
     fn a_band_mark_draws_the_sold_option() {
         use degenview_broker_core::{OptionRight, SoldOption};
         let candles = series(300);
@@ -291,7 +445,7 @@ mod tests {
                     rule: RuleId::CostBasis,
                     price,
                     label: None,
-                    style: LevelStyle::Accent,
+                    style: MarkStyle::Accent,
                 },
                 StatementMark::Band(StatementBand::from(&option)),
             ]));

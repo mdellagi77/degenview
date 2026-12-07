@@ -5,12 +5,10 @@
 //! the source (`ibkr.rules`) and evaluated once per statement, by market; the chart receives the
 //! marks and hides the rules it does not draw.
 
-use super::mark::{
-    LevelStyle, PointShape, PointStyle, StatementBand, StatementMark, StatementSide,
-};
+use super::mark::{MarkStyle, PointShape, PointStyle, StatementBand, StatementMark, StatementSide};
 use crate::i18n::tr;
 use degenview_broker_core::ibkr::flex::parse_instant;
-use degenview_broker_core::{ParsedPositions, Report, TradeSide, market_key};
+use degenview_broker_core::{ParsedPositions, Report, Section, TradeSide, market_key};
 use serde::{Deserialize, Serialize};
 use std::collections::{BTreeSet, HashMap};
 
@@ -89,6 +87,10 @@ pub enum RuleKind {
     Level(LevelRule),
     /// A point read from a moment and a value column of a report section.
     Point(PointRule),
+    /// A line through the moments and values of a report section.
+    Series(SeriesRule),
+    /// A shaded band between two moments and two values of a report section.
+    Band(BandRule),
 }
 
 /// One point a person adds: a section, the row that names the market, the moment and value it marks,
@@ -105,6 +107,34 @@ pub struct PointRule {
     pub shape: PointShape,
 }
 
+/// A line through the moments and values of one report section.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct SeriesRule {
+    pub section: String,
+    pub symbol_column: String,
+    pub time_column: String,
+    pub value_column: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter: Option<CellFilter>,
+    #[serde(default)]
+    pub style: MarkStyle,
+}
+
+/// A shaded band between two moments and two values of one report section.
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub struct BandRule {
+    pub section: String,
+    pub symbol_column: String,
+    pub start_column: String,
+    pub end_column: String,
+    pub low_column: String,
+    pub high_column: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub filter: Option<CellFilter>,
+    #[serde(default)]
+    pub style: MarkStyle,
+}
+
 /// One level a person adds: a section, the row that names the market, the value it draws at, an
 /// optional row filter and the colour of its line.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -115,7 +145,7 @@ pub struct LevelRule {
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub filter: Option<CellFilter>,
     #[serde(default)]
-    pub style: LevelStyle,
+    pub style: MarkStyle,
 }
 
 /// A row is read only when this column holds this text, compared without case.
@@ -153,6 +183,8 @@ impl Rule {
         match &self.kind {
             RuleKind::Level(level) => Some((&level.section, &level.symbol_column)),
             RuleKind::Point(point) => Some((&point.section, &point.symbol_column)),
+            RuleKind::Series(series) => Some((&series.section, &series.symbol_column)),
+            RuleKind::Band(band) => Some((&band.section, &band.symbol_column)),
             _ => None,
         }
     }
@@ -223,6 +255,16 @@ impl RuleSet {
     /// Adds a Point rule and returns its new id.
     pub fn add_point(&mut self, name: String, point: PointRule) -> RuleId {
         self.add(name, RuleKind::Point(point))
+    }
+
+    /// Adds a Series rule and returns its new id.
+    pub fn add_series(&mut self, name: String, series: SeriesRule) -> RuleId {
+        self.add(name, RuleKind::Series(series))
+    }
+
+    /// Adds a Band rule and returns its new id.
+    pub fn add_band(&mut self, name: String, band: BandRule) -> RuleId {
+        self.add(name, RuleKind::Band(band))
     }
 
     fn add(&mut self, name: String, kind: RuleKind) -> RuleId {
@@ -325,7 +367,7 @@ impl RuleSet {
                             rule: rule.id,
                             price: position.cost_basis_price,
                             label: None,
-                            style: LevelStyle::Accent,
+                            style: MarkStyle::Accent,
                         });
                     }
                 }
@@ -371,112 +413,205 @@ impl RuleSet {
                     };
                     marks.extend(point_marks(report, point, rule, key));
                 }
+                RuleKind::Series(series) => {
+                    let Some(report) = report else {
+                        continue;
+                    };
+                    if let Some(mark) = series_mark(report, series, rule, key) {
+                        marks.push(mark);
+                    }
+                }
+                RuleKind::Band(band) => {
+                    let Some(report) = report else {
+                        continue;
+                    };
+                    marks.extend(band_marks(report, band, rule, key));
+                }
             }
         }
         marks
     }
 }
 
-/// The levels one Level rule draws for `key`.
-fn level_marks(report: &Report, rule: &LevelRule, source: &Rule, key: &str) -> Vec<StatementMark> {
-    let Some(section) = report.section(&rule.section) else {
-        return Vec::new();
-    };
-    let Some(symbol_column) = section.column(&rule.symbol_column) else {
-        return Vec::new();
-    };
-    let Some(value_column) = section.column(&rule.value_column) else {
-        return Vec::new();
-    };
-    let filter = match &rule.filter {
-        Some(filter) => {
-            let Some(column) = section.column(&filter.column) else {
-                return Vec::new();
-            };
-            Some((column, filter.value.as_str()))
-        }
+/// The section and the rows of it that name `key` and pass `filter`.
+fn matched_rows<'a>(
+    report: &'a Report,
+    section_name: &str,
+    symbol_column: &str,
+    key: &str,
+    filter: &Option<CellFilter>,
+) -> Option<(&'a Section, Vec<usize>)> {
+    let section = report.section(section_name)?;
+    let symbol = section.column(symbol_column)?;
+    let filter = match filter {
+        Some(filter) => Some((section.column(&filter.column)?, filter.value.as_str())),
         None => None,
     };
-    let mut marks = Vec::new();
-    for row in &section.rows {
-        let symbol = row.get(symbol_column).map_or("", |cell| cell.text());
-        if market_key(symbol) != key {
-            continue;
-        }
-        if let Some((column, value)) = filter
-            && !row
-                .get(column)
-                .is_some_and(|cell| cell.text().eq_ignore_ascii_case(value))
-        {
-            continue;
-        }
-        let Some(price) = row.get(value_column).and_then(|cell| number(cell.text())) else {
-            continue;
-        };
-        marks.push(StatementMark::Level {
-            rule: source.id,
-            price,
-            label: Some(source.name.clone()),
-            style: rule.style,
-        });
-    }
-    marks
+    let rows = section
+        .rows
+        .iter()
+        .enumerate()
+        .filter(|(_, row)| {
+            row.get(symbol)
+                .is_some_and(|cell| market_key(cell.text()) == key)
+                && filter.is_none_or(|(column, value)| {
+                    row.get(column)
+                        .is_some_and(|cell| cell.text().eq_ignore_ascii_case(value))
+                })
+        })
+        .map(|(row, _)| row)
+        .collect();
+    Some((section, rows))
+}
+
+/// The levels one Level rule draws for `key`.
+fn level_marks(report: &Report, rule: &LevelRule, source: &Rule, key: &str) -> Vec<StatementMark> {
+    let Some((section, rows)) = matched_rows(
+        report,
+        &rule.section,
+        &rule.symbol_column,
+        key,
+        &rule.filter,
+    ) else {
+        return Vec::new();
+    };
+    let Some(value) = section.column(&rule.value_column) else {
+        return Vec::new();
+    };
+    rows.into_iter()
+        .filter_map(|row| {
+            let price = section.rows[row]
+                .get(value)
+                .and_then(|cell| number(cell.text()))?;
+            Some(StatementMark::Level {
+                rule: source.id,
+                price,
+                label: Some(source.name.clone()),
+                style: rule.style,
+            })
+        })
+        .collect()
 }
 
 /// The points one Point rule draws for `key`.
 fn point_marks(report: &Report, rule: &PointRule, source: &Rule, key: &str) -> Vec<StatementMark> {
-    let Some(section) = report.section(&rule.section) else {
+    let Some((section, rows)) = matched_rows(
+        report,
+        &rule.section,
+        &rule.symbol_column,
+        key,
+        &rule.filter,
+    ) else {
         return Vec::new();
     };
-    let Some(symbol_column) = section.column(&rule.symbol_column) else {
+    let (Some(time), Some(value)) = (
+        section.column(&rule.time_column),
+        section.column(&rule.value_column),
+    ) else {
         return Vec::new();
     };
-    let Some(time_column) = section.column(&rule.time_column) else {
-        return Vec::new();
-    };
-    let Some(value_column) = section.column(&rule.value_column) else {
-        return Vec::new();
-    };
-    let filter = match &rule.filter {
-        Some(filter) => {
-            let Some(column) = section.column(&filter.column) else {
-                return Vec::new();
-            };
-            Some((column, filter.value.as_str()))
-        }
-        None => None,
-    };
-    let mut marks = Vec::new();
-    for row in &section.rows {
-        let symbol = row.get(symbol_column).map_or("", |cell| cell.text());
-        if market_key(symbol) != key {
-            continue;
-        }
-        if let Some((column, value)) = filter
-            && !row
-                .get(column)
-                .is_some_and(|cell| cell.text().eq_ignore_ascii_case(value))
-        {
-            continue;
-        }
-        let Some(at_ms) = row
-            .get(time_column)
-            .and_then(|cell| parse_instant(cell.text()))
-        else {
-            continue;
-        };
-        let Some(price) = row.get(value_column).and_then(|cell| number(cell.text())) else {
-            continue;
-        };
-        marks.push(StatementMark::Point {
-            rule: source.id,
-            at_ms,
-            price,
-            label: Some(source.name.clone()),
-            style: PointStyle::Marker(rule.shape),
-        });
+    rows.into_iter()
+        .filter_map(|row| {
+            let at_ms = section.rows[row]
+                .get(time)
+                .and_then(|cell| parse_instant(cell.text()))?;
+            let price = section.rows[row]
+                .get(value)
+                .and_then(|cell| number(cell.text()))?;
+            Some(StatementMark::Point {
+                rule: source.id,
+                at_ms,
+                price,
+                label: Some(source.name.clone()),
+                style: PointStyle::Marker(rule.shape),
+            })
+        })
+        .collect()
+}
+
+/// The line one Series rule draws for `key`, its points in time order.
+fn series_mark(
+    report: &Report,
+    rule: &SeriesRule,
+    source: &Rule,
+    key: &str,
+) -> Option<StatementMark> {
+    let (section, rows) = matched_rows(
+        report,
+        &rule.section,
+        &rule.symbol_column,
+        key,
+        &rule.filter,
+    )?;
+    let time = section.column(&rule.time_column)?;
+    let value = section.column(&rule.value_column)?;
+    let mut points: Vec<(i64, f64)> = rows
+        .into_iter()
+        .filter_map(|row| {
+            let at_ms = section.rows[row]
+                .get(time)
+                .and_then(|cell| parse_instant(cell.text()))?;
+            let price = section.rows[row]
+                .get(value)
+                .and_then(|cell| number(cell.text()))?;
+            Some((at_ms, price))
+        })
+        .collect();
+    if points.is_empty() {
+        return None;
     }
-    marks
+    points.sort_by_key(|(at, _)| *at);
+    Some(StatementMark::Series {
+        rule: source.id,
+        points,
+        style: rule.style,
+    })
+}
+
+/// The bands one Band rule draws for `key`.
+fn band_marks(report: &Report, rule: &BandRule, source: &Rule, key: &str) -> Vec<StatementMark> {
+    let Some((section, rows)) = matched_rows(
+        report,
+        &rule.section,
+        &rule.symbol_column,
+        key,
+        &rule.filter,
+    ) else {
+        return Vec::new();
+    };
+    let (Some(start), Some(end), Some(low), Some(high)) = (
+        section.column(&rule.start_column),
+        section.column(&rule.end_column),
+        section.column(&rule.low_column),
+        section.column(&rule.high_column),
+    ) else {
+        return Vec::new();
+    };
+    rows.into_iter()
+        .filter_map(|row| {
+            let start_ms = section.rows[row]
+                .get(start)
+                .and_then(|cell| parse_instant(cell.text()))?;
+            let end_ms = section.rows[row]
+                .get(end)
+                .and_then(|cell| parse_instant(cell.text()))?;
+            let low = section.rows[row]
+                .get(low)
+                .and_then(|cell| number(cell.text()))?;
+            let high = section.rows[row]
+                .get(high)
+                .and_then(|cell| number(cell.text()))?;
+            Some(StatementMark::BandRange {
+                rule: source.id,
+                start_ms: start_ms.min(end_ms),
+                end_ms: start_ms.max(end_ms),
+                low: low.min(high),
+                high: low.max(high),
+                label: Some(source.name.clone()),
+                style: rule.style,
+            })
+        })
+        .collect()
 }
 
 /// A cell as a number: `1,234.5` and `-12` read; a dash or an empty cell does not.
@@ -590,6 +725,30 @@ mod tests {
         }
     }
 
+    fn series() -> SeriesRule {
+        SeriesRule {
+            section: "Trades".into(),
+            symbol_column: "Symbol".into(),
+            time_column: "DateTime".into(),
+            value_column: "Price".into(),
+            filter: None,
+            style: MarkStyle::Accent,
+        }
+    }
+
+    fn band() -> BandRule {
+        BandRule {
+            section: "Trades".into(),
+            symbol_column: "Symbol".into(),
+            start_column: "DateTime".into(),
+            end_column: "DateTime".into(),
+            low_column: "Price".into(),
+            high_column: "Price".into(),
+            filter: None,
+            style: MarkStyle::Accent,
+        }
+    }
+
     fn point(shape: PointShape) -> PointRule {
         PointRule {
             section: "Trades".into(),
@@ -601,7 +760,7 @@ mod tests {
         }
     }
 
-    fn level(style: LevelStyle) -> LevelRule {
+    fn level(style: MarkStyle) -> LevelRule {
         LevelRule {
             section: "Open Positions".into(),
             symbol_column: "Symbol".into(),
@@ -631,13 +790,13 @@ mod tests {
     #[test]
     fn a_level_rule_reads_its_section_column_row_and_filter() {
         let mut set = RuleSet::default();
-        let id = set.add_level("Break even".into(), level(LevelStyle::Up));
+        let id = set.add_level("Break even".into(), level(MarkStyle::Up));
         let marks = set.evaluate(Some(&report()), &typed(), "AAPL");
         assert_eq!(marks.len(), 4);
         assert!(matches!(
             &marks[3],
             StatementMark::Level { rule, price, label: Some(label), style }
-                if *rule == id && *price == 187.4 && label == "Break even" && *style == LevelStyle::Up
+                if *rule == id && *price == 187.4 && label == "Break even" && *style == MarkStyle::Up
         ));
         // The filter keeps the stock row and drops the option row at 999.
         assert!(!marks.iter().any(|mark| matches!(mark,
@@ -659,9 +818,62 @@ mod tests {
     }
 
     #[test]
+    fn a_series_rule_joins_its_rows_in_time_order() {
+        let mut report = point_report();
+        report.sections[0].rows.insert(
+            0,
+            vec![
+                Cell::Text("AAPL".into()),
+                Cell::Text("STK".into()),
+                Cell::Text("20261020;095643".into()),
+                Cell::Text("180".into()),
+            ],
+        );
+        let mut set = RuleSet::default();
+        let id = set.add_series("Line".into(), series());
+        let marks = set.evaluate(Some(&report), &ParsedPositions::default(), "AAPL");
+        let Some(StatementMark::Series { rule, points, .. }) = marks
+            .iter()
+            .find(|mark| matches!(mark, StatementMark::Series { .. }))
+        else {
+            panic!("no series: {marks:#?}");
+        };
+        assert_eq!(*rule, id);
+        assert_eq!(points.len(), 2);
+        assert!(points[0].0 < points[1].0, "the rows are in time order");
+    }
+
+    #[test]
+    fn a_band_rule_reads_two_moments_and_two_prices() {
+        let mut report = point_report();
+        report.sections[0].columns.push("High".into());
+        report.sections[0].rows[0].push(Cell::Text("190".into()));
+        let mut rule = band();
+        rule.high_column = "High".into();
+        let mut set = RuleSet::default();
+        let id = set.add_band("Range".into(), rule);
+        let marks = set.evaluate(Some(&report), &ParsedPositions::default(), "AAPL");
+        let Some(StatementMark::BandRange {
+            rule,
+            low,
+            high,
+            label: Some(label),
+            ..
+        }) = marks
+            .iter()
+            .find(|mark| matches!(mark, StatementMark::BandRange { .. }))
+        else {
+            panic!("no band: {marks:#?}");
+        };
+        assert_eq!(*rule, id);
+        assert_eq!((*low, *high), (187.4, 190.0));
+        assert_eq!(label, "Range");
+    }
+
+    #[test]
     fn a_market_a_level_names_is_gathered() {
         let mut set = RuleSet::default();
-        set.add_level("Break even".into(), level(LevelStyle::Accent));
+        set.add_level("Break even".into(), level(MarkStyle::Accent));
         assert!(
             set.by_market(Some(&report()), &ParsedPositions::default())["AAPL"]
                 .iter()
@@ -672,7 +884,7 @@ mod tests {
     #[test]
     fn a_built_in_cannot_be_removed_and_a_custom_rule_can() {
         let mut set = RuleSet::default();
-        let id = set.add_level("Break even".into(), level(LevelStyle::Accent));
+        let id = set.add_level("Break even".into(), level(MarkStyle::Accent));
         assert!(!set.remove(RuleId::CostBasis));
         assert!(set.remove(id));
         assert!(set.rule(id).is_none());
@@ -699,7 +911,7 @@ mod tests {
             rules: vec![Rule {
                 id: RuleId::Custom(1),
                 name: "Mine".into(),
-                kind: RuleKind::Level(level(LevelStyle::Accent)),
+                kind: RuleKind::Level(level(MarkStyle::Accent)),
             }],
         }
         .normalized();

@@ -222,7 +222,10 @@ impl ChartCard {
             .iter()
             .filter_map(|mark| match mark {
                 StatementMark::Band(band) => Some(band.clone()),
-                StatementMark::Level { .. } | StatementMark::Point { .. } => None,
+                StatementMark::Level { .. }
+                | StatementMark::Point { .. }
+                | StatementMark::Series { .. }
+                | StatementMark::BandRange { .. } => None,
             })
             .collect()
     }
@@ -1458,7 +1461,7 @@ mod tests {
     #[ignore = "writes pictures"]
     fn gallery_of_sold_options() {
         use crate::model::statement::mark::StatementSide;
-        use crate::model::{LevelStyle, PointStyle, RuleId, StatementBand, StatementMark};
+        use crate::model::{MarkStyle, PointStyle, RuleId, StatementBand, StatementMark};
         use crate::ui::chart::card::canvas_tests::{Harness, SIZE};
         use crate::ui::render_tests::{Screen, gallery_dir};
         use crate::ui::theme::AppTheme;
@@ -1521,7 +1524,7 @@ mod tests {
                 rule: RuleId::CostBasis,
                 price: bars[260].close,
                 label: None,
-                style: LevelStyle::Accent,
+                style: MarkStyle::Accent,
             })
             .chain(
                 options

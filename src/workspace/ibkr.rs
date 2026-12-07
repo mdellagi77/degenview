@@ -180,7 +180,7 @@ mod tests {
             .iter()
             .find_map(|mark| match mark {
                 StatementMark::Level { price, .. } => Some(*price),
-                StatementMark::Point { .. } | StatementMark::Band(_) => None,
+                _ => None,
             })
     }
 
@@ -243,7 +243,7 @@ mod tests {
             .iter()
             .filter_map(|mark| match mark {
                 StatementMark::Level { price, .. } => Some(*price),
-                StatementMark::Point { .. } | StatementMark::Band(_) => None,
+                _ => None,
             })
             .collect()
     }
@@ -260,7 +260,7 @@ mod tests {
             .iter()
             .filter_map(|mark| match mark {
                 StatementMark::Point { price, .. } => Some(*price),
-                StatementMark::Level { .. } | StatementMark::Band(_) => None,
+                _ => None,
             })
             .collect()
     }
@@ -347,7 +347,7 @@ mod tests {
             .iter()
             .filter_map(|mark| match mark {
                 StatementMark::Band(band) => Some(band.strike),
-                StatementMark::Level { .. } | StatementMark::Point { .. } => None,
+                _ => None,
             })
             .collect()
     }

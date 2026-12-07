@@ -19426,3 +19426,27 @@ msgstr "Pfeil nach oben"
 
 msgid "Down arrow"
 msgstr "Pfeil nach unten"
+
+msgid "Add series rule"
+msgstr "Serien-Regel hinzufügen"
+
+msgid "My series"
+msgstr "Meine Serie"
+
+msgid "Add band rule"
+msgstr "Band-Regel hinzufügen"
+
+msgid "My band"
+msgstr "Mein Band"
+
+msgid "Start column"
+msgstr "Startspalte"
+
+msgid "End column"
+msgstr "Endspalte"
+
+msgid "Low column"
+msgstr "Untere Spalte"
+
+msgid "High column"
+msgstr "Obere Spalte"
