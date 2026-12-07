@@ -311,7 +311,12 @@ impl ChartCard {
         {
             marks.push(BrokerMark::CostBasis);
         }
-        if !self.ibkr_trades.is_empty() {
+        if !self.ibkr_trades.is_empty()
+            || self
+                .statement_marks
+                .iter()
+                .any(|mark| matches!(mark, StatementMark::Point { .. }))
+        {
             marks.push(BrokerMark::Trades);
         }
         if !self.sold_options.is_empty() {
@@ -320,26 +325,20 @@ impl ChartCard {
         marks
     }
 
-    /// The statement's marks to paint, hidden kinds left out, without copying them. A level from
-    /// the old field is painted as a level until the workspace fills
-    /// [`Self::set_statement_marks`] for every case.
-    pub(super) fn visible_statement_marks(&self) -> impl Iterator<Item = StatementMark> + '_ {
-        self.statement_marks
-            .iter()
-            .copied()
-            .chain(
-                self.cost_basis
-                    .filter(|_| self.statement_marks.is_empty())
-                    .map(|price| StatementMark::Level { price }),
-            )
-            .filter(|mark| self.mark_shown(mark))
-    }
-
-    /// Whether this chart draws `mark`'s kind. A level is the cost-basis switch's until points and
-    /// bands are marks too.
-    fn mark_shown(&self, mark: &StatementMark) -> bool {
-        match mark {
-            StatementMark::Level { .. } => self.broker_marks.shown(BrokerMark::CostBasis),
+    /// The cost-basis level to paint: the statement's, when this chart shows it. A hidden level
+    /// keeps its price, so the Object tree can show it again without another statement read. A
+    /// level from the old field stands in until the workspace fills marks for every case.
+    pub(super) fn statement_level(&self) -> Option<f64> {
+        if !self.broker_marks.shown(BrokerMark::CostBasis) {
+            return None;
+        }
+        if self.statement_marks.is_empty() {
+            self.cost_basis
+        } else {
+            self.statement_marks.iter().find_map(|mark| match mark {
+                StatementMark::Level { price } => Some(*price),
+                StatementMark::Point { .. } => None,
+            })
         }
     }
 }

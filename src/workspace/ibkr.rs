@@ -9,19 +9,21 @@
 
 use super::ChartWorkspace;
 use crate::host::ibkr::IbkrHost;
-use crate::model::StatementMark;
+use crate::model::{StatementMark, StatementSide};
 use degenview_broker_core::{
-    ParsedPositions, SoldOption, Trade, cost_basis_for, market_key, sold_by_market,
+    ParsedPositions, SoldOption, Trade, TradeSide, cost_basis_for, market_key, sold_by_market,
     trades_by_market,
 };
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 /// A statement's marks by market, shared with the charts that draw them: the fills the account made
-/// in a market, and the options it is short of it. Both keyed by [`market_key`].
+/// in a market, the points those fills become, and the options it is short of it. All keyed by
+/// [`market_key`].
 #[derive(Clone, Default)]
 pub(super) struct Marks {
     fills: Arc<HashMap<String, Arc<[Trade]>>>,
+    points: Arc<HashMap<String, Arc<[StatementMark]>>>,
     options: Arc<HashMap<String, Arc<[SoldOption]>>>,
 }
 
@@ -50,9 +52,15 @@ impl ChartWorkspace {
                     .then(|| cost_basis_for(&report.positions, &chart.symbol))
                     .flatten()
             });
-            let statement_marks: Arc<[StatementMark]> = basis
-                .map(|price| Arc::from([StatementMark::Level { price }]))
+            let points = market
+                .then(|| marks.points.get(&key).cloned())
+                .flatten()
                 .unwrap_or_default();
+            let mut statement_marks: Vec<StatementMark> = Vec::with_capacity(points.len() + 1);
+            if let Some(price) = basis {
+                statement_marks.push(StatementMark::Level { price });
+            }
+            statement_marks.extend(points.iter().copied());
             let fills = market
                 .then(|| marks.fills.get(&key).cloned())
                 .flatten()
@@ -62,7 +70,7 @@ impl ChartWorkspace {
                 .flatten()
                 .unwrap_or_default();
             chart.chart.set_cost_basis(basis);
-            chart.chart.set_statement_marks(statement_marks);
+            chart.chart.set_statement_marks(statement_marks.into());
             chart.chart.set_ibkr_trades(fills);
             chart.chart.set_sold_options(options);
         }
@@ -76,17 +84,34 @@ impl ChartWorkspace {
         {
             return marks.clone();
         }
+        let (fills, points) = match report {
+            Some(report) => {
+                let mut fills: HashMap<String, Arc<[Trade]>> = HashMap::new();
+                let mut points: HashMap<String, Arc<[StatementMark]>> = HashMap::new();
+                for (market, trades) in trades_by_market(&report.trades) {
+                    let trade_points: Arc<[StatementMark]> = trades
+                        .iter()
+                        .map(|trade| StatementMark::Point {
+                            at_ms: trade.at_ms,
+                            price: trade.price,
+                            quantity: trade.quantity,
+                            side: match trade.side {
+                                TradeSide::Buy => StatementSide::Buy,
+                                TradeSide::Sell => StatementSide::Sell,
+                            },
+                        })
+                        .collect::<Vec<_>>()
+                        .into();
+                    points.insert(market.clone(), trade_points);
+                    fills.insert(market, Arc::from(trades));
+                }
+                (fills, points)
+            }
+            None => (HashMap::new(), HashMap::new()),
+        };
         let marks = Marks {
-            fills: Arc::new(
-                report
-                    .map(|report| {
-                        trades_by_market(&report.trades)
-                            .into_iter()
-                            .map(|(market, trades)| (market, Arc::from(trades)))
-                            .collect()
-                    })
-                    .unwrap_or_default(),
-            ),
+            fills: Arc::new(fills),
+            points: Arc::new(points),
             options: Arc::new(
                 report
                     .map(|report| {
@@ -261,8 +286,26 @@ mod tests {
             .chart
             .statement_marks()
             .iter()
-            .map(|mark| match mark {
-                StatementMark::Level { price } => *price,
+            .filter_map(|mark| match mark {
+                StatementMark::Level { price } => Some(*price),
+                StatementMark::Point { .. } => None,
+            })
+            .collect()
+    }
+
+    /// The point marks each chart was told the statement puts on it, by price.
+    fn points(workspace: &ChartWorkspace, id: u64) -> Vec<f64> {
+        workspace
+            .charts
+            .iter()
+            .find(|chart| chart.id == id)
+            .expect("chart")
+            .chart
+            .statement_marks()
+            .iter()
+            .filter_map(|mark| match mark {
+                StatementMark::Point { price, .. } => Some(*price),
+                StatementMark::Level { .. } => None,
             })
             .collect()
     }
@@ -290,7 +333,9 @@ mod tests {
         workspace.set_ibkr(&positions);
         workspace.sync_ibkr();
         assert_eq!(fills(&workspace, apple), vec![187.4]);
+        assert_eq!(points(&workspace, apple), vec![187.4]);
         assert!(fills(&workspace, bitcoin).is_empty(), "a market not traded");
+        assert!(points(&workspace, bitcoin).is_empty());
     }
 
     #[test]
@@ -308,6 +353,7 @@ mod tests {
             .plant_statement(statement("AAPL", 190.0, 190.0));
         workspace.sync_ibkr();
         assert_eq!(fills(&workspace, apple), vec![190.0]);
+        assert_eq!(points(&workspace, apple), vec![190.0]);
     }
 
     /// The charts are handed the same allocation for as long as the statement stands, so a frame in
@@ -324,6 +370,7 @@ mod tests {
         let first = workspace.marks(report.as_ref());
         let second = workspace.marks(report.as_ref());
         assert!(Arc::ptr_eq(&first.fills, &second.fills));
+        assert!(Arc::ptr_eq(&first.points, &second.points));
         assert!(Arc::ptr_eq(&first.options, &second.options));
     }
     /// A statement of one short call of `symbol`: no shares, no fills, one band on the chart.

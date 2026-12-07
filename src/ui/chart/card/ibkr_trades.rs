@@ -10,6 +10,7 @@
 use super::frame::FrameData;
 use super::*;
 use crate::model::chart::events;
+use crate::model::statement::mark::{StatementMark, StatementSide};
 use degenview_broker_core::TradeSide;
 use eframe::egui::{pos2, vec2};
 
@@ -40,14 +41,24 @@ pub(super) struct Arrow {
     pub y: f32,
     pub quantity: f64,
     pub price: f64,
-    pub side: TradeSide,
+    pub side: StatementSide,
+}
+
+/// A statement fill before it is placed on the plot: when it was made, at what price, for how
+/// much, on which side.
+#[derive(Clone, Copy, Debug, PartialEq)]
+struct Fill {
+    at_ms: i64,
+    price: f64,
+    quantity: f64,
+    side: StatementSide,
 }
 
 /// One arrow laid out: the line and head of it, and — where the plot leaves room — the price beside
 /// them, in a pill whose corner is `PAD_X` out from the text's own.
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Mark {
-    pub side: TradeSide,
+    pub side: StatementSide,
     pub line: [Pos2; 2],
     pub head: [Pos2; 3],
     pub label: Option<(String, Rect)>,
@@ -58,7 +69,11 @@ impl ChartCard {
     /// Empty for a chart that is not a market, a statement with no fills of it, and a fill the plot
     /// has no room for.
     pub(super) fn trade_arrows(&self, data: &FrameData, view: &View, plot: Rect) -> Vec<Arrow> {
-        if self.ibkr_trades.is_empty() || !self.broker_marks.trades {
+        if !self.broker_marks.trades {
+            return Vec::new();
+        }
+        let fills = self.fills();
+        if fills.is_empty() {
             return Vec::new();
         }
         let Some(calendar) = self.calendar(data) else {
@@ -72,16 +87,15 @@ impl ChartCard {
         // A fill inside its bar moves across the candle's own ink, not the whole slot, so the head
         // never stands in the gap beside the candle.
         let ink = candle_ink(view.slot_width);
-        let mut arrows: Vec<Arrow> = self
-            .ibkr_trades
+        let mut arrows: Vec<Arrow> = fills
             .iter()
-            .filter_map(|trade| {
-                let (source, inside) = moment::bar_of_moment(trade.at_ms, data.candles, calendar)?;
+            .filter_map(|fill| {
+                let (source, inside) = moment::bar_of_moment(fill.at_ms, data.candles, calendar)?;
                 let (bar, inside) = match by_price {
                     Some(built) => (events::constructed_bar_of(source, &built.series.bars)?, 0.5),
                     None => (source, inside),
                 };
-                let y = view.scale.y(trade.price);
+                let y = view.scale.y(fill.price);
                 if !y.is_finite() || !plot.y_range().contains(y) {
                     return None;
                 }
@@ -90,14 +104,55 @@ impl ChartCard {
                 (plot.left()..=plot.right()).contains(&x).then_some(Arrow {
                     x,
                     y,
-                    quantity: trade.quantity,
-                    price: trade.price,
-                    side: trade.side,
+                    quantity: fill.quantity,
+                    price: fill.price,
+                    side: fill.side,
                 })
             })
             .collect();
         arrows.sort_by(|left, right| left.x.total_cmp(&right.x));
         merged(arrows)
+    }
+
+    /// The statement's fills of this chart's market in chart terms: the neutral points it hands
+    /// over, or the old trades field until the workspace fills marks for every case.
+    fn fills(&self) -> Vec<Fill> {
+        if self
+            .statement_marks
+            .iter()
+            .any(|mark| matches!(mark, StatementMark::Point { .. }))
+        {
+            self.statement_marks
+                .iter()
+                .filter_map(|mark| match mark {
+                    StatementMark::Point {
+                        at_ms,
+                        price,
+                        quantity,
+                        side,
+                    } => Some(Fill {
+                        at_ms: *at_ms,
+                        price: *price,
+                        quantity: *quantity,
+                        side: *side,
+                    }),
+                    StatementMark::Level { .. } => None,
+                })
+                .collect()
+        } else {
+            self.ibkr_trades
+                .iter()
+                .map(|trade| Fill {
+                    at_ms: trade.at_ms,
+                    price: trade.price,
+                    quantity: trade.quantity,
+                    side: match trade.side {
+                        TradeSide::Buy => StatementSide::Buy,
+                        TradeSide::Sell => StatementSide::Sell,
+                    },
+                })
+                .collect()
+        }
     }
 }
 
@@ -166,8 +221,8 @@ fn marks(
     for arrow in arrows {
         // Under the price for a buy and over it for a sell: the candle the fill made stays clear.
         let y = match arrow.side {
-            TradeSide::Buy => arrow.y + ROW,
-            TradeSide::Sell => arrow.y - ROW,
+            StatementSide::Buy => arrow.y + ROW,
+            StatementSide::Sell => arrow.y - ROW,
         };
         // Either side points to the right, its head on the bar itself, so the newest fill is not
         // drawn past the plot's right edge.
@@ -214,10 +269,10 @@ fn shares(quantity: f64) -> String {
 }
 
 /// What a buy and a sell are drawn in: the chart's own up and down, as a candle uses them.
-fn colour(side: TradeSide) -> egui::Color32 {
+fn colour(side: StatementSide) -> egui::Color32 {
     match side {
-        TradeSide::Buy => theme::UP,
-        TradeSide::Sell => theme::DOWN,
+        StatementSide::Buy => theme::UP,
+        StatementSide::Sell => theme::DOWN,
     }
 }
 
@@ -269,7 +324,7 @@ mod tests {
     }
 
     /// A fill at `(x, y)` in points, made at `price`.
-    fn arrow(x: f32, y: f32, price: f64, side: TradeSide) -> Arrow {
+    fn arrow(x: f32, y: f32, price: f64, side: StatementSide) -> Arrow {
         Arrow {
             x,
             y,
@@ -353,8 +408,8 @@ mod tests {
 
     #[test]
     fn fills_that_would_cover_one_another_are_one_arrow() {
-        let buy = |x: f32, y: f32| arrow(x, y, 187.4, TradeSide::Buy);
-        let sell = |x: f32, y: f32| arrow(x, y, 187.4, TradeSide::Sell);
+        let buy = |x: f32, y: f32| arrow(x, y, 187.4, StatementSide::Buy);
+        let sell = |x: f32, y: f32| arrow(x, y, 187.4, StatementSide::Sell);
         let arrows = merged(vec![
             buy(10.0, 100.0),
             buy(10.4, 100.0),
@@ -370,8 +425,8 @@ mod tests {
     #[test]
     fn the_one_arrow_of_a_merged_pair_names_the_last_fill() {
         let arrows = merged(vec![
-            arrow(10.0, 100.0, 187.4, TradeSide::Buy),
-            arrow(10.4, 100.2, 188.6, TradeSide::Buy),
+            arrow(10.0, 100.0, 187.4, StatementSide::Buy),
+            arrow(10.4, 100.2, 188.6, StatementSide::Buy),
         ]);
         assert_eq!(arrows.len(), 1, "{arrows:#?}");
         assert_eq!(arrows[0].x, 10.4);
@@ -381,8 +436,8 @@ mod tests {
     #[test]
     fn a_buy_stands_below_its_price_and_a_sell_above_it() {
         let marks = laid(&[
-            arrow(300.0, 200.0, 187.4, TradeSide::Buy),
-            arrow(500.0, 200.0, 187.4, TradeSide::Sell),
+            arrow(300.0, 200.0, 187.4, StatementSide::Buy),
+            arrow(500.0, 200.0, 187.4, StatementSide::Sell),
         ]);
         assert_eq!(marks[0].line[0].y, 200.0 + ROW, "a buy, under the price");
         assert_eq!(marks[0].head[0].y, 200.0 + ROW);
@@ -395,7 +450,7 @@ mod tests {
 
     #[test]
     fn the_head_lands_on_the_bar_and_the_price_stands_before_the_tail() {
-        let marks = laid(&[arrow(300.0, 200.0, 1234.5, TradeSide::Buy)]);
+        let marks = laid(&[arrow(300.0, 200.0, 1234.5, StatementSide::Buy)]);
         let mark = &marks[0];
         assert_eq!(mark.head[0].x, 300.0, "the tip points at the bar itself");
         assert_eq!(mark.line[1].x, 300.0 - HEAD);
@@ -411,7 +466,7 @@ mod tests {
     #[test]
     fn a_price_with_no_room_before_it_stands_after_the_head() {
         let x = plot().left() + HEAD + TAIL + 10.0;
-        let marks = laid(&[arrow(x, 200.0, 187.4, TradeSide::Buy)]);
+        let marks = laid(&[arrow(x, 200.0, 187.4, StatementSide::Buy)]);
         assert_eq!(marks[0].head[0].x, x, "the arrow marks the fill either way");
         let (_, pill) = marks[0].label.clone().expect("room after the head");
         assert_eq!(pill.left(), x + GAP);
@@ -422,8 +477,8 @@ mod tests {
     #[test]
     fn a_price_whose_place_is_taken_stands_after_the_head() {
         let marks = laid(&[
-            arrow(300.0, 200.0, 187.4, TradeSide::Buy),
-            arrow(310.0, 200.0, 188.6, TradeSide::Buy),
+            arrow(300.0, 200.0, 187.4, StatementSide::Buy),
+            arrow(310.0, 200.0, 188.6, StatementSide::Buy),
         ]);
         let (text, first) = marks[0].label.clone().expect("the first, before its arrow");
         assert_eq!(text, format!("100 x {}", PriceFormat::AUTO.format(187.4)));
@@ -441,8 +496,8 @@ mod tests {
     #[test]
     fn a_price_with_room_before_it_takes_it() {
         let marks = laid(&[
-            arrow(200.0, 200.0, 187.4, TradeSide::Buy),
-            arrow(400.0, 200.0, 188.6, TradeSide::Buy),
+            arrow(200.0, 200.0, 187.4, StatementSide::Buy),
+            arrow(400.0, 200.0, 188.6, StatementSide::Buy),
         ]);
         assert!(marks.iter().all(|mark| mark.label.is_some()), "{marks:#?}");
         let (_, second) = marks[1].label.clone().expect("its own place");
@@ -453,8 +508,8 @@ mod tests {
     #[test]
     fn another_price_row_keeps_its_own_price() {
         let marks = laid(&[
-            arrow(300.0, 200.0, 187.4, TradeSide::Buy),
-            arrow(310.0, 200.0 + PILL_HEIGHT + 1.0, 188.6, TradeSide::Buy),
+            arrow(300.0, 200.0, 187.4, StatementSide::Buy),
+            arrow(310.0, 200.0 + PILL_HEIGHT + 1.0, 188.6, StatementSide::Buy),
         ]);
         assert!(marks.iter().all(|mark| mark.label.is_some()), "{marks:#?}");
     }
@@ -462,12 +517,12 @@ mod tests {
     /// A fill whose price row leaves the plot keeps its arrow and loses its price.
     #[test]
     fn a_price_that_would_leave_the_plot_is_left_out() {
-        let marks = laid(&[arrow(300.0, plot().bottom(), 187.4, TradeSide::Buy)]);
+        let marks = laid(&[arrow(300.0, plot().bottom(), 187.4, StatementSide::Buy)]);
         assert!(
             marks[0].label.is_none(),
             "a buy at the plot's foot: {marks:#?}"
         );
-        let marks = laid(&[arrow(300.0, plot().top(), 187.4, TradeSide::Sell)]);
+        let marks = laid(&[arrow(300.0, plot().top(), 187.4, StatementSide::Sell)]);
         assert!(marks[0].label.is_none(), "a sell at its top: {marks:#?}");
     }
 
@@ -476,8 +531,8 @@ mod tests {
     fn a_price_with_room_on_neither_side_is_left_out() {
         let right = plot().right();
         let marks = laid(&[
-            arrow(right - 60.0, 200.0, 187.4, TradeSide::Buy),
-            arrow(right - 2.0, 200.0, 188.6, TradeSide::Buy),
+            arrow(right - 60.0, 200.0, 187.4, StatementSide::Buy),
+            arrow(right - 2.0, 200.0, 188.6, StatementSide::Buy),
         ]);
         assert!(marks[0].label.is_some(), "{marks:#?}");
         assert!(
@@ -496,6 +551,7 @@ mod tests {
         if gallery_dir().is_none() {
             return;
         }
+        use crate::model::{StatementMark, StatementSide};
         use crate::ui::chart::card::canvas_tests::{Harness, SIZE};
         use crate::ui::theme::AppTheme;
         use degenview_broker_core::{AssetCategory, Trade};
@@ -524,10 +580,24 @@ mod tests {
                 at_ms: bars[index].open_time + 20 * 60_000,
             })
             .collect();
+            let marks: Vec<StatementMark> = std::iter::once(StatementMark::Level {
+                price: bars[260].close,
+            })
+            .chain(fills.iter().map(|trade| StatementMark::Point {
+                at_ms: trade.at_ms,
+                price: trade.price,
+                quantity: trade.quantity,
+                side: match trade.side {
+                    TradeSide::Buy => StatementSide::Buy,
+                    TradeSide::Sell => StatementSide::Sell,
+                },
+            }))
+            .collect();
             harness
                 .card
                 .set_ibkr_trades(Arc::from(fills.into_boxed_slice()));
             harness.card.set_cost_basis(Some(bars[260].close));
+            harness.card.set_statement_marks(marks.into());
             let mut screen = Screen::new(SIZE);
             crate::ui::theme::apply(&screen.ctx, app_theme);
             let mut draw = |screen: &mut Screen| {
@@ -571,7 +641,7 @@ mod tests {
     #[test]
     fn an_arrow_paints_its_price() {
         let ctx = egui::Context::default();
-        let arrows = [arrow(300.0, 200.0, 1234.5, TradeSide::Buy)];
+        let arrows = [arrow(300.0, 200.0, 1234.5, StatementSide::Buy)];
         let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
             paint(ui.painter(), plot(), &arrows, PriceFormat::AUTO);
         });
