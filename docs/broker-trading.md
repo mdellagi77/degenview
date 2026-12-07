@@ -191,8 +191,10 @@ which is not `ui/broker/`, the live trading panel.
 
 The page opens on a cockpit built from the same statement: the account's value, a short list of
 what needs attention, the holdings as cards grouped by underlying, the options expiring within 30
-days and the last fills. Cards are the default; a Cards / Tables toggle brings back the saved tables
-below, which **Views** still controls. Nothing in the cockpit is live: every figure is the
+days and the last fills. The cards are ordered risk-first — a leg expiring within seven days, then
+one in the money or near its strike, then the heaviest group, then the ticker — and lay out in two
+columns once the page is wide enough for a readable card each. Cards are the default; a Cards /
+Tables toggle brings back the saved tables below, which **Views** still controls. Nothing in the cockpit is live: every figure is the
 statement's own, and a mark the statement lacks is left as a dash rather than guessed. The cockpit's
 pieces are `ui/brokers/ibkr/derive.rs` (the pure grouping, coverage, moneyness and attention rules),
 `account.rs`, `attention.rs`, `cards.rs`, `expiries.rs`, `activity.rs` and `detail.rs`.

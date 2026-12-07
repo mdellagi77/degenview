@@ -16,7 +16,14 @@ use crate::ui::theme;
 use degenview_broker_core::{Nav, ParsedPositions, Position};
 use eframe::egui::{self, Ui};
 
-/// Draws the cards that match `filter`, opening `detail` on the one whose Detail was clicked.
+/// The usable width at which the cards get two columns.
+const TWO_COLUMN_MIN_WIDTH: f32 = 900.0;
+/// The gap between the two columns and between two cards above each other.
+const CARD_GAP: f32 = 10.0;
+
+/// Draws the cards that match `filter`, opening `detail` on the one whose Detail was clicked. The
+/// order is the risk a person has to see first: a leg about to expire, then one in the money or
+/// near its strike, then the heaviest group, then the ticker. A wide page lays them in two columns.
 pub(super) fn draw(
     ui: &mut Ui,
     report: &ParsedPositions,
@@ -27,13 +34,14 @@ pub(super) fn draw(
 ) {
     let cards = derive::cards(report);
     let query = filter.trim().to_lowercase();
-    let matching: Vec<&Card> = cards
+    let mut matching: Vec<(u8, &Card)> = cards
         .iter()
         .filter(|card| {
             query.is_empty()
                 || card.ticker.to_lowercase().contains(&query)
                 || card.description.to_lowercase().contains(&query)
         })
+        .map(|card| (risk_rank(card, report, nav, now_ms), card))
         .collect();
     if matching.is_empty() {
         note(
@@ -42,12 +50,60 @@ pub(super) fn draw(
         );
         return;
     }
-    for (index, holding) in matching.iter().enumerate() {
-        if index > 0 {
-            ui.add_space(10.0);
+    matching.sort_by(|(risk_a, a), (risk_b, b)| {
+        risk_a
+            .cmp(risk_b)
+            .then_with(|| match (a.weight(nav), b.weight(nav)) {
+                (Some(a), Some(b)) => b.total_cmp(&a),
+                (Some(_), None) => std::cmp::Ordering::Less,
+                (None, Some(_)) => std::cmp::Ordering::Greater,
+                (None, None) => std::cmp::Ordering::Equal,
+            })
+            .then_with(|| a.is_other().cmp(&b.is_other()))
+            .then_with(|| a.ticker.to_uppercase().cmp(&b.ticker.to_uppercase()))
+    });
+    let matching: Vec<&Card> = matching.into_iter().map(|(_, card)| card).collect();
+
+    if columns_for(ui.available_width()) == 2 {
+        ui.columns(2, |columns| {
+            for (index, holding) in matching.iter().enumerate() {
+                let column = &mut columns[index % 2];
+                if index >= 2 {
+                    column.add_space(CARD_GAP);
+                }
+                card(column, holding, report, nav, now_ms, detail);
+            }
+        });
+    } else {
+        for (index, holding) in matching.iter().enumerate() {
+            if index > 0 {
+                ui.add_space(CARD_GAP);
+            }
+            card(ui, holding, report, nav, now_ms, detail);
         }
-        card(ui, holding, report, nav, now_ms, detail);
     }
+}
+
+/// The columns a page of `width` holds: two when there is room for a readable card each, one when
+/// there is not.
+fn columns_for(width: f32) -> usize {
+    if width >= TWO_COLUMN_MIN_WIDTH { 2 } else { 1 }
+}
+
+/// How urgently a group asks to be looked at: a leg expiring within seven days first, then one the
+/// statement's mark puts in the money or within 2% of its strike, then the quiet groups.
+fn risk_rank(card: &Card, report: &ParsedPositions, nav: Option<&Nav>, now_ms: i64) -> u8 {
+    let legs = derive::legs(card, report, nav, now_ms);
+    if legs.iter().any(|leg| (0..=7).contains(&leg.days)) {
+        return 0;
+    }
+    if legs
+        .iter()
+        .any(|leg| matches!(leg.moneyness, Some(Moneyness::InTheMoney | Moneyness::Near)))
+    {
+        return 1;
+    }
+    2
 }
 
 /// One card.
@@ -521,20 +577,34 @@ mod tests {
     fn draw(
         screen: &mut Screen,
         report: &ParsedPositions,
+        nav: Option<&Nav>,
         detail: &mut Option<CardId>,
     ) -> eframe::egui::FullOutput {
         screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
-                super::draw(ui, report, None, at(0), "", detail);
+                super::draw(ui, report, nav, at(0), "", detail);
             });
         })
+    }
+
+    fn nav() -> Nav {
+        Nav {
+            account: "U1234567".to_owned(),
+            currency: "USD".to_owned(),
+            total: 100_000.0,
+            cash: Some(40_000.0),
+            stocks: None,
+            options: None,
+            bonds: None,
+            report_date: None,
+        }
     }
 
     #[test]
     fn a_card_states_the_holding_and_its_contract() {
         let mut screen = Screen::new(vec2(1200.0, 760.0));
         let mut detail = None;
-        let words = Screen::words(&draw(&mut screen, &report(), &mut detail));
+        let words = Screen::words(&draw(&mut screen, &report(), None, &mut detail));
         for expected in [
             "NU",
             "300",
@@ -555,6 +625,66 @@ mod tests {
         }
     }
 
+    /// A small group with an option about to expire comes before a larger quiet one, even though
+    /// the quiet group is heavier.
+    #[test]
+    fn the_riskier_card_comes_before_a_larger_quiet_one() {
+        let report = ParsedPositions {
+            positions: vec![
+                stock("SOFI", 1_000.0, 20.0, Some(20.0)),
+                stock("NU", 100.0, 12.0, Some(19.0)),
+            ],
+            options: vec![call("NU", 18.0, 1.0, 3)],
+            ..ParsedPositions::default()
+        };
+        let mut screen = Screen::new(vec2(800.0, 900.0));
+        let mut detail = None;
+        let words = Screen::words(&draw(&mut screen, &report, Some(&nav()), &mut detail));
+        let at = |ticker: &str| {
+            words
+                .iter()
+                .position(|word| word == ticker)
+                .unwrap_or_else(|| panic!("{ticker} is not on a card: {words:?}"))
+        };
+        assert!(
+            at("NU") < at("SOFI"),
+            "the expiring NU card comes first: {words:?}"
+        );
+    }
+
+    #[test]
+    fn the_cards_use_two_columns_only_when_the_page_is_wide() {
+        assert_eq!(columns_for(320.0), 1);
+        assert_eq!(columns_for(899.0), 1);
+        assert_eq!(columns_for(900.0), 2);
+        assert_eq!(columns_for(1088.0), 2);
+    }
+
+    /// A wide page puts the filtered cards in two columns, in the same risk-first order.
+    #[test]
+    fn a_wide_page_lays_the_cards_in_two_columns() {
+        let report = ParsedPositions {
+            positions: vec![
+                stock("NU", 300.0, 12.0, Some(13.47)),
+                stock("SOFI", 100.0, 9.0, Some(15.28)),
+            ],
+            ..ParsedPositions::default()
+        };
+        let mut screen = Screen::new(vec2(1200.0, 700.0));
+        let mut detail = None;
+        let output = draw(&mut screen, &report, None, &mut detail);
+        let nu = Screen::position_of(&output, "NU").expect("NU");
+        let sofi = Screen::position_of(&output, "SOFI").expect("SOFI");
+        assert!(
+            (nu.y - sofi.y).abs() < 2.0,
+            "the two cards start on one row: {nu:?}, {sofi:?}"
+        );
+        assert!(
+            sofi.x > nu.x + 200.0,
+            "the second card is in the right column: {nu:?}, {sofi:?}"
+        );
+    }
+
     /// No mark is no P&L and no moneyness: the card says so rather than invent one.
     #[test]
     fn a_holding_without_a_mark_says_its_pnl_is_left_out() {
@@ -565,7 +695,7 @@ mod tests {
         };
         let mut screen = Screen::new(vec2(1200.0, 560.0));
         let mut detail = None;
-        let words = Screen::words(&draw(&mut screen, &report, &mut detail));
+        let words = Screen::words(&draw(&mut screen, &report, None, &mut detail));
         assert!(
             words
                 .iter()
