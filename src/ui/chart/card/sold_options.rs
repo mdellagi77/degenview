@@ -32,7 +32,7 @@ use super::frame::FrameData;
 use super::*;
 use crate::i18n::{datetime, tr};
 use crate::model::chart::events;
-use degenview_broker_core::{OptionRight, SoldOption};
+use crate::model::{StatementBand, StatementMark, StatementRight};
 use degenview_market_core::calendar::civil_from_days;
 use degenview_market_core::market::session;
 use eframe::egui::{pos2, vec2};
@@ -70,7 +70,7 @@ pub(super) struct Sale {
 #[derive(Clone, Debug, PartialEq)]
 pub(super) struct Band {
     /// Whether the contracts are calls or puts: what the band's colour says.
-    pub kind: OptionRight,
+    pub kind: StatementRight,
     /// The strike's own level this frame, which a zoom may carry above or below the plot: the curve
     /// is laid out to it and the plot clips what falls past its edges.
     pub strike: f32,
@@ -108,7 +108,11 @@ impl ChartCard {
     /// cross what the plot shows. Empty for a chart that is not a market, and a statement with no
     /// short options of it.
     pub(super) fn sold_bands(&self, data: &FrameData, view: &View, plot: Rect) -> Vec<Band> {
-        if self.sold_options.is_empty() || !self.broker_marks.sold_options {
+        if !self.broker_marks.sold_options {
+            return Vec::new();
+        }
+        let options = self.sold();
+        if options.is_empty() {
             return Vec::new();
         }
         let calendar = self.calendar(data);
@@ -129,8 +133,8 @@ impl ChartCard {
                 None => Some((source, inside)),
             }
         };
-        let mut bands: Vec<Band> = Vec::with_capacity(self.sold_options.len());
-        for option in self.sold_options.iter() {
+        let mut bands: Vec<Band> = Vec::with_capacity(options.len());
+        for option in &options {
             // The strike is a level of the trade, not a point of the screen: a zoom that carries it
             // above or below the plot leaves the band here all the same, since the curve laid out to
             // it still crosses what the plot shows. The painter cuts what falls past the edges.
@@ -154,7 +158,7 @@ impl ChartCard {
             // trade's own, past the plot's right edge if a pan puts it there: clipping it at the edge
             // would redraw the trade's curve shorter with every pan.
             let left = sold.map_or(plot.left(), |(x, _)| x.clamp(plot.left(), plot.right()));
-            let ends_at = option.ends_at();
+            let ends_at = option.ends_at;
             let (right, expires) = match by_price {
                 // A chart of price movement keeps no time axis to count a day out along: its band
                 // ends at the last bar it drew.
@@ -202,14 +206,34 @@ impl ChartCard {
                 // The plot's own edge is not the day the option ends: only a drawn edge inside the
                 // plot is marked, and only while the trade runs — a closed trade's band ends on the
                 // day it was bought back, so there is no day of its own to mark.
-                expires: expires && right <= plot.right() && !option.is_closed(),
-                closed: option.is_closed(),
+                expires: expires && right <= plot.right() && !option.closed,
+                closed: option.closed,
                 title: title_of(option, format),
                 date: date_of(option),
                 sale,
             });
         }
         bands
+    }
+
+    /// The statement's short options in neutral terms: the band marks it hands over, or the old
+    /// options field until the workspace fills marks for every case.
+    fn sold(&self) -> Vec<StatementBand> {
+        if self
+            .statement_marks
+            .iter()
+            .any(|mark| matches!(mark, StatementMark::Band(_)))
+        {
+            self.statement_marks
+                .iter()
+                .filter_map(|mark| match mark {
+                    StatementMark::Band(band) => Some(band.clone()),
+                    StatementMark::Level { .. } | StatementMark::Point { .. } => None,
+                })
+                .collect()
+        } else {
+            self.sold_options.iter().map(StatementBand::from).collect()
+        }
     }
 }
 
@@ -219,16 +243,16 @@ impl ChartCard {
 /// bought back at, and what the trade made — `4 × 450 Call · 15.99 → 2.50 · +$5,396.00`. Each right
 /// is a message of its own, so a language puts the words where it puts them. The day it ends is read
 /// at the band's end instead ([`date_of`]).
-pub(super) fn title_of(option: &SoldOption, format: PriceFormat) -> String {
+pub(super) fn title_of(option: &StatementBand, format: PriceFormat) -> String {
     let (count, strike) = (count(option.contracts), strike_text(option.strike));
     let premium = format.format(option.premium);
-    if let (Some(bought_back), Some(profit)) = (option.bought_back, option.profit()) {
+    if let (Some(bought_back), Some(profit)) = (option.bought_back, option.profit) {
         let (paid, made) = (
             format.format(bought_back),
             profit_text(profit, &option.currency),
         );
         return match option.right {
-            OptionRight::Call => tr!(
+            StatementRight::Call => tr!(
                 "{count} × {strike} Call · {premium} → {paid} · {made}",
                 count = count,
                 strike = strike,
@@ -236,7 +260,7 @@ pub(super) fn title_of(option: &SoldOption, format: PriceFormat) -> String {
                 paid = paid,
                 made = made
             ),
-            OptionRight::Put => tr!(
+            StatementRight::Put => tr!(
                 "{count} × {strike} Put · {premium} → {paid} · {made}",
                 count = count,
                 strike = strike,
@@ -247,13 +271,13 @@ pub(super) fn title_of(option: &SoldOption, format: PriceFormat) -> String {
         };
     }
     match option.right {
-        OptionRight::Call => tr!(
+        StatementRight::Call => tr!(
             "{count} × {strike} Call · {premium}",
             count = count,
             strike = strike,
             premium = premium
         ),
-        OptionRight::Put => tr!(
+        StatementRight::Put => tr!(
             "{count} × {strike} Put · {premium}",
             count = count,
             strike = strike,
@@ -264,8 +288,8 @@ pub(super) fn title_of(option: &SoldOption, format: PriceFormat) -> String {
 
 /// The day a band ends, in the language in use: the option's expiry while it runs, or the day it was
 /// closed once it has — carried to its expiry, that is the expiry too. It is read at the band's end.
-fn date_of(option: &SoldOption) -> String {
-    let (year, month, day) = civil_from_days(session::local_day(option.ends_at()));
+fn date_of(option: &StatementBand) -> String {
+    let (year, month, day) = civil_from_days(session::local_day(option.ends_at));
     datetime::date(year, month, day)
 }
 
@@ -282,10 +306,10 @@ fn profit_text(profit: f64, currency: &str) -> String {
 
 /// The colour a contract's band is drawn in: the green of an up candle for a call, which the shares
 /// have to keep below, and the red of a down one for a put, which they have to stay above.
-fn colour_of(kind: OptionRight) -> Color32 {
+fn colour_of(kind: StatementRight) -> Color32 {
     match kind {
-        OptionRight::Call => theme::UP,
-        OptionRight::Put => theme::DOWN,
+        StatementRight::Call => theme::UP,
+        StatementRight::Put => theme::DOWN,
     }
 }
 
@@ -558,6 +582,7 @@ fn place(
 mod tests {
     use super::*;
     use degenview_broker_core::OptionRight;
+    use degenview_broker_core::SoldOption;
     use degenview_market_core::calendar::days_from_civil;
 
     fn plot() -> Rect {
@@ -572,7 +597,7 @@ mod tests {
     /// One band lying across the plot, its strike at `strike` and breakeven edge at `breakeven`.
     fn band(strike: f32, breakeven: f32) -> Band {
         Band {
-            kind: OptionRight::Call,
+            kind: StatementRight::Call,
             strike,
             breakeven,
             left: 200.0,
@@ -1139,7 +1164,10 @@ mod tests {
     /// share was sold for. The day it ends is read at the band's end instead.
     #[test]
     fn a_label_names_the_contract_and_what_it_was_sold_for() {
-        let text = title_of(&option(450.0, 15.99, 4.0), PriceFormat::AUTO);
+        let text = title_of(
+            &StatementBand::from(&option(450.0, 15.99, 4.0)),
+            PriceFormat::AUTO,
+        );
         assert!(text.starts_with("4 × 450 Call · "), "{text}");
         assert!(text.contains("15.99"), "{text}");
         assert!(
@@ -1148,9 +1176,19 @@ mod tests {
         );
         // A quarter of a contract is written as such, and one contract is not `1.0000`.
         assert!(
-            title_of(&option(450.0, 15.99, 1.0), PriceFormat::AUTO).starts_with("1 × 450 Call")
+            title_of(
+                &StatementBand::from(&option(450.0, 15.99, 1.0)),
+                PriceFormat::AUTO
+            )
+            .starts_with("1 × 450 Call")
         );
-        assert!(title_of(&option(450.0, 15.99, 0.25), PriceFormat::AUTO).starts_with("0.25 × 450"));
+        assert!(
+            title_of(
+                &StatementBand::from(&option(450.0, 15.99, 0.25)),
+                PriceFormat::AUTO
+            )
+            .starts_with("0.25 × 450")
+        );
     }
 
     /// A put is named as one, in a message of its own, and a strike past a thousand is grouped.
@@ -1158,7 +1196,7 @@ mod tests {
     fn a_put_s_label_names_it_a_put() {
         let mut put = option(1235.5, 4.0, 1.0);
         put.right = OptionRight::Put;
-        let text = title_of(&put, PriceFormat::AUTO);
+        let text = title_of(&StatementBand::from(&put), PriceFormat::AUTO);
         assert!(text.starts_with("1 × 1,235.5 Put · "), "{text}");
     }
 
@@ -1168,23 +1206,23 @@ mod tests {
     fn a_closed_label_says_what_the_trade_made() {
         let mut sold = option(450.0, 15.99, 4.0);
         assert!(
-            !title_of(&sold, PriceFormat::AUTO).contains('→'),
+            !title_of(&StatementBand::from(&sold), PriceFormat::AUTO).contains('→'),
             "a trade still running has made nothing to say"
         );
         sold.closed_at_ms = Some(1_800_000_000_000);
         sold.bought_back = Some(2.5);
         assert_eq!(
-            title_of(&sold, PriceFormat::AUTO),
+            title_of(&StatementBand::from(&sold), PriceFormat::AUTO),
             "4 × 450 Call · 15.99 → 2.50 · +$5,396.00",
             "sold for, bought back at, and what the hundred shares a contract made"
         );
         // Bought back for more than it was sold for, the trade lost money, and says so.
         sold.bought_back = Some(18.0);
         assert!(
-            title_of(&sold, PriceFormat::AUTO)
+            title_of(&StatementBand::from(&sold), PriceFormat::AUTO)
                 .starts_with("4 × 450 Call · 15.99 → 18.00 · -$804.00"),
             "{}",
-            title_of(&sold, PriceFormat::AUTO)
+            title_of(&StatementBand::from(&sold), PriceFormat::AUTO)
         );
     }
 
@@ -1193,19 +1231,22 @@ mod tests {
     #[test]
     fn the_day_at_the_band_s_end_is_its_expiry_or_the_day_it_closed() {
         let open = option(450.0, 15.99, 4.0);
-        assert_eq!(date_of(&open), datetime::date(2027, 2, 19));
+        assert_eq!(
+            date_of(&StatementBand::from(&open)),
+            datetime::date(2027, 2, 19)
+        );
         let mut closed = open.clone();
         closed.closed_at_ms = Some(1_800_000_000_000);
         closed.bought_back = Some(2.5);
         assert_eq!(
-            date_of(&closed),
+            date_of(&StatementBand::from(&closed)),
             datetime::date(2027, 1, 15),
             "the day it was bought back"
         );
         let mut expired = open.clone();
         expired.closed_at_ms = Some(expired.expiry_ms);
         assert_eq!(
-            date_of(&expired),
+            date_of(&StatementBand::from(&expired)),
             datetime::date(2027, 2, 19),
             "carried into its expiry: the day it expires"
         );
@@ -1239,8 +1280,8 @@ mod tests {
     /// what tells them apart where the two cross.
     #[test]
     fn a_call_is_green_and_a_put_is_red() {
-        assert_eq!(colour_of(OptionRight::Call), theme::UP);
-        assert_eq!(colour_of(OptionRight::Put), theme::DOWN);
+        assert_eq!(colour_of(StatementRight::Call), theme::UP);
+        assert_eq!(colour_of(StatementRight::Put), theme::DOWN);
         assert_ne!(theme::UP, theme::DOWN);
     }
 
@@ -1416,6 +1457,7 @@ mod tests {
     #[test]
     #[ignore = "writes pictures"]
     fn gallery_of_sold_options() {
+        use crate::model::{StatementBand, StatementMark, StatementSide};
         use crate::ui::chart::card::canvas_tests::{Harness, SIZE};
         use crate::ui::render_tests::{Screen, gallery_dir};
         use crate::ui::theme::AppTheme;
@@ -1460,10 +1502,6 @@ mod tests {
                 contract(255.0, OptionRight::Call, 3.25, 2.0, 240, Some((286, 1.1))),
                 contract(400.0, OptionRight::Call, 8.0, 1.0, 275, None),
             ];
-            harness
-                .card
-                .set_sold_options(Arc::from(options.into_boxed_slice()));
-            harness.card.set_cost_basis(Some(bars[260].close));
             let fills: Vec<Trade> = [(284, TradeSide::Buy), (292, TradeSide::Sell)]
                 .into_iter()
                 .map(|(index, side)| Trade {
@@ -1478,9 +1516,32 @@ mod tests {
                     at_ms: bars[index].open_time + 20 * 60_000,
                 })
                 .collect();
+            let marks: Vec<StatementMark> = std::iter::once(StatementMark::Level {
+                price: bars[260].close,
+            })
+            .chain(
+                options
+                    .iter()
+                    .map(|option| StatementMark::Band(StatementBand::from(option))),
+            )
+            .chain(fills.iter().map(|trade| StatementMark::Point {
+                at_ms: trade.at_ms,
+                price: trade.price,
+                quantity: trade.quantity,
+                side: match trade.side {
+                    TradeSide::Buy => StatementSide::Buy,
+                    TradeSide::Sell => StatementSide::Sell,
+                },
+            }))
+            .collect();
+            harness
+                .card
+                .set_sold_options(Arc::from(options.into_boxed_slice()));
+            harness.card.set_cost_basis(Some(bars[260].close));
             harness
                 .card
                 .set_ibkr_trades(Arc::from(fills.into_boxed_slice()));
+            harness.card.set_statement_marks(marks.into());
             let mut screen = Screen::new(SIZE);
             crate::ui::theme::apply(&screen.ctx, app_theme);
             let mut draw = |screen: &mut Screen| {

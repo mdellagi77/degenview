@@ -57,4 +57,4 @@ pub use indicators::{
     SUPERTREND_MULTIPLIER, SUPERTREND_PERIOD,
 };
 pub use indicators::{bollinger, ema, rsi, supertrend_flips};
-pub use statement::mark::{StatementMark, StatementSide};
+pub use statement::mark::{StatementBand, StatementMark, StatementRight, StatementSide};

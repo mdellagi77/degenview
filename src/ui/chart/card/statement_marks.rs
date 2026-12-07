@@ -17,6 +17,12 @@ pub(in crate::ui) fn paint(
     plot: Rect,
 ) {
     let format = card.appearance.price_format();
+    // The options the account sold, behind the rest: a band and its levels to read, never targets
+    // to point at.
+    let bands = card.sold_bands(data, view, plot);
+    if !bands.is_empty() {
+        sold_options::paint(painter, plot, &bands);
+    }
     if let Some(price) = card.statement_level() {
         cost_basis::paint(painter, plot, &view.scale, price, format);
     }
@@ -31,6 +37,7 @@ mod tests {
     use super::*;
     use crate::model::BrokerMark;
     use crate::model::ChartCanvas;
+    use crate::model::StatementBand;
     use crate::model::StatementSide;
     use crate::ui::chart::card::canvas_tests::{Harness, series};
     use crate::ui::chart::card::snapshot_tests::{dumped, settled};
@@ -98,6 +105,42 @@ mod tests {
         assert!(
             old.iter().any(|shape| shape.contains(" x ")),
             "the fill is on the chart"
+        );
+    }
+
+    #[test]
+    fn a_band_mark_paints_what_the_old_options_painted() {
+        use degenview_broker_core::{OptionRight, SoldOption};
+        let candles = series(300);
+        let price = candles[260].close;
+        let option = SoldOption {
+            underlying: "AAPL".to_owned(),
+            symbol: "AAPL  270219C00265000".to_owned(),
+            conid: None,
+            right: OptionRight::Call,
+            strike: 265.0,
+            expiry_ms: candles[296].open_time,
+            contracts: 3.0,
+            premium: 6.5,
+            currency: "USD".to_owned(),
+            sold_at_ms: Some(candles[270].open_time + 20 * 60_000),
+            closed_at_ms: None,
+            bought_back: None,
+        };
+        let old = frame(|card| {
+            card.set_cost_basis(Some(price));
+            card.set_sold_options(Arc::from(vec![option.clone()].into_boxed_slice()));
+        });
+        let marked = frame(|card| {
+            card.set_statement_marks(Arc::from([
+                StatementMark::Level { price },
+                StatementMark::Band(StatementBand::from(&option)),
+            ]));
+        });
+        assert_eq!(marked, old);
+        assert!(
+            old.iter().any(|shape| shape.contains("265")),
+            "the band is on the chart"
         );
     }
 

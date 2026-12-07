@@ -9,7 +9,7 @@
 
 use super::ChartWorkspace;
 use crate::host::ibkr::IbkrHost;
-use crate::model::{StatementMark, StatementSide};
+use crate::model::{StatementBand, StatementMark, StatementSide};
 use degenview_broker_core::{
     ParsedPositions, SoldOption, Trade, TradeSide, cost_basis_for, market_key, sold_by_market,
     trades_by_market,
@@ -18,13 +18,14 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 /// A statement's marks by market, shared with the charts that draw them: the fills the account made
-/// in a market, the points those fills become, and the options it is short of it. All keyed by
-/// [`market_key`].
+/// in a market, the points those fills become, the sold options and the bands those become. All
+/// keyed by [`market_key`].
 #[derive(Clone, Default)]
 pub(super) struct Marks {
     fills: Arc<HashMap<String, Arc<[Trade]>>>,
     points: Arc<HashMap<String, Arc<[StatementMark]>>>,
     options: Arc<HashMap<String, Arc<[SoldOption]>>>,
+    bands: Arc<HashMap<String, Arc<[StatementMark]>>>,
 }
 
 impl ChartWorkspace {
@@ -56,11 +57,17 @@ impl ChartWorkspace {
                 .then(|| marks.points.get(&key).cloned())
                 .flatten()
                 .unwrap_or_default();
-            let mut statement_marks: Vec<StatementMark> = Vec::with_capacity(points.len() + 1);
+            let bands = market
+                .then(|| marks.bands.get(&key).cloned())
+                .flatten()
+                .unwrap_or_default();
+            let mut statement_marks: Vec<StatementMark> =
+                Vec::with_capacity(points.len() + bands.len() + 1);
             if let Some(price) = basis {
                 statement_marks.push(StatementMark::Level { price });
             }
-            statement_marks.extend(points.iter().copied());
+            statement_marks.extend(points.iter().cloned());
+            statement_marks.extend(bands.iter().cloned());
             let fills = market
                 .then(|| marks.fills.get(&key).cloned())
                 .flatten()
@@ -84,7 +91,7 @@ impl ChartWorkspace {
         {
             return marks.clone();
         }
-        let (fills, points) = match report {
+        let (fills, points, options, bands) = match report {
             Some(report) => {
                 let mut fills: HashMap<String, Arc<[Trade]>> = HashMap::new();
                 let mut points: HashMap<String, Arc<[StatementMark]>> = HashMap::new();
@@ -105,23 +112,31 @@ impl ChartWorkspace {
                     points.insert(market.clone(), trade_points);
                     fills.insert(market, Arc::from(trades));
                 }
-                (fills, points)
+                let mut options: HashMap<String, Arc<[SoldOption]>> = HashMap::new();
+                let mut bands: HashMap<String, Arc<[StatementMark]>> = HashMap::new();
+                for (market, sold) in sold_by_market(&report.options) {
+                    let band_marks: Arc<[StatementMark]> = sold
+                        .iter()
+                        .map(|option| StatementMark::Band(StatementBand::from(option)))
+                        .collect::<Vec<_>>()
+                        .into();
+                    bands.insert(market.clone(), band_marks);
+                    options.insert(market, Arc::from(sold));
+                }
+                (fills, points, options, bands)
             }
-            None => (HashMap::new(), HashMap::new()),
+            None => (
+                HashMap::new(),
+                HashMap::new(),
+                HashMap::new(),
+                HashMap::new(),
+            ),
         };
         let marks = Marks {
             fills: Arc::new(fills),
             points: Arc::new(points),
-            options: Arc::new(
-                report
-                    .map(|report| {
-                        sold_by_market(&report.options)
-                            .into_iter()
-                            .map(|(market, options)| (market, Arc::from(options)))
-                            .collect()
-                    })
-                    .unwrap_or_default(),
-            ),
+            options: Arc::new(options),
+            bands: Arc::new(bands),
         };
         if let Some(report) = report {
             self.ibkr_marks = Some((Arc::clone(report), marks.clone()));
@@ -288,7 +303,7 @@ mod tests {
             .iter()
             .filter_map(|mark| match mark {
                 StatementMark::Level { price } => Some(*price),
-                StatementMark::Point { .. } => None,
+                StatementMark::Point { .. } | StatementMark::Band(_) => None,
             })
             .collect()
     }
@@ -305,7 +320,7 @@ mod tests {
             .iter()
             .filter_map(|mark| match mark {
                 StatementMark::Point { price, .. } => Some(*price),
-                StatementMark::Level { .. } => None,
+                StatementMark::Level { .. } | StatementMark::Band(_) => None,
             })
             .collect()
     }
@@ -372,6 +387,7 @@ mod tests {
         assert!(Arc::ptr_eq(&first.fills, &second.fills));
         assert!(Arc::ptr_eq(&first.points, &second.points));
         assert!(Arc::ptr_eq(&first.options, &second.options));
+        assert!(Arc::ptr_eq(&first.bands, &second.bands));
     }
     /// A statement of one short call of `symbol`: no shares, no fills, one band on the chart.
     fn sold(symbol: &str, strike: f64) -> ParsedPositions {
@@ -408,6 +424,23 @@ mod tests {
             .collect()
     }
 
+    /// The strikes of the band marks each chart was told the account sold of its market.
+    fn band_strikes(workspace: &ChartWorkspace, id: u64) -> Vec<f64> {
+        workspace
+            .charts
+            .iter()
+            .find(|chart| chart.id == id)
+            .expect("chart")
+            .chart
+            .statement_marks()
+            .iter()
+            .filter_map(|mark| match mark {
+                StatementMark::Band(band) => Some(band.strike),
+                StatementMark::Level { .. } | StatementMark::Point { .. } => None,
+            })
+            .collect()
+    }
+
     #[test]
     fn a_chart_draws_the_options_the_account_sold_of_its_market() {
         let store = store();
@@ -422,10 +455,12 @@ mod tests {
         workspace.set_ibkr(&positions);
         workspace.sync_ibkr();
         assert_eq!(strikes(&workspace, apple), vec![210.0]);
+        assert_eq!(band_strikes(&workspace, apple), vec![210.0]);
         assert!(
             strikes(&workspace, bitcoin).is_empty(),
             "nothing sold there"
         );
+        assert!(band_strikes(&workspace, bitcoin).is_empty());
     }
 
     #[test]
@@ -441,6 +476,7 @@ mod tests {
         workspace.set_ibkr(&positions);
         workspace.sync_ibkr();
         assert_eq!(strikes(&workspace, apple), vec![210.0]);
+        assert_eq!(band_strikes(&workspace, apple), vec![210.0]);
         // A statement that holds the shares and no longer the option: the band goes with it.
         positions
             .lock()
@@ -448,5 +484,6 @@ mod tests {
             .plant_statement(statement("AAPL", 190.0, 190.0));
         workspace.sync_ibkr();
         assert!(strikes(&workspace, apple).is_empty());
+        assert!(band_strikes(&workspace, apple).is_empty());
     }
 }

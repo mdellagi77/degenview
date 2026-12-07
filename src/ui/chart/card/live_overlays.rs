@@ -164,14 +164,8 @@ impl Overlays for LiveOverlays<'_> {
         tables: &[Rect],
     ) {
         let (plot, scale) = (layout.plot, &view.scale);
-        // The options the account sold of this market, behind the rest: a band and its levels to
-        // read, never targets to point at.
-        let bands = self.card.sold_bands(data, view, plot);
-        if !bands.is_empty() {
-            sold_options::paint(self.ui.painter(), plot, &bands);
-        }
-        // The account's marks, under the alerts: a line and small arrows to read, never targets to
-        // point at.
+        // The account's marks, under the alerts: bands, a line and small arrows to read, never
+        // targets to point at.
         statement_marks::paint(
             self.card,
             &self.ui.painter().with_clip_rect(plot),

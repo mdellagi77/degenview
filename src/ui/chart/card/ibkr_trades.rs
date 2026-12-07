@@ -136,7 +136,7 @@ impl ChartCard {
                         quantity: *quantity,
                         side: *side,
                     }),
-                    StatementMark::Level { .. } => None,
+                    StatementMark::Level { .. } | StatementMark::Band(_) => None,
                 })
                 .collect()
         } else {

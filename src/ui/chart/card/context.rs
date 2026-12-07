@@ -319,7 +319,12 @@ impl ChartCard {
         {
             marks.push(BrokerMark::Trades);
         }
-        if !self.sold_options.is_empty() {
+        if !self.sold_options.is_empty()
+            || self
+                .statement_marks
+                .iter()
+                .any(|mark| matches!(mark, StatementMark::Band(_)))
+        {
             marks.push(BrokerMark::SoldOptions);
         }
         marks
@@ -337,7 +342,7 @@ impl ChartCard {
         } else {
             self.statement_marks.iter().find_map(|mark| match mark {
                 StatementMark::Level { price } => Some(*price),
-                StatementMark::Point { .. } => None,
+                StatementMark::Point { .. } | StatementMark::Band(_) => None,
             })
         }
     }

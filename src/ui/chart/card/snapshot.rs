@@ -157,10 +157,6 @@ impl Overlays for SnapshotOverlays<'_> {
         _tables: &[Rect],
     ) {
         let painter = self.painter.with_clip_rect(layout.plot);
-        let bands = self.card.sold_bands(data, view, layout.plot);
-        if !bands.is_empty() {
-            sold_options::paint(&self.painter, layout.plot, &bands);
-        }
         statement_marks::paint(self.card, &painter, data, view, layout.plot);
         lines::paint(
             &painter,
