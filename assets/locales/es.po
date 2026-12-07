@@ -1492,11 +1492,6 @@ msgstr "Preguntar antes de solicitudes de alto impacto"
 msgid "Ask before sending a limit or stop-limit order"
 msgstr "Preguntar antes de enviar una orden limit o stop-limit"
 
-msgid "Ask for a Trades section in the query on IBKR's site, then refresh."
-msgstr ""
-"Pide una sección de operaciones en la consulta del sitio web de IBKR y luego "
-"actualiza."
-
 msgid "Ask {price}"
 msgstr "Ask {price}"
 
@@ -1877,12 +1872,6 @@ msgstr "Banda inferior de Bollinger"
 
 msgid "Bollinger upper"
 msgstr "Banda superior de Bollinger"
-
-msgid "Bond"
-msgstr "Bono"
-
-msgid "Bond fills"
-msgstr "Ejecuciones de bonos"
 
 msgid "Bonds {amount}"
 msgstr "Bonos {amount}"
@@ -2699,11 +2688,6 @@ msgid ""
 msgstr ""
 "Elige qué columnas muestra la tabla, en qué orden y cómo se llama cada una."
 
-msgid ""
-"Choose which tables the page shows, in what order, and what each is called."
-msgstr ""
-"Elige qué tablas muestra la página, en qué orden y cómo se llama cada una."
-
 msgid "Circle"
 msgstr "Círculo"
 
@@ -2988,9 +2972,6 @@ msgstr "Contraer panel"
 
 msgid "Collapse section"
 msgstr "Contraer sección"
-
-msgid "Collected"
-msgstr "Cobrado"
 
 msgid "Color"
 msgstr "Color"
@@ -5228,9 +5209,6 @@ msgstr "Caducada"
 msgid "Expires in {time}."
 msgstr "Caduca en {time}."
 
-msgid "Expiry"
-msgstr "Vencimiento"
-
 msgid "Explain what this script does"
 msgstr "Explica qué hace este script"
 
@@ -5303,9 +5281,6 @@ msgstr "Miedo extremo"
 
 msgid "Extreme Greed"
 msgstr "Codicia extrema"
-
-msgid "Face value"
-msgstr "Valor nominal"
 
 msgid "Failed"
 msgstr "Fallido"
@@ -6815,13 +6790,6 @@ msgid ""
 msgstr ""
 "Su sección de posiciones abiertas no tiene filas: la cuenta no tenía nada en "
 "la fecha del extracto."
-
-msgid ""
-"Its Trades section has no rows: the account made no trade in the statement's "
-"period."
-msgstr ""
-"Su sección de operaciones no tiene filas: la cuenta no hizo ninguna "
-"operación en el periodo del extracto."
 
 msgid ""
 "Its answers are fixed examples. The balances, orders and fills do not change "
@@ -8759,9 +8727,6 @@ msgstr "Sin scripts en este gráfico"
 msgid "No scripts yet"
 msgstr "Aún no hay scripts"
 
-msgid "No shares in the statement"
-msgstr "Sin acciones en el extracto"
-
 msgid "No statement has been read yet."
 msgstr "Todavía no se ha leído ningún extracto."
 
@@ -8770,9 +8735,6 @@ msgstr "Sin extracto todavía"
 
 msgid "No sync"
 msgstr "Sin sincronizar"
-
-msgid "No tables are shown. Choose Views to show one."
-msgstr "No se muestra ninguna tabla. Elige «Vistas» para mostrar una."
 
 msgid "No token"
 msgstr "Sin token"
@@ -9542,9 +9504,6 @@ msgstr "Margen operativo"
 
 msgid "Operators"
 msgstr "Operadores"
-
-msgid "Option fills"
-msgstr "Ejecuciones de opciones"
 
 msgid "Optional"
 msgstr "Opcional"
@@ -13564,13 +13523,6 @@ msgstr "Las barras están numeradas de 0 a {last}."
 msgid "The blinking text cursor, including extra carets."
 msgstr "El cursor de texto parpadeante, incluidos los cursores adicionales."
 
-msgid ""
-"The bonds the statement bought and sold, newest first, each priced as a "
-"percentage of its face value."
-msgstr ""
-"Los bonos que el extracto compró y vendió, los más recientes primero, cada "
-"uno valorado como porcentaje de su valor nominal."
-
 msgid "The book is shown again as soon as it is back."
 msgstr "El libro vuelve a mostrarse en cuanto se recupera."
 
@@ -13728,17 +13680,6 @@ msgstr "Se perdió la conexión, reintentando"
 msgid "The connection test stopped unexpectedly."
 msgstr "La prueba de conexión se ha detenido inesperadamente."
 
-msgid ""
-"The contracts the account is still short, soonest expiry first; distance is "
-"from the statement's mark."
-msgstr ""
-"Los contratos que la cuenta aún mantiene en corto, primero el vencimiento "
-"más próximo; la distancia se mide con el precio del extracto."
-
-msgid "The contracts the statement bought and sold, newest first."
-msgstr ""
-"Los contratos que el extracto compró y vendió, los más recientes primero."
-
 msgid "The copy keeps what you see now and saves separately from the original."
 msgstr "La copia conserva lo que ves ahora y se guarda aparte del original."
 
@@ -13839,9 +13780,6 @@ msgid ""
 "The fill behind a bracket and its partner, or behind one with no partner."
 msgstr ""
 "El relleno detrás de un corchete y su pareja, o detrás de uno sin pareja."
-
-msgid "The fills the statement carries, newest first."
-msgstr "Las ejecuciones que incluye el extracto, las más recientes primero."
 
 msgid "The first bar shown reads 100; the rest are 100 plus their change."
 msgstr "La primera barra visible vale 100; el resto son 100 más su variación."
@@ -14337,9 +14275,6 @@ msgstr "El espacio que ocupa cada línea de código."
 msgid "The start is after the end, so nothing matches."
 msgstr "El inicio es posterior al final, así que no coincide nada."
 
-msgid "The statement carries no Trades section"
-msgstr "El extracto no incluye sección de operaciones"
-
 msgid "The statement could not be read"
 msgstr "No se pudo leer el extracto"
 
@@ -14358,9 +14293,6 @@ msgstr "El extracto no tiene ticker para esta fila."
 
 msgid "The statement holds no open positions"
 msgstr "El extracto no contiene posiciones abiertas"
-
-msgid "The statement holds no trades"
-msgstr "El extracto no contiene operaciones"
 
 msgid "The statement's rows could not be read"
 msgstr "No se han podido leer las filas del extracto"
@@ -14899,9 +14831,6 @@ msgstr "Tres cuartos en"
 msgid "Tick View, and Trade only if you want to place orders from DegenView."
 msgstr ""
 "Marca View y, solo si quieres enviar órdenes desde DegenView, también Trade."
-
-msgid "Ticker"
-msgstr "Ticker"
 
 msgid "Ticker symbol (e.g. BTC or PEPE)"
 msgstr "Símbolo ticker (p. ej., BTC o PEPE)"
@@ -17128,16 +17057,6 @@ msgid_plural "{count} fills"
 msgstr[0] "{count} ejecución"
 msgstr[1] "{count} ejecuciones"
 
-msgid "{count} fill is drawn on the chart of its stock."
-msgid_plural "{count} fills are drawn on the charts of their stocks."
-msgstr[0] "{count} ejecución se dibuja en el gráfico de su valor."
-msgstr[1] "{count} ejecuciones se dibujan en los gráficos de sus valores."
-
-msgid "{count} fill is not a share and has no chart."
-msgid_plural "{count} fills are not shares and have no chart."
-msgstr[0] "{count} ejecución no es de un valor y no tiene gráfico."
-msgstr[1] "{count} ejecuciones no son de valores y no tienen gráfico."
-
 msgid "{count} fixed"
 msgid_plural "{count} fixed"
 msgstr[0] "{count} corregido"
@@ -17464,19 +17383,6 @@ msgid_plural "{count} rows"
 msgstr[0] "{count} fila"
 msgstr[1] "{count} filas"
 
-msgid ""
-"{count} row came without the header that names its columns, so no share "
-"could be matched to it."
-msgid_plural ""
-"{count} rows came without the header that names their columns, so no share "
-"could be matched to them."
-msgstr[0] ""
-"{count} fila llegó sin la cabecera que nombra sus columnas, así que no se "
-"pudo asignar ninguna acción."
-msgstr[1] ""
-"{count} filas llegaron sin la cabecera que nombra sus columnas, así que no "
-"se pudo asignar ninguna acción."
-
 msgid "{count} row could not be read"
 msgid_plural "{count} rows could not be read"
 msgstr[0] "No se pudo leer {count} fila"
@@ -17527,16 +17433,6 @@ msgid "{count} skipped"
 msgid_plural "{count} skipped"
 msgstr[0] "{count} omitido"
 msgstr[1] "{count} omitidos"
-
-msgid "{count} sold option is drawn at its strike on its stock's chart."
-msgid_plural ""
-"{count} sold options are drawn at their strikes on their stocks' charts."
-msgstr[0] ""
-"{count} opción vendida se dibuja en su precio de ejercicio en el gráfico de "
-"su acción."
-msgstr[1] ""
-"{count} opciones vendidas se dibujan en sus precios de ejercicio en los "
-"gráficos de sus acciones."
 
 msgid "{count} source can't chart {timeframe}"
 msgid_plural "{count} sources can't chart {timeframe}"
@@ -19285,9 +19181,6 @@ msgid ""
 "then refresh."
 msgstr "Pide la sección «Equity Summary in Base» en la consulta Flex del sitio de IBKR y luego actualiza."
 
-msgid "At the statement's mark: {options}"
-msgstr "Al precio del extracto: {options}"
-
 msgid "Bonds"
 msgstr "Bonos"
 
@@ -19300,26 +19193,17 @@ msgstr "Call"
 msgid "Cards"
 msgstr "Tarjetas"
 
-msgid "Cash-secured puts"
-msgstr "Puts garantizadas con efectivo"
-
 msgid "Closed options"
 msgstr "Opciones cerradas"
 
 msgid "Coverage"
 msgstr "Cobertura"
 
-msgid "Covered calls"
-msgstr "Calls cubiertas"
-
 msgid "Detail"
 msgstr "Detalle"
 
 msgid "Expiries"
 msgstr "Vencimientos"
-
-msgid "Expiring: {options}"
-msgstr "Vencen: {options}"
 
 msgid "Filter holdings"
 msgstr "Filtrar posiciones"
@@ -19330,22 +19214,8 @@ msgstr "Detalle de la posición"
 msgid "In the money"
 msgstr "En dinero"
 
-msgid "Its P&L is left out."
-msgid_plural "Their P&L is left out."
-msgstr[0] "Su resultado queda fuera."
-msgstr[1] "Su resultado queda fuera."
-
 msgid "Last read on {date}."
 msgstr "Leído por última vez el {date}."
-
-msgid "Long options"
-msgstr "Opciones Long"
-
-msgid "Measured at the statement's marks."
-msgstr "Medido con los precios del extracto."
-
-msgid "Mixed"
-msgstr "Mixto"
 
 msgid "Moneyness"
 msgstr "Dinero"
@@ -19359,41 +19229,17 @@ msgstr "Próximos 30 días"
 msgid "No fill matches this filter."
 msgstr "Ninguna ejecución coincide con este filtro."
 
-msgid "No holding matches “{filter}”."
-msgstr "Ninguna posición coincide con «{filter}»."
-
 msgid "No option expires in this range."
 msgstr "Ninguna opción vence en este intervalo."
-
-msgid "No shares are held; the contract is the whole card."
-msgstr "No hay acciones; el contrato es toda la tarjeta."
 
 msgid "Open sold options expiring within 30 days, soonest first."
 msgstr "Opciones vendidas abiertas que vencen en los próximos 30 días, las más próximas primero."
 
-msgid "Option legs"
-msgstr "Patas de la opción"
-
 msgid "Options"
 msgstr "Opciones"
 
-msgid "Other holdings"
-msgstr "Otras posiciones"
-
 msgid "Out of the money"
 msgstr "Fuera del dinero"
-
-msgid "P&L at statement mark"
-msgstr "P&L al precio del extracto"
-
-msgid "P&L at statement mark {amount}"
-msgstr "P&L al precio del extracto {amount}"
-
-msgid "P&L at statement mark {amount} ({percent})"
-msgstr "P&L al precio del extracto {amount} ({percent})"
-
-msgid "P&L {amount}"
-msgstr "P&L {amount}"
 
 msgid "Put"
 msgstr "Put"
@@ -19407,23 +19253,8 @@ msgstr "Tipo y precio de ejercicio"
 msgid "Shares: {quantity}"
 msgstr "Títulos: {quantity}"
 
-msgid "Short calls"
-msgstr "Calls descubiertas"
-
-msgid "Short puts"
-msgstr "Puts descubiertas"
-
-msgid "Short shares"
-msgstr "Acciones en corto"
-
-msgid "Show tables"
-msgstr "Mostrar tablas"
-
 msgid "Sold at"
 msgstr "Vendido a"
-
-msgid "Statement mark"
-msgstr "Precio del extracto"
 
 msgid "Statement read."
 msgstr "Extracto leído."
@@ -19446,21 +19277,10 @@ msgstr "Las últimas ejecuciones del extracto, las más recientes primero."
 msgid "The statement carries no fills."
 msgstr "El extracto no contiene ejecuciones."
 
-msgid "The statement is {count} day old"
-msgid_plural "The statement is {count} days old"
-msgstr[0] "El extracto tiene {count} día"
-msgstr[1] "El extracto tiene {count} días"
-
 msgid ""
 "The statement's Equity Summary in Base section carries no total for this "
 "account."
 msgstr "La sección «Equity Summary in Base» del extracto no incluye un total para esta cuenta."
-
-msgid "They are listed under Not charted."
-msgstr "Aparecen en «Sin gráfico»."
-
-msgid "This holding has no mark in the statement, so its P&L is left out."
-msgstr "Esta posición no tiene precio en el extracto, así que su resultado queda fuera."
 
 msgid "This week"
 msgstr "Esta semana"
@@ -19474,29 +19294,17 @@ msgstr "Tus posiciones"
 msgid "bought back at {price}"
 msgstr "recomprada a {price}"
 
-msgid "break-even {price}"
-msgstr "punto de equilibrio {price}"
-
 msgid "cash cover unknown"
 msgstr "cobertura en efectivo desconocida"
 
 msgid "cash secured"
 msgstr "garantizada con efectivo"
 
-msgid "collected {amount}"
-msgstr "cobrado {amount}"
-
 msgid "cost basis {price}"
-msgstr "coste {price}"
-
-msgid "cost {price}"
 msgstr "coste {price}"
 
 msgid "covered {covered}/{contracts}"
 msgstr "cubierto {covered}/{contracts}"
-
-msgid "mark {price}"
-msgstr "precio {price}"
 
 msgid "read {when}"
 msgstr "Leído {when}"
@@ -19504,17 +19312,8 @@ msgstr "Leído {when}"
 msgid "realized {amount}"
 msgstr "realizado {amount}"
 
-msgid "sold at {premium}"
-msgstr "vendida a {premium}"
-
 msgid "sold at {price}"
 msgstr "vendida a {price}"
-
-msgid "sold {when}"
-msgstr "vendida {when}"
-
-msgid "statement mark {price}"
-msgstr "precio del extracto {price}"
 
 msgid "uncovered"
 msgstr "sin cubrir"
@@ -19549,41 +19348,13 @@ msgid_plural "{count} positions"
 msgstr[0] "{count} posición"
 msgstr[1] "{count} posiciones"
 
-msgid "{count} position has no statement mark"
-msgid_plural "{count} positions have no statement mark"
-msgstr[0] "{count} posición no tiene precio en el extracto"
-msgstr[1] "{count} posiciones no tienen precio en el extracto"
-
 msgid "{count} short option"
 msgid_plural "{count} short options"
 msgstr[0] "{count} opción vendida"
 msgstr[1] "{count} opciones vendidas"
 
-msgid "{count} sold option expires within 7 days"
-msgid_plural "{count} sold options expire within 7 days"
-msgstr[0] "{count} opción vendida vence en 7 días"
-msgstr[1] "{count} opciones vendidas vencen en 7 días"
-
-msgid "{count} sold option is in the money"
-msgid_plural "{count} sold options are in the money"
-msgstr[0] "{count} opción vendida está en dinero"
-msgstr[1] "{count} opciones vendidas están en dinero"
-
-msgid "{count} sold option is within 2% of its strike"
-msgid_plural "{count} sold options are within 2% of their strike"
-msgstr[0] "{count} opción vendida está a menos del 2 % de su precio de ejercicio"
-msgstr[1] "{count} opciones vendidas están a menos del 2 % de su precio de ejercicio"
-
-msgid "{count} statement row has no chart"
-msgid_plural "{count} statement rows have no chart"
-msgstr[0] "{count} fila del extracto no tiene gráfico"
-msgstr[1] "{count} filas del extracto no tienen gráfico"
-
 msgid "{quantity} at {price} = {value}"
 msgstr "{quantity} a {price} = {value}"
-
-msgid "{quantity} held"
-msgstr "{quantity} en cartera"
 
 msgid "{section}: {row}"
 msgstr "{section}: {row}"
@@ -19591,11 +19362,105 @@ msgstr "{section}: {row}"
 msgid "{strike} {right}"
 msgstr "{strike} {right}"
 
-msgid "{ticker} is {percent} of the account"
-msgstr "{ticker} es el {percent} de la cuenta"
-
 msgid "{underlying} {strike} Call"
 msgstr "{underlying} {strike} Call"
 
 msgid "{underlying} {strike} Put"
 msgstr "{underlying} {strike} Put"
+
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "One card per stock holding, shares only."
+msgstr "Una tarjeta por posición de títulos, solo títulos."
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Expires within 7 days"
+msgstr "Vence en 7 días"
+
+#: src/ui/brokers/ibkr/text.rs src/ui/brokers/mod.rs
+msgid "Sold"
+msgstr "Vendida"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No option matches “{filter}”."
+msgstr "Ninguna opción coincide con «{filter}»."
+
+#: src/ui/brokers/ibkr/text.rs
+msgid "cash short by {amount}"
+msgstr "faltan {amount} en efectivo"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "ITM by {amount}"
+msgstr "En dinero por {amount}"
+
+#: src/ui/brokers/ibkr/detail.rs
+msgid "P&L at last price {amount}"
+msgstr "P&G al último precio {amount}"
+
+#: src/ui/brokers/ibkr/detail.rs
+msgid "P&L at last price {amount} ({percent})"
+msgstr "P&G al último precio {amount} ({percent})"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Assignment cash {amount} · {cover}"
+msgstr "Efectivo para la asignación {amount} · {cover}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "{count} row is not charted"
+msgid_plural "{count} rows are not charted"
+msgstr[0] "{count} fila no está en el gráfico"
+msgstr[1] "{count} filas no están en el gráfico"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "YTD {percent} ({amount})"
+msgstr "En el año {percent} ({amount})"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "YTD {amount}"
+msgstr "En el año {amount}"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No holdings in the statement"
+msgstr "No hay posiciones en el extracto"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No last price in the statement, so its P&L is left out."
+msgstr "No hay último precio en el extracto, así que se omite el P&G."
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "{percent} of the account"
+msgstr "{percent} de la cuenta"
+
+#: src/ui/brokers/ibkr/detail.rs
+msgid "last price {price}"
+msgstr "último precio {price}"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "One card per option leg, soonest expiry first."
+msgstr "Una tarjeta por pata de opción, el vencimiento más próximo primero."
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Expires {when}"
+msgstr "Vencimiento: {when}"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "P&L at last price"
+msgstr "P&G al último precio"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "YTD —"
+msgstr "En el año —"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No share matches “{filter}”."
+msgstr "Ningún título coincide con «{filter}»."
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"{count} row came without the header that names its columns, so no holding "
+"could be matched to it."
+msgid_plural ""
+"{count} rows came without the header that names their columns, so no holding "
+"could be matched to them."
+msgstr[0] "{count} fila llegó sin la cabecera que nombra sus columnas, así que no se pudo asignar ninguna posición."
+msgstr[1] "{count} filas llegaron sin la cabecera que nombra sus columnas, así que no se pudo asignar ninguna posición."

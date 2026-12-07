@@ -8,7 +8,6 @@
 pub mod columns;
 pub mod mark;
 pub mod rule;
-pub mod view;
 
 use crate::i18n::tr;
 use degenview_broker_core::SkipReason;

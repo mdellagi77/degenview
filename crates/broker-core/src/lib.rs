@@ -15,5 +15,5 @@ pub use option::{OptionRight, SoldOption, closed_options, sold_by_market};
 pub use report::{Cell, Report, Section};
 pub use statement::{
     AssetCategory, Nav, ParsedPositions, Position, SkipReason, Skipped, Trade, TradeSide,
-    cost_basis_for, is_read_section, market_key, trades_by_market,
+    YearToDate, cost_basis_for, is_read_section, market_key, trades_by_market,
 };

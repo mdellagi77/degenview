@@ -175,6 +175,28 @@ pub struct Trade {
     pub at_ms: i64,
 }
 
+/// What the account was worth at the start and the end of the year the statement's latest report
+/// date falls in, as its Equity Summary in Base section states it.
+///
+/// The baseline is the latest row before that year, or the first row of the year when the summary
+/// carries none from before. The page turns the two figures into a percentage and a sum; nothing
+/// here computes them, so a statement that lacks a baseline says it has none rather than a zero.
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
+pub struct YearToDate {
+    /// The IBKR account both rows are reported for (`U1234567`).
+    pub account: String,
+    /// The account's base currency (`EUR`), the same on both rows.
+    pub currency: String,
+    /// What the account was worth at the baseline.
+    pub from_total: f64,
+    /// The baseline row's report date, at midnight UTC.
+    pub from_date: i64,
+    /// What the account was worth on its latest report date.
+    pub to_total: f64,
+    /// The latest row's report date, at midnight UTC.
+    pub to_date: i64,
+}
+
 /// The account's net asset value as the statement's Equity Summary in Base section states it on one
 /// report date: what the account was worth in its own currency, and the parts the section splits out.
 ///
@@ -228,9 +250,9 @@ pub struct Skipped {
 /// Why a row is not in the list.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub enum SkipReason {
-    /// A row that is neither a share nor an option the account sold: a future, a currency, a bond,
-    /// or an option held long. Statements stored before the sold options were drawn name it
-    /// `NotAStock`, and a stored statement must still read.
+    /// A row that is neither a share nor an option this app can place: a future, a currency, a
+    /// bond, or an option whose symbol names no contract. Statements stored before the sold options
+    /// were drawn name it `NotAStock`, and a stored statement must still read.
     #[serde(alias = "NotAStock")]
     NotAChartable,
     NoSymbol,
@@ -248,6 +270,12 @@ pub enum SkipReason {
 #[derive(Clone, Debug, Default, Deserialize, PartialEq, Serialize)]
 pub struct ParsedPositions {
     pub positions: Vec<Position>,
+    /// The option positions the account holds long, parsed from their symbols (`AAPL  260116C00200000`)
+    /// so the page can state them beside the ones it sold. Absent from a statement written down
+    /// before the long options were kept, which still reads without them; the rows no chart takes
+    /// are in [`skipped`](Self::skipped).
+    #[serde(default)]
+    pub long_options: Vec<Position>,
     pub skipped: Vec<Skipped>,
     pub unreadable: usize,
     pub sections: Vec<String>,
@@ -280,6 +308,11 @@ pub struct ParsedPositions {
     /// report date, of which the latest is kept. `None` when the query does not ask for that section.
     #[serde(default)]
     pub nav: Option<Nav>,
+    /// What the account was worth a year earlier, from the same section's rows: the latest row
+    /// before the year of [`nav`](Self::nav), or the first row of that year. `None` when there is no
+    /// baseline, which is a statement whose summary holds one row.
+    #[serde(default)]
+    pub year_to_date: Option<YearToDate>,
 }
 
 impl ParsedPositions {
@@ -287,6 +320,7 @@ impl ParsedPositions {
     pub fn account(&self) -> Option<&str> {
         self.positions
             .first()
+            .or_else(|| self.long_options.first())
             .map(|position| position.account.as_str())
     }
 

@@ -38,15 +38,12 @@ fn a_stock_position_is_read_with_what_the_line_needs() {
 #[test]
 fn rows_that_cannot_be_charted_are_kept_with_their_reason() {
     let parsed = flex::parse(STATEMENT);
-    assert_eq!(parsed.skipped.len(), 2, "{parsed:#?}");
-    assert_eq!(parsed.skipped[0].reason, SkipReason::NotAChartable);
-    assert_eq!(parsed.skipped[0].symbol, "AAPL  260116C00200000");
-    assert_eq!(
-        parsed.skipped[0].category,
-        AssetCategory::Other("OPT".to_owned())
-    );
-    assert_eq!(parsed.skipped[1].reason, SkipReason::NoQuantity);
-    assert_eq!(parsed.skipped[1].symbol, "NVDA");
+    assert_eq!(parsed.skipped.len(), 1, "{parsed:#?}");
+    assert_eq!(parsed.skipped[0].reason, SkipReason::NoQuantity);
+    assert_eq!(parsed.skipped[0].symbol, "NVDA");
+    // The call the account holds long is a position the page states, not a row without a chart.
+    assert_eq!(parsed.long_options.len(), 1, "{parsed:#?}");
+    assert_eq!(parsed.long_options[0].symbol, "AAPL  260116C00200000");
     assert_eq!(parsed.unreadable, 0);
 }
 
@@ -574,21 +571,19 @@ fn the_band_runs_from_the_strike_to_where_the_trade_breaks_even() {
 /// An option the account holds long has no band: its premium is not a level the shares have to
 /// reach. One whose expiry and strike the statement leaves out has no place on a chart either.
 #[test]
-fn a_long_option_and_one_with_no_contract_are_listed_with_their_reason() {
+fn a_long_option_is_kept_and_sold_ones_with_no_contract_say_why() {
     let csv = "\"AssetClass\",\"Symbol\",\"Quantity\",\"CostBasisPrice\"
 \"OPT\",\"AAPL  260116C00200000\",\"2\",\"4.5\"
 \"OPT\",\"TSLA ROCKET\",\"-1\",\"4.5\"
 \"OPT\",\"MSFT  260116C00400000\",\"-1\",\"\"";
     let parsed = flex::parse(csv);
     assert!(parsed.options.is_empty(), "{parsed:#?}");
+    assert_eq!(parsed.long_options.len(), 1, "{parsed:#?}");
+    assert_eq!(parsed.long_options[0].symbol, "AAPL  260116C00200000");
     let reasons: Vec<SkipReason> = parsed.skipped.iter().map(|row| row.reason).collect();
     assert_eq!(
         reasons,
-        vec![
-            SkipReason::NotAChartable,
-            SkipReason::NoContract,
-            SkipReason::NoCostBasis
-        ]
+        vec![SkipReason::NoContract, SkipReason::NoCostBasis]
     );
 }
 
@@ -1099,4 +1094,119 @@ fn a_statement_without_the_summary_says_so() {
     assert_eq!(parsed.nav, None, "{parsed:#?}");
     assert!(!parsed.has_nav_section(), "{parsed:#?}");
     assert_eq!(parsed.positions.len(), 1, "{parsed:#?}");
+}
+
+/// The year-to-date baseline is the latest row before the year the latest row falls in, so a summary
+/// that reaches back to December is measured across the turn of the year.
+#[test]
+fn the_year_to_date_uses_the_latest_row_before_the_year() {
+    let csv = [
+        nav_header(),
+        nav_row("U17754834", "20241202", "1500"),
+        nav_row("U17754834", "20251202", "2070.5"),
+        nav_row("U17754834", "20261202", "86127.71"),
+    ]
+    .join("\n");
+    let parsed = flex::parse(&csv);
+    let ytd = parsed.year_to_date.as_ref().expect("a baseline is read");
+    assert_eq!(ytd.account, "U17754834");
+    assert_eq!(ytd.currency, "EUR");
+    assert_eq!(ytd.from_total, 2_070.5);
+    assert_eq!(
+        ytd.from_date,
+        parse_iso8601("2025-12-02T00:00:00Z").unwrap()
+    );
+    assert_eq!(ytd.to_total, 86_127.71);
+    assert_eq!(ytd.to_date, parse_iso8601("2026-12-02T00:00:00Z").unwrap());
+}
+
+/// A summary whose rows all fall in one year starts the year at its first row: the same year's
+/// earlier report date, not the latest row of the year before (there is none).
+#[test]
+fn the_year_to_date_starts_at_the_first_row_of_the_year() {
+    let csv = [
+        nav_header(),
+        nav_row("U17754834", "20260102", "1000"),
+        nav_row("U17754834", "20260615", "1200"),
+        nav_row("U17754834", "20261202", "1250"),
+    ]
+    .join("\n");
+    let parsed = flex::parse(&csv);
+    let ytd = parsed.year_to_date.as_ref().expect("a baseline is read");
+    assert_eq!(ytd.from_total, 1_000.0);
+    assert_eq!(
+        ytd.from_date,
+        parse_iso8601("2026-01-02T00:00:00Z").unwrap()
+    );
+    assert_eq!(ytd.to_total, 1_250.0);
+}
+
+/// One row is no year to date: the page says it has none rather than measuring a day against
+/// itself.
+#[test]
+fn one_summary_row_has_no_year_to_date() {
+    let csv = format!(
+        "{}\n{}",
+        nav_header(),
+        nav_row("U17754834", "20261202", "86127.71")
+    );
+    let parsed = flex::parse(&csv);
+    assert!(parsed.nav.is_some(), "{parsed:#?}");
+    assert_eq!(parsed.year_to_date, None, "{parsed:#?}");
+}
+
+/// The baseline is read from the account whose value is stated: another account's rows in the same
+/// summary are never measured against it.
+#[test]
+fn another_accounts_rows_are_not_the_year_to_date_baseline() {
+    let csv = [
+        nav_header(),
+        nav_row("U11111111", "20251202", "900000"),
+        nav_row("U22222222", "20251202", "4000"),
+        nav_row("U22222222", "20261202", "5000"),
+        POSITIONS.to_owned(),
+        positions_row("U22222222"),
+    ]
+    .join("\n");
+    let parsed = flex::parse(&csv);
+    let ytd = parsed.year_to_date.as_ref().expect("a baseline is read");
+    assert_eq!(ytd.account, "U22222222");
+    assert_eq!(ytd.from_total, 4_000.0);
+    assert_eq!(ytd.to_total, 5_000.0);
+
+    // The other account's rows alone give it no year to date.
+    let csv = [
+        nav_header(),
+        nav_row("U11111111", "20251202", "900000"),
+        nav_row("U22222222", "20261202", "5000"),
+        POSITIONS.to_owned(),
+        positions_row("U22222222"),
+    ]
+    .join("\n");
+    let parsed = flex::parse(&csv);
+    assert_eq!(
+        parsed.nav.as_ref().map(|nav| nav.account.as_str()),
+        Some("U22222222")
+    );
+    assert_eq!(parsed.year_to_date, None, "{parsed:#?}");
+}
+
+/// An option the account holds long is a position the page states, not a row it cannot chart: its
+/// symbol names the contract, and its cost basis and mark are the last price.
+#[test]
+fn a_long_option_is_kept_as_a_position_of_its_own() {
+    let csv = "\
+Open Positions,Header,ClientAccountID,Asset Category,Symbol,Currency,Position,Cost Basis Price,Mark Price,Position Value,Report Date
+Open Positions,Data,U1234567,OPT,AAPL  260116C00200000,USD,2,4.20,5.50,1100,2026-12-02";
+    let parsed = flex::parse(csv);
+    assert!(parsed.positions.is_empty(), "{parsed:#?}");
+    assert_eq!(parsed.long_options.len(), 1, "{parsed:#?}");
+    let option = &parsed.long_options[0];
+    assert_eq!(option.account, "U1234567");
+    assert_eq!(option.symbol, "AAPL  260116C00200000");
+    assert_eq!(option.quantity, 2.0);
+    assert_eq!(option.cost_basis_price, 4.2);
+    assert_eq!(option.mark_price, Some(5.5));
+    assert_eq!(option.currency, "USD");
+    assert!(parsed.skipped.is_empty(), "{parsed:#?}");
 }

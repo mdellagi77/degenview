@@ -1,16 +1,12 @@
-//! The sheet a card's Detail opens: every option leg the holding carries, the fills for the
-//! underlying, the options the statement closed, and the raw rows it wrote, with a way back to the
-//! tables.
+//! The sheet a share card's Detail opens: the shares' figures, the fills for the underlying, the
+//! options the statement closed and the raw rows it wrote. Options are not reachable from here:
+//! each one is a card of its own on the page, and the card carries everything needed.
 //!
 //! Read-only, like the page: nothing here changes the statement or places an order.
 
 use super::activity::{self, Filter};
-use super::cards::{coverage_label, moneyness_label, signed_percent};
-use super::derive::{self, CardId, Moneyness};
-use super::option_fills::contract_parts;
-use super::positions::{money, price, shares};
-use super::trades::{side_label, side_tint};
-use crate::clock::now_ms;
+use super::derive::{self, ShareCard};
+use super::text::{contract_parts, money, price, shares, side_label, side_tint, signed_percent};
 use crate::format;
 use crate::host::ibkr::IbkrSnapshot;
 use crate::i18n::tr;
@@ -21,26 +17,18 @@ use crate::ui::theme;
 use degenview_broker_core::{OptionRight, SoldOption, Trade};
 use eframe::egui::{self, Ui};
 
-/// What the sheet asks the page to do. `None` while it stays open.
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub(super) enum Outcome {
-    Close,
-    ShowTables,
-}
-
-/// The sheet, while a card's detail is open.
-pub(super) fn show(ctx: &egui::Context, snapshot: &IbkrSnapshot, id: &CardId) -> Option<Outcome> {
+/// The sheet, while a share card's detail is open. `key` is the underlying's market key. Returns
+/// whether the sheet asked to close.
+pub(super) fn show(ctx: &egui::Context, snapshot: &IbkrSnapshot, key: &str) -> bool {
     let Some(report) = snapshot.positions.as_deref() else {
-        return Some(Outcome::Close);
+        return true;
     };
-    let cards = derive::cards(report);
-    let Some(card) = cards.iter().find(|card| card.id() == *id) else {
+    let cards = derive::share_cards(report);
+    let Some(card) = cards.iter().find(|card| card.key == key) else {
         // The statement changed under the sheet and no longer holds this underlying.
-        return Some(Outcome::Close);
+        return true;
     };
-    let nav = report.nav.as_ref();
-    let now = now_ms();
-    let mut outcome = None;
+    let mut close = false;
     let (_, escaped) =
         sheet::show_escapable(ctx, egui::Id::unique("ibkr-detail-sheet"), 680.0, |ui| {
             ui.add_space(22.0);
@@ -57,41 +45,30 @@ pub(super) fn show(ctx: &egui::Context, snapshot: &IbkrSnapshot, id: &CardId) ->
                     theme::text_secondary(),
                 );
                 ui.add_space(14.0);
-                summary(ui, card, nav);
-                legs(ui, card, report, nav, now);
-                long_options(ui, card);
-                fills(ui, report, id);
-                closed(ui, report, id);
-                raw(ui, snapshot, id);
+                summary(ui, card, report.nav.as_ref());
+                fills(ui, report, key);
+                closed(ui, report, key);
+                raw(ui, snapshot, key);
             });
             sheet::footer(ui, |ui| {
                 if kit::sheet_button(ui, tr!("Close"), false, true).clicked() {
-                    outcome = Some(Outcome::Close);
-                }
-                if kit::sheet_button(ui, tr!("Show tables"), true, true).clicked() {
-                    outcome = Some(Outcome::ShowTables);
+                    close = true;
                 }
             });
         });
-    if outcome.is_none() && escaped {
-        outcome = Some(Outcome::Close);
-    }
-    outcome
+    close || escaped
 }
 
-/// The shares as one group of figures, when the card holds any.
-fn summary(ui: &mut Ui, card: &derive::Card, nav: Option<&degenview_broker_core::Nav>) {
-    if card.stocks.is_empty() {
-        return;
-    }
+/// The shares as one group of figures.
+fn summary(ui: &mut Ui, card: &ShareCard, nav: Option<&degenview_broker_core::Nav>) {
     let currency = card.currency();
     let mut parts: Vec<String> = Vec::new();
     parts.push(tr!("Shares: {quantity}", quantity = shares(card.shares())));
     if let Some((basis, currency)) = card.cost_basis().zip(currency) {
         parts.push(tr!("cost basis {price}", price = price(basis, currency)));
     }
-    if let Some((mark, currency)) = card.mark().zip(currency) {
-        parts.push(tr!("statement mark {price}", price = price(mark, currency)));
+    if let Some((last, currency)) = card.last_price().zip(currency) {
+        parts.push(tr!("last price {price}", price = price(last, currency)));
     }
     if let Some((value, currency)) = card.value().zip(currency) {
         parts.push(tr!(
@@ -102,12 +79,12 @@ fn summary(ui: &mut Ui, card: &derive::Card, nav: Option<&degenview_broker_core:
     if let (Some(gain), Some(currency)) = (card.unrealized(), currency) {
         parts.push(match card.unrealized_percent() {
             Some(percent) => tr!(
-                "P&L at statement mark {amount} ({percent})",
+                "P&L at last price {amount} ({percent})",
                 amount = format::amount(gain, currency),
                 percent = signed_percent(percent)
             ),
             None => tr!(
-                "P&L at statement mark {amount}",
+                "P&L at last price {amount}",
                 amount = format::amount(gain, currency)
             ),
         });
@@ -115,7 +92,7 @@ fn summary(ui: &mut Ui, card: &derive::Card, nav: Option<&degenview_broker_core:
     if let Some(weight) = card.weight(nav) {
         parts.push(tr!(
             "weight {percent}",
-            percent = derive::whole_percent(weight)
+            percent = super::text::whole_percent(weight)
         ));
     }
     line(ui, &parts.join(" · "), theme::text_primary());
@@ -124,122 +101,8 @@ fn summary(ui: &mut Ui, card: &derive::Card, nav: Option<&degenview_broker_core:
     ui.add_space(12.0);
 }
 
-/// Every option the account still holds short, with all the figures the cockpit states more
-/// compactly on the card.
-fn legs(
-    ui: &mut Ui,
-    card: &derive::Card,
-    report: &degenview_broker_core::ParsedPositions,
-    nav: Option<&degenview_broker_core::Nav>,
-    now: i64,
-) {
-    let legs = derive::legs(card, report, nav, now);
-    if legs.is_empty() {
-        return;
-    }
-    heading(ui, tr!("Option legs"));
-    for leg in legs {
-        let contract = contract_parts(
-            &leg.option.underlying,
-            leg.option.right,
-            leg.option.strike,
-            derive::expiry_day(&leg.option),
-        );
-        ui.horizontal_wrapped(|ui| {
-            ui.label(kit::text(
-                contract,
-                size::BODY,
-                kit::SEMIBOLD,
-                theme::text_primary(),
-            ));
-            if let Some(moneyness) = leg.moneyness {
-                let tone = match moneyness {
-                    Moneyness::InTheMoney => kit::Tone::Bad,
-                    Moneyness::Near => kit::Tone::Warning,
-                    Moneyness::OutOfTheMoney => kit::Tone::Neutral,
-                };
-                kit::status_badge(ui, moneyness_label(moneyness), tone);
-            }
-            ui.label(kit::text(
-                coverage_label(leg.coverage),
-                size::CAPTION + 0.5,
-                kit::REGULAR,
-                theme::text_secondary(),
-            ));
-        });
-        let mut parts = vec![
-            tr!(
-                "{contracts} contracts",
-                contracts = shares(leg.option.contracts)
-            ),
-            tr!(
-                "sold at {premium}",
-                premium = price(leg.option.premium, &leg.option.currency)
-            ),
-            tr!(
-                "break-even {price}",
-                price = price(leg.option.breakeven(), &leg.option.currency)
-            ),
-            derive::expiry_text(&leg.option, now),
-            tr!(
-                "collected {amount}",
-                amount = format::amount(leg.option.premium_collected(), &leg.option.currency)
-            ),
-        ];
-        if let Some(sold_at) = leg.option.sold_at_ms {
-            parts.push(tr!("sold {when}", when = compact_text(sold_at)));
-        }
-        line(ui, &parts.join(" · "), theme::text_secondary());
-        ui.add_space(8.0);
-    }
-    ui.add_space(4.0);
-    kit::divider(ui);
-    ui.add_space(12.0);
-}
-
-fn long_options(ui: &mut Ui, card: &derive::Card) {
-    if card.long_options.is_empty() {
-        return;
-    }
-    heading(ui, tr!("Long options"));
-    for long in &card.long_options {
-        let title = match &long.contract {
-            Some(contract) => contract_parts(
-                &contract.underlying,
-                contract.right,
-                contract.strike,
-                contract.expiry_day,
-            ),
-            None => long.position.symbol.trim().to_owned(),
-        };
-        line(ui, &title, theme::text_primary());
-        let mut parts = vec![tr!(
-            "{contracts} contracts",
-            contracts = shares(long.position.quantity)
-        )];
-        parts.push(tr!(
-            "cost {price}",
-            price = price(long.position.cost_basis_price, &long.position.currency)
-        ));
-        if let Some(mark) = long.position.mark_price {
-            parts.push(tr!(
-                "mark {price}",
-                price = price(mark, &long.position.currency)
-            ));
-        }
-        line(ui, &parts.join(" · "), theme::text_secondary());
-        ui.add_space(8.0);
-    }
-    ui.add_space(4.0);
-    kit::divider(ui);
-    ui.add_space(12.0);
-}
-
 /// The fills for this underlying, from the three sections.
-fn fills(ui: &mut Ui, report: &degenview_broker_core::ParsedPositions, id: &CardId) {
-    let CardId::Underlying(key) = id else {
-        return;
-    };
+fn fills(ui: &mut Ui, report: &degenview_broker_core::ParsedPositions, key: &str) {
     let rows: Vec<activity::Row<'_>> = activity::all_rows(report, Filter::All)
         .into_iter()
         .filter(|row| fill_about(&row.fill, key))
@@ -292,13 +155,10 @@ fn fills(ui: &mut Ui, report: &degenview_broker_core::ParsedPositions, id: &Card
 }
 
 /// The options the statement closed for this underlying.
-fn closed(ui: &mut Ui, report: &degenview_broker_core::ParsedPositions, id: &CardId) {
-    let CardId::Underlying(key) = id else {
-        return;
-    };
+fn closed(ui: &mut Ui, report: &degenview_broker_core::ParsedPositions, key: &str) {
     let closed: Vec<SoldOption> = derive::closed(report)
         .into_iter()
-        .filter(|option| degenview_broker_core::market_key(&option.underlying) == *key)
+        .filter(|option| degenview_broker_core::market_key(&option.underlying) == key)
         .collect();
     if closed.is_empty() {
         return;
@@ -364,10 +224,7 @@ fn closed(ui: &mut Ui, report: &degenview_broker_core::ParsedPositions, id: &Car
 }
 
 /// The statement's own rows for this underlying, as the delivery wrote them.
-fn raw(ui: &mut Ui, snapshot: &IbkrSnapshot, id: &CardId) {
-    let CardId::Underlying(key) = id else {
-        return;
-    };
+fn raw(ui: &mut Ui, snapshot: &IbkrSnapshot, key: &str) {
     let Some(report) = &snapshot.report else {
         return;
     };
@@ -429,12 +286,12 @@ fn symbol(fill: &Trade) -> String {
             OptionRight::Call => tr!(
                 "{underlying} {strike} Call",
                 underlying = contract.underlying,
-                strike = super::option_fills::strike_text(contract.strike)
+                strike = super::text::strike_text(contract.strike)
             ),
             OptionRight::Put => tr!(
                 "{underlying} {strike} Put",
                 underlying = contract.underlying,
-                strike = super::option_fills::strike_text(contract.strike)
+                strike = super::text::strike_text(contract.strike)
             ),
         };
     }
@@ -498,6 +355,7 @@ mod tests {
                 contracts: 3.0,
                 premium: 6.5,
                 currency: "USD".to_owned(),
+                mark_price: None,
                 sold_at_ms: Some(at(-10)),
                 closed_at_ms: None,
                 bought_back: None,
@@ -517,8 +375,10 @@ mod tests {
         }
     }
 
+    /// The share sheet states the figures and the fills, and carries no way into an option: each
+    /// contract is a card of its own on the page.
     #[test]
-    fn the_sheet_names_every_leg_the_fills_and_the_way_back_to_the_tables() {
+    fn the_share_sheet_states_the_shares_and_the_fills_but_no_option() {
         let snapshot = IbkrSnapshot {
             positions: Some(Arc::new(report())),
             ..IbkrSnapshot::default()
@@ -528,30 +388,33 @@ mod tests {
             screen.run(Vec::new(), |ui| {
                 ui.painter()
                     .rect_filled(ui.max_rect(), 0.0, theme::background());
-                let _ = show(ui.ctx(), &snapshot, &CardId::Underlying("NU".to_owned()));
+                let _ = show(ui.ctx(), &snapshot, "NU");
             });
         }
         let words = Screen::words(&screen.run(Vec::new(), |ui| {
             ui.painter()
                 .rect_filled(ui.max_rect(), 0.0, theme::background());
-            let _ = show(ui.ctx(), &snapshot, &CardId::Underlying("NU".to_owned()));
+            let _ = show(ui.ctx(), &snapshot, "NU");
         }));
-        for expected in [
-            "NU",
-            "Option legs",
-            "NU 18 Call · Jan 21, 2027",
-            "Fills",
-            "Show tables",
-        ] {
+        for expected in ["NU", "Fills", "Close"] {
             assert!(
                 words.iter().any(|word| word == expected),
                 "{expected} is not in the sheet: {words:?}"
             );
         }
         assert!(
-            words.iter().any(|word| word.contains("break-even $24.50")),
+            words.iter().any(|word| word.starts_with("Shares: 300")),
             "{words:?}"
         );
+        assert!(
+            words.iter().any(|word| word.contains("last price $13.47")),
+            "{words:?}"
+        );
+        assert!(
+            !words.iter().any(|word| word.contains("Call ·")),
+            "an option is not reachable from the share sheet: {words:?}"
+        );
+        assert!(!words.iter().any(|word| word == "Show tables"), "{words:?}");
     }
 
     /// The sheet as a person sees it: `DEGENVIEW_GALLERY_DIR=<dir> cargo test --lib
@@ -572,13 +435,13 @@ mod tests {
                 screen.run(Vec::new(), |ui| {
                     ui.painter()
                         .rect_filled(ui.max_rect(), 0.0, theme::background());
-                    let _ = show(ui.ctx(), &snapshot, &CardId::Underlying("NU".to_owned()));
+                    let _ = show(ui.ctx(), &snapshot, "NU");
                 });
             }
             let output = screen.run(Vec::new(), |ui| {
                 ui.painter()
                     .rect_filled(ui.max_rect(), 0.0, theme::background());
-                let _ = show(ui.ctx(), &snapshot, &CardId::Underlying("NU".to_owned()));
+                let _ = show(ui.ctx(), &snapshot, "NU");
             });
             if gallery_dir().is_some() {
                 screen.save(&format!("broker-detail-{name}"), output);

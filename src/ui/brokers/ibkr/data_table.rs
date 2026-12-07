@@ -1,4 +1,4 @@
-//! One section the typed page does not read, as a plain table: the report's own column names and
+//! One section the page's cards do not read, as a plain table: the report's own column names and
 //! the cells exactly as the delivery wrote them.
 //!
 //! No number, date, currency or tag is guessed here. That is the point of the first generic table:
@@ -63,7 +63,6 @@ pub(super) fn table(
         section.name.as_str(),
         &columns,
         section.rows.len(),
-        false,
         |ui, row, column| {
             let source = table.effective.columns[column].source;
             let text = section

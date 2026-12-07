@@ -17,7 +17,6 @@
 
 use crate::clock::now_ms;
 use crate::i18n::tr;
-use crate::model::broker_views::BrokerViews;
 use crate::model::portfolio::PortfolioCurrency;
 use crate::model::statement::columns::{DataColumns, SectionColumns};
 use crate::service::ibkr::{self, FlexError};
@@ -40,8 +39,6 @@ const STATEMENT: &str = "ibkr.statement";
 const REPORT: &str = "ibkr.report";
 /// The setting holding the columns the user chose for each section's raw table.
 const DATA_COLUMNS: &str = "ibkr.dataColumns";
-/// The setting holding the page's views: which tables it shows, in what order and under what names.
-const VIEWS: &str = "ibkr.views";
 /// The setting holding the rules that put marks on a market's chart: the built-ins and the levels a
 /// person added. Local-only, like the statement.
 const RULES: &str = "ibkr.rules";
@@ -99,13 +96,11 @@ pub struct IbkrSnapshot {
     /// The columns the user chose for each section's raw table: which to show, their order and
     /// their names. Local-only, and kept when the statement is forgotten.
     pub data_columns: Arc<DataColumns>,
-    /// The page's tables: which are shown, in what order and under what names. Local-only.
-    pub views: Arc<BrokerViews>,
     /// The rules that turn the statement into chart marks: the built-ins and the levels a person
     /// added. Local-only.
     pub rules: Arc<crate::model::RuleSet>,
-    /// Bumped whenever the statement, the raw-table columns or the views change. A page keeps the
-    /// measured widths of a statement and measures them again only when this number moves.
+    /// Bumped whenever the statement or the raw-table columns change. A page keeps the measured
+    /// widths of a statement and measures them again only when this number moves.
     pub revision: u64,
     /// What the account was worth in dollars, when the app's rate service could convert the
     /// statement's own figure: drawn beside it as an estimate.
@@ -172,12 +167,6 @@ impl IbkrHost {
             .ok()
             .and_then(|store| store.setting::<DataColumns>(DATA_COLUMNS))
             .unwrap_or_default();
-        let views = store
-            .lock()
-            .ok()
-            .and_then(|store| store.setting::<BrokerViews>(VIEWS))
-            .unwrap_or_default()
-            .merged();
         let rules = store
             .lock()
             .ok()
@@ -189,7 +178,6 @@ impl IbkrHost {
             query_id,
             token_saved,
             data_columns: Arc::new(data_columns),
-            views: Arc::new(views),
             rules: Arc::new(rules),
             revision: 1,
             ..IbkrSnapshot::default()
@@ -272,21 +260,12 @@ impl IbkrHost {
         self.bump();
     }
 
-    /// Saves the page's views. The built-ins this version knows are merged in first, so a new table
-    /// appears even in a store written before it existed.
     /// Saves the rules that put marks on a chart. The built-ins are merged back in first, so a
     /// stored set that lost one still has it.
     pub fn set_rules(&mut self, rules: crate::model::RuleSet) {
         let rules = rules.normalized();
         self.save_setting(RULES, &rules);
         self.snapshot.rules = Arc::new(rules);
-        self.bump();
-    }
-
-    pub fn set_views(&mut self, views: BrokerViews) {
-        let views = views.merged();
-        self.save_setting(VIEWS, &views);
-        self.snapshot.views = Arc::new(views);
         self.bump();
     }
 
@@ -683,46 +662,6 @@ mod tests {
         Arc::new(Mutex::new(
             Store::open_in_memory().expect("in-memory store"),
         ))
-    }
-
-    /// The page's views survive a restart: order, name and visibility.
-    #[test]
-    fn saved_views_survive_a_restart() {
-        use crate::model::broker_views::ViewId;
-
-        let store = store();
-        let mut host = IbkrHost::new(store.clone(), saved_tokens(), crate::host::ibkr::no_rates());
-        let mut views = BrokerViews::default();
-        views.move_up(2);
-        if let Some(trades) = views
-            .views
-            .iter_mut()
-            .find(|view| view.id == ViewId::Trades)
-        {
-            trades.title = Some("My fills".to_owned());
-        }
-        if let Some(bonds) = views
-            .views
-            .iter_mut()
-            .find(|view| view.id == ViewId::BondFills)
-        {
-            bonds.shown = false;
-        }
-        host.set_views(views);
-
-        let reloaded = IbkrHost::new(store, saved_tokens(), crate::host::ibkr::no_rates());
-        let views = &reloaded.snapshot().views;
-        assert_eq!(views.views[1].id, ViewId::Trades);
-        assert_eq!(views.views[1].title.as_deref(), Some("My fills"));
-        assert!(!views.shown(ViewId::BondFills));
-    }
-
-    /// A store that has never had a view edited starts with the page's five tables, all shown.
-    #[test]
-    fn a_store_without_views_starts_with_the_built_ins() {
-        let host = host_with_tokens(saved_tokens());
-        assert_eq!(host.snapshot().views.views.len(), 5);
-        assert!(host.snapshot().views.views.iter().all(|view| view.shown));
     }
 
     /// The columns chosen for one section survive a restart, and another section's choices are

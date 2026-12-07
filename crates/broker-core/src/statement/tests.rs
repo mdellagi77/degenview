@@ -128,6 +128,8 @@ fn a_statement_stored_before_the_accounts_value_was_read_still_reads() {
     }"#;
     let parsed: ParsedPositions = serde_json::from_str(stored).expect("a stored statement");
     assert_eq!(parsed.nav, None);
+    assert_eq!(parsed.year_to_date, None);
+    assert!(parsed.long_options.is_empty());
     assert!(!parsed.has_nav_section(), "{parsed:#?}");
 }
 

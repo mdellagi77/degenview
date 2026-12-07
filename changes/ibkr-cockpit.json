@@ -3,11 +3,11 @@
     "kind": "new",
     "rank": 7,
     "text": {
-      "en": "The Broker tab's IBKR statement opens as a cockpit: what the account was worth, a short list of what needs attention, your holdings as cards with their option legs, the options expiring soon and the latest fills. The saved tables and the raw query panel are still there.",
-      "de": "Die IBKR-Seite des Broker-Tabs öffnet sich als Cockpit: der Kontowert, eine kurze Liste mit Dingen, die Aufmerksamkeit brauchen, deine Positionen als Karten mit ihren Optionsbeinen, die bald verfallenden Optionen und die letzten Ausführungen. Die gespeicherten Tabellen und der Bereich der Rohabfrage bleiben erhalten.",
-      "es": "La página de IBKR de la pestaña Bróker se abre como un panel: el valor de la cuenta, una breve lista de lo que requiere atención, tus posiciones en tarjetas con sus patas de opciones, las opciones que vencen pronto y las últimas ejecuciones. Las tablas guardadas y el panel de la consulta original siguen ahí.",
-      "ru": "Страница IBKR во вкладке «Брокер» открывается как кокпит: стоимость счёта, короткий список того, что требует внимания, ваши позиции в виде карточек с опционными ногами, ближайшие экспирации и последние исполнения. Сохранённые таблицы и панель исходного запроса остаются.",
-      "zh": "券商标签页的 IBKR 页面现在以驾驶舱形式打开：账户价值、需要注意的简短列表、以卡片展示的持仓及其期权腿、即将到期的期权和最近成交。已保存的表格和原始查询面板仍然保留。"
+      "en": "The Broker tab's IBKR statement opens as a cockpit of its own: the account value with its year to date, then shares and options in separate dashboards. Each option card shows its last price, how far in the money it is and, for a sold put, the cash assignment needs; the warnings sit on the cards they belong to. The raw query panel remains at the foot of the page.",
+      "de": "Der IBKR-Auszug des Broker-Tabs öffnet sich als eigenes Cockpit: der Kontowert mit der Entwicklung seit Jahresbeginn, dann Aktien und Optionen in getrennten Übersichten. Jede Optionskarte zeigt ihren letzten Preis, wie weit sie im Geld ist und bei einem verkauften Put das für die Andienung nötige Cash; die Hinweise stehen auf der jeweiligen Karte. Der Bereich der Rohabfrage bleibt am Fuß der Seite.",
+      "es": "El extracto de IBKR de la pestaña Bróker se abre como un panel propio: el valor de la cuenta con su evolución en el año y, después, títulos y opciones en paneles separados. Cada tarjeta de opción muestra su último precio, cuánto está en dinero y, en una put vendida, el efectivo que necesita la asignación; los avisos van en la tarjeta a la que pertenecen. El panel de la consulta original sigue al pie de la página.",
+      "ru": "Выписка IBKR во вкладке «Брокер» открывается как собственный кокпит: стоимость счёта с динамикой с начала года, затем акции и опционы на отдельных панелях. На каждой карточке опциона видны последняя цена, насколько он в деньгах и, для проданного пута, деньги на исполнение; предупреждения стоят на своих карточках. Панель исходного запроса остаётся внизу страницы.",
+      "zh": "券商标签页的 IBKR 对账单现在以独立驾驶舱打开：账户价值及年初至今变化，随后是分开的股票与期权面板。每张期权卡片显示最新价、价内程度，卖出的看跌期权还显示行权所需现金；提示直接显示在对应卡片上。原始查询面板保留在页面底部。"
     }
   }
 ]

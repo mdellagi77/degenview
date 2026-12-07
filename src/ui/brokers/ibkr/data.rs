@@ -2,7 +2,7 @@
 //! header, including the sections this app has no table for.
 //!
 //! Read-only and in memory: the panel says what arrived, and nothing here writes a statement down
-//! or decides what a view shows. The typed tables under it are still what the page lists.
+//! or decides what a card shows. It is at the foot of the page, under the cockpit.
 
 use super::data_table;
 use super::table_cache::TableCache;
@@ -49,7 +49,7 @@ pub(super) fn panel(
     cache: &mut TableCache,
 ) -> Option<DataChange> {
     let Some(report) = &snapshot.report else {
-        // A statement written down before the report was kept: the typed page is unchanged, and
+        // A statement written down before the report was kept: the cockpit is unchanged, and
         // the next refresh fills the panel.
         if snapshot.positions.is_some() && snapshot.is_connected() {
             ui.label(kit::text(
@@ -152,7 +152,7 @@ pub(super) fn panel(
     draw_chooser(ui.ctx(), state, report)
 }
 
-/// Keeps the selected section valid and starts on the first one the typed tables do not read.
+/// Keeps the selected section valid and starts on the first one the cards do not read.
 fn resolve_selected(report: &Report, state: &mut DataState) {
     if let Some(name) = &state.selected
         && report.section(name).is_none()
@@ -487,7 +487,7 @@ mod tests {
         assert!(words.is_empty(), "{words:?}");
     }
 
-    /// A statement written down before the report existed still shows the typed page, and the panel
+    /// A statement written down before the report existed still shows the cockpit, and the panel
     /// says a refresh is what fills it.
     #[test]
     fn a_statement_without_a_report_asks_for_a_refresh() {
@@ -602,7 +602,7 @@ mod tests {
         );
     }
 
-    /// A section the page already reads can still be shown raw: the columns the typed tables drop
+    /// A section the page already reads can still be shown raw: the columns the cards drop
     /// — a fee's description and amount, for one — are in the report and in this table.
     #[test]
     fn a_section_the_page_reads_can_be_shown_as_a_table() {

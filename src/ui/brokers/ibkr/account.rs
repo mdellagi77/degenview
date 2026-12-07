@@ -7,13 +7,14 @@
 //! into a value the statement did not state.
 
 use super::derive;
+use super::text::{signed_money, signed_percent};
 use crate::format;
 use crate::host::ibkr::{IbkrSnapshot, NavInUsd};
 use crate::i18n::{tr, tr_n};
 use crate::ui::kit::time_text::{date_text, relative_time};
 use crate::ui::kit::{self, size};
 use crate::ui::theme;
-use degenview_broker_core::{Nav, ParsedPositions};
+use degenview_broker_core::{Nav, ParsedPositions, YearToDate};
 use eframe::egui::{self, Ui};
 
 /// The card, above everything else the statement fills. `false` when there is no statement to state
@@ -27,7 +28,12 @@ pub(super) fn card(ui: &mut Ui, snapshot: &IbkrSnapshot, now_ms: i64) -> bool {
         let width = ui.available_width();
         ui.set_width(width);
         match report.nav.as_ref() {
-            Some(nav) => value(ui, nav, snapshot.nav_usd.as_ref()),
+            Some(nav) => value(
+                ui,
+                nav,
+                snapshot.nav_usd.as_ref(),
+                report.year_to_date.as_ref(),
+            ),
             None => missing(ui, report),
         }
         context(ui, report, snapshot.read_at, now_ms);
@@ -35,9 +41,9 @@ pub(super) fn card(ui: &mut Ui, snapshot: &IbkrSnapshot, now_ms: i64) -> bool {
     true
 }
 
-/// The statement's figure and the estimate beside it, the parts it splits into, and the day both
-/// belong to.
-fn value(ui: &mut Ui, nav: &Nav, usd: Option<&NavInUsd>) {
+/// The statement's figure and the estimate beside it, the year it is measured from, the parts it
+/// splits into, and the day both belong to.
+fn value(ui: &mut Ui, nav: &Nav, usd: Option<&NavInUsd>, ytd: Option<&YearToDate>) {
     ui.label(kit::text(
         tr!("Account value"),
         size::CAPTION + 0.5,
@@ -61,6 +67,9 @@ fn value(ui: &mut Ui, nav: &Nav, usd: Option<&NavInUsd>) {
                 theme::text_secondary(),
             ));
         }
+        let (text, colour) = ytd_line(ytd);
+        ui.add_space(12.0);
+        ui.label(kit::text(text, size::TITLE2 - 7.0, kit::SEMIBOLD, colour));
     });
     ui.add_space(2.0);
     ui.label(kit::text(
@@ -187,26 +196,60 @@ fn missing(ui: &mut Ui, report: &ParsedPositions) {
     );
 }
 
-/// How old the statement is and what it lists: the read time on its own line, then the counts the
-/// cockpit leads with.
+/// How old the statement is and what it lists: the read time on its own line — amber once it is
+/// more than a week old — the rows no chart takes, then the counts the cockpit leads with.
 fn context(ui: &mut Ui, report: &ParsedPositions, read_at: Option<i64>, now_ms: i64) {
-    let counts = derive::counts(report, now_ms);
-    let mut context: Vec<String> = Vec::new();
     if let Some(read_at) = read_at {
-        context.push(tr!("read {when}", when = relative_time(now_ms, read_at)));
-    }
-    if !context.is_empty() {
+        let stale = derive::days_between(read_at, now_ms) > 7;
         ui.add_space(6.0);
         ui.add(
             egui::Label::new(kit::text(
-                context.join(" · "),
+                tr!("read {when}", when = relative_time(now_ms, read_at)),
                 size::CAPTION + 0.5,
                 kit::REGULAR,
-                theme::text_secondary(),
+                if stale {
+                    kit::ORANGE
+                } else {
+                    theme::text_secondary()
+                },
+            ))
+            .wrap(),
+        );
+        if stale {
+            ui.add_space(2.0);
+            ui.add(
+                egui::Label::new(kit::text(
+                    tr!("Last read on {date}.", date = date_text(read_at)),
+                    size::CAPTION + 0.5,
+                    kit::REGULAR,
+                    kit::ORANGE,
+                ))
+                .wrap(),
+            );
+        }
+    }
+    let rows = report.skipped.len() + report.unreadable;
+    if rows > 0 {
+        ui.add_space(4.0);
+        ui.add(
+            egui::Label::new(kit::text(
+                tr_n!(
+                    rows,
+                    "{count} row is not charted",
+                    "{count} rows are not charted"
+                ),
+                size::CAPTION + 0.5,
+                kit::REGULAR,
+                if report.unreadable > 0 {
+                    kit::ORANGE
+                } else {
+                    theme::text_secondary()
+                },
             ))
             .wrap(),
         );
     }
+    let counts = derive::counts(report, now_ms);
     ui.add_space(6.0);
     let text = [
         tr_n!(counts.positions, "{count} position", "{count} positions"),
@@ -231,6 +274,33 @@ fn context(ui: &mut Ui, report: &ParsedPositions, read_at: Option<i64>, now_ms: 
         ))
         .wrap(),
     );
+}
+
+/// The year-to-date figure beside the account value: the change from the summary's baseline in
+/// both percent and money, coloured by its sign. `YTD —` when the statement has no baseline.
+fn ytd_line(ytd: Option<&YearToDate>) -> (String, egui::Color32) {
+    let Some(ytd) = ytd else {
+        return (tr!("YTD —").to_owned(), theme::text_tertiary());
+    };
+    let money = ytd.to_total - ytd.from_total;
+    let amount = signed_money(money, &ytd.currency);
+    let colour = match money.partial_cmp(&0.0) {
+        Some(std::cmp::Ordering::Greater) => theme::UP,
+        Some(std::cmp::Ordering::Less) => theme::DOWN,
+        _ => theme::text_primary(),
+    };
+    if ytd.from_total.abs() < 1e-9 {
+        return (tr!("YTD {amount}", amount = amount), colour);
+    }
+    let percent = money / ytd.from_total.abs() * 100.0;
+    (
+        tr!(
+            "YTD {percent} ({amount})",
+            percent = signed_percent(percent),
+            amount = amount
+        ),
+        colour,
+    )
 }
 
 /// The dollars, marked as the estimate they are: the rate is the market's rather than IBKR's.
@@ -335,6 +405,70 @@ mod tests {
         }
         assert!(
             words.iter().any(|word| word.starts_with("read 2 hr. ago")),
+            "{words:?}"
+        );
+    }
+
+    /// The year to date stands beside the value, in both percent and money, coloured by its sign.
+    #[test]
+    fn the_year_to_date_stands_beside_the_account_value() {
+        let mut snapshot = snapshot(Some(nav()), None, true);
+        let mut report = (**snapshot.positions.as_ref().expect("a statement")).clone();
+        report.year_to_date = Some(YearToDate {
+            account: "U17754834".to_owned(),
+            currency: "EUR".to_owned(),
+            from_total: 76_596.0,
+            from_date: degenview_market_core::calendar::parse_iso8601("2026-01-02T00:00:00Z")
+                .expect("a day"),
+            to_total: 86_127.711_446_018,
+            to_date: degenview_market_core::calendar::parse_iso8601("2026-12-02T00:00:00Z")
+                .expect("a day"),
+        });
+        snapshot.positions = Some(Arc::new(report));
+        let words = Screen::words(&draw(&snapshot));
+        assert!(
+            words.iter().any(|word| word == "YTD +12.4% (+€9,531.71)"),
+            "{words:?}"
+        );
+    }
+
+    /// A statement with no baseline says it has none rather than inventing a year to date.
+    #[test]
+    fn without_a_baseline_the_year_to_date_is_a_dash() {
+        let words = Screen::words(&draw(&snapshot(Some(nav()), None, true)));
+        assert!(words.iter().any(|word| word == "YTD —"), "{words:?}");
+    }
+
+    /// A statement read more than a week ago is an amber line in the account header.
+    #[test]
+    fn a_stale_statement_is_amber_in_the_account_header() {
+        let mut snapshot = snapshot(Some(nav()), None, true);
+        snapshot.read_at = Some(1_796_169_600_000 - 9 * 86_400_000);
+        let words = Screen::words(&draw(&snapshot));
+        assert!(
+            words.iter().any(|word| word.starts_with("read ")),
+            "{words:?}"
+        );
+        assert!(
+            words.iter().any(|word| word.starts_with("Last read on ")),
+            "{words:?}"
+        );
+    }
+
+    /// The rows no chart takes are counted in the header, and their list stays at the foot.
+    #[test]
+    fn the_rows_without_a_chart_are_counted_in_the_header() {
+        let mut snapshot = snapshot(Some(nav()), None, true);
+        let mut report = (**snapshot.positions.as_ref().expect("a statement")).clone();
+        report.skipped.push(degenview_broker_core::Skipped {
+            symbol: "EUR.USD".to_owned(),
+            category: AssetCategory::Other("CASH".to_owned()),
+            reason: degenview_broker_core::SkipReason::NotAChartable,
+        });
+        snapshot.positions = Some(Arc::new(report));
+        let words = Screen::words(&draw(&snapshot));
+        assert!(
+            words.iter().any(|word| word == "1 row is not charted"),
             "{words:?}"
         );
     }

@@ -5,16 +5,14 @@
 //! contracts sold, where the shares stood at the statement's mark, the premium, and what covers it.
 //! A contract already closed is not here; it belongs to Recent activity.
 
-use super::cards::{coverage_label, moneyness_label};
-use super::derive::{self, Leg, Moneyness};
-use super::option_fills::strike_text;
-use super::positions::{price, shares};
+use super::derive::{self, Moneyness};
+use super::text::{coverage_label, moneyness_label, price, right_and_strike, shares};
 use crate::i18n::tr;
 use crate::ui::kit::table::{self, col};
 use crate::ui::kit::time_text::date_text;
 use crate::ui::kit::{self, size};
 use crate::ui::theme;
-use degenview_broker_core::{Nav, OptionRight, ParsedPositions};
+use degenview_broker_core::ParsedPositions;
 use eframe::egui::{self, Ui};
 
 /// How far ahead the table looks.
@@ -47,22 +45,19 @@ impl Range {
 pub(super) fn section(
     ui: &mut Ui,
     report: &ParsedPositions,
-    nav: Option<&Nav>,
     now_ms: i64,
     range: &mut Range,
 ) -> bool {
-    let marks = derive::marks(report);
-    let open: Vec<&degenview_broker_core::SoldOption> = derive::open_sold(report);
-    let within_month: Vec<Leg> = open
+    let legs = derive::option_legs(report, report.nav.as_ref(), now_ms);
+    let within_month: Vec<&derive::OptionLeg> = legs
         .iter()
-        .filter(|option| (0..=30).contains(&derive::days_to_expiry(option, now_ms)))
-        .map(|option| derive::leg_at(option, &marks, report, nav, now_ms))
+        .filter(|leg| leg.is_sold() && (0..=30).contains(&leg.days))
         .collect();
     if within_month.is_empty() {
         return false;
     }
-    let rows: Vec<&Leg> = within_month
-        .iter()
+    let rows: Vec<&derive::OptionLeg> = within_month
+        .into_iter()
         .filter(|leg| leg.days <= range.limit())
         .collect();
 
@@ -109,31 +104,30 @@ pub(super) fn section(
 
 /// The table itself: the day, the symbol, the right and strike, contracts, where the shares stood,
 /// the premium and what covers the leg.
-fn table(ui: &mut Ui, rows: &[&Leg]) {
-    let dates: Vec<String> = rows
+fn table(ui: &mut Ui, rows: &[&derive::OptionLeg]) {
+    let dates: Vec<String> = rows.iter().map(|leg| date_text(leg.expiry_ms())).collect();
+    let symbols: Vec<&str> = rows.iter().map(|leg| leg.underlying.as_str()).collect();
+    let strikes: Vec<String> = rows
         .iter()
-        .map(|leg| date_text(leg.option.expiry_ms))
+        .map(|leg| right_and_strike(leg.contract.right, leg.contract.strike))
         .collect();
-    let symbols: Vec<&str> = rows
-        .iter()
-        .map(|leg| leg.option.underlying.as_str())
-        .collect();
-    let strikes: Vec<String> = rows.iter().map(|leg| contract_side(&leg.option)).collect();
-    let contracts: Vec<String> = rows
-        .iter()
-        .map(|leg| shares(leg.option.contracts))
-        .collect();
+    let contracts: Vec<String> = rows.iter().map(|leg| shares(leg.contracts)).collect();
     let moneyness: Vec<&str> = rows
         .iter()
         .map(|leg| leg.moneyness.map_or("—", moneyness_label))
         .collect();
     let premiums: Vec<String> = rows
         .iter()
-        .map(|leg| price(leg.option.premium, &leg.option.currency))
+        .map(|leg| price(leg.basis, &leg.currency))
         .collect();
     let coverages: Vec<String> = rows
         .iter()
-        .map(|leg| coverage_label(leg.coverage))
+        .map(|leg| {
+            leg.coverage.map_or_else(
+                || "—".to_owned(),
+                |coverage| coverage_label(coverage, &leg.currency),
+            )
+        })
         .collect();
 
     let date = table::texts_width(ui, 92.0, dates.iter().map(String::as_str));
@@ -157,7 +151,6 @@ fn table(ui: &mut Ui, rows: &[&Leg]) {
         "ibkr-expiries",
         &columns,
         rows.len(),
-        false,
         |ui, row, column| {
             let leg = rows[row];
             match column {
@@ -168,26 +161,16 @@ fn table(ui: &mut Ui, rows: &[&Leg]) {
                 4 => match leg.moneyness {
                     Some(Moneyness::InTheMoney) => table::tag(ui, moneyness[row], theme::DOWN),
                     Some(Moneyness::Near) => table::tag(ui, moneyness[row], kit::ORANGE),
-                    _ => table::figure(ui, moneyness[row], theme::text_secondary()),
+                    Some(Moneyness::OutOfTheMoney) => {
+                        table::tag(ui, moneyness[row], super::text::OUT_OF_THE_MONEY)
+                    }
+                    None => table::figure(ui, moneyness[row], theme::text_tertiary()),
                 },
                 5 => table::figure(ui, &premiums[row], theme::text_primary()),
                 _ => table::text_cell(ui, &coverages[row], theme::text_secondary()),
             }
         },
     );
-}
-
-/// The right and the strike, as the option fills table names a contract.
-fn contract_side(option: &degenview_broker_core::SoldOption) -> String {
-    let right = match option.right {
-        OptionRight::Call => tr!("Call"),
-        OptionRight::Put => tr!("Put"),
-    };
-    tr!(
-        "{strike} {right}",
-        strike = strike_text(option.strike),
-        right = right
-    )
 }
 
 #[cfg(test)]
@@ -232,6 +215,7 @@ mod tests {
             contracts,
             premium: 6.5,
             currency: "USD".to_owned(),
+            mark_price: None,
             sold_at_ms: None,
             closed_at_ms: None,
             bought_back: None,
@@ -254,7 +238,7 @@ mod tests {
         let now = at(0);
         screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
-                section(ui, report, None, now, range);
+                section(ui, report, now, range);
             });
         })
     }

@@ -11,13 +11,8 @@ use eframe::egui::{
 use std::borrow::Cow;
 
 pub const ROW_HEIGHT: f32 = 36.0;
-/// The row height of a page's roomier table (the Broker tab's positions): a little taller than
-/// [`ROW_HEIGHT`], with the larger cells of `figure_large` and `text_cell_large`, since the page has
-/// the room.
-pub const LARGE_ROW_HEIGHT: f32 = 44.0;
-/// The size of a cell's text, and the point-larger one of a table that fills a page of its own.
+/// The size of a cell's text.
 const TEXT_SIZE: f32 = size::CALLOUT;
-const LARGE_TEXT_SIZE: f32 = size::BODY;
 pub const HEADER_HEIGHT: f32 = 28.0;
 /// Space between the panel's edge and the table.
 const MARGIN_X: f32 = 12.0;
@@ -116,10 +111,9 @@ pub fn fill(
     draw(ui, frame, scope, cols, rows, ROW_HEIGHT, cell);
 }
 
-/// The height a table of `rows` rows takes, drawn with the roomy rows of [`LARGE_ROW_HEIGHT`] or the
-/// standard ones: what [`show_rows`] gives a page's table.
-fn height_for_rows(rows: usize, largest: bool) -> f32 {
-    HEADER_HEIGHT + 2.0 * MARGIN_Y + rows as f32 * row_height(largest)
+/// The height a table of `rows` rows takes: what [`show_rows`] gives a page's table.
+fn height_for_rows(rows: usize) -> f32 {
+    HEADER_HEIGHT + 2.0 * MARGIN_Y + rows as f32 * ROW_HEIGHT
 }
 
 /// [`show`] at the height its own rows need instead of all the room that is left, and without the
@@ -134,23 +128,12 @@ pub fn show_rows(
     scope: &str,
     cols: &[Col],
     rows: usize,
-    largest: bool,
     cell: impl FnMut(&mut Ui, usize, usize),
 ) {
-    let height = height_for_rows(rows, largest);
+    let height = height_for_rows(rows);
     let (area, _) = ui.allocate_exact_size(vec2(ui.available_width(), height), Sense::hover());
     let frame = area.shrink2(vec2(0.0, MARGIN_Y));
-    draw(ui, frame, scope, cols, rows, row_height(largest), cell);
-}
-
-/// The height of one row: the roomy [`LARGE_ROW_HEIGHT`] for a table that is a page's own, the
-/// standard [`ROW_HEIGHT`] for the rest.
-fn row_height(largest: bool) -> f32 {
-    if largest {
-        LARGE_ROW_HEIGHT
-    } else {
-        ROW_HEIGHT
-    }
+    draw(ui, frame, scope, cols, rows, ROW_HEIGHT, cell);
 }
 
 fn draw(
@@ -244,11 +227,6 @@ pub fn tag_width(ui: &Ui, text: &str) -> f32 {
 /// than `min`: a column is sized from its words in the language in use.
 pub fn texts_width<'a>(ui: &Ui, min: f32, texts: impl IntoIterator<Item = &'a str>) -> f32 {
     texts_width_at(ui, min, TEXT_SIZE, texts)
-}
-
-/// [`texts_width`] for the cells of a page's roomier table ([`show_rows`] with `largest`).
-pub fn texts_width_large<'a>(ui: &Ui, min: f32, texts: impl IntoIterator<Item = &'a str>) -> f32 {
-    texts_width_at(ui, min, LARGE_TEXT_SIZE, texts)
 }
 
 fn texts_width_at<'a>(
@@ -416,29 +394,14 @@ pub fn figure(ui: &mut Ui, text: &str, color: Color32) {
     figure_at(ui, TEXT_SIZE, REGULAR, text, color);
 }
 
-/// [`figure`] of a page's roomier table ([`show_rows`] with `largest`).
-pub fn figure_large(ui: &mut Ui, text: &str, color: Color32) {
-    figure_at(ui, LARGE_TEXT_SIZE, REGULAR, text, color);
-}
-
 /// A figure that carries the row's result: a touch heavier.
 pub fn figure_bold(ui: &mut Ui, text: &str, color: Color32) {
     figure_at(ui, TEXT_SIZE, SEMIBOLD, text, color);
 }
 
-/// [`figure_bold`] of a table that fills a page of its own.
-pub fn figure_bold_large(ui: &mut Ui, text: &str, color: Color32) {
-    figure_at(ui, LARGE_TEXT_SIZE, SEMIBOLD, text, color);
-}
-
 /// Plain text at the table's size, truncated.
 pub fn text_cell(ui: &mut Ui, text: &str, color: Color32) {
     ui.add(egui::Label::new(kit::text(text, TEXT_SIZE, MEDIUM, color)).truncate());
-}
-
-/// [`text_cell`] of a table that fills a page of its own.
-pub fn text_cell_large(ui: &mut Ui, text: &str, color: Color32) {
-    ui.add(egui::Label::new(kit::text(text, LARGE_TEXT_SIZE, MEDIUM, color)).truncate());
 }
 
 /// `PaperSideChip`: BUY / SELL / LONG / SHORT / TP / SL on a tinted capsule.
@@ -503,43 +466,13 @@ mod tests {
         }
         assert!(cells >= 3, "the cells ran: {cells}");
     }
-    /// A table that fills a page of its own draws its rows `LARGE_ROW_HEIGHT` apart, not at the
-    /// app's own table size: a page with one table has the room to breathe.
-    #[test]
-    fn a_large_table_draws_its_rows_a_large_row_height_apart() {
-        let ctx = egui::Context::default();
-        let tops = std::cell::RefCell::new(Vec::new());
-        for _ in 0..2 {
-            tops.borrow_mut().clear();
-            let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
-                show_rows(ui, "large-grid", &COLS, 4, true, |ui, _, column| {
-                    if column == 0 {
-                        tops.borrow_mut().push(ui.max_rect().top());
-                    }
-                    figure_large(ui, "1.00", Color32::WHITE);
-                });
-            });
-            output.textures_delta.clear();
-        }
-        let tops = tops.into_inner();
-        assert!(tops.len() >= 3, "the rows were drawn: {tops:?}");
-        for pair in tops.windows(2) {
-            let gap = pair[1] - pair[0];
-            assert!(
-                (gap - LARGE_ROW_HEIGHT).abs() < 0.01,
-                "a row starts {gap} below the one before it, not {LARGE_ROW_HEIGHT}: {tops:?}"
-            );
-        }
-    }
-
     /// A table's height follows its rows: a page that stacks two gives each one the room its rows
     /// take, and a table with no rows is its header and its margins.
     #[test]
     fn a_tables_height_is_its_header_and_its_rows() {
         let header = HEADER_HEIGHT + 2.0 * MARGIN_Y;
-        assert_eq!(height_for_rows(0, false), header);
-        assert_eq!(height_for_rows(3, false), header + 3.0 * ROW_HEIGHT);
-        assert_eq!(height_for_rows(3, true), header + 3.0 * LARGE_ROW_HEIGHT);
+        assert_eq!(height_for_rows(0), header);
+        assert_eq!(height_for_rows(3), header + 3.0 * ROW_HEIGHT);
     }
 
     /// A row whose last cell draws nothing (a finished order has no buttons) must not pull the

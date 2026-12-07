@@ -127,6 +127,11 @@ pub struct SoldOption {
     pub premium: f64,
     /// The currency the option was sold in.
     pub currency: String,
+    /// The last price the statement puts on the contract, a share of it: the mark of the position
+    /// row the short came from. Absent from a closed option, whose row the statement no longer
+    /// holds, and from a statement written down before the mark was kept.
+    #[serde(default)]
+    pub mark_price: Option<f64>,
     /// When the account sold it, in UTC milliseconds: what a chart marks the share price at. `None`
     /// when the statement's Trades section does not hold the sale.
     pub sold_at_ms: Option<i64>,
@@ -377,6 +382,8 @@ impl<'a> Short<'a> {
             contracts: self.sold,
             premium: self.sold_value / self.sold,
             currency: self.sale.currency.clone(),
+            // A trade the positions section no longer holds has no row to carry a mark.
+            mark_price: None,
             sold_at_ms: Some(self.sale.at_ms),
             closed_at_ms: closed_at,
             // What the trade cost to be rid of, a share: the closing buys' price, and nothing for

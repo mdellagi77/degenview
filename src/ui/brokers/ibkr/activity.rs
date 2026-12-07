@@ -7,9 +7,9 @@
 //! realized stock P&L is reconstructed here; that is not what the statement says.
 
 use super::derive;
-use super::option_fills::{contract_from_symbol, contract_parts};
-use super::positions::{money, price, shares};
-use super::trades::{side_label, side_tint};
+use super::text::{
+    contract_from_symbol, contract_parts, money, price, shares, side_label, side_tint,
+};
 use crate::format;
 use crate::i18n::{tr, tr_n};
 use crate::ui::kit::table::{self, col};
@@ -174,7 +174,6 @@ fn fills(ui: &mut Ui, rows: &[Row<'_>]) {
         "ibkr-recent-fills",
         &columns,
         rows.len(),
-        false,
         |ui, row, column| {
             let fill = &rows[row];
             match column {
@@ -258,7 +257,6 @@ fn closed(ui: &mut Ui, report: &ParsedPositions) {
         "ibkr-closed-options",
         &columns,
         shown.len(),
-        false,
         |ui, row, column| {
             let option = shown[row];
             match column {
@@ -305,7 +303,7 @@ fn symbol(row: &Row<'_>) -> String {
 /// The price as the fill states it: a share's price, a contract's premium, a bond's percentage.
 fn price_text(row: &Row<'_>) -> String {
     match row.kind {
-        Kind::Bonds => super::bonds::percent(row.fill.price),
+        Kind::Bonds => super::text::bond_percent(row.fill.price),
         Kind::Shares | Kind::Options => price(row.fill.price, &row.fill.currency),
     }
 }

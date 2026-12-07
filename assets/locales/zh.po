@@ -1402,9 +1402,6 @@ msgstr "高影响请求前先询问"
 msgid "Ask before sending a limit or stop-limit order"
 msgstr "发送限价或止损限价订单前先询问"
 
-msgid "Ask for a Trades section in the query on IBKR's site, then refresh."
-msgstr "请在 IBKR 网站的查询中请求交易部分，然后刷新。"
-
 msgid "Ask {price}"
 msgstr "卖价 {price}"
 
@@ -1771,12 +1768,6 @@ msgstr "布林带下轨"
 
 msgid "Bollinger upper"
 msgstr "布林带上轨"
-
-msgid "Bond"
-msgstr "债券"
-
-msgid "Bond fills"
-msgstr "债券成交"
 
 msgid "Bonds {amount}"
 msgstr "债券 {amount}"
@@ -2553,10 +2544,6 @@ msgid ""
 "Choose which columns the table shows, in what order, and what each is called."
 msgstr "选择表格显示哪些列、按什么顺序显示，以及每列的名称。"
 
-msgid ""
-"Choose which tables the page shows, in what order, and what each is called."
-msgstr "选择页面显示哪些表格、按什么顺序显示，以及每个表格的名称。"
-
 msgid "Circle"
 msgstr "圆形"
 
@@ -2825,9 +2812,6 @@ msgstr "折叠窗格"
 
 msgid "Collapse section"
 msgstr "折叠分组"
-
-msgid "Collected"
-msgstr "已收取"
 
 msgid "Color"
 msgstr "颜色"
@@ -4978,9 +4962,6 @@ msgstr "已过期"
 msgid "Expires in {time}."
 msgstr "{time} 后过期。"
 
-msgid "Expiry"
-msgstr "到期"
-
 msgid "Explain what this script does"
 msgstr "解释这个脚本的作用"
 
@@ -5052,9 +5033,6 @@ msgstr "极度恐惧"
 
 msgid "Extreme Greed"
 msgstr "极度贪婪"
-
-msgid "Face value"
-msgstr "面值"
 
 msgid "Failed"
 msgstr "失败"
@@ -6489,11 +6467,6 @@ msgid ""
 "Its Open Positions section has no rows: the account held nothing on the "
 "statement's report date."
 msgstr "其未平仓仓位部分没有任何行：账户在报表日期没有任何持仓。"
-
-msgid ""
-"Its Trades section has no rows: the account made no trade in the statement's "
-"period."
-msgstr "其交易部分没有任何行：账户在报表期间没有进行交易。"
 
 msgid ""
 "Its answers are fixed examples. The balances, orders and fills do not change "
@@ -8348,9 +8321,6 @@ msgstr "此图表上没有脚本"
 msgid "No scripts yet"
 msgstr "还没有脚本"
 
-msgid "No shares in the statement"
-msgstr "报表中没有股票"
-
 msgid "No statement has been read yet."
 msgstr "尚未读取任何报表。"
 
@@ -8359,9 +8329,6 @@ msgstr "尚无报表"
 
 msgid "No sync"
 msgstr "不同步"
-
-msgid "No tables are shown. Choose Views to show one."
-msgstr "未显示任何表格。选择“视图”以显示一个。"
 
 msgid "No token"
 msgstr "无令牌"
@@ -9082,9 +9049,6 @@ msgstr "营业利润率"
 
 msgid "Operators"
 msgstr "运算符"
-
-msgid "Option fills"
-msgstr "期权成交"
 
 msgid "Optional"
 msgstr "可选"
@@ -12927,11 +12891,6 @@ msgstr "K线编号从 0 到 {last}。"
 msgid "The blinking text cursor, including extra carets."
 msgstr "闪烁的文本光标，包括额外的光标。"
 
-msgid ""
-"The bonds the statement bought and sold, newest first, each priced as a "
-"percentage of its face value."
-msgstr "报表买入和卖出的债券，最新的在前，每笔价格为其面值的百分比。"
-
 msgid "The book is shown again as soon as it is back."
 msgstr "恢复后会立即重新显示订单簿。"
 
@@ -13064,14 +13023,6 @@ msgstr "连接已中断，正在重试"
 msgid "The connection test stopped unexpectedly."
 msgstr "连接测试意外中断。"
 
-msgid ""
-"The contracts the account is still short, soonest expiry first; distance is "
-"from the statement's mark."
-msgstr "账户仍持有空头的合约，按到期日从近到远排列；距离按报表中的标记价计算。"
-
-msgid "The contracts the statement bought and sold, newest first."
-msgstr "报表买入和卖出的合约，最新的在前。"
-
 msgid "The copy keeps what you see now and saves separately from the original."
 msgstr "副本保留你现在看到的内容，并与原布局分开保存。"
 
@@ -13163,9 +13114,6 @@ msgstr "文件中没有可导入的交易记录。"
 msgid ""
 "The fill behind a bracket and its partner, or behind one with no partner."
 msgstr "括号及其配对括号后面的填充色，或没有配对的括号后面的填充色。"
-
-msgid "The fills the statement carries, newest first."
-msgstr "报表包含的成交，最新的在前。"
 
 msgid "The first bar shown reads 100; the rest are 100 plus their change."
 msgstr "显示的第一根K线为 100，其余为 100 加上各自的涨跌幅。"
@@ -13607,9 +13555,6 @@ msgstr "每行代码占用的空间。"
 msgid "The start is after the end, so nothing matches."
 msgstr "起始时间晚于结束时间，因此没有匹配项。"
 
-msgid "The statement carries no Trades section"
-msgstr "报表没有交易部分"
-
 msgid "The statement could not be read"
 msgstr "无法读取报表"
 
@@ -13627,9 +13572,6 @@ msgstr "报表没有这一行的代码。"
 
 msgid "The statement holds no open positions"
 msgstr "报表中没有未平仓仓位"
-
-msgid "The statement holds no trades"
-msgstr "报表中没有交易"
 
 msgid "The statement's rows could not be read"
 msgstr "无法读取报表的行"
@@ -14109,9 +14051,6 @@ msgstr "四分之三在"
 
 msgid "Tick View, and Trade only if you want to place orders from DegenView."
 msgstr "勾选 View；只有想从 DegenView 下单时，才勾选 Trade。"
-
-msgid "Ticker"
-msgstr "代码"
 
 msgid "Ticker symbol (e.g. BTC or PEPE)"
 msgstr "代码（例如 BTC 或 PEPE）"
@@ -16204,14 +16143,6 @@ msgid "{count} fill"
 msgid_plural "{count} fills"
 msgstr[0] "{count} 笔成交"
 
-msgid "{count} fill is drawn on the chart of its stock."
-msgid_plural "{count} fills are drawn on the charts of their stocks."
-msgstr[0] "{count} 笔成交标在其股票的图表上。"
-
-msgid "{count} fill is not a share and has no chart."
-msgid_plural "{count} fills are not shares and have no chart."
-msgstr[0] "{count} 笔成交不是股票，没有图表。"
-
 msgid "{count} fixed"
 msgid_plural "{count} fixed"
 msgstr[0] "{count} 项修复"
@@ -16461,14 +16392,6 @@ msgid "{count} row"
 msgid_plural "{count} rows"
 msgstr[0] "{count} 行"
 
-msgid ""
-"{count} row came without the header that names its columns, so no share "
-"could be matched to it."
-msgid_plural ""
-"{count} rows came without the header that names their columns, so no share "
-"could be matched to them."
-msgstr[0] "{count} 行没有带列名表头，因此无法匹配到任何股票。"
-
 msgid "{count} row could not be read"
 msgid_plural "{count} rows could not be read"
 msgstr[0] "{count} 行无法读取"
@@ -16510,11 +16433,6 @@ msgstr[0] "显示 {count} 个"
 msgid "{count} skipped"
 msgid_plural "{count} skipped"
 msgstr[0] "已跳过 {count} 个"
-
-msgid "{count} sold option is drawn at its strike on its stock's chart."
-msgid_plural ""
-"{count} sold options are drawn at their strikes on their stocks' charts."
-msgstr[0] "{count} 个已卖出的期权绘制在其正股的图表上，位于其行权价处。"
 
 msgid "{count} source can't chart {timeframe}"
 msgid_plural "{count} sources can't chart {timeframe}"
@@ -18181,9 +18099,6 @@ msgid ""
 "then refresh."
 msgstr "在 IBKR 网站的 Flex 查询中请求“Equity Summary in Base”部分，然后刷新。"
 
-msgid "At the statement's mark: {options}"
-msgstr "按报表价格：{options}"
-
 msgid "Bonds"
 msgstr "债券"
 
@@ -18196,26 +18111,17 @@ msgstr "认购"
 msgid "Cards"
 msgstr "卡片"
 
-msgid "Cash-secured puts"
-msgstr "现金担保认沽"
-
 msgid "Closed options"
 msgstr "已平仓期权"
 
 msgid "Coverage"
 msgstr "覆盖"
 
-msgid "Covered calls"
-msgstr "备兑认购"
-
 msgid "Detail"
 msgstr "详情"
 
 msgid "Expiries"
 msgstr "到期"
-
-msgid "Expiring: {options}"
-msgstr "即将到期：{options}"
 
 msgid "Filter holdings"
 msgstr "筛选持仓"
@@ -18226,21 +18132,8 @@ msgstr "持仓详情"
 msgid "In the money"
 msgstr "价内"
 
-msgid "Its P&L is left out."
-msgid_plural "Their P&L is left out."
-msgstr[0] "其盈亏未显示。"
-
 msgid "Last read on {date}."
 msgstr "上次读取：{date}。"
-
-msgid "Long options"
-msgstr "买入期权"
-
-msgid "Measured at the statement's marks."
-msgstr "按报表中的价格计算。"
-
-msgid "Mixed"
-msgstr "混合"
 
 msgid "Moneyness"
 msgstr "价内外"
@@ -18254,41 +18147,17 @@ msgstr "未来 30 天"
 msgid "No fill matches this filter."
 msgstr "没有符合此筛选的成交。"
 
-msgid "No holding matches “{filter}”."
-msgstr "没有与“{filter}”匹配的持仓。"
-
 msgid "No option expires in this range."
 msgstr "此范围内没有期权到期。"
-
-msgid "No shares are held; the contract is the whole card."
-msgstr "没有持有股票；整张卡片只有合约。"
 
 msgid "Open sold options expiring within 30 days, soonest first."
 msgstr "未来 30 天内到期的未平仓卖出期权，最早到期的在前。"
 
-msgid "Option legs"
-msgstr "期权腿"
-
 msgid "Options"
 msgstr "期权"
 
-msgid "Other holdings"
-msgstr "其他持仓"
-
 msgid "Out of the money"
 msgstr "价外"
-
-msgid "P&L at statement mark"
-msgstr "按报表价的盈亏"
-
-msgid "P&L at statement mark {amount}"
-msgstr "按报表价的盈亏 {amount}"
-
-msgid "P&L at statement mark {amount} ({percent})"
-msgstr "按报表价的盈亏 {amount}（{percent}）"
-
-msgid "P&L {amount}"
-msgstr "盈亏 {amount}"
 
 msgid "Put"
 msgstr "认沽"
@@ -18302,23 +18171,8 @@ msgstr "类型与行权价"
 msgid "Shares: {quantity}"
 msgstr "数量：{quantity}"
 
-msgid "Short calls"
-msgstr "卖出认购"
-
-msgid "Short puts"
-msgstr "卖出认沽"
-
-msgid "Short shares"
-msgstr "空头股票"
-
-msgid "Show tables"
-msgstr "显示表格"
-
 msgid "Sold at"
 msgstr "卖出价"
-
-msgid "Statement mark"
-msgstr "报表价"
 
 msgid "Statement read."
 msgstr "报表已读取。"
@@ -18341,20 +18195,10 @@ msgstr "报表中的最近成交，最新的在前。"
 msgid "The statement carries no fills."
 msgstr "报表中没有成交。"
 
-msgid "The statement is {count} day old"
-msgid_plural "The statement is {count} days old"
-msgstr[0] "报表已过去 {count} 天"
-
 msgid ""
 "The statement's Equity Summary in Base section carries no total for this "
 "account."
 msgstr "报表的“Equity Summary in Base”部分没有该账户的总额。"
-
-msgid "They are listed under Not charted."
-msgstr "它们列在“未绘图”下。"
-
-msgid "This holding has no mark in the statement, so its P&L is left out."
-msgstr "该持仓在报表中没有价格，因此不显示其盈亏。"
 
 msgid "This week"
 msgstr "本周"
@@ -18368,29 +18212,17 @@ msgstr "你的仓位"
 msgid "bought back at {price}"
 msgstr "回购价 {price}"
 
-msgid "break-even {price}"
-msgstr "持平价 {price}"
-
 msgid "cash cover unknown"
 msgstr "现金覆盖未知"
 
 msgid "cash secured"
 msgstr "现金担保"
 
-msgid "collected {amount}"
-msgstr "已收取 {amount}"
-
 msgid "cost basis {price}"
-msgstr "成本 {price}"
-
-msgid "cost {price}"
 msgstr "成本 {price}"
 
 msgid "covered {covered}/{contracts}"
 msgstr "已覆盖 {covered}/{contracts}"
-
-msgid "mark {price}"
-msgstr "价格 {price}"
 
 msgid "read {when}"
 msgstr "读取于 {when}"
@@ -18398,17 +18230,8 @@ msgstr "读取于 {when}"
 msgid "realized {amount}"
 msgstr "已实现 {amount}"
 
-msgid "sold at {premium}"
-msgstr "卖出价 {premium}"
-
 msgid "sold at {price}"
 msgstr "卖出价 {price}"
-
-msgid "sold {when}"
-msgstr "卖出 {when}"
-
-msgid "statement mark {price}"
-msgstr "报表价 {price}"
 
 msgid "uncovered"
 msgstr "未覆盖"
@@ -18440,35 +18263,12 @@ msgid "{count} position"
 msgid_plural "{count} positions"
 msgstr[0] "{count} 个仓位"
 
-msgid "{count} position has no statement mark"
-msgid_plural "{count} positions have no statement mark"
-msgstr[0] "{count} 个仓位在报表中没有价格"
-
 msgid "{count} short option"
 msgid_plural "{count} short options"
 msgstr[0] "{count} 个卖出期权"
 
-msgid "{count} sold option expires within 7 days"
-msgid_plural "{count} sold options expire within 7 days"
-msgstr[0] "{count} 个卖出期权在 7 天内到期"
-
-msgid "{count} sold option is in the money"
-msgid_plural "{count} sold options are in the money"
-msgstr[0] "{count} 个卖出期权为价内"
-
-msgid "{count} sold option is within 2% of its strike"
-msgid_plural "{count} sold options are within 2% of their strike"
-msgstr[0] "{count} 个卖出期权距行权价不到 2%"
-
-msgid "{count} statement row has no chart"
-msgid_plural "{count} statement rows have no chart"
-msgstr[0] "{count} 行报表没有图表"
-
 msgid "{quantity} at {price} = {value}"
 msgstr "{quantity} × {price} = {value}"
-
-msgid "{quantity} held"
-msgstr "持有 {quantity}"
 
 msgid "{section}: {row}"
 msgstr "{section}：{row}"
@@ -18476,11 +18276,103 @@ msgstr "{section}：{row}"
 msgid "{strike} {right}"
 msgstr "{strike} {right}"
 
-msgid "{ticker} is {percent} of the account"
-msgstr "{ticker} 占账户的 {percent}"
-
 msgid "{underlying} {strike} Call"
 msgstr "{underlying} {strike} 认购"
 
 msgid "{underlying} {strike} Put"
 msgstr "{underlying} {strike} 认沽"
+
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "One card per stock holding, shares only."
+msgstr "每个股票持仓一张卡片，仅限股票。"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Expires within 7 days"
+msgstr "7 天内到期"
+
+#: src/ui/brokers/ibkr/text.rs src/ui/brokers/mod.rs
+msgid "Sold"
+msgstr "卖出"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No option matches “{filter}”."
+msgstr "没有期权匹配“{filter}”。"
+
+#: src/ui/brokers/ibkr/text.rs
+msgid "cash short by {amount}"
+msgstr "现金还差 {amount}"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "ITM by {amount}"
+msgstr "价内 {amount}"
+
+#: src/ui/brokers/ibkr/detail.rs
+msgid "P&L at last price {amount}"
+msgstr "按最新价计算的盈亏 {amount}"
+
+#: src/ui/brokers/ibkr/detail.rs
+msgid "P&L at last price {amount} ({percent})"
+msgstr "按最新价计算的盈亏 {amount}（{percent}）"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Assignment cash {amount} · {cover}"
+msgstr "行权所需现金 {amount} · {cover}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "{count} row is not charted"
+msgid_plural "{count} rows are not charted"
+msgstr[0] "{count} 行未显示在图表上"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "YTD {percent} ({amount})"
+msgstr "年初至今 {percent}（{amount}）"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "YTD {amount}"
+msgstr "年初至今 {amount}"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No holdings in the statement"
+msgstr "对账单中没有持仓"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No last price in the statement, so its P&L is left out."
+msgstr "对账单中没有最新价，因此不显示盈亏。"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "{percent} of the account"
+msgstr "占账户 {percent}"
+
+#: src/ui/brokers/ibkr/detail.rs
+msgid "last price {price}"
+msgstr "最新价 {price}"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "One card per option leg, soonest expiry first."
+msgstr "每个期权腿一张卡片，最早到期在前。"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Expires {when}"
+msgstr "到期 {when}"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "P&L at last price"
+msgstr "按最新价计算的盈亏"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "YTD —"
+msgstr "年初至今 —"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No share matches “{filter}”."
+msgstr "没有股票匹配“{filter}”。"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"{count} row came without the header that names its columns, so no holding "
+"could be matched to it."
+msgid_plural ""
+"{count} rows came without the header that names their columns, so no holding "
+"could be matched to them."
+msgstr[0] "{count} 行缺少列标题，因此无法匹配任何持仓。"

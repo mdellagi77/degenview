@@ -10,9 +10,9 @@ use crate::option::{Contract, OptionRight, SoldOption, closed_options, match_sal
 use crate::report::{Cell, Report, Section};
 use crate::statement::{
     AssetCategory, NAV_SECTIONS, Nav, POSITIONS_SECTION, ParsedPositions, Position, SkipReason,
-    Skipped, Trade, TradeSide, normalize,
+    Skipped, Trade, TradeSide, YearToDate, normalize,
 };
-use degenview_market_core::calendar::{days_from_civil, parse_iso8601};
+use degenview_market_core::calendar::{civil_from_days, days_from_civil, parse_iso8601};
 use degenview_market_core::market::session;
 use std::collections::HashMap;
 
@@ -164,6 +164,7 @@ pub fn parse(csv: &str) -> ParsedPositions {
     {
         match read.holding {
             Holding::Shares(position) => parsed.positions.push(position),
+            Holding::LongOption(position) => parsed.long_options.push(position),
             Holding::Option(option) => options.push(option),
         }
     }
@@ -181,8 +182,10 @@ pub fn parse(csv: &str) -> ParsedPositions {
     // bought and sold in the contracts beside the fills it made in the shares.
     parsed.option_fills = std::mem::take(&mut reading.options);
     // What the account was worth, from its own summary: the latest day the section states, for the
-    // account the positions are held in.
-    parsed.nav = latest_nav(std::mem::take(&mut reading.navs), parsed.account());
+    // account the positions are held in, and the year it is measured from.
+    let (nav, year_to_date) = nav_summary(std::mem::take(&mut reading.navs), parsed.account());
+    parsed.nav = nav;
+    parsed.year_to_date = year_to_date;
     // The Trades section is written grouped by ticker, not in time order: a reader that kept the
     // order it was given would put a May fill where the newest one goes. Sorting them by their
     // moment here gives every reader of the fills, shares and contracts alike, one timeline.
@@ -536,9 +539,11 @@ struct Read {
     holding: Holding,
 }
 
-/// What a positions row turned out to be: a holding of shares, or an option the account sold.
+/// What a positions row turned out to be: a holding of shares, an option the account holds long, or
+/// an option it sold.
 enum Holding {
     Shares(Position),
+    LongOption(Position),
     Option(SoldOption),
 }
 
@@ -620,10 +625,11 @@ fn net_asset_value(header: &Header, record: &[String]) -> Option<Nav> {
     })
 }
 
-/// The net asset value the page states: the section lists a row per report date, so the latest one
-/// wins, and a statement carrying several accounts is read for the one its positions are held in. A
-/// row with no report date cannot be the latest of anything, so a dated row beats it.
-fn latest_nav(navs: Vec<Nav>, account: Option<&str>) -> Option<Nav> {
+/// The net asset value the page states and the year it is measured from. The section lists a row per
+/// report date, so the latest one wins, and a statement carrying several accounts is read for the
+/// one its positions are held in. A row with no report date cannot be the latest of anything, so a
+/// dated row beats it.
+fn nav_summary(navs: Vec<Nav>, account: Option<&str>) -> (Option<Nav>, Option<YearToDate>) {
     let mut navs = navs;
     if let Some(known) = account.filter(|known| !known.is_empty())
         && navs.iter().any(|nav| nav.account == known)
@@ -631,7 +637,57 @@ fn latest_nav(navs: Vec<Nav>, account: Option<&str>) -> Option<Nav> {
         navs.retain(|nav| nav.account == known);
     }
     // Ties go to the row written last, which is the statement's own order.
-    navs.into_iter().max_by_key(|nav| nav.report_date)
+    let latest = navs.iter().max_by_key(|nav| nav.report_date);
+    let year_to_date = latest.and_then(|latest| year_to_date(&navs, latest));
+    (latest.cloned(), year_to_date)
+}
+
+/// The year-to-date baseline from the summary's rows: the latest row before the year of `latest`,
+/// or the first row of that year when the summary holds none from before. `None` when the latest
+/// row is the only one, when it has no date, or when the baseline is in another currency.
+///
+/// Only rows of the latest row's own account are read, so a statement carrying several accounts
+/// never measures one against another.
+fn year_to_date(navs: &[Nav], latest: &Nav) -> Option<YearToDate> {
+    let to_date = latest.report_date?;
+    let to_year = year_of(to_date);
+    let candidates: Vec<&Nav> = navs
+        .iter()
+        .filter(|nav| {
+            nav.account == latest.account
+                && nav.currency == latest.currency
+                && nav.report_date.is_some()
+        })
+        .collect();
+    let before = candidates
+        .iter()
+        .copied()
+        .filter(|nav| year_of(nav.report_date.expect("a dated row")) < to_year)
+        .max_by_key(|nav| nav.report_date);
+    let baseline = before.or_else(|| {
+        candidates
+            .iter()
+            .copied()
+            .filter(|nav| year_of(nav.report_date.expect("a dated row")) == to_year)
+            .min_by_key(|nav| nav.report_date)
+    })?;
+    // One row is no year to date: the baseline is the latest row itself.
+    if std::ptr::eq(baseline, latest) {
+        return None;
+    }
+    Some(YearToDate {
+        account: latest.account.clone(),
+        currency: latest.currency.clone(),
+        from_total: baseline.total,
+        from_date: baseline.report_date.expect("a dated baseline"),
+        to_total: latest.total,
+        to_date,
+    })
+}
+
+/// The year a report date falls in: the statement's calendar dates are Gregorian.
+fn year_of(ms: i64) -> i64 {
+    civil_from_days(ms.div_euclid(DAY_MS)).0
 }
 
 /// One position, or the row's reason for not being one.
@@ -647,6 +703,13 @@ fn position(header: &Header, record: &[String]) -> Result<Read, Skipped> {
     }
     let level = field(header, record, "levelofdetail").to_owned();
     if category.is_option() {
+        let held = number(field(header, record, "position")).filter(|held| *held != 0.0);
+        if held.is_some_and(|held| held > 0.0) {
+            return long_option(header, record, symbol, category).map(|position| Read {
+                level,
+                holding: Holding::LongOption(position),
+            });
+        }
         return option(header, record, symbol, category).map(|option| Read {
             level,
             holding: Holding::Option(option),
@@ -698,9 +761,54 @@ fn position(header: &Header, record: &[String]) -> Result<Read, Skipped> {
     })
 }
 
-/// One option the account sold, or the row's reason for not being one: an option held long draws no
-/// band — its premium is not a level the shares have to reach — and a row whose expiry and strike
-/// the statement does not carry has no place on its underlying's chart either.
+/// One option the account holds long, read as a position: its symbol names the contract, and the
+/// cost basis and mark are the premium it was bought at and the statement's last price for it. It
+/// draws no band — its premium is not a level the shares have to reach — but the page states it
+/// beside the contracts the account sold. A row whose symbol names no contract has no expiry or
+/// strike to state.
+fn long_option(
+    header: &Header,
+    record: &[String],
+    symbol: String,
+    category: AssetCategory,
+) -> Result<Position, Skipped> {
+    let skipped = |reason| Skipped {
+        symbol: symbol.clone(),
+        category: category.clone(),
+        reason,
+    };
+    let Some(quantity) = number(field(header, record, "position")).filter(|held| *held > 0.0)
+    else {
+        return Err(skipped(SkipReason::NoQuantity));
+    };
+    if parse_occ(&symbol).is_none() {
+        return Err(skipped(SkipReason::NotAChartable));
+    }
+    let Some(cost_basis_price) =
+        number(field(header, record, "costbasisprice")).filter(|price| *price > 0.0)
+    else {
+        return Err(skipped(SkipReason::NoCostBasis));
+    };
+    Ok(Position {
+        account: field(header, record, "accountid").to_owned(),
+        conid: field(header, record, "conid").parse().ok(),
+        symbol,
+        description: field(header, record, "description").to_owned(),
+        category,
+        listing_exchange: field(header, record, "listingexchange").to_owned(),
+        currency: field(header, record, "currency").to_owned(),
+        quantity,
+        cost_basis_price,
+        cost_basis_money: number(field(header, record, "costbasismoney")),
+        mark_price: number(field(header, record, "markprice")),
+        position_value: number(field(header, record, "positionvalue")),
+        report_date: date(field(header, record, "reportdate")),
+    })
+}
+
+/// One option the account sold, or the row's reason for not being one: an option held long is read
+/// by [`long_option`] instead, and a row whose expiry and strike the statement does not carry has
+/// no place on its underlying's chart either.
 fn option(
     header: &Header,
     record: &[String],
@@ -712,13 +820,10 @@ fn option(
         category: category.clone(),
         reason,
     };
-    let Some(quantity) = number(field(header, record, "position")).filter(|held| *held != 0.0)
+    let Some(quantity) = number(field(header, record, "position")).filter(|held| *held < 0.0)
     else {
         return Err(skipped(SkipReason::NoQuantity));
     };
-    if quantity > 0.0 {
-        return Err(skipped(SkipReason::NotAChartable));
-    }
     let Some(contract) = contract(header, record, &symbol) else {
         return Err(skipped(SkipReason::NoContract));
     };
@@ -740,6 +845,7 @@ fn option(
         contracts: quantity.abs(),
         premium,
         currency: field(header, record, "currency").to_owned(),
+        mark_price: number(field(header, record, "markprice")),
         sold_at_ms: None,
         // A row of the positions section is an option the account still holds short.
         closed_at_ms: None,

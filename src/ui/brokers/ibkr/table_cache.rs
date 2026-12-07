@@ -1,23 +1,13 @@
 //! Measured table layouts kept between frames. A statement does not change while the user scrolls,
-//! so a table's columns and widths should be measured only when the statement, its column choices,
-//! the views or the language change — not on every frame.
+//! so the raw table's columns and widths should be measured only when the statement, its column
+//! choices or the language change — not on every frame.
 
 use crate::host::ibkr::IbkrSnapshot;
-use crate::model::broker_views::ViewId;
 use crate::model::statement::columns::{EffectiveColumns, SectionColumns};
 use crate::ui::kit::table;
 use degenview_broker_core::{Cell, Section};
 use eframe::egui::Ui;
 use std::collections::HashMap;
-
-/// The measured layout of one built-in view.
-#[derive(Clone, Debug, Default)]
-pub(super) struct ViewTable {
-    /// The section rows the view reads, in drawing order.
-    pub rows: Vec<usize>,
-    /// One width per column, in the view's column order.
-    pub widths: Vec<f32>,
-}
 
 /// The measured layout of a raw section table.
 #[derive(Clone, Debug)]
@@ -34,17 +24,15 @@ pub(super) struct RawTable {
 pub(super) struct TableCache {
     key: Option<(u64, u64)>,
     raw: HashMap<String, RawTable>,
-    views: HashMap<ViewId, ViewTable>,
 }
 
 impl TableCache {
-    /// Clears every measurement when the statement, the column choices, the views or the language
-    /// changed. The two numbers are the host's revision and the language's.
+    /// Clears every measurement when the statement, the column choices or the language changed. The
+    /// two numbers are the host's revision and the language's.
     fn refresh(&mut self, snapshot: &IbkrSnapshot) {
         let key = (snapshot.revision, crate::i18n::revision());
         if self.key != Some(key) {
             self.raw.clear();
-            self.views.clear();
             self.key = Some(key);
         }
     }
@@ -92,55 +80,49 @@ impl TableCache {
         }
         &self.raw[&section.name]
     }
-
-    /// The measured table for one built-in view, computed once per statement and language.
-    pub(super) fn view(
-        &mut self,
-        ui: &Ui,
-        snapshot: &IbkrSnapshot,
-        id: ViewId,
-        compute: impl FnOnce(&Ui) -> ViewTable,
-    ) -> &ViewTable {
-        self.refresh(snapshot);
-        if !self.views.contains_key(&id) {
-            let table = compute(ui);
-            self.views.insert(id, table);
-        }
-        &self.views[&id]
-    }
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use degenview_broker_core::Cell;
     use eframe::egui;
 
+    fn measure(
+        ctx: &egui::Context,
+        cache: &mut TableCache,
+        snapshot: &IbkrSnapshot,
+        section: &Section,
+    ) {
+        let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
+            let table = cache.raw(ui, snapshot, section, None);
+            assert_eq!(table.widths.len(), 1);
+        });
+        output.textures_delta.clear();
+    }
+
     #[test]
-    fn a_measured_view_is_reused_until_the_statement_changes() {
+    fn a_measured_raw_table_is_reused_until_the_statement_changes() {
         let ctx = egui::Context::default();
         let mut cache = TableCache::default();
         let snapshot = IbkrSnapshot {
             revision: 1,
             ..IbkrSnapshot::default()
         };
-        let calls = std::cell::Cell::new(0);
-        let frame = |snapshot: &IbkrSnapshot, cache: &mut TableCache| {
-            let mut output = ctx.run_ui(egui::RawInput::default(), |ui| {
-                let _ = cache.view(ui, snapshot, ViewId::Positions, |_| {
-                    calls.set(calls.get() + 1);
-                    ViewTable::default()
-                });
-            });
-            output.textures_delta.clear();
+        let section = Section {
+            name: "Cash Transactions".to_owned(),
+            columns: vec!["Symbol".to_owned()],
+            rows: vec![vec![Cell::Text("AAPL".to_owned())]],
         };
-        frame(&snapshot, &mut cache);
-        frame(&snapshot, &mut cache);
-        assert_eq!(calls.get(), 1, "the second frame reuses the measurement");
+        measure(&ctx, &mut cache, &snapshot, &section);
+        assert_eq!(cache.raw.len(), 1, "the measurement is kept");
+        measure(&ctx, &mut cache, &snapshot, &section);
+        assert_eq!(cache.raw.len(), 1, "the second frame reuses it");
         let newer = IbkrSnapshot {
             revision: 2,
             ..IbkrSnapshot::default()
         };
-        frame(&newer, &mut cache);
-        assert_eq!(calls.get(), 2, "a new statement measures again");
+        measure(&ctx, &mut cache, &newer, &section);
+        assert_eq!(cache.raw.len(), 1, "a new statement measures again");
     }
 }

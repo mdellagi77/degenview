@@ -1,6 +1,7 @@
-//! The picker the tab opens on: every broker the app reads a statement from, as a row each, with
-//! the state of that broker's connection beside its name. A click opens its page; the picker stays
-//! behind the bar's back button, and it is where a second broker will be offered.
+//! The picker: every broker the app reads a statement from, as a row each, with the state of that
+//! broker's connection beside its name. A click opens its page. It is shown when no broker is set up
+//! yet, and when there is more than one to choose from; the picker then stays behind the bar's back
+//! button.
 
 use super::{Broker, PAGE_MARGIN, centred};
 use crate::clock::now_ms;

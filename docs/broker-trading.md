@@ -178,10 +178,12 @@ left alone, and the menu says why instead of trading a similar market. The rules
 
 ## IBKR statements (read-only)
 
-Nothing here trades. The Broker tab opens on a picker of the brokers the app can read a statement
-from — Interactive Brokers is the one so far — and picking one shows its page: the open positions and
-the fills of an Interactive Brokers **Flex statement**, which IBKR builds when asked, with the user's
-own query id and Flex Web Service token. Both are entered in **Settings ▸ Brokers**, whose card says
+Nothing here trades. The Broker tab opens directly on IBKR's page once its Flex query id and token
+are saved, since Interactive Brokers is the only broker it reads so far. With nothing set up it opens
+a picker of the brokers the app can read a statement from, and picking one shows its page. Either way
+the page states the open positions and the fills of an Interactive Brokers **Flex statement**, which
+IBKR builds when asked, with the user's own query id and Flex Web Service token. Both are entered in
+**Settings ▸ Brokers**, whose card says
 where IBKR's site has both and wears the broker's own mark (`assets/broker_logos/`). Once both are
 saved the app reads the first statement by itself; the Refresh button beside Remove token, and the
 tab's bar, read it again. Removing the token forgets the statement too: the page returns to its empty
@@ -189,66 +191,79 @@ state and charts lose the account's cost-basis lines, fill arrows and option ban
 be read again without it. The pages live in `ui/brokers/` (`picker.rs`, and `ibkr/` beneath it),
 which is not `ui/broker/`, the live trading panel.
 
-The page opens on a cockpit built from the same statement: the account's value, a short list of
-what needs attention, the holdings as cards grouped by underlying, the options expiring within 30
-days and the last fills. The cards are ordered risk-first — a leg expiring within seven days, then
-one in the money or near its strike, then the heaviest group, then the ticker — and lay out in two
-columns once the page is wide enough for a readable card each. Cards are the default; a Cards /
-Tables toggle brings back the saved tables below, which **Views** still controls. Nothing in the cockpit is live: every figure is the
-statement's own, and a mark the statement lacks is left as a dash rather than guessed. The cockpit's
-pieces are `ui/brokers/ibkr/derive.rs` (the pure grouping, coverage, moneyness and attention rules),
-`account.rs`, `attention.rs`, `cards.rs`, `expiries.rs`, `activity.rs` and `detail.rs`.
+The page opens on a cockpit built from the same statement: the account's value and its year to date,
+then two dashboards — **Shares** and **Options** — then the Expiries and Recent activity summaries
+and the last fills. A share card is one stock holding, added up over its lots; an option card is one
+leg, sold or held long, and no card mixes the two. Both dashboards lay out in two columns once the
+page is wide enough for a readable card each. Nothing in the cockpit is live: every figure is the
+statement's own, and a last price the statement lacks is left as a dash rather than guessed. The
+cockpit's pieces are `ui/brokers/ibkr/derive.rs` (the pure share groups, option legs, coverage,
+moneyness and intrinsic rules), `account.rs`, `cards.rs`, `expiries.rs`, `activity.rs` and
+`detail.rs`.
 
-Below it sits the raw query panel, which states what the query carried: every section, its row count
-and the columns under its header, including the sections this app does not read yet. The report behind it is the
-statement as its delivery wrote it, kept beside the typed statement in the local-only settings
-`ibkr.report` and `ibkr.statement`. Any section can be shown as a plain table under the panel: its
-own column names and cells, exactly as the delivery wrote them, with a picker to switch between the
-sections the query carried. The columns can be shown or hidden, reordered and renamed; a chosen
-column the statement no longer carries is named under the table. A one-table query that concatenates
-several tables is read table by table, and a Transaction Fees table that follows Trades is kept as
-its own section by its tax columns. The page's own tables are a saved set of views: **Views** shows
-or hides each one, moves it and renames it. Options sold stays the special table built from the typed
-statement, since its break-even and days-to-expiry figures are derived from both positions and fills.
-A statement written before the report existed still reads: the typed page is unchanged, and the
-panel waits for the next refresh.
+A signal sits on the card it belongs to, not in a separate list. A share card states a group that is
+a quarter of the account or more, and says when the statement carries no last price for it. An option
+card states a contract expiring within seven days, one in the money or within 2% of its strike, a sold
+put whose assignment the statement's cash does not cover, and no last price. The moneyness badge is
+red in the money, amber near the strike and green out of it. An ITM option also states how far in the
+money it is (`ITM by $126.00`), from the statement's own underlying price. A sold put states the cash
+its assignment would need (`strike × contracts × 100`) and whether the account's cash covers it or
+leaves a shortfall; when the statement has no cash figure in that currency it says the cover is
+unknown rather than inventing one. The share cards keep a **Detail** sheet for the shares, the fills
+and the closed options of that underlying; an option card has no Detail, since the card carries the
+whole leg.
 
-Each table takes the height its rows need, so the page scrolls as one and every row the statement gave
-is there. The fills are listed newest first, sorted by their own moment: IBKR writes its Trades section
-grouped by ticker, in no time order at all, so the section's order is never taken for a timeline.
+The two dashboards are ordered risk-first. The shares put a group that is 25% of the account or more
+first, then one with no last price, then the rest, heaviest first. The options put a contract
+expiring within seven days first, then one in the money, then one near its strike, then a sold put
+whose assignment is short, then the rest; expiry breaks a tie. A statement read more than a week ago
+shows the read time in amber in the account header, and the header counts the rows no chart takes
+(`3 rows are not charted`). Those rows stay folded in **Not charted** at the foot of the page.
 
-The fills of the shares and those of the contracts are two tables, never one: an option fill's price is
-the premium a share of the contract went for, which is no share's price, so the two cannot share a
-column of figures. Under **Past trades** an **Option fills** table lists every option fill the section
-carried — both sides of a trade, and the ones no band is drawn from — with the contract read out of its
-symbol (`SOFI 15 Call · Jan 15, 2027`), the side, how many contracts and the premium. A statement of
-shares alone draws no such table rather than an empty one. Every fill is listed, so the rows and the
-caption that counts the fills no chart draws agree.
+A share card states the quantity, the cost basis, the statement's last price, the value there, the
+P&L at that last price and the group's weight. An option card states the contract, the contracts, the
+premium it was sold at (or what the long contract cost), the break-even, the option's own last price
+from the statement (`mark_price` of its position row, or of the long position), the P&L at that last
+price, how long it has left and what covers it. A sold option's P&L is `(premium − last) × contracts
+× 100`; a long option's is `(last − cost) × quantity × 100`. The statement's last price is per
+contract, and a leg without one shows `—` rather than a figure the statement never carried.
 
-The bonds are a third table, **Bond fills**, for the same reason: a bond is quoted as a percentage of
-its face value (`98.5156%`), which is no share's price. Its rows carry the bond's symbol, the side, the
-face value the statement traded (`10,000`) and that price. A bond fill is neither drawn on a chart nor
-counted among the rows that have no chart: the table is where it is read.
+Below the cockpit sits the raw query panel, which states what the query carried: every section, its
+row count and the columns under its header, including the sections this app does not read yet. The
+report behind it is the statement as its delivery wrote it, kept beside the typed statement in the
+local-only settings `ibkr.report` and `ibkr.statement`. Any section can be shown as a plain table
+under the panel: its own column names and cells, exactly as the delivery wrote them, with a picker to
+switch between the sections the query carried. The columns can be shown or hidden, reordered and
+renamed; a chosen column the statement no longer carries is named under the table. A one-table query
+that concatenates several tables is read table by table, and a Transaction Fees table that follows
+Trades is kept as its own section by its tax columns. A statement written before the report existed
+still reads: the cockpit is unchanged, and the panel waits for the next refresh. The raw table takes
+the height its rows need, so the page scrolls as one and every row the statement gave is there.
 
-Under the positions, **Options sold** lists the contracts the account is still short, one row per trade,
-soonest expiry first: the contract as the chart names it, how many days are left, the contracts, the
-premium a share, the break-even, what the trade collected (the premium over the shares the contracts
-stand for) and how far the underlying stands from the strike. That distance is the statement's own mark
-of the shares, not a live price, so a market the account holds no shares of has none; and the table
-states what the trades collected, not what buying them back would cost, since the app does not read an
-option's own price from the statement. A contract the statement has closed is not a row: it is a band on
-the chart and a fill in the table beside this one.
+**Expiries** is a supporting summary of the sold options expiring within 30 days, soonest first: the
+day, the symbol, the right and strike, the contracts, the moneyness, the premium and what covers the
+leg. It is not the options dashboard, and a statement with no option in the range draws no section.
+**Recent activity** lists the last fills, newest first, with a filter for shares, options and bonds,
+and the closed options under them with what each trade made. A fill's value is what the statement's
+own price and quantity make of it: shares are their quantity times their price, a contract is its
+contracts times its premium over the hundred shares it stands for, and a bond is its face value times
+the percentage of face it was quoted at (`98.5156%`, which is no share's price). Every fill is listed
+and the list is sorted by the fill's own moment: IBKR writes its Trades section grouped by ticker, in
+no time order at all, so the section's order is never taken for a timeline.
 
 At the top of the page the cockpit states **what the account was worth**, from the statement's Equity Summary
 in Base section: the statement's own figure in the account's currency (`€86,127.71`), and beside it,
 smaller and grey, what the app's rates make of it (`≈ $93,327.99`) — the summary carries no rate of its
 own, so the dollars are the app's own conversion at the market's rate, and are marked as an estimate
-rather than stated as a figure the account holds. Under them stand the days the two figures belong to
-(`as of Dec 2, 2026 · dollars at the Dec 2, 2026 ECB rate`) and the parts the summary splits the value
-into, in the statement's own currency (`Cash €24,915.03 · Stock €48,205.19 · Options −€5,095.92 · Bonds
-€1,230.44`). A part the summary does not split out is left out of the line rather than shown as none.
-The section lists a row per report date, so the latest day is the one stated, and a statement carrying
-several accounts is read for the one its positions are held in.
+rather than stated as a figure the account holds. Beside them stands the year to date (`YTD +12.4%
+(+€9,531.71)`), coloured by its sign, and `YTD —` when the summary has no baseline. Under them stand
+the days the two figures belong to (`as of Dec 2, 2026 · dollars at the Dec 2, 2026 ECB rate`) and the
+parts the summary splits the value into, in the statement's own currency (`Cash €24,915.03 · Stock
+€48,205.19 · Options −€5,095.92 · Bonds €1,230.44`). A part the summary does not split out is left out
+of the line rather than shown as none. The section lists a row per report date, so the latest day is
+the one stated, and a statement carrying several accounts is read for the one its positions are held
+in. The year-to-date baseline is the latest row before that year, or the first row of the year when
+the summary carries none from before.
 
 The conversion is worked out once, on the worker that reads the statement, and cached with it, so the
 page waits for nothing and a rate is asked of the market once per statement. A rate that cannot be read,
@@ -261,8 +276,8 @@ never adds the positions up into a figure the statement did not state.
 | Piece | Where |
 | --- | --- |
 | Reading the CSV | `crates/broker-core` (`ibkr/flex.rs`, on `csv::parse_records`). Header-driven: every column is found by name in both spellings IBKR writes (`Cost Basis Price` and `costBasisPrice`), and a row that cannot be charted keeps its reason. Both shapes of the file read the same: several sections led by their name with `Header`/`Data` markers, and the one-section file whose first row is the column names. `parse_report` keeps every section, column and row in a `Report`; `parse` is the typed projection of it. |
-| The statement's types | `degenview_broker_core`: `statement` (the positions, the fills, the rows not charted and why) and `option` (a short option's strike, expiry and premium, what a closed one was bought back for, and so what it made). The words are the app's — `model/statement.rs` says what a reason reads as — and the statement is stored as it comes back from the crate. |
-| The account's value | `statement::Nav` holds the figure, the account's currency, what it splits into and the report date; `ibkr/flex.rs` keeps the latest day of the **Equity Summary in Base** section — or of `NAV in Base` / `NetAssetValue in Base` — for the account the positions are held in, and a row without a total is no figure at all. `host/ibkr/mod.rs` converts it to dollars with the app's own `FxRateService` on the worker and caches both with the statement (`nav_usd`), so a restart draws both figures without a fetch; `ui/brokers/ibkr/account.rs` draws them. |
+| The statement's types | `degenview_broker_core`: `statement` (the share positions, the long options, the fills, the rows not charted and why) and `option` (a short option's strike, expiry, premium and last price, what a closed one was bought back for, and so what it made). The words are the app's — `model/statement.rs` says what a reason reads as — and the statement is stored as it comes back from the crate. |
+| The account's value | `statement::Nav` holds the figure, the account's currency, what it splits into and the report date; `ibkr/flex.rs` keeps the latest day of the **Equity Summary in Base** section — or of `NAV in Base` / `NetAssetValue in Base` — for the account the positions are held in, and a row without a total is no figure at all. `statement::YearToDate` holds the summary's baseline and latest rows (the latest row before the year, or the first row of the year), or is absent with one row. `host/ibkr/mod.rs` converts the latest figure to dollars with the app's own `FxRateService` on the worker and caches both with the statement (`nav_usd`), so a restart draws both figures without a fetch; `ui/brokers/ibkr/account.rs` draws them and computes the year-to-date percent and sum. |
 | The fetch | `host/ibkr/mod.rs`: the query id (the local-only setting `ibkr.flexQueryId`, entered in Settings ▸ Brokers), the token (the operating system's secret store, entered there too) and the statement last read (the local-only settings `ibkr.statement` and `ibkr.report`, the second the statement as its delivery wrote it), so a restart shows what the account held without asking IBKR again while the token is still saved. Never iCloud. |
 | What a chart draws | `workspace/ibkr.rs` hands each market chart the cost basis of its holding, the fills of it and the options sold of it, gathered once per statement; `ui/chart/card/cost_basis.rs` draws the level, `ui/chart/card/ibkr_trades.rs` the arrows, `ui/chart/card/sold_options.rs` the option bands. Each kind is an eye-only row in the Object tree (**Cost basis**, **Trades**, **Options sold**) while the chart has data for it: hiding one keeps the statement's data, is per chart, and is saved with the layout. A chart shows all three until the user hides one. |
 
@@ -279,8 +294,8 @@ fill before the open or after the close goes at the edge of the session's first 
 those hours are not drawn; on a daily or longer bar it goes at the middle. The price stands before
 the arrow, or after its head where another price holds that place already, and is left out only
 where neither side has room — at the plot's edges — so the arrow then marks the fill alone. A fill
-of a currency is counted and named under the table rather than drawn — a bond's is not: it is listed
-on the Broker page instead, as its price is a percentage of its face value — and a fill of a day
+of a currency is counted and named under the table rather than drawn — a bond's is not: Recent
+activity lists it under its Bonds filter, as its price is a percentage of its face value — and a fill of a day
 the chart has no bar of — data that lags it, or a replay that has not reached it — is not drawn at
 all.
 
@@ -343,8 +358,9 @@ it: the two prices are the statement's
 
 A label slides along its row to clear one already drawn there, and is left out only where neither
 side of its level has room at all; the levels it names are not. The day at the band's end is placed
-first, so the end keeps its date even where a long closed label fills the row. An option held long, and one whose
-expiry and strike the statement leaves out, are listed with the rows that have no chart.
+first, so the end keeps its date even where a long closed label fills the row. An option held long
+draws no band: it is a card of its own on the Broker page. An option whose expiry and strike the
+statement leaves out is listed with the rows that have no chart.
 
 Not done: nothing is written to IBKR and its orders are not read. The page is not a live copy of the
 account: a statement is as fresh as the last refresh, and the page says how old it is.

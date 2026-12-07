@@ -3,8 +3,9 @@
 //! stocks draws a line at what it cost. The Flex query id and token the statement is read with are
 //! entered in Settings ▸ Brokers. Read-only: nothing here places an order.
 //!
-//! The tab opens on the picker ([`picker`]), which is where another broker will be offered; a pick
-//! shows that broker's page ([`ibkr`] for IBKR). The statement itself lives in `host::ibkr`, which
+//! One broker that is set up is not a choice: the tab opens its page ([`ibkr`] for IBKR) directly.
+//! The picker ([`picker`]) is for a broker not set up yet, and for a second broker a later version
+//! offers, where a pick shows that broker's page. The statement itself lives in `host::ibkr`, which
 //! owns the fetch, the statement last read and the token in the Keychain.
 //!
 //! Not `ui::broker`, the live-trading panel: this section only reads a broker's records.
@@ -73,6 +74,8 @@ type BarButton = kit::bar::Button<BarAction, ()>;
 pub struct BrokerTab {
     id: u64,
     view: View,
+    /// Whether the first frame has chosen between the picker and the one broker's page.
+    started: bool,
     ibkr: ibkr::Ibkr,
 }
 
@@ -81,6 +84,7 @@ impl BrokerTab {
         Self {
             id,
             view: View::Picker,
+            started: false,
             ibkr: ibkr::Ibkr::new(id),
         }
     }
@@ -96,6 +100,12 @@ impl BrokerTab {
     pub fn ui(&mut self, ui: &mut Ui, host: &mut IbkrHost) -> Option<BrokerTabAction> {
         let ctx = ui.ctx().clone();
         let snapshot = host.snapshot();
+        if !self.started {
+            self.started = true;
+            if self.view == View::Picker {
+                self.view = initial_view(&snapshot);
+            }
+        }
         let mut back = false;
         let mut refresh = false;
         let mut open_settings = false;
@@ -129,19 +139,41 @@ impl BrokerTab {
     }
 }
 
-/// The bar's items: back to the picker on the left, once a broker is picked, and Refresh, which
-/// asks the broker for the statement again, at the right.
+/// The view the tab opens on. One broker the app can read is not a choice, so its page opens
+/// directly once it is set up; the picker is for a broker not set up yet, and for a second broker a
+/// later version offers. `broker_count` is [`Broker::ALL`]'s length.
+fn initial_view(snapshot: &IbkrSnapshot) -> View {
+    if opens_directly(Broker::ALL.len(), snapshot.is_connected()) {
+        View::Page(Broker::ALL[0])
+    } else {
+        View::Picker
+    }
+}
+
+/// Whether the tab opens a broker's page without a picker click: exactly one broker is offered and
+/// it is set up. A second broker makes the picker the way in again.
+fn opens_directly(broker_count: usize, set_up: bool) -> bool {
+    broker_count == 1 && set_up
+}
+
+/// The bar's items: back to the picker on the left once there is more than one broker to choose
+/// from, and Refresh, which asks the broker for the statement again, at the right.
 fn bar_items(view: View, snapshot: &IbkrSnapshot) -> (Vec<BarItem>, Vec<BarItem>) {
     let View::Page(broker) = view else {
         return (Vec::new(), Vec::new());
     };
-    (
+    let left = if Broker::ALL.len() > 1 {
         vec![BarItem::Button(
             BarButton::new("broker-back", tr!("Back to the brokers"))
                 .icon(Icon::ChevronLeft)
                 .label(tr!("Brokers"))
                 .on_click(BarAction::Back),
-        )],
+        )]
+    } else {
+        Vec::new()
+    };
+    (
+        left,
         vec![BarItem::Button(
             BarButton::new("broker-refresh", refresh_tip(broker, snapshot))
                 .icon(Icon::Repeat)
@@ -183,20 +215,28 @@ mod tests {
     use crate::ui::render_tests::{Clicker, Screen};
     use degenview_broker_core::{
         AssetCategory, Nav, OptionRight, ParsedPositions, Position, SoldOption, Trade, TradeSide,
+        YearToDate,
     };
     use eframe::egui::vec2;
     use std::sync::{Arc, Mutex};
 
     /// A host with nothing read yet, on a memory store and a memory secret store: the page as it is
-    /// drawn the first time.
-    fn host(report: Option<ParsedPositions>) -> IbkrHost {
+    /// drawn the first time. `set_up` saves a Flex token and a query id, the two halves of a broker
+    /// the app can read.
+    fn host_with(report: Option<ParsedPositions>, set_up: bool) -> IbkrHost {
         let store = Arc::new(Mutex::new(
             Store::open_in_memory().expect("in-memory store"),
         ));
         let tokens: &'static FlexTokenStore = Box::leak(Box::new(FlexTokenStore::with_backend(
             Box::new(MemoryBackend::default()),
         )));
+        if set_up {
+            tokens.save("TOKEN123").expect("a saved token");
+        }
         let mut host = IbkrHost::new(store, tokens, crate::host::ibkr::no_rates());
+        if set_up {
+            host.set_query_id("123456");
+        }
         if let Some(report) = report {
             host.plant_statement(report);
             // What the app's own rates made of the account's value: a test's host is given no rate
@@ -204,6 +244,10 @@ mod tests {
             host.plant_nav_usd(usd());
         }
         host
+    }
+
+    fn host(report: Option<ParsedPositions>) -> IbkrHost {
+        host_with(report, false)
     }
 
     /// A statement of one holding, one fill of it, one contract sold and one row no chart takes.
@@ -260,6 +304,7 @@ mod tests {
                 contracts: 3.0,
                 premium: 6.5,
                 currency: "USD".to_owned(),
+                mark_price: None,
                 sold_at_ms: Some(1_770_212_400_000),
                 closed_at_ms: None,
                 bought_back: None,
@@ -343,41 +388,98 @@ mod tests {
         );
         screen.click_text("Interactive Brokers", &mut body);
         let words = screen.words();
-        // The cockpit opens on cards: the holding and its contract, not the tables behind them.
         for expected in [
             tr!("Your positions"),
-            tr!("Cards"),
-            tr!("Tables"),
+            tr!("Shares"),
+            tr!("Options"),
             tr!("Recent activity"),
             "NU",
             "NU 18 Call · Jan 15, 2027",
-            "Covered calls",
         ] {
             assert!(
                 words.iter().any(|text| *text == expected),
                 "{expected} is not on the cockpit: {words:?}"
             );
         }
-        assert!(
-            !words.iter().any(|text| *text == tr!("Current positions")),
-            "the tables are behind the toggle: {words:?}"
-        );
-        // Tables brings the saved views back exactly as they were.
-        screen.click_text(tr!("Tables"), &mut body);
-        let words = screen.words();
-        for expected in [
+        for gone in [
+            tr!("Cards"),
+            tr!("Tables"),
+            tr!("Views"),
+            tr!("Needs attention"),
             tr!("Current positions"),
-            tr!("Options sold"),
-            "NU 18 Call · Jan 15, 2027",
             tr!("Past trades"),
-            tr!("Bond fills"),
-            "US912828XG87",
         ] {
             assert!(
-                words.iter().any(|text| *text == expected),
-                "{expected} is not in the tables: {words:?}"
+                !words.iter().any(|text| *text == gone),
+                "{gone} is still on the cockpit: {words:?}"
             );
         }
+    }
+
+    /// One broker that is set up is not a choice: its page opens without a picker click, and there
+    /// is no back button because there is nowhere else to go.
+    #[test]
+    fn one_set_up_broker_opens_its_page_directly() {
+        let mut host = host_with(Some(report()), true);
+        let mut tab = BrokerTab::new(1);
+        let mut screen = Screen::new(vec2(1100.0, 1300.0));
+        screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let output = screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let words = Screen::words(&output);
+        assert!(
+            words.iter().any(|word| word == tr!("Your positions")),
+            "{words:?}"
+        );
+        assert!(
+            words.iter().any(|word| word == tr!("Account value")),
+            "{words:?}"
+        );
+        assert!(
+            !words.iter().any(|word| word == "Choose"),
+            "the picker is behind the page: {words:?}"
+        );
+        assert!(
+            !words.iter().any(|word| word == tr!("Back to the brokers")),
+            "one broker has nowhere to go back to: {words:?}"
+        );
+    }
+
+    /// A broker that is not set up has nothing to open, so the picker says so.
+    #[test]
+    fn one_unconfigured_broker_shows_the_picker() {
+        let mut host = host(None);
+        let mut tab = BrokerTab::new(1);
+        let mut screen = Screen::new(vec2(900.0, 600.0));
+        screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let output = screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let words = Screen::words(&output);
+        assert!(
+            words.iter().any(|word| word == "Interactive Brokers"),
+            "{words:?}"
+        );
+        assert!(
+            words
+                .iter()
+                .any(|word| word == "Flex statement · not set up yet"),
+            "{words:?}"
+        );
+    }
+
+    /// A second broker makes the tab a choice again, so the picker is the way in even when one of
+    /// them is set up.
+    #[test]
+    fn a_second_broker_shows_the_picker() {
+        assert!(opens_directly(1, true));
+        assert!(!opens_directly(1, false));
+        assert!(!opens_directly(2, true));
     }
 
     /// A query that asks for the fills but not the positions says which section is missing, rather
@@ -425,6 +527,7 @@ mod tests {
                 contracts: 1.0,
                 premium: 6.5,
                 currency: "USD".to_owned(),
+                mark_price: None,
                 sold_at_ms: None,
                 closed_at_ms: None,
                 bought_back: None,
@@ -444,9 +547,9 @@ mod tests {
         let words = Screen::words(&output);
         for expected in [
             tr!("Your positions"),
-            "NU",
+            tr!("Options"),
             "NU 18 Call · Jan 15, 2027",
-            tr!("Short calls"),
+            tr!("Sold"),
         ] {
             assert!(
                 words.iter().any(|word| *word == expected),
@@ -539,6 +642,7 @@ mod tests {
             contracts,
             premium,
             currency: currency.to_owned(),
+            mark_price: None,
             sold_at_ms: Some(day(2026, 1, 5)),
             closed_at_ms: None,
             bought_back: None,
@@ -623,6 +727,16 @@ mod tests {
                 options: Some(-2_000.0),
                 bonds: Some(0.0),
                 report_date: degenview_market_core::calendar::parse_iso8601("2026-12-02T00:00:00Z"),
+            }),
+            year_to_date: Some(YearToDate {
+                account: "U1234567".to_owned(),
+                currency: "EUR".to_owned(),
+                from_total: 88_000.0,
+                from_date: degenview_market_core::calendar::parse_iso8601("2026-01-02T00:00:00Z")
+                    .expect("a day"),
+                to_total: 100_000.0,
+                to_date: degenview_market_core::calendar::parse_iso8601("2026-12-02T00:00:00Z")
+                    .expect("a day"),
             }),
             ..ParsedPositions::default()
         }

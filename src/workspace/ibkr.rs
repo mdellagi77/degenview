@@ -326,6 +326,7 @@ mod tests {
                 contracts: 1.0,
                 premium: 4.5,
                 currency: "USD".into(),
+                mark_price: None,
                 sold_at_ms: Some(1_770_126_000_000),
                 closed_at_ms: None,
                 bought_back: None,

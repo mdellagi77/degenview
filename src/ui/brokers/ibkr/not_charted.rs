@@ -1,6 +1,6 @@
-//! The statement's rows that no chart takes, and why: an option held long, a currency, a future, or
-//! a row that came without the fields a line needs. Folded away under the two tables, so a statement
-//! that is all shares shows nothing at all here.
+//! The statement's rows that no chart takes, and why: a currency, a future, or a row that came
+//! without the fields a line needs. Folded away at the foot of the page, so a statement that is all
+//! shares shows nothing at all here.
 
 use crate::i18n::{tr, tr_n};
 use crate::model::statement::reason_sentence;

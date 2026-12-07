@@ -1381,9 +1381,6 @@ msgstr ""
 msgid "Ask before sending a limit or stop-limit order"
 msgstr ""
 
-msgid "Ask for a Trades section in the query on IBKR's site, then refresh."
-msgstr ""
-
 msgid "Ask {price}"
 msgstr ""
 
@@ -1743,12 +1740,6 @@ msgid "Bollinger lower"
 msgstr ""
 
 msgid "Bollinger upper"
-msgstr ""
-
-msgid "Bond"
-msgstr ""
-
-msgid "Bond fills"
 msgstr ""
 
 msgid "Bonds {amount}"
@@ -2522,10 +2513,6 @@ msgid ""
 "Choose which columns the table shows, in what order, and what each is called."
 msgstr ""
 
-msgid ""
-"Choose which tables the page shows, in what order, and what each is called."
-msgstr ""
-
 msgid "Circle"
 msgstr ""
 
@@ -2792,9 +2779,6 @@ msgid "Collapse pane"
 msgstr ""
 
 msgid "Collapse section"
-msgstr ""
-
-msgid "Collected"
 msgstr ""
 
 msgid "Color"
@@ -4898,9 +4882,6 @@ msgstr ""
 msgid "Expires in {time}."
 msgstr ""
 
-msgid "Expiry"
-msgstr ""
-
 msgid "Explain what this script does"
 msgstr ""
 
@@ -4971,9 +4952,6 @@ msgid "Extreme Fear"
 msgstr ""
 
 msgid "Extreme Greed"
-msgstr ""
-
-msgid "Face value"
 msgstr ""
 
 msgid "Failed"
@@ -6382,11 +6360,6 @@ msgstr ""
 msgid ""
 "Its Open Positions section has no rows: the account held nothing on the "
 "statement's report date."
-msgstr ""
-
-msgid ""
-"Its Trades section has no rows: the account made no trade in the statement's "
-"period."
 msgstr ""
 
 msgid ""
@@ -8217,9 +8190,6 @@ msgstr ""
 msgid "No scripts yet"
 msgstr ""
 
-msgid "No shares in the statement"
-msgstr ""
-
 msgid "No statement has been read yet."
 msgstr ""
 
@@ -8227,9 +8197,6 @@ msgid "No statement yet"
 msgstr ""
 
 msgid "No sync"
-msgstr ""
-
-msgid "No tables are shown. Choose Views to show one."
 msgstr ""
 
 msgid "No token"
@@ -8926,9 +8893,6 @@ msgid "Operating margin"
 msgstr ""
 
 msgid "Operators"
-msgstr ""
-
-msgid "Option fills"
 msgstr ""
 
 msgid "Optional"
@@ -12729,11 +12693,6 @@ msgstr ""
 msgid "The blinking text cursor, including extra carets."
 msgstr ""
 
-msgid ""
-"The bonds the statement bought and sold, newest first, each priced as a "
-"percentage of its face value."
-msgstr ""
-
 msgid "The book is shown again as soon as it is back."
 msgstr ""
 
@@ -12861,14 +12820,6 @@ msgstr ""
 msgid "The connection test stopped unexpectedly."
 msgstr ""
 
-msgid ""
-"The contracts the account is still short, soonest expiry first; distance is "
-"from the statement's mark."
-msgstr ""
-
-msgid "The contracts the statement bought and sold, newest first."
-msgstr ""
-
 msgid "The copy keeps what you see now and saves separately from the original."
 msgstr ""
 
@@ -12957,9 +12908,6 @@ msgstr ""
 
 msgid ""
 "The fill behind a bracket and its partner, or behind one with no partner."
-msgstr ""
-
-msgid "The fills the statement carries, newest first."
 msgstr ""
 
 msgid "The first bar shown reads 100; the rest are 100 plus their change."
@@ -13388,9 +13336,6 @@ msgstr ""
 msgid "The start is after the end, so nothing matches."
 msgstr ""
 
-msgid "The statement carries no Trades section"
-msgstr ""
-
 msgid "The statement could not be read"
 msgstr ""
 
@@ -13407,9 +13352,6 @@ msgid "The statement has no ticker for this row."
 msgstr ""
 
 msgid "The statement holds no open positions"
-msgstr ""
-
-msgid "The statement holds no trades"
 msgstr ""
 
 msgid "The statement's rows could not be read"
@@ -13867,9 +13809,6 @@ msgid "Three quarters by"
 msgstr ""
 
 msgid "Tick View, and Trade only if you want to place orders from DegenView."
-msgstr ""
-
-msgid "Ticker"
 msgstr ""
 
 msgid "Ticker symbol (e.g. BTC or PEPE)"
@@ -15981,16 +15920,6 @@ msgid_plural "{count} fills"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "{count} fill is drawn on the chart of its stock."
-msgid_plural "{count} fills are drawn on the charts of their stocks."
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "{count} fill is not a share and has no chart."
-msgid_plural "{count} fills are not shares and have no chart."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "{count} fixed"
 msgid_plural "{count} fixed"
 msgstr[0] ""
@@ -16290,15 +16219,6 @@ msgid_plural "{count} rows"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid ""
-"{count} row came without the header that names its columns, so no share "
-"could be matched to it."
-msgid_plural ""
-"{count} rows came without the header that names their columns, so no share "
-"could be matched to them."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "{count} row could not be read"
 msgid_plural "{count} rows could not be read"
 msgstr[0] ""
@@ -16347,12 +16267,6 @@ msgstr[1] ""
 
 msgid "{count} skipped"
 msgid_plural "{count} skipped"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "{count} sold option is drawn at its strike on its stock's chart."
-msgid_plural ""
-"{count} sold options are drawn at their strikes on their stocks' charts."
 msgstr[0] ""
 msgstr[1] ""
 
@@ -18033,9 +17947,6 @@ msgid ""
 "then refresh."
 msgstr ""
 
-msgid "At the statement's mark: {options}"
-msgstr ""
-
 msgid "Bonds"
 msgstr ""
 
@@ -18048,25 +17959,16 @@ msgstr ""
 msgid "Cards"
 msgstr ""
 
-msgid "Cash-secured puts"
-msgstr ""
-
 msgid "Closed options"
 msgstr ""
 
 msgid "Coverage"
 msgstr ""
 
-msgid "Covered calls"
-msgstr ""
-
 msgid "Detail"
 msgstr ""
 
 msgid "Expiries"
-msgstr ""
-
-msgid "Expiring: {options}"
 msgstr ""
 
 msgid "Filter holdings"
@@ -18078,21 +17980,7 @@ msgstr ""
 msgid "In the money"
 msgstr ""
 
-msgid "Its P&L is left out."
-msgid_plural "Their P&L is left out."
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "Last read on {date}."
-msgstr ""
-
-msgid "Long options"
-msgstr ""
-
-msgid "Measured at the statement's marks."
-msgstr ""
-
-msgid "Mixed"
 msgstr ""
 
 msgid "Moneyness"
@@ -18107,40 +17995,16 @@ msgstr ""
 msgid "No fill matches this filter."
 msgstr ""
 
-msgid "No holding matches “{filter}”."
-msgstr ""
-
 msgid "No option expires in this range."
-msgstr ""
-
-msgid "No shares are held; the contract is the whole card."
 msgstr ""
 
 msgid "Open sold options expiring within 30 days, soonest first."
 msgstr ""
 
-msgid "Option legs"
-msgstr ""
-
 msgid "Options"
 msgstr ""
 
-msgid "Other holdings"
-msgstr ""
-
 msgid "Out of the money"
-msgstr ""
-
-msgid "P&L at statement mark"
-msgstr ""
-
-msgid "P&L at statement mark {amount}"
-msgstr ""
-
-msgid "P&L at statement mark {amount} ({percent})"
-msgstr ""
-
-msgid "P&L {amount}"
 msgstr ""
 
 msgid "Put"
@@ -18155,22 +18019,7 @@ msgstr ""
 msgid "Shares: {quantity}"
 msgstr ""
 
-msgid "Short calls"
-msgstr ""
-
-msgid "Short puts"
-msgstr ""
-
-msgid "Short shares"
-msgstr ""
-
-msgid "Show tables"
-msgstr ""
-
 msgid "Sold at"
-msgstr ""
-
-msgid "Statement mark"
 msgstr ""
 
 msgid "Statement read."
@@ -18194,20 +18043,9 @@ msgstr ""
 msgid "The statement carries no fills."
 msgstr ""
 
-msgid "The statement is {count} day old"
-msgid_plural "The statement is {count} days old"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid ""
 "The statement's Equity Summary in Base section carries no total for this "
 "account."
-msgstr ""
-
-msgid "They are listed under Not charted."
-msgstr ""
-
-msgid "This holding has no mark in the statement, so its P&L is left out."
 msgstr ""
 
 msgid "This week"
@@ -18222,28 +18060,16 @@ msgstr ""
 msgid "bought back at {price}"
 msgstr ""
 
-msgid "break-even {price}"
-msgstr ""
-
 msgid "cash cover unknown"
 msgstr ""
 
 msgid "cash secured"
 msgstr ""
 
-msgid "collected {amount}"
-msgstr ""
-
 msgid "cost basis {price}"
 msgstr ""
 
-msgid "cost {price}"
-msgstr ""
-
 msgid "covered {covered}/{contracts}"
-msgstr ""
-
-msgid "mark {price}"
 msgstr ""
 
 msgid "read {when}"
@@ -18252,16 +18078,7 @@ msgstr ""
 msgid "realized {amount}"
 msgstr ""
 
-msgid "sold at {premium}"
-msgstr ""
-
 msgid "sold at {price}"
-msgstr ""
-
-msgid "sold {when}"
-msgstr ""
-
-msgid "statement mark {price}"
 msgstr ""
 
 msgid "uncovered"
@@ -18297,40 +18114,12 @@ msgid_plural "{count} positions"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "{count} position has no statement mark"
-msgid_plural "{count} positions have no statement mark"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "{count} short option"
 msgid_plural "{count} short options"
 msgstr[0] ""
 msgstr[1] ""
 
-msgid "{count} sold option expires within 7 days"
-msgid_plural "{count} sold options expire within 7 days"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "{count} sold option is in the money"
-msgid_plural "{count} sold options are in the money"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "{count} sold option is within 2% of its strike"
-msgid_plural "{count} sold options are within 2% of their strike"
-msgstr[0] ""
-msgstr[1] ""
-
-msgid "{count} statement row has no chart"
-msgid_plural "{count} statement rows have no chart"
-msgstr[0] ""
-msgstr[1] ""
-
 msgid "{quantity} at {price} = {value}"
-msgstr ""
-
-msgid "{quantity} held"
 msgstr ""
 
 msgid "{section}: {row}"
@@ -18339,11 +18128,83 @@ msgstr ""
 msgid "{strike} {right}"
 msgstr ""
 
-msgid "{ticker} is {percent} of the account"
-msgstr ""
-
 msgid "{underlying} {strike} Call"
 msgstr ""
 
 msgid "{underlying} {strike} Put"
+msgstr ""
+
+
+msgid ""
+"{count} row came without the header that names its columns, so no holding "
+"could be matched to it."
+msgid_plural ""
+"{count} rows came without the header that names their columns, so no holding "
+"could be matched to them."
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "No holdings in the statement"
+msgstr ""
+
+msgid "Expires within 7 days"
+msgstr ""
+
+msgid "last price {price}"
+msgstr ""
+
+msgid "P&L at last price {amount} ({percent})"
+msgstr ""
+
+msgid "ITM by {amount}"
+msgstr ""
+
+msgid "{count} row is not charted"
+msgid_plural "{count} rows are not charted"
+msgstr[0] ""
+msgstr[1] ""
+
+msgid "No last price in the statement, so its P&L is left out."
+msgstr ""
+
+msgid "One card per option leg, soonest expiry first."
+msgstr ""
+
+msgid "{percent} of the account"
+msgstr ""
+
+msgid "Assignment cash {amount} · {cover}"
+msgstr ""
+
+msgid "YTD —"
+msgstr ""
+
+msgid "No share matches “{filter}”."
+msgstr ""
+
+msgid "Expires {when}"
+msgstr ""
+
+msgid "P&L at last price {amount}"
+msgstr ""
+
+msgid "One card per stock holding, shares only."
+msgstr ""
+
+msgid "Sold"
+msgstr ""
+
+msgid "YTD {percent} ({amount})"
+msgstr ""
+
+msgid "YTD {amount}"
+msgstr ""
+
+msgid "cash short by {amount}"
+msgstr ""
+
+msgid "No option matches “{filter}”."
+msgstr ""
+
+msgid "P&L at last price"
 msgstr ""
