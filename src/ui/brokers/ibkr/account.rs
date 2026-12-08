@@ -613,7 +613,7 @@ mod tests {
             conid: None,
             right: OptionRight::Put,
             strike,
-            expiry_ms: degenview_market_core::market::session::at_local(
+            expiry_ms: degenview_market_core::market::session::local_instant(
                 degenview_market_core::calendar::days_from_civil(2027, 1, 15),
                 degenview_market_core::market::session::OPEN_MS,
             ),

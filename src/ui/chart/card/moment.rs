@@ -86,7 +86,7 @@ mod tests {
 
     /// A quarter-hour bar of Thu 8 August 2024 opening at New York wall time `ms_of_day` (EDT).
     fn candle(ms_of_day: i64, price: f64) -> Kline {
-        let open_time = session::at_local(days_from_civil(2024, 8, 8), ms_of_day);
+        let open_time = session::local_instant(days_from_civil(2024, 8, 8), ms_of_day);
         Kline {
             open_time,
             close_time: open_time + 15 * 60_000,
@@ -116,7 +116,7 @@ mod tests {
     #[test]
     fn a_moment_sits_at_its_own_point_inside_its_bar() {
         let bars = session_end();
-        let at = session::at_local(days_from_civil(2024, 8, 8), 15 * HOUR_MS + 50 * 60_000);
+        let at = session::local_instant(days_from_civil(2024, 8, 8), 15 * HOUR_MS + 50 * 60_000);
         let (index, inside) = bar_of_moment(at, &bars, quarter_hours()).expect("a bar of that day");
         assert_eq!(index, 1, "the 15:45 bar");
         assert!((inside - 5.0 / 15.0).abs() < 1e-6, "{inside}");
@@ -127,12 +127,12 @@ mod tests {
         let bars = session_end();
         let day = days_from_civil(2024, 8, 8);
         // 19:45, hours after the last bar closed: the session's last bar, at its right edge.
-        let evening = session::at_local(day, 19 * HOUR_MS + 45 * 60_000);
+        let evening = session::local_instant(day, 19 * HOUR_MS + 45 * 60_000);
         let (index, inside) = bar_of_moment(evening, &bars, quarter_hours()).expect("a bar");
         assert_eq!(index, 1);
         assert_eq!(inside, 1.0);
         // 09:20, before the first bar opens: the same day's first bar, at its left edge.
-        let morning = session::at_local(day, 9 * HOUR_MS + 20 * 60_000);
+        let morning = session::local_instant(day, 9 * HOUR_MS + 20 * 60_000);
         let (index, inside) = bar_of_moment(morning, &bars, quarter_hours()).expect("a bar");
         assert_eq!(index, 0);
         assert_eq!(inside, 0.0);
@@ -141,7 +141,7 @@ mod tests {
     #[test]
     fn a_moment_of_a_day_the_chart_has_not_got_is_not_drawn() {
         let bars = session_end();
-        let later = session::at_local(days_from_civil(2024, 8, 12), 11 * HOUR_MS);
+        let later = session::local_instant(days_from_civil(2024, 8, 12), 11 * HOUR_MS);
         assert_eq!(bar_of_moment(later, &bars, quarter_hours()), None);
         assert_eq!(bar_of_moment(0, &[], quarter_hours()), None);
     }
@@ -149,8 +149,8 @@ mod tests {
     /// On a daily bar the moment has no place inside it: the bar stands for the whole session.
     #[test]
     fn a_moment_on_a_daily_bar_goes_at_its_middle() {
-        let at = session::at_local(days_from_civil(2024, 8, 8), 11 * HOUR_MS);
-        let open_time = session::at_local(days_from_civil(2024, 8, 8), 0);
+        let at = session::local_instant(days_from_civil(2024, 8, 8), 11 * HOUR_MS);
+        let open_time = session::local_instant(days_from_civil(2024, 8, 8), 0);
         let bars = [Kline {
             open_time,
             close_time: open_time + DAY_MS,
@@ -172,7 +172,7 @@ mod tests {
     #[test]
     fn a_day_s_close_stands_where_its_last_bar_ends() {
         let bars = session_end();
-        let at = session::at_local(days_from_civil(2024, 8, 8), 16 * HOUR_MS);
+        let at = session::local_instant(days_from_civil(2024, 8, 8), 16 * HOUR_MS);
         assert_eq!(close_of_day(at, &bars, quarter_hours()), Some((2.0, true)));
     }
 
@@ -182,7 +182,7 @@ mod tests {
     #[test]
     fn a_day_still_to_come_stands_where_it_will() {
         let bars = session_end();
-        let later = session::at_local(days_from_civil(2024, 8, 12), 16 * HOUR_MS);
+        let later = session::local_instant(days_from_civil(2024, 8, 12), 16 * HOUR_MS);
         let (bar, drawn) = close_of_day(later, &bars, quarter_hours()).expect("its place");
         assert!(!drawn, "the chart has no bar of that day");
         assert!(bar > 1.0, "past the newest bar: {bar}");

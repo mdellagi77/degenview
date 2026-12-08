@@ -889,7 +889,7 @@ fn option(
         symbol,
         right: contract.right,
         strike: contract.strike,
-        expiry_ms: session::at_local(contract.expiry_day, session::OPEN_MS),
+        expiry_ms: session::local_instant(contract.expiry_day, session::OPEN_MS),
         contracts: quantity.abs(),
         premium,
         currency: field(header, record, "currency").to_owned(),
@@ -1015,7 +1015,7 @@ fn instant(text: &str) -> Option<i64> {
     } else {
         session::OPEN_MS
     };
-    Some(session::at_local(day, ms_of_day))
+    Some(session::local_instant(day, ms_of_day))
 }
 
 /// The text of `key`'s column, or `""` when the statement does not carry that column at all: an

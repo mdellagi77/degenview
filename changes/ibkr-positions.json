@@ -7,7 +7,8 @@
       "de": "Ein Broker-Tab liest einen Flex-Auszug von Interactive Brokers mit deinem eigenen Flex-Token und listet, was das Konto hält.",
       "es": "Una pestaña Bróker lee un extracto Flex de Interactive Brokers con tu propio token Flex y muestra lo que tiene la cuenta.",
       "ru": "Вкладка «Брокер» читает отчёт Flex Interactive Brokers с вашим собственным токеном Flex и показывает, что есть на счёте.",
-      "zh": "“券商”标签页用你自己的 Flex 令牌读取 Interactive Brokers 的 Flex 报表，并列出账户中的持仓。"
+      "zh": "“券商”标签页用你自己的 Flex 令牌读取 Interactive Brokers 的 Flex 报表，并列出账户中的持仓。",
+      "hi": "ब्रोकर टैब आपके अपने Flex टोकन से Interactive Brokers का Flex विवरण पढ़ता है और बताता है कि खाते में क्या है।"
     }
   },
   {
@@ -18,7 +19,8 @@
       "de": "Dieselbe Seite listet die Ausführungen des Auszugs – die gehandelten Aktien, die gekauften und verkauften Kontrakte und die gehandelten Anleihen –, neueste zuerst. Unter Einstellungen ▸ Broker stehen die Flex-Abfrage-ID und der Token, samt Hinweis, wo du beide auf der Website von IBKR erstellst.",
       "es": "La misma página muestra las ejecuciones que incluye el extracto —las acciones negociadas, los contratos comprados y vendidos y los bonos negociados—, las más recientes primero. En Ajustes ▸ Brókers están el ID de la consulta Flex y el token, e indica dónde crear ambos en el sitio de IBKR.",
       "ru": "Та же страница перечисляет исполнения из отчёта — акции, которыми торговали, контракты, которые купили и продали, и облигации, которыми торговали, — начиная с новых. В Настройки ▸ Брокеры задаются ID запроса Flex и токен, и там же сказано, где на сайте IBKR создать оба.",
-      "zh": "同一页面列出报表中的成交——买卖的股票、合约和债券——（最新的在前）。在“设置 ▸ 券商”中设置 Flex 查询 ID 和令牌，并说明在 IBKR 网站的哪里创建这两项。"
+      "zh": "同一页面列出报表中的成交——买卖的股票、合约和债券——（最新的在前）。在“设置 ▸ 券商”中设置 Flex 查询 ID 和令牌，并说明在 IBKR 网站的哪里创建这两项。",
+      "hi": "वही पेज विवरण में मौजूद फ़िल्स की सूची दिखाता है — खरीदे-बेचे गए शेयर, खरीदे और बेचे गए अनुबंध और खरीदे-बेचे गए बॉन्ड — नए पहले। Settings ▸ Brokers में Flex क्वेरी आईडी और टोकन हैं, और बताया गया है कि IBKR की साइट पर दोनों कहाँ बनाएँ।"
     }
   },
   {
@@ -29,7 +31,8 @@
       "de": "Charts der gehaltenen Aktien ziehen eine Linie beim Einstand der Stücke.",
       "es": "Los gráficos de las acciones en cartera muestran una línea en el coste de los títulos.",
       "ru": "На графиках акций из портфеля есть линия на себестоимости.",
-      "zh": "持仓股票的图表在成本处画一条线。"
+      "zh": "持仓股票的图表在成本处画一条线。",
+      "hi": "खाते में मौजूद शेयरों के चार्ट शेयरों की लागत पर एक रेखा खींचते हैं।"
     }
   },
   {
@@ -40,7 +43,8 @@
       "de": "Charts dieser Aktien markieren jeden Trade aus dem Auszug mit einem kleinen Pfeil und dem Kurs, zu dem er ausgeführt wurde.",
       "es": "Los gráficos de esas acciones marcan cada operación del extracto con una pequeña flecha y el precio al que se hizo.",
       "ru": "На графиках этих акций каждая сделка из отчёта отмечена маленькой стрелкой и ценой, по которой она прошла.",
-      "zh": "这些股票的图表用一个小箭头和成交价标出对账单中的每笔成交。"
+      "zh": "这些股票的图表用一个小箭头和成交价标出对账单中的每笔成交。",
+      "hi": "उन शेयरों के चार्ट विवरण की हर फ़िल को एक छोटे तीर और उस कीमत से चिह्नित करते हैं जिस पर वह हुई।"
     }
   }
 ]

@@ -7,7 +7,8 @@
       "de": "Die IBKR-Seite listet die Optionen, die das Konto noch leerverkauft hält, nächster Verfall zuerst, mit Kontrakten, erhaltener Prämie, Break-even und dem Abstand der Aktien zu jedem Basispreis.",
       "es": "La página de IBKR lista las opciones que la cuenta aún mantiene en corto, primero el vencimiento más próximo, con los contratos, la prima cobrada, el punto de equilibrio y la distancia de las acciones a cada precio de ejercicio.",
       "ru": "Страница IBKR перечисляет опционы, которые счёт всё ещё держит в короткой позиции, начиная с ближайшей экспирации: контракты, полученная премия, точка безубыточности и расстояние от акций до каждого страйка.",
-      "zh": "IBKR 页面列出账户仍持有空头的期权，按到期日从近到远排列，并显示合约、已收权利金、盈亏平衡点以及股价与各行权价的距离。"
+      "zh": "IBKR 页面列出账户仍持有空头的期权，按到期日从近到远排列，并显示合约、已收权利金、盈亏平衡点以及股价与各行权价的距离。",
+      "hi": "IBKR पेज उन विकल्पों को सूचीबद्ध करता है जिनमें खाता अभी भी शॉर्ट है, सबसे निकट समाप्ति पहले, अनुबंधों, एकत्रित प्रीमियम, ब्रेक-ईवन और शेयरों की हर स्ट्राइक से दूरी के साथ।"
     }
   }
 ]

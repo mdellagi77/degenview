@@ -621,7 +621,7 @@ mod tests {
             conid: None,
             right: OptionRight::Call,
             strike,
-            expiry_ms: session::at_local(days_from_civil(2027, 2, 19), session::OPEN_MS),
+            expiry_ms: session::local_instant(days_from_civil(2027, 2, 19), session::OPEN_MS),
             contracts,
             premium,
             currency: "USD".to_owned(),
@@ -704,7 +704,8 @@ mod tests {
         days.iter()
             .flat_map(|&day| {
                 (0..7).map(move |hour| {
-                    let open_time = session::at_local(day, session::OPEN_MS + hour * 3_600_000);
+                    let open_time =
+                        session::local_instant(day, session::OPEN_MS + hour * 3_600_000);
                     let close = 100.0 + hour as f64;
                     Kline {
                         open_time,
@@ -1001,7 +1002,7 @@ mod tests {
         // The shares stand near a hundred: a call struck at five hundred is off the plot's top.
         let mut sold = option(500.0, 5.0, 1.0);
         sold.sold_at_ms = Some(candles[1].open_time + 20 * 60_000);
-        sold.expiry_ms = session::at_local(first + 2, session::OPEN_MS);
+        sold.expiry_ms = session::local_instant(first + 2, session::OPEN_MS);
         set_options(&mut card, &[sold]);
 
         let bands = card.sold_bands(&data, &view, plot());
@@ -1062,7 +1063,7 @@ mod tests {
         let (mut card, view) = framed(&candles);
         let mut sold = option(104.0, 1.0, 1.0);
         sold.sold_at_ms = Some(candles[0].open_time + 20 * 60_000);
-        sold.expiry_ms = session::at_local(first + 2, session::OPEN_MS);
+        sold.expiry_ms = session::local_instant(first + 2, session::OPEN_MS);
         set_options(&mut card, &[sold]);
         assert_eq!(card.sold_bands(&data, &view, plot()).len(), 1);
         card.toggle_rule(RuleId::SoldOptions);
@@ -1087,7 +1088,7 @@ mod tests {
         let mut sold = option(1.0, 0.5, 1.0);
         sold.right = OptionRight::Put;
         sold.sold_at_ms = Some(candles[1].open_time + 20 * 60_000);
-        sold.expiry_ms = session::at_local(first + 2, session::OPEN_MS);
+        sold.expiry_ms = session::local_instant(first + 2, session::OPEN_MS);
         set_options(&mut card, &[sold]);
 
         let bands = card.sold_bands(&data, &view, plot());
@@ -1123,7 +1124,7 @@ mod tests {
         let mut sold = option(104.0, 1.0, 1.0);
         // Sold on the first session and expiring on the last day the plot draws.
         sold.sold_at_ms = Some(candles[0].open_time + 20 * 60_000);
-        sold.expiry_ms = session::at_local(first + 2, session::OPEN_MS);
+        sold.expiry_ms = session::local_instant(first + 2, session::OPEN_MS);
         set_options(&mut card, &[sold.clone()]);
         let running = card.sold_bands(&data, &view, plot());
         assert_eq!(running.len(), 1, "{running:#?}");
@@ -1322,7 +1323,7 @@ mod tests {
         let mut sold = option(104.0, 1.0, 1.0);
         // Sold on the second session's open, expiring at that session's close.
         sold.sold_at_ms = Some(candles[7].open_time + 20 * 60_000);
-        sold.expiry_ms = session::at_local(first + 1, session::OPEN_MS);
+        sold.expiry_ms = session::local_instant(first + 1, session::OPEN_MS);
         set_options(&mut card, &[sold]);
 
         let bands = card.sold_bands(&data, &view, plot());
@@ -1354,7 +1355,7 @@ mod tests {
         // Sold on the first session's open, expiring ten weeks on: after the bar it was sold on has
         // been panned off the plot, the band still runs across it.
         sold.sold_at_ms = Some(candles[0].open_time + 20 * 60_000);
-        sold.expiry_ms = session::at_local(first + 60, session::OPEN_MS);
+        sold.expiry_ms = session::local_instant(first + 60, session::OPEN_MS);
         set_options(&mut card, &[sold]);
         let sale_of = |view: &View| {
             card.sold_bands(&data, view, plot())
@@ -1408,7 +1409,7 @@ mod tests {
         let (mut card, view) = framed(&candles);
         let mut sold = option(104.0, 1.0, 1.0);
         sold.sold_at_ms = Some(candles[7].open_time + 20 * 60_000);
-        sold.expiry_ms = session::at_local(first + 9, session::OPEN_MS);
+        sold.expiry_ms = session::local_instant(first + 9, session::OPEN_MS);
         set_options(&mut card, &[sold]);
 
         let bands = card.sold_bands(&data, &view, plot());
@@ -1432,7 +1433,7 @@ mod tests {
         let mut sold = option(104.0, 1.0, 1.0);
         sold.sold_at_ms = Some(candles[0].open_time + 20 * 60_000);
         // Expiring a week out, and bought back on the second session: the band ends there.
-        sold.expiry_ms = session::at_local(first + 5, session::OPEN_MS);
+        sold.expiry_ms = session::local_instant(first + 5, session::OPEN_MS);
         sold.closed_at_ms = Some(candles[7].open_time + 20 * 60_000);
         set_options(&mut card, &[sold.clone()]);
 

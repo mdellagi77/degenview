@@ -19,6 +19,7 @@ pub mod pattern;
 pub mod pine;
 pub mod portfolio;
 pub mod session_stats;
+pub mod setup;
 pub mod statement;
 pub mod tab;
 pub mod timezone;
@@ -33,7 +34,7 @@ pub use chart::appearance::ChartAppearance;
 pub use chart::broker_marks::BrokerMarks;
 pub use chart::canvas::ChartCanvas;
 pub use chart::kind::{ChartKind, ChartStyle, ChartType};
-pub use chart::layout::{ChartColumn, ChartConfig, ChartLayout, ChartStudies, LayoutSnapshot};
+pub use chart::layout::{ChartConfig, ChartStudies, LayoutSnapshot};
 pub use chart::persisted::PersistedChart;
 pub use chart::price_format::{PriceFormat, SmallPrices};
 pub use chart::replay::{

@@ -7,7 +7,8 @@
       "de": "Die IBKR-Seite zeigt jetzt jeden Abschnitt und jede Spalte, die die Flex-Abfrage geliefert hat, auch die, die die App noch nicht liest, und kann jeden dieser Abschnitte als einfache Tabelle anzeigen. Eine Tabelle „Transaction Fees“, die in derselben Abfrage nach Trades kommt, bleibt ein eigener Abschnitt. Die Spalten der Rohtabelle lassen sich ein- und ausblenden, umsortieren und umbenennen.",
       "es": "La página de IBKR ahora muestra todas las secciones y columnas que devolvió la consulta Flex, incluidas las que la aplicación aún no lee, y puede mostrar cualquiera de esas secciones como una tabla simple. Una tabla «Transaction Fees» que sigue a Trades en la misma consulta se mantiene como una sección propia. Las columnas de la tabla sin formato se pueden mostrar u ocultar, reordenar y renombrar.",
       "ru": "Страница IBKR теперь показывает все разделы и столбцы, которые вернул запрос Flex, включая те, которые приложение пока не читает, и может показать любой из этих разделов простой таблицей. Таблица «Transaction Fees», идущая после Trades в том же запросе, остаётся отдельным разделом. Столбцы необработанной таблицы можно показывать или скрывать, менять их порядок и переименовывать.",
-      "zh": "IBKR 页面现在显示 Flex 查询返回的所有分区和列，包括应用尚未读取的部分，并可将其中任一分区显示为普通表格。同一查询中跟在 Trades 后面的 Transaction Fees 表会保留为独立分区。原始表格的列可以显示或隐藏、重新排序和重命名。"
+      "zh": "IBKR 页面现在显示 Flex 查询返回的所有分区和列，包括应用尚未读取的部分，并可将其中任一分区显示为普通表格。同一查询中跟在 Trades 后面的 Transaction Fees 表会保留为独立分区。原始表格的列可以显示或隐藏、重新排序和重命名。",
+      "hi": "IBKR पेज अब Flex क्वेरी द्वारा लौटाए गए हर अनुभाग और कॉलम को दिखाता है, उन सहित जिन्हें ऐप अभी नहीं पढ़ता, और उनमें से किसी भी अनुभाग को सादी तालिका के रूप में दिखा सकता है। उसी क्वेरी में Trades के बाद आने वाली Transaction Fees तालिका अपना अलग अनुभाग रहती है। कच्ची तालिका के कॉलम दिखाए या छिपाए जा सकते हैं, उनका क्रम बदला जा सकता है और उन्हें नया नाम दिया जा सकता है।"
     }
   }
 ]

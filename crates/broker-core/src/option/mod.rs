@@ -401,7 +401,7 @@ impl<'a> Short<'a> {
         if !report_day.is_some_and(|report| contract.expiry_day < report) {
             return Ending::Unplaced { fills: self.fills };
         }
-        Ending::Closed(Some(session::at_local(
+        Ending::Closed(Some(session::local_instant(
             contract.expiry_day,
             session::OPEN_MS,
         )))
@@ -416,7 +416,7 @@ impl<'a> Short<'a> {
             conid: self.sale.conid,
             right: contract.right,
             strike: contract.strike,
-            expiry_ms: session::at_local(contract.expiry_day, session::OPEN_MS),
+            expiry_ms: session::local_instant(contract.expiry_day, session::OPEN_MS),
             contracts: self.sold,
             premium: self.sold_value / self.sold,
             currency: self.sale.currency.clone(),

@@ -222,7 +222,9 @@ impl ChartCard {
     pub fn set_pine_source(&mut self, source: Option<String>) {
         match source {
             Some(source) => match self.instances.first_mut() {
-                Some(instance) if instance.id == PREVIEW_INSTANCE => instance.source = source,
+                Some(instance) if instance.id == PREVIEW_INSTANCE => {
+                    instance.source = source.into()
+                }
                 _ => {
                     let mut instance =
                         PineInstance::new(PREVIEW_INSTANCE, None, "Preview", &source);
@@ -272,7 +274,7 @@ impl ChartCard {
         let chart_type = self.plotted_type(source);
         let construction = self.construction_of(chart_type);
         Series {
-            symbol: body::symbol_info(symbol, source, chart_type),
+            symbol: body::symbol_info(symbol, source, chart_type, self.session),
             timeframe,
             construction,
             bar_seconds: body::source_bar_seconds(candles, timeframe, construction.is_some()),

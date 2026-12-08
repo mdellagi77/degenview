@@ -61,7 +61,7 @@ pub(super) struct FrameData<'a> {
     /// The time the forming bar has left, resolved once for the frame (a snapshot's is the one
     /// it was taken with). `None` when there is nothing to promise.
     pub countdown: Option<Countdown>,
-    /// The pre or post market price (a snapshot's is the one it was taken with).
+    /// The extended-hours price (a snapshot's is the one it was taken with).
     pub extended: Option<ExtendedQuote>,
     /// How late the market is published, for the "D" beside its price.
     pub delay: Option<std::time::Duration>,
@@ -122,6 +122,14 @@ pub(super) struct PaneSlot<'a> {
     pub tables: &'a [Rect],
 }
 
+/// Where the frame wrote on the plot, which what is added last keeps clear of.
+pub(super) struct Written<'a> {
+    /// Where the scripts' tables stand.
+    pub tables: &'a [Rect],
+    /// How far down the status line and the legend reach.
+    pub readouts_bottom: f32,
+}
+
 /// What the live chart adds to a frame, in the places it adds it.
 pub(super) trait Overlays {
     /// After the drawings: the selection toolbar and the drawing menu.
@@ -161,8 +169,7 @@ pub(super) trait Overlays {
     /// The tooltip a script gave the label or table cell under the pointer.
     fn pine_tooltip(&mut self, _target: &HoverTarget) {}
 
-    /// Last, over the whole plot: alert lines, trading markers, the navigation pill. `tables` are
-    /// where the scripts' tables stand on the plot.
+    /// Last, over the whole plot: alert lines, trading markers, the navigation pill.
     fn finish(
         &mut self,
         _data: &FrameData,
@@ -170,7 +177,7 @@ pub(super) trait Overlays {
         _view: &View,
         _overlays: &OverlayFrame,
         _events: &[PlacedEvent],
-        _tables: &[Rect],
+        _written: Written,
     ) {
     }
 }
@@ -284,16 +291,6 @@ impl ChartCard {
             };
             let measure = |text: &str| measure_as(text, false);
             let mut widest = 0.0f32;
-            // The countdown's width comes from what the chart could show, not from what it shows
-            // now, so the axis keeps its width as the digits change and as the countdown comes
-            // and goes with the connection.
-            if let Some(timeframe) = self.timeframe.filter(|_| {
-                style.bar_countdown && countdown::eligible(chart_type, data.source, data.symbol)
-            }) {
-                for text in countdown::widest_texts(timeframe) {
-                    widest = widest.max(measure(&text));
-                }
-            }
             if let Some(view) = self.view(
                 framing,
                 bars,
@@ -307,13 +304,11 @@ impl ChartCard {
                 for (price, bold) in prices.iter().zip(&bold) {
                     widest = widest.max(measure_as(&scale.tick_label(format, *price, step), *bold));
                 }
-                // The tags: the range's ends bound the crosshair's price, and the last closes
-                // sit in the range or off it, but are written in full wherever they are.
-                let tagged = [scale.minimum, scale.maximum]
-                    .into_iter()
-                    .chain(bars.last().map(|bar| bar.close))
-                    .chain(candles.last().map(|bar| bar.close));
-                for price in tagged {
+                // The tags that stay: the last closes, in the range or off it, written in full
+                // wherever they are. What follows the pointer takes the room it needs when it
+                // is drawn (`price_text::axis_tag`).
+                let tagged = bars.last().into_iter().chain(candles.last());
+                for price in tagged.map(|bar| bar.close) {
                     widest = widest.max(measure(&scale.tag_label(format, price)));
                 }
                 // And the last values of the lines compared on this scale, which read as a price
@@ -333,25 +328,17 @@ impl ChartCard {
                     ) {
                         widest = widest.max(measure_as(&label, bold));
                     }
-                    // The crosshair's tag has more places than a tick, and is longest at an end of
-                    // the range. Only widths matter, so the provisional plot serves.
-                    if let Some(scale) = readable_pane_scale(
-                        pine,
-                        view.visible,
-                        &bars[view.start..view.end],
-                        provisional,
-                        *pane_rect,
-                        view.slot_width,
-                    ) {
-                        for value in [scale.minimum, scale.maximum] {
-                            widest = widest.max(measure(&pane_tag_label(pine, &scale, value)));
-                        }
-                    }
                 }
             }
+            // A stock's corner holds the session button beside the scale's.
+            let corner = self
+                .session_button(data.symbol, data.source)
+                .map_or(0.0, |button| {
+                    session_menu::width(painter, &button) + session_menu::BESIDE
+                });
             chart::canvas::axis_width(
                 widest,
-                style.min_axis_width(PRICE_AXIS_WIDTH),
+                style.min_axis_width(PRICE_AXIS_WIDTH).max(corner),
                 148.0 * (style.price_size / 10.0).max(1.0),
             )
         };
@@ -379,7 +366,7 @@ impl ChartCard {
             bar_color_outputs,
             maximized,
             main_visible,
-            grid: data.source.market_grid(data.symbol),
+            grid: self.grid(data.symbol, data.source),
         }
     }
 
@@ -477,10 +464,25 @@ impl ChartCard {
             .collect();
 
         // The time labels, and the vertical grid that stands on them.
-        let grid = data.source.market_grid(data.symbol);
+        let grid = self.grid(data.symbol, data.source);
         let calendar = self.bar_calendar(data.chart_type, (data.symbol, data.source));
         let time_labels = self.time_labels(painter, style, bars, view, plot, calendar, grid);
         let tick_xs: Vec<f32> = time_labels.iter().map(|label| x_for(label.index)).collect();
+        let areas: Vec<Rect> = main_visible
+            .then_some(plot)
+            .into_iter()
+            .chain(
+                layout
+                    .pane_rects
+                    .iter()
+                    .map(|pane| Rect::from_x_y_ranges(plot.x_range(), pane.y_range())),
+            )
+            .collect();
+        let column = |index: usize| {
+            let half = width_for(index) / 2.0;
+            (x_for(index) - half, x_for(index) + half)
+        };
+        self.paint_session_shade(painter, &areas, shown, &column);
         self.draw_grid(&main_painter, plot, rect, scale, style, &tick_xs);
         canvas::paint_scale_lines(
             painter,
@@ -501,7 +503,7 @@ impl ChartCard {
                 Some(timeframe) => tr!(
                     "{timeframe} · {source}",
                     timeframe = timeframe.label(),
-                    source = data.source.chart_feed_label(timeframe)
+                    source = data.source.chart_feed_label(timeframe, self.session)
                 ),
                 None => data.source.display_name().to_owned(),
             };
@@ -604,7 +606,8 @@ impl ChartCard {
         }
 
         let format = self.price_format();
-        let mut projection = view.projection(plot, bars, format, calendar, painter.ctx());
+        let mut projection =
+            view.projection(plot, bars, data.candles, format, calendar, painter.ctx());
         // The header covers the plot's top and the values line stands under it, both painted
         // over the drawings.
         let values_line = style.ohlc_readout && main_visible && !bars.is_empty();
@@ -649,8 +652,8 @@ impl ChartCard {
         let session_tag = self.draw_extended_line(&main_painter, plot, scale, data.extended);
         // The band of a late market's price, which its "D" stands beside.
         let delayed_tag = last_price_tag.filter(|_| data.delay.is_some());
-        if let (Some(_), Some(last)) = (delayed_tag, candles.last()) {
-            Self::paint_delay_chip(&main_painter, plot, scale.y(last.close), style);
+        if let (Some(tag), Some(last)) = (delayed_tag, candles.last()) {
+            Self::paint_delay_chip(&main_painter, tag, scale.y(last.close), style);
         }
         self.paint_overlay_tags(
             &main_painter,
@@ -944,7 +947,17 @@ impl ChartCard {
         }
 
         if main_visible {
-            overlays.finish(data, layout, view, &overlay_frame, &event_markers, &tables);
+            overlays.finish(
+                data,
+                layout,
+                view,
+                &overlay_frame,
+                &event_markers,
+                Written {
+                    tables: &tables,
+                    readouts_bottom: status_bottom,
+                },
+            );
         }
     }
 }

@@ -975,8 +975,12 @@ const MARKET_CRATE_DEPENDENCIES: &[(&str, &[&str])] = &[
         "broker-core",
         &["degenview-market-core", "serde", "serde_json"],
     ),
-    // The chart's axes: pure arithmetic over a calendar, which the core already has.
-    ("chart-core", &["degenview-market-core"]),
+    // The chart's axes and grid: pure arithmetic over a calendar, which the core already has,
+    // and the saved form of the grid.
+    (
+        "chart-core",
+        &["degenview-market-core", "serde", "serde_json"],
+    ),
     (
         "market",
         &["degenview-market-core", "serde", "serde_json", "thiserror"],

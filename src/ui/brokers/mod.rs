@@ -414,7 +414,7 @@ mod tests {
                     conid: None,
                     right: OptionRight::Call,
                     strike: 18.0,
-                    expiry_ms: degenview_market_core::market::session::at_local(
+                    expiry_ms: degenview_market_core::market::session::local_instant(
                         degenview_market_core::calendar::days_from_civil(2027, 1, 15),
                         degenview_market_core::market::session::OPEN_MS,
                     ),
@@ -433,7 +433,7 @@ mod tests {
                     conid: None,
                     right: OptionRight::Put,
                     strike: 16.0,
-                    expiry_ms: degenview_market_core::market::session::at_local(
+                    expiry_ms: degenview_market_core::market::session::local_instant(
                         degenview_market_core::calendar::days_from_civil(2027, 1, 15),
                         degenview_market_core::market::session::OPEN_MS,
                     ),
@@ -452,7 +452,7 @@ mod tests {
                     conid: None,
                     right: OptionRight::Put,
                     strike: 200.0,
-                    expiry_ms: degenview_market_core::market::session::at_local(
+                    expiry_ms: degenview_market_core::market::session::local_instant(
                         degenview_market_core::calendar::days_from_civil(2027, 2, 19),
                         degenview_market_core::market::session::OPEN_MS,
                     ),
@@ -542,12 +542,18 @@ mod tests {
         screen.frame(Vec::new(), &mut body);
         screen.frame(Vec::new(), &mut body);
         assert!(
-            screen.words().contains(&"Interactive Brokers"),
+            screen
+                .words()
+                .iter()
+                .any(|word| word.as_str() == "Interactive Brokers"),
             "{:?}",
             screen.words()
         );
         assert!(
-            !screen.words().contains(&tr!("Current positions")),
+            !screen
+                .words()
+                .iter()
+                .any(|word| word.as_str() == tr!("Current positions")),
             "the page is behind the picker: {:?}",
             screen.words()
         );
@@ -685,7 +691,7 @@ mod tests {
                 conid: None,
                 right: OptionRight::Call,
                 strike: 18.0,
-                expiry_ms: degenview_market_core::market::session::at_local(
+                expiry_ms: degenview_market_core::market::session::local_instant(
                     degenview_market_core::calendar::days_from_civil(2027, 1, 15),
                     degenview_market_core::market::session::OPEN_MS,
                 ),
@@ -768,7 +774,7 @@ mod tests {
     fn cockpit_report() -> ParsedPositions {
         use degenview_broker_core::{SkipReason, Skipped};
         let day = |year: i64, month: i64, day: i64| {
-            degenview_market_core::market::session::at_local(
+            degenview_market_core::market::session::local_instant(
                 degenview_market_core::calendar::days_from_civil(year, month, day),
                 degenview_market_core::market::session::OPEN_MS,
             )
@@ -1009,7 +1015,10 @@ mod tests {
             screen.frame(Vec::new(), &mut body);
             screen.frame(Vec::new(), &mut body);
             assert!(
-                screen.words().contains(&tr!("Open Settings")),
+                screen
+                    .words()
+                    .iter()
+                    .any(|word| word.as_str() == tr!("Open Settings")),
                 "{:?}",
                 screen.words()
             );

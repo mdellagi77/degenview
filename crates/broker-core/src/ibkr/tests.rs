@@ -535,7 +535,7 @@ fn a_short_option_is_read_with_its_strike_its_expiry_and_its_premium() {
     // 19 February 2027, at the open of its expiry session.
     assert_eq!(
         option.expiry_ms,
-        session::at_local(days_from_civil(2027, 2, 19), session::OPEN_MS)
+        session::local_instant(days_from_civil(2027, 2, 19), session::OPEN_MS)
     );
     assert_eq!(option.contracts, 1.0);
     assert_eq!(option.premium, 15.992_017_4);
@@ -564,7 +564,7 @@ fn the_band_runs_from_the_strike_to_where_the_trade_breaks_even() {
     assert_eq!(put.breakeven(), 4_970.0);
     assert_eq!(
         put.expiry_ms,
-        session::at_local(days_from_civil(2027, 3, 19), session::OPEN_MS)
+        session::local_instant(days_from_civil(2027, 3, 19), session::OPEN_MS)
     );
 }
 
@@ -754,7 +754,7 @@ fn an_option_left_to_expire_is_closed_at_its_expiry() {
     assert_eq!(parsed.options.len(), 1, "{parsed:#?}");
     let option = &parsed.options[0];
     assert!(option.is_closed());
-    let expiry = session::at_local(days_from_civil(2026, 1, 16), session::OPEN_MS);
+    let expiry = session::local_instant(days_from_civil(2026, 1, 16), session::OPEN_MS);
     assert_eq!(option.closed_at_ms, Some(expiry));
     assert_eq!(option.ends_at(), expiry);
     // Nothing was paid back for a contract left to lapse: the whole premium is what it made.

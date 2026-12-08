@@ -740,7 +740,7 @@ mod tests {
     use eframe::egui::vec2;
 
     fn at(days: i64) -> i64 {
-        session::at_local(days_from_civil(2027, 1, 1) + days, session::OPEN_MS)
+        session::local_instant(days_from_civil(2027, 1, 1) + days, session::OPEN_MS)
     }
 
     fn stock(symbol: &str, quantity: f64, cost: f64, mark: Option<f64>) -> Position {

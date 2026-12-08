@@ -72,6 +72,7 @@ impl DegenViewApp {
                 NativeCommand::OpenPortfolio => self.open_portfolio(ctx),
                 NativeCommand::OpenIbkr => self.open_ibkr(ctx),
                 NativeCommand::ImportTradingView => self.import_tradingview(Start::Welcome, ctx),
+                NativeCommand::OpenSetupAssistant => self.open_setup_assistant(ctx),
                 NativeCommand::OpenDocs => {
                     ctx.open_url(egui::OpenUrl::new_tab(tab_bar::DOCS_URL));
                 }
@@ -130,7 +131,8 @@ impl DegenViewApp {
                 AppAction::OpenIbkr => self.open_ibkr(ctx),
                 AppAction::OpenPine => self.open_pine(ctx),
                 AppAction::ScriptsImported => self.sync.note_scripts_changed(),
-                AppAction::AcceptImportOffer => self.import_tradingview(Start::Choose, ctx),
+                AppAction::ChooseTradingViewImport => self.import_tradingview(Start::Choose, ctx),
+                AppAction::OpenSetupAssistant => self.open_setup_assistant(ctx),
                 AppAction::OpenPineSource(target) => self.open_pine_source(ctx, &target),
                 AppAction::OpenAlpacaSettings => {
                     self.open_settings_page(ctx, SettingsHost::open_alpaca);

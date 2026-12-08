@@ -13,7 +13,7 @@ use crate::i18n::tr;
 use crate::model::IndicatorKey;
 use crate::model::chart;
 use crate::model::chart::canvas::{PaneSpec, Window};
-use crate::model::chart::countdown::{self, Countdown};
+use crate::model::chart::countdown::Countdown;
 use crate::model::chart::kind::{ChartStyle, ChartType, DataClass};
 use crate::model::chart::look::Palette;
 use crate::model::chart::price_scale::PriceScaleMode;
@@ -38,9 +38,9 @@ use crate::ui::chart::indicator_action;
 use crate::ui::chart::price_text;
 use crate::ui::chart::scale_menu;
 use crate::ui::chart::series::{self, SeriesFrame};
+use crate::ui::chart::session_menu;
 use crate::ui::drawing::layer::{DrawingFrame, DrawingLayer, Projection, TextMeasure};
 use crate::ui::drawing::render::TimeIndex;
-use crate::ui::icons::{self, Icon};
 use crate::ui::paper::chart_trading::{self, PaperCardState};
 use crate::ui::pine::chart_render::{self, HoverTarget, PineLayer};
 use crate::ui::pine::geometry::{OverlayExtent, VisibleBars, overlay_extent, overlay_future_bars};
@@ -48,7 +48,9 @@ use crate::ui::replay::overlay::{self, ReplayChartFrame};
 use crate::ui::theme;
 use degenview_market::error::ProviderError;
 use degenview_market::venue::search::StockListing;
+use degenview_market_core::market::bucket::Grid;
 use degenview_market_core::market::quote::{ExtendedQuote, ExtendedSession};
+use degenview_market_core::market::session::SessionMode;
 use degenview_market_core::{DataSource, Kline, PmSeries, Timeframe};
 use eframe::egui::{
     self, Align2, Color32, FontId, Pos2, Rect, Response, Sense, Shape, Stroke, StrokeKind, Vec2,
@@ -324,6 +326,8 @@ pub struct ChartCard {
     /// How much of the plot's top the header covers: the price scale starts below it, and what
     /// anchors to the plot's top (readouts, tags) sits under it. A snapshot has no header.
     top_inset: f32,
+    /// The header offers to remove the card: it is not the only one in its grid.
+    closable: bool,
     /// Whether the header last drawn needed a second row.
     header_wraps: std::cell::Cell<bool>,
     /// A human-readable title shown instead of an opaque provider id.
@@ -411,7 +415,7 @@ pub struct ChartCard {
     /// The time the forming bar has left, which the workspace works out each frame from the
     /// chart's data and the clock. The card draws it and never looks at either.
     countdown: Option<Countdown>,
-    /// The pre or post market price of a stock, which the workspace reads from the quote book.
+    /// The extended-hours price of a stock, which the workspace reads from the quote book.
     /// Drawn as a second price tag; not part of a replayed chart.
     extended: Option<ExtendedQuote>,
     /// What a stock is listed as (company, exchange), which the workspace reads from its listing
@@ -510,6 +514,10 @@ pub struct ChartCard {
     /// picked from it since the workspace last took it.
     scale_menu: bool,
     scale_request: Option<PriceScaleMode>,
+    /// The hours the candles drawn cover, which the workspace sets with each fetch, and the ones
+    /// picked from the corner menu since it last took them.
+    session: SessionMode,
+    session_request: Option<SessionMode>,
 }
 
 /// The bars a price-based type built, with what they were built from.
@@ -533,6 +541,7 @@ impl Default for ChartCard {
             axis_width: 0.0,
             bar_change: Default::default(),
             top_inset: 0.0,
+            closable: false,
             header_wraps: Default::default(),
             title: None,
             series: Vec::new(),
@@ -620,6 +629,8 @@ impl Default for ChartCard {
             alert_deletes: Vec::new(),
             scale_menu: true,
             scale_request: None,
+            session: SessionMode::Regular,
+            session_request: None,
         }
     }
 }
@@ -685,13 +696,45 @@ impl ChartCard {
         self.timeframe = Some(timeframe);
     }
 
+    /// The hours of the day the candles drawn cover.
+    pub fn set_session(&mut self, session: SessionMode) {
+        self.session = session;
+    }
+
+    pub fn session(&self) -> SessionMode {
+        self.session
+    }
+
+    /// Where the candles drawn are cut.
+    pub(super) fn grid(&self, symbol: &str, source: DataSource) -> Grid {
+        source.session_grid(symbol, self.session)
+    }
+
+    /// The corner's session button: only on an intraday chart of a market with a choice of hours.
+    pub(super) fn session_button(
+        &self,
+        symbol: &str,
+        source: DataSource,
+    ) -> Option<session_menu::SessionButton> {
+        let offered = source.session_choices(symbol);
+        let intraday = self.timeframe.is_some_and(Timeframe::is_intraday);
+        (self.scale_menu && intraday && !offered.is_empty()).then_some(
+            session_menu::SessionButton {
+                shown: self.session,
+                offered,
+                own: source.sessions(symbol),
+                source,
+            },
+        )
+    }
+
     /// The time the forming bar has left, or `None` where there is nothing to promise (see
     /// [`Countdown::resolve`]). What the last-price tag shows, and what a snapshot freezes.
     pub fn set_countdown(&mut self, countdown: Option<Countdown>) {
         self.countdown = countdown;
     }
 
-    /// The pre or post market price to show beside the chart's own, or `None` inside the regular
+    /// The extended-hours price to show beside the chart's own, or `None` inside the regular
     /// session and for a market without one.
     pub fn set_extended_quote(&mut self, extended: Option<ExtendedQuote>) {
         self.extended = extended;
@@ -837,7 +880,7 @@ impl ChartCard {
         symbol: &str,
         source: DataSource,
     ) -> crate::pine::compiler::program::SymbolInfo {
-        body::symbol_info(symbol, source, ChartType::Candles)
+        body::symbol_info(symbol, source, ChartType::Candles, SessionMode::Regular)
     }
 
     /// How the chart builds its bars for `source`: the construction of a price-based type, `None`
@@ -891,7 +934,7 @@ impl ChartCard {
     ) -> Option<Arc<ConstructedSeries>> {
         let construction = self.construction_of(chart_type)?;
         // The market's own time: a late market's last candle is still filling after its close.
-        let now_ms = source.market_time_ms(symbol, current_time_ms());
+        let now_ms = source.market_time_ms(symbol, self.session, current_time_ms());
         let revision = RunRevision::of(candles, None, now_ms);
         if let Some(built) = &self.constructed
             && built.construction == construction
@@ -1045,6 +1088,7 @@ mod events;
 mod events_tests;
 mod frame;
 mod header;
+pub(in crate::ui) mod header_buttons;
 mod ibkr_trades;
 mod legend;
 mod legend_change;
@@ -1059,6 +1103,7 @@ mod plot_map;
 mod points;
 mod price_scale;
 mod scripts;
+mod session_shade;
 mod snapshot;
 mod snapshot_select;
 mod sold_options;

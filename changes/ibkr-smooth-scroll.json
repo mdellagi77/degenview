@@ -7,7 +7,8 @@
       "de": "Das Scrollen der IBKR-Seite misst nicht mehr bei jedem Frame jede Tabellenzelle neu.",
       "es": "Desplazarse por la página de IBKR ya no vuelve a medir cada celda de tabla en cada fotograma.",
       "ru": "Прокрутка страницы IBKR больше не измеряет каждую ячейку таблицы на каждом кадре.",
-      "zh": "滚动 IBKR 页面时不再每帧重新测量每个表格单元格。"
+      "zh": "滚动 IBKR 页面时不再每帧重新测量每个表格单元格。",
+      "hi": "IBKR पेज को स्क्रॉल करने पर अब हर फ़्रेम में हर तालिका सेल दोबारा नहीं मापा जाता।"
     }
   }
 ]

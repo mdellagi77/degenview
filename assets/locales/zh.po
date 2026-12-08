@@ -195,6 +195,10 @@ msgstr "1 周"
 msgid "1 year"
 msgstr "1 年"
 
+#: src/ui/settings/ibkr.rs
+msgid "123456"
+msgstr "123456"
+
 #: src/service/snapshot/providers/imgbb.rs
 msgid "180 days"
 msgstr "180 天"
@@ -271,6 +275,10 @@ msgid "A Pine indicator from your Scripts folder."
 msgstr "来自你的脚本文件夹的 Pine 指标。"
 
 #: src/model/indicators/catalog.rs
+msgid "A Pine library from your Scripts folder."
+msgstr "来自你的脚本文件夹的 Pine 库。"
+
+#: src/model/indicators/catalog.rs
 msgid "A Pine strategy from your Scripts folder."
 msgstr "来自你的脚本文件夹的 Pine 策略。"
 
@@ -337,6 +345,11 @@ msgstr "仅是一个绘图：不会下单，其中的内容均为假设。"
 #: src/ui/chart/settings/canvas.rs
 msgid "A faint market name behind the candles. Off."
 msgstr "蜡烛图后面淡淡的市场名称。已关闭。"
+
+#: src/ui/setup/words.rs
+msgid ""
+"A few free keys unlock more markets and features. Every step is optional."
+msgstr "几个免费密钥即可解锁更多市场和功能。每一步都是可选的。"
 
 #: src/ui/tradingview/words.rs
 msgid "A formula, not a single market"
@@ -588,6 +601,10 @@ msgstr "API key 名称"
 msgid "API key saved"
 msgstr "API 密钥已保存"
 
+#: src/ui/setup/words.rs
+msgid "API keys are never synced"
+msgstr "API 密钥绝不会被同步"
+
 #: src/ui/webhook/editor.rs
 msgid "API token or key"
 msgstr "API 令牌或密钥"
@@ -608,6 +625,10 @@ msgstr "关于"
 msgid "About this key"
 msgstr "关于此密钥"
 
+#: src/ui/setup/welcome_page.rs
+msgid "About two minutes"
+msgstr "大约两分钟"
+
 #: src/pine_studio/profiler/marks.rs
 msgid ""
 "About {statement} per statement and {call} per function call, mostly inside "
@@ -623,6 +644,10 @@ msgstr "上穿"
 #: src/pine_studio/library/prefs.rs
 msgid "Above Code"
 msgstr "代码上方"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Accent"
+msgstr "强调色"
 
 #: src/model/paper/format.rs
 msgid "Accepted"
@@ -661,6 +686,10 @@ msgstr "账户名称"
 msgid "Account size"
 msgstr "账户规模"
 
+#: src/ui/brokers/ibkr/account.rs src/ui/brokers/mod.rs
+msgid "Account value"
+msgstr "账户价值"
+
 #: src/trading/edit/mod.rs
 msgid "Action"
 msgstr "操作"
@@ -698,7 +727,7 @@ msgstr "活动日志"
 msgid "Activity log cleared"
 msgstr "活动日志已清除"
 
-#: src/pine_studio/debug/panel/lists.rs src/ui/chart/indicator_picker/mod.rs
+#: src/pine_studio/debug/panel/lists.rs src/ui/chart/indicator_host.rs
 #: src/ui/drawing/content/sheet.rs src/ui/settings/mcp/permissions_sheet.rs
 msgid "Add"
 msgstr "添加"
@@ -814,13 +843,17 @@ msgstr "向图表添加指标"
 msgid "Add an input for the length"
 msgstr "为长度添加一个输入"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/chart/indicator_host.rs
 msgid "Add another copy"
 msgstr "再添加一个副本"
 
 #: src/ui/watchlist/sidebar/menus.rs
 msgid "Add as New Chart"
 msgstr "添加为新图表"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Add band rule"
+msgstr "添加区间规则"
 
 #: src/ui/trade/venue_pill.rs
 msgid "Add broker…"
@@ -868,6 +901,10 @@ msgstr "将其脚本添加到图表即可重新激活"
 msgid "Add level"
 msgstr "添加级别"
 
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Add level rule"
+msgstr "添加水平线规则"
+
 #: src/ui/portfolio/empty.rs
 msgid "Add one by hand, or import many at once."
 msgstr "手动添加一条，或一次导入多条。"
@@ -880,6 +917,10 @@ msgstr "在 {price} 为 {symbol} 添加订单…"
 msgid "Add order on {symbol}…"
 msgstr "为 {symbol} 添加订单…"
 
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Add point rule"
+msgstr "添加点规则"
+
 #: src/ui/drawing/content/sheet.rs
 msgid "Add post"
 msgstr "添加帖子"
@@ -887,6 +928,10 @@ msgstr "添加帖子"
 #: src/ui/drawing/layer/menu.rs
 msgid "Add row"
 msgstr "添加行"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Add series rule"
+msgstr "添加序列规则"
 
 #: src/ui/chart/settings/compare.rs
 msgid "Add symbol…"
@@ -937,16 +982,15 @@ msgstr "添加到收藏"
 msgid "Add to Watches"
 msgstr "添加到监视"
 
-#: src/ui/chart/card/header.rs src/ui/portfolio/cards/mod.rs
-#: src/ui/watchlist/sidebar/menus.rs
+#: src/ui/chart/card/header_buttons.rs src/ui/watchlist/sidebar/menus.rs
 msgid "Add to Watchlist"
 msgstr "添加到自选列表"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/chart/indicator_host.rs
 msgid "Add to chart"
 msgstr "添加到图表"
 
-#: src/ui/chart/indicator_picker/mod.rs src/ui/kit/star.rs
+#: src/ui/indicator_picker/card.rs src/ui/kit/star.rs
 msgid "Add to favorites"
 msgstr "添加到收藏"
 
@@ -1040,7 +1084,7 @@ msgstr "将 {market} 添加到 {list}"
 msgid "Add {token} to the message"
 msgstr "将 {token} 添加到消息中"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/chart/indicator_host.rs
 msgid "Add, keep open"
 msgstr "添加并保持打开"
 
@@ -1194,7 +1238,8 @@ msgid "Alignment"
 msgstr "对齐"
 
 #: src/ui/alert/center.rs src/ui/broker/panel.rs
-#: src/ui/chart/symbol_picker/search.rs src/ui/tradingview/choose/symbols.rs
+#: src/ui/brokers/ibkr/activity.rs src/ui/chart/symbol_picker/search.rs
+#: src/ui/tradingview/choose/symbols.rs
 msgid "All"
 msgstr "全部"
 
@@ -1219,13 +1264,17 @@ msgstr "所有K线"
 msgid "All clients"
 msgstr "所有客户端"
 
-#: src/ui/chart/indicator_picker/sections.rs
+#: src/ui/chart/indicator_host.rs src/ui/indicator_picker/sections.rs
 msgid "All indicators"
 msgstr "所有指标"
 
 #: src/ui/mcp/activity.rs
 msgid "All outcomes"
 msgstr "所有结果"
+
+#: src/pine_studio/library/picker.rs
+msgid "All scripts"
+msgstr "全部脚本"
 
 #: src/ui/drawing/properties/visibility.rs
 msgid "All timeframes"
@@ -1382,6 +1431,10 @@ msgstr "尚未设置 Alpaca"
 #: src/ui/fundamentals/summary/mod.rs
 msgid "Alpaca lists no dividend for this security."
 msgstr "Alpaca 未列出该证券的任何股息。"
+
+#: src/ui/settings/api_keys.rs
+msgid "Alpaca only shows the secret once."
+msgstr "Alpaca 只会显示一次私密密钥。"
 
 #: src/service/provider_message.rs
 msgid "Alpaca refused your API key. Check it in Settings"
@@ -1819,6 +1872,10 @@ msgstr "按脚本声明"
 msgid "Ask"
 msgstr "询问"
 
+#: src/ui/brokers/ibkr/mod.rs
+msgid "Ask IBKR for the Flex statement again"
+msgstr "再次向 IBKR 请求 Flex 报表"
+
 #: src/pine_studio/ai/panel.rs
 msgid "Ask a question about the script"
 msgstr "询问有关脚本的问题"
@@ -1847,6 +1904,12 @@ msgstr "高影响请求前先询问"
 msgid "Ask before sending a limit or stop-limit order"
 msgstr "发送限价或止损限价订单前先询问"
 
+#: src/ui/brokers/ibkr/account.rs
+msgid ""
+"Ask for the Equity Summary in Base section in the Flex query on IBKR's site, "
+"then refresh."
+msgstr "在 IBKR 网站的 Flex 查询中请求“Equity Summary in Base”部分，然后刷新。"
+
 #: src/ui/trade/order_sheet/form.rs
 msgid "Ask {price}"
 msgstr "卖价 {price}"
@@ -1854,11 +1917,6 @@ msgstr "卖价 {price}"
 #: src/ui/market_flow/book/ladder.rs
 msgid "Ask {size} ({worth})"
 msgstr "卖价挂单 {size}（{worth}）"
-
-#: src/ui/tradingview/welcome/mod.rs
-msgid ""
-"Asked only once. Later, choose Import from TradingView in the layout menu."
-msgstr "此提示只出现一次。以后可在布局菜单中选择“从 TradingView 导入”。"
 
 #: src/ui/broker/panel.rs
 msgid "Asking the broker to cancel…"
@@ -1889,6 +1947,47 @@ msgstr "此账户持有的资产会显示在这里。"
 #: src/ui/portfolio/overview/top_holdings.rs
 msgid "Assets you hold appear here."
 msgstr "你持有的资产会显示在这里。"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Assignment cash {amount} · {cover}"
+msgstr "行权所需现金 {amount} · {cover}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "Assignment cash {need} of {available} cash · {percent}"
+msgstr "行权所需现金 {need}，现金 {available} · {percent}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid ""
+"Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
+msgstr "行权所需现金 {need}，现金 {available} · {percent} · 还差 {shortfall}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid ""
+"Assignment cash {need} of {available} cash · {percent} · short {shortfall} · "
+"{unconverted}"
+msgstr ""
+"行权所需现金 {need}，现金 {available} · {percent} · 还差 {shortfall} · "
+"{unconverted}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "Assignment cash {need} of {available} cash · {percent} · {unconverted}"
+msgstr "行权所需现金 {need}，现金 {available} · {percent} · {unconverted}"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Assignment {need} of {available} cash · short {shortfall}"
+msgstr "行权 {need}，现金 {available} · 还差 {shortfall}"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
+msgstr "行权 {need}，现金 {available} · 还差 {shortfall} · 已换算"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Assignment {need} of {available} cash · {percent}"
+msgstr "行权 {need}，现金 {available} · {percent}"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Assignment {need} of {available} cash · {percent} · converted"
+msgstr "行权 {need}，现金 {available} · {percent} · 已换算"
 
 #: src/pine_studio/ai/panel.rs src/pine_studio/menu_bar/view.rs
 msgid "Assistant"
@@ -2027,18 +2126,27 @@ msgstr "布林下轨"
 msgid "BB upper"
 msgstr "布林上轨"
 
+#: src/ui/chart/object_tree/mod.rs
+msgid "BROKER"
+msgstr "券商"
+
 #: src/ui/broker/chart_trading.rs src/ui/trade/tables.rs
 msgid "BUY"
 msgstr "买入"
 
-#: src/ui/broker/panel.rs src/ui/trade/order_sheet/review.rs
-#: src/ui/tradingview/preview/mod.rs src/ui/tradingview/result.rs
+#: src/ui/broker/panel.rs src/ui/setup/mod.rs
+#: src/ui/trade/order_sheet/review.rs src/ui/tradingview/preview/mod.rs
+#: src/ui/tradingview/result.rs
 msgid "Back"
 msgstr "返回"
 
 #: src/ui/replay/bar.rs
 msgid "Back to start"
 msgstr "回到起点"
+
+#: src/ui/brokers/mod.rs
+msgid "Back to the brokers"
+msgstr "返回券商列表"
 
 #: src/ui/drawing/properties/templates.rs
 msgid "Back to the default style"
@@ -2326,6 +2434,14 @@ msgstr "布林带下轨"
 msgid "Bollinger upper"
 msgstr "布林带上轨"
 
+#: src/ui/brokers/ibkr/activity.rs
+msgid "Bonds"
+msgstr "债券"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "Bonds {amount}"
+msgstr "债券 {amount}"
+
 #: src/ui/market_flow/mod.rs src/ui/market_flow/tests.rs
 msgid "Book"
 msgstr "订单簿"
@@ -2366,6 +2482,18 @@ msgstr "底部标签"
 msgid "Bottom puts the text on the line, top under it."
 msgstr "选“底部”时文字在线上方，选“顶部”时在线下方。"
 
+#: src/ui/brokers/ibkr/text.rs
+msgid "Bought"
+msgstr "买入"
+
+#: src/ui/brokers/ibkr/activity.rs
+msgid "Bought back at"
+msgstr "回购价"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Bought options"
+msgstr "买入期权"
+
 #: src/ui/market_flow/book/ladder.rs
 msgid "Bought {bought}, sold {sold}"
 msgstr "买入 {bought}，卖出 {sold}"
@@ -2398,7 +2526,7 @@ msgstr "已执行的分支"
 msgid "Break long lines to fit a box of the width below."
 msgstr "将长行换行，以适应下方设定宽度的文本框。"
 
-#: src/ui/portfolio/statistics/win_rate.rs
+#: src/ui/brokers/ibkr/cards.rs src/ui/portfolio/statistics/win_rate.rs
 msgid "Break-even"
 msgstr "持平"
 
@@ -2439,6 +2567,10 @@ msgstr "跌破前日低点"
 msgid "Bring forward"
 msgstr "上移一层"
 
+#: src/ui/setup/words.rs
+msgid "Bring layouts, drawings, watchlists and scripts over"
+msgstr "带入布局、绘图、自选列表和脚本"
+
 #: src/ui/chart/settings/scripts/rows.rs
 msgid "Bring to Front"
 msgstr "置于顶层"
@@ -2449,7 +2581,7 @@ msgstr "置于顶层"
 msgid "Bring to front"
 msgstr "置于顶层"
 
-#: src/ui/tradingview/welcome/mod.rs
+#: src/ui/setup/step_page.rs src/ui/tradingview/welcome/mod.rs
 msgid "Bring your TradingView setup with you"
 msgstr "把您的 TradingView 内容带过来"
 
@@ -2457,11 +2589,17 @@ msgstr "把您的 TradingView 内容带过来"
 msgid "British Pound"
 msgstr "英镑"
 
+#: src/model/chart/object_tree/mod.rs src/native_bridge.rs
+#: src/ui/brokers/mod.rs src/ui/brokers/picker.rs
+#: src/ui/chart/object_tree/mod.rs src/ui/workspace/toolbar.rs
+msgid "Broker"
+msgstr "券商"
+
 #: src/ui/broker/panel.rs
 msgid "Broker's figure for the changed order: {total}"
 msgstr "券商给出的变更后订单金额：{total}"
 
-#: src/ui/settings/window.rs
+#: src/ui/brokers/mod.rs src/ui/settings/window.rs
 msgid "Brokers"
 msgstr "券商"
 
@@ -2469,7 +2607,7 @@ msgstr "券商"
 msgid "Brokers settings"
 msgstr "券商设置"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/indicator_picker/footer.rs
 msgid "Browse"
 msgstr "浏览"
 
@@ -2512,8 +2650,8 @@ msgid ""
 "Built in: JetBrains Mono. Or any monospaced font installed on this computer."
 msgstr "内置：JetBrains Mono，也可使用本机上安装的任何等宽字体。"
 
-#: src/ui/chart/indicator_picker/mod.rs src/ui/chart/settings/templates/mod.rs
-#: src/ui/settings/pine_studio/mod.rs
+#: src/pine_studio/library/picker.rs src/ui/chart/indicator_host.rs
+#: src/ui/chart/settings/templates/mod.rs src/ui/settings/pine_studio/mod.rs
 msgid "Built-in"
 msgstr "内置"
 
@@ -2559,6 +2697,7 @@ msgstr "转多"
 msgid "Buttons"
 msgstr "按钮"
 
+#: src/ui/brokers/ibkr/activity.rs src/ui/brokers/ibkr/text.rs
 #: src/ui/trade/fields.rs
 msgid "Buy"
 msgstr "买入"
@@ -2611,7 +2750,7 @@ msgstr "按类型"
 msgid "By year"
 msgstr "按年份"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/indicator_picker/detail.rs
 msgid "By {author} · {license}"
 msgstr "作者 {author} · {license}"
 
@@ -2646,6 +2785,10 @@ msgstr "缓存市值"
 #: src/ui/settings/storage.rs
 msgid "Calculating…"
 msgstr "正在计算…"
+
+#: src/ui/brokers/ibkr/text.rs
+msgid "Call"
+msgstr "认购"
 
 #: src/pine_studio/debug/panel/mod.rs
 msgid "Call Stack"
@@ -2858,6 +3001,10 @@ msgstr "资本支出"
 msgid "Caps the size at the account times this over the entry price."
 msgstr "仓位大小上限为：账户 × 此值 ÷ 入场价。"
 
+#: src/ui/brokers/mod.rs
+msgid "Cards"
+msgstr "卡片"
+
 #: src/model/editor_theme/roles.rs
 msgid "Caret"
 msgstr "文本光标"
@@ -2889,6 +3036,10 @@ msgstr "投资活动现金流量"
 #: src/ui/fundamentals/labels.rs
 msgid "Cash from operating activities"
 msgstr "经营活动现金流量"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "Cash {amount}"
+msgstr "现金 {amount}"
 
 #: src/ui/chart/symbol_picker/detail/mod.rs
 msgid "Category"
@@ -2941,6 +3092,10 @@ msgstr "修改自选列表"
 #: src/ui/settings/pine_studio/mod.rs
 msgid "Change any color it paints, with the editor beside you."
 msgstr "更改它绘制的任意颜色，编辑器就在旁边，可实时查看。"
+
+#: src/ui/setup/welcome_page.rs
+msgid "Change anything later in Settings"
+msgstr "之后都能在设置中更改"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Change in ticks"
@@ -3075,6 +3230,10 @@ msgstr[0] "可更改 {areas} · 另可读取 {count} 个领域"
 msgid "Change…"
 msgstr "更改…"
 
+#: src/ui/workspace/link_charts.rs
+msgid "Changing the market of one chart changes the others."
+msgstr "更改一个图表的市场时，其他图表一起更改。"
+
 #: src/ui/drawing/properties/coordinates.rs
 msgid "Channel width"
 msgstr "通道宽度"
@@ -3094,6 +3253,10 @@ msgstr "图表基本样式"
 #: src/ui/chart/symbol_picker/predictions/rows.rs
 msgid "Chart every choice together"
 msgstr "将所有选项绘制在同一图表"
+
+#: src/ui/workspace/toolbar.rs
+msgid "Chart grid"
+msgstr "图表网格"
 
 #: src/ui/alert/script_list.rs
 msgid "Chart not open"
@@ -3248,7 +3411,7 @@ msgstr ""
 "current/.config/TradingView 或 .config/TradingView。按 Ctrl+H 可显示隐藏文件"
 "夹。"
 
-#: src/ui/tradingview/welcome/mod.rs
+#: src/ui/setup/mod.rs src/ui/tradingview/welcome/mod.rs
 msgid "Choose What to Import"
 msgstr "选择导入内容"
 
@@ -3321,6 +3484,11 @@ msgstr "如果可以选择签名算法，选择 ECDSA。"
 msgid "Choose the asset this transaction is for."
 msgstr "选择此交易记录所属的资产。"
 
+#: src/ui/brokers/picker.rs
+msgid ""
+"Choose the broker the statement comes from. Nothing here places an order."
+msgstr "选择报表来自哪家券商。此处不会下任何订单。"
+
 #: src/pine_studio/bar.rs
 msgid "Choose the market to test on"
 msgstr "选择用于测试的市场"
@@ -3344,6 +3512,11 @@ msgstr "选择发布位置。"
 #: src/ui/trade/connect_list.rs
 msgid "Choose where to trade"
 msgstr "选择交易平台"
+
+#: src/ui/brokers/ibkr/data.rs
+msgid ""
+"Choose which columns the table shows, in what order, and what each is called."
+msgstr "选择表格显示哪些列、按什么顺序显示，以及每列的名称。"
 
 #: src/model/drawings/style.rs src/model/drawings/tool.rs
 msgid "Circle"
@@ -3528,8 +3701,8 @@ msgid "Clock resolution"
 msgstr "时钟精度"
 
 #: src/pine_studio/editor/diff_view.rs src/pine_studio/editor/find.rs
-#: src/ui/chart/indicator_picker/mod.rs src/ui/chart/symbol_picker/footer.rs
-#: src/ui/kit/dialog/mod.rs src/ui/paper/tables.rs
+#: src/ui/chart/symbol_picker/footer.rs src/ui/indicator_picker/footer.rs
+#: src/ui/kit/dialog/mod.rs src/ui/paper/tables.rs src/ui/setup/mod.rs
 #: src/ui/snapshot_studio/window/mod.rs src/ui/tradingview/done.rs
 #: src/ui/window/chrome.rs
 msgid "Close"
@@ -3644,6 +3817,10 @@ msgstr "已平仓"
 msgid "Closed P&L: {amount}"
 msgstr "已平仓盈亏：{amount}"
 
+#: src/ui/brokers/ibkr/activity.rs
+msgid "Closed options"
+msgstr "已平仓期权"
+
 #: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
 msgid "Closed trades"
 msgstr "已平仓交易"
@@ -3753,7 +3930,11 @@ msgstr "按取值相对前一根K线的取值（而非开盘价和收盘价）�
 msgid "Colour {hex}"
 msgstr "颜色 {hex}"
 
-#: src/model/chart/kind.rs
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Column"
+msgstr "列"
+
+#: src/model/chart/kind.rs src/ui/brokers/ibkr/data.rs
 msgid "Columns"
 msgstr "柱状图"
 
@@ -3797,6 +3978,14 @@ msgstr "精简统计"
 msgid ""
 "Company filings come from the SEC, which asks for your email address first."
 msgstr "公司文件来自 SEC,需要先填写您的电子邮箱。"
+
+#: src/ui/setup/words.rs
+msgid "Company filings in the Financials window"
+msgstr "公司申报文件显示在“财务数据”窗口中"
+
+#: src/ui/setup/words.rs
+msgid "Company search by name, dividends and splits"
+msgstr "按名称搜索公司，查看股息和拆股"
 
 #: src/ui/chart/settings/compare.rs src/ui/chart/settings/mod.rs
 #: src/ui/chart/symbol_picker/detail/action.rs
@@ -3928,9 +4117,9 @@ msgstr ""
 
 #: src/ui/settings/window.rs
 msgid ""
-"Connect a broker to trade for real from your charts. Paper trading is "
-"separate."
-msgstr "连接券商，直接在图表上进行实盘交易。模拟交易另行设置。"
+"Connect a broker to trade for real from your charts. Read-only broker "
+"statements and paper trading are separate."
+msgstr "连接券商，直接在图表上进行实盘交易。只读的券商报表和模拟交易另行设置。"
 
 #: src/ui/trade/order_sheet/mod.rs
 msgid "Connect it in Settings to trade here."
@@ -4003,6 +4192,7 @@ msgid "Content"
 msgstr "内容"
 
 #: src/pine_studio/debug/panel/toolbar.rs src/ui/portfolio/tab/mod.rs
+#: src/ui/setup/mod.rs
 msgid "Continue"
 msgstr "继续"
 
@@ -4017,6 +4207,15 @@ msgstr "延伸至图表左边缘。"
 #: src/ui/drawing/properties/style.rs
 msgid "Continue to the right edge of the chart."
 msgstr "延伸至图表右边缘。"
+
+#: src/ui/brokers/ibkr/activity.rs
+msgid "Contract"
+msgstr "合约"
+
+#: src/ui/brokers/ibkr/activity.rs src/ui/brokers/ibkr/cards.rs
+#: src/ui/brokers/ibkr/expiries.rs
+msgid "Contracts"
+msgstr "合约数"
 
 #: src/model/editor_theme/roles.rs
 msgid "Control flow"
@@ -4138,8 +4337,8 @@ msgid "Copy as Text"
 msgstr "复制为文本"
 
 #: src/ui/settings/api_keys.rs
-msgid "Copy both values here. Alpaca only shows the secret once."
-msgstr "把两个值复制到这里。Alpaca 只会显示一次私密密钥。"
+msgid "Copy both values here."
+msgstr "把两个值复制到这里。"
 
 #: src/ui/settings/about.rs
 msgid "Copy build info"
@@ -4193,9 +4392,12 @@ msgid "Copy style"
 msgstr "复制样式"
 
 #: src/ui/settings/api_keys.rs
-msgid ""
-"Copy the account ID and the token here. Oanda only shows the token once."
-msgstr "将账户 ID 和令牌复制到这里。Oanda 只显示一次令牌。"
+msgid "Copy the API key from the developer dashboard."
+msgstr "从开发者控制台复制 API 密钥。"
+
+#: src/ui/settings/api_keys.rs
+msgid "Copy the account ID and the token here."
+msgstr "将账户 ID 和令牌复制到这里。"
 
 #: src/ui/chart/session_stats_view/mod.rs
 msgid "Copy the answer"
@@ -4223,6 +4425,10 @@ msgstr "版权所有 © 2026 Nico Oelgart。基于 GPL-3.0-only 许可。"
 msgid "Cost Basis"
 msgstr "成本基础"
 
+#: src/model/statement/rule.rs src/ui/brokers/ibkr/cards.rs
+msgid "Cost basis"
+msgstr "成本"
+
 #: src/ui/portfolio/empty.rs
 msgid "Cost basis, profit and fees are worked out for you."
 msgstr "成本基础、盈利和手续费自动为你算好。"
@@ -4235,7 +4441,7 @@ msgstr "销售成本"
 msgid "Could not act on that choice: {error}"
 msgstr "无法执行该选择：{error}"
 
-#: src/host/settings/mod.rs
+#: src/host/settings/forms.rs
 msgid "Could not clear them: {error}"
 msgstr "无法清除：{error}"
 
@@ -4388,7 +4594,7 @@ msgstr "无法保存图片：{why}"
 msgid "Could not save the language: {error}"
 msgstr "无法保存语言设置：{error}"
 
-#: src/host/settings/mod.rs
+#: src/host/settings/forms.rs src/host/settings/mod.rs
 msgid "Could not save the settings: {error}"
 msgstr "无法保存设置：{error}"
 
@@ -4541,6 +4747,10 @@ msgstr "当前K线收盘倒计时"
 msgid "Counterclockwise"
 msgstr "逆时针"
 
+#: src/ui/brokers/ibkr/expiries.rs
+msgid "Coverage"
+msgstr "覆盖"
+
 #: src/pine_studio/sheets.rs src/ui/watchlist/sidebar/mod.rs
 msgid "Create"
 msgstr "创建"
@@ -4593,6 +4803,10 @@ msgstr "创建你的第一个脚本"
 #: src/ui/settings/api_keys.rs
 msgid "Create a free Alpaca account."
 msgstr "创建免费的 Alpaca 账户。"
+
+#: src/ui/settings/api_keys.rs
+msgid "Create a free account at tiingo.com."
+msgstr "在 tiingo.com 创建免费账户。"
 
 #: src/ui/chart/object_tree/mod.rs
 msgid "Create a group of drawings"
@@ -4793,6 +5007,10 @@ msgstr "当前行"
 msgid "Current line number"
 msgstr "当前行号"
 
+#: src/ui/brokers/mod.rs
+msgid "Current positions"
+msgstr "当前仓位"
+
 #: src/ui/alert/editor.rs
 msgid "Current price"
 msgstr "当前价格"
@@ -4899,8 +5117,8 @@ msgstr "虚线"
 msgid "Data is delayed"
 msgstr "数据有延迟"
 
-#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/import_preview.rs
-#: src/ui/portfolio/transactions.rs
+#: src/ui/brokers/ibkr/expiries.rs src/ui/portfolio/asset_detail.rs
+#: src/ui/portfolio/import_preview.rs src/ui/portfolio/transactions.rs
 msgid "Date"
 msgstr "日期"
 
@@ -4992,6 +5210,12 @@ msgstr "默认"
 msgid "Default text"
 msgstr "默认文本"
 
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid ""
+"Define the marks a chart of a market draws from the statement. The app's own "
+"rules come first."
+msgstr "定义市场图表根据对账单绘制的标记。应用自带的规则排在前面。"
+
 #: src/native_bridge.rs
 msgid "DegenView Documentation"
 msgstr "DegenView 文档"
@@ -5020,10 +5244,6 @@ msgstr ""
 "DegenView 无法保存当前打开的标签页，重新启动后它们可能不会重新打开。"
 "DegenView 会在后台继续尝试。"
 
-#: src/ui/tradingview/welcome/mod.rs
-msgid "DegenView found it on this computer. You choose what comes over."
-msgstr "DegenView 在此电脑上找到了它。导入内容由您选择。"
-
 #: src/service/update/install/mod.rs
 msgid ""
 "DegenView is missing from {target} and the previous version is in {old}. "
@@ -5051,6 +5271,14 @@ msgstr "DegenView 标记"
 #: src/native_bridge.rs
 msgid "DegenView on GitHub"
 msgstr "GitHub 上的 DegenView"
+
+#: src/ui/setup/words.rs
+msgid "DegenView reads TradingView’s data only when you choose to import."
+msgstr "只有在您选择导入时，DegenView 才会读取 TradingView 的数据。"
+
+#: src/ui/settings/sec_edgar.rs
+msgid "DegenView sends this to sec.gov with each request, and nowhere else."
+msgstr "DegenView 仅在向 sec.gov 发送请求时附带此邮箱，不发往别处。"
 
 #: src/model/webhook/policy.rs
 msgid "DegenView sets this header itself."
@@ -5109,10 +5337,10 @@ msgid "Delayed {symbol} price alert"
 msgstr "{symbol} 价格提醒（延迟）"
 
 #: src/ui/alert/center.rs src/ui/alert/script_list.rs
-#: src/ui/chart/object_tree/mod.rs src/ui/drawing/layer/menu.rs
-#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/tab/mod.rs
-#: src/ui/portfolio/transactions.rs src/ui/watchlist/sidebar/modals.rs
-#: src/ui/webhook/settings.rs
+#: src/ui/brokers/ibkr/rule_editor.rs src/ui/chart/object_tree/mod.rs
+#: src/ui/drawing/layer/menu.rs src/ui/portfolio/asset_detail.rs
+#: src/ui/portfolio/tab/mod.rs src/ui/portfolio/transactions.rs
+#: src/ui/watchlist/sidebar/modals.rs src/ui/webhook/settings.rs
 msgid "Delete"
 msgstr "删除"
 
@@ -5475,7 +5703,7 @@ msgstr "已断开连接。密钥已从本机移除。"
 msgid "Disconnected. The key was removed from this computer."
 msgstr "已断开连接。密钥已从本机移除。"
 
-#: src/ui/chart/indicator_picker/sections.rs
+#: src/ui/indicator_picker/sections.rs
 msgid "Discover"
 msgstr "发现"
 
@@ -5563,11 +5791,13 @@ msgstr "不在这根K线处停止"
 msgid "Donchian Channels"
 msgstr "唐奇安通道"
 
-#: src/ui/chart/indicator_picker/mod.rs src/ui/chart/settings/mod.rs
-#: src/ui/chart/settings/templates/mod.rs src/ui/mcp/activity.rs
+#: src/ui/brokers/ibkr/data.rs src/ui/brokers/ibkr/rule_editor.rs
+#: src/ui/chart/settings/mod.rs src/ui/chart/settings/templates/mod.rs
+#: src/ui/indicator_picker/footer.rs src/ui/mcp/activity.rs
 #: src/ui/portfolio/asset_detail.rs src/ui/portfolio/sheets.rs
 #: src/ui/settings/mcp/credentials.rs src/ui/settings/mcp/permissions_sheet.rs
-#: src/ui/tradingview/done.rs src/ui/watchlist/sidebar/modals.rs
+#: src/ui/setup/mod.rs src/ui/tradingview/done.rs
+#: src/ui/watchlist/sidebar/modals.rs
 msgid "Done"
 msgstr "完成"
 
@@ -5575,7 +5805,7 @@ msgstr "完成"
 msgid "Don’t Save"
 msgstr "不保存"
 
-#: src/model/cursor/mod.rs
+#: src/model/cursor/mod.rs src/ui/brokers/ibkr/rule_editor.rs
 msgid "Dot"
 msgstr "圆点"
 
@@ -5591,9 +5821,13 @@ msgstr "双曲线"
 msgid "Double-click a row for its transactions."
 msgstr "双击一行查看其交易记录。"
 
-#: src/ui/chart/session_stats_view/mod.rs
+#: src/ui/brokers/ibkr/rule_editor.rs src/ui/chart/session_stats_view/mod.rs
 msgid "Down"
 msgstr "向下"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Down arrow"
+msgstr "向下箭头"
 
 #: src/ui/chart/settings/style.rs
 msgid "Down bars"
@@ -5834,6 +6068,10 @@ msgstr "向上复制行"
 msgid "Duplicate Transaction"
 msgstr "创建交易记录副本"
 
+#: src/model/chart/context/mod.rs
+msgid "Duplicate chart"
+msgstr "复制图表"
+
 #: src/ui/chart/settings/templates/mod.rs
 msgid "Duplicate template"
 msgstr "创建模板副本"
@@ -5960,17 +6198,26 @@ msgstr "财报与财务数据"
 #: src/ui/settings/sec_edgar.rs
 msgid ""
 "Earnings dates and company filings come from the SEC's public EDGAR system. "
-"No account or key is needed."
+"No account or key is needed, and the SEC doesn't check the address, so a "
+"made-up one works too."
 msgstr ""
-"财报日期和公司申报文件来自美国证监会公开的 EDGAR 系统，无需账户或密钥。"
+"财报日期和公司申报文件来自美国证监会公开的 EDGAR 系统，无需账户或密钥。美国证"
+"监会不会核实这个地址，所以随便编一个也可以。"
+
+#: src/ui/setup/words.rs
+msgid "Earnings dates and filings"
+msgstr "财报日期和申报文件"
+
+#: src/ui/setup/words.rs
+msgid "Earnings dates for US stocks, marked on the chart"
+msgstr "美股财报日期会标注在图表上"
 
 #: src/ui/fundamentals/labels.rs
 msgid "Earnings yield"
 msgstr "盈利收益率"
 
-#: src/pine_studio/ai/prompt.rs src/pine_studio/menu_bar/mod.rs
-#: src/ui/alert/center.rs src/ui/portfolio/asset_detail.rs
-#: src/ui/portfolio/transactions.rs
+#: src/pine_studio/ai/prompt.rs src/ui/alert/center.rs
+#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/transactions.rs
 msgid "Edit"
 msgstr "编辑"
 
@@ -6002,6 +6249,10 @@ msgstr "编辑交易记录"
 #: src/ui/webhook/editor.rs
 msgid "Edit Webhook"
 msgstr "编辑 Webhook"
+
+#: src/pine_studio/library/picker.rs
+msgid "Edit a copy"
+msgstr "编辑副本"
 
 #: src/ui/portfolio/empty.rs
 msgid "Edit a row to correct a price or a fee."
@@ -6177,6 +6428,10 @@ msgstr "终点"
 #: src/ui/drawing/properties/coordinates.rs
 msgid "End bar"
 msgstr "结束K线"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "End column"
+msgstr "结束列"
 
 #: src/ui/drawing/properties/coordinates.rs
 msgid "End of arc"
@@ -6453,6 +6708,14 @@ msgstr ""
 "此账户中的所有仓位、订单、成交、历史记录和日志条目都会被移除。此操作无法撤"
 "销。"
 
+#: src/ui/brokers/ibkr/data.rs
+msgid ""
+"Every section in this query is read by the page. Open a section and choose "
+"Show as table to see all its columns."
+msgstr ""
+"页面已读取此查询的所有分区。展开一个分区并选择“以表格显示”，即可查看其所有"
+"列。"
+
 #: src/ui/webhook/picker.rs
 msgid ""
 "Every selected webhook is turned off in Settings, so nothing will be sent."
@@ -6481,6 +6744,10 @@ msgstr "一行中 // 之后的全部内容。"
 #: src/trading/broker/backend.rs
 msgid "Everything held except {currency}, at the latest prices"
 msgstr "除 {currency} 外的全部持有资产，按最新价格计算"
+
+#: src/ui/setup/finish_page.rs
+msgid "Everything is ready."
+msgstr "一切就绪。"
 
 #: src/ui/fundamentals/event_popover.rs
 #: src/ui/fundamentals/financials/dividends.rs
@@ -6542,12 +6809,26 @@ msgstr "展开分组"
 
 #: src/model/broker/ticket.rs src/model/mcp/activity.rs
 #: src/model/paper/format.rs src/ui/broker/panel.rs
+#: src/ui/brokers/ibkr/derive.rs
 msgid "Expired"
 msgstr "已过期"
+
+#: src/ui/brokers/ibkr/derive.rs
+msgid "Expires in {count} day"
+msgid_plural "Expires in {count} days"
+msgstr[0] "{count} 天后到期"
 
 #: src/ui/mcp/confirmation.rs
 msgid "Expires in {time}."
 msgstr "{time} 后过期。"
+
+#: src/ui/brokers/ibkr/derive.rs
+msgid "Expires today"
+msgstr "今天到期"
+
+#: src/ui/brokers/ibkr/expiries.rs
+msgid "Expiries"
+msgstr "到期"
 
 #: src/pine_studio/ai/panel.rs
 msgid "Explain what this script does"
@@ -6667,7 +6948,7 @@ msgstr "下跌"
 msgid "Falls {percent}"
 msgstr "下跌 {percent}"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/pine_studio/library/picker.rs src/ui/chart/indicator_host.rs
 msgid "Families"
 msgstr "类别"
 
@@ -6683,8 +6964,7 @@ msgstr "远端"
 msgid "Fast minus slow average of the bar midpoint."
 msgstr "K线中点的快速均线减去慢速均线。"
 
-#: src/pine_studio/library/script_actions.rs
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/pine_studio/library/script_actions.rs src/ui/indicator_picker/footer.rs
 msgid "Favorite"
 msgstr "收藏"
 
@@ -6692,8 +6972,7 @@ msgstr "收藏"
 msgid "Favorite {name}"
 msgstr "收藏 {name}"
 
-#: src/pine_studio/library/picker.rs src/ui/chart/indicator_picker/sections.rs
-#: src/ui/workspace/empty_state/tabs.rs
+#: src/ui/indicator_picker/sections.rs src/ui/workspace/empty_state/tabs.rs
 msgid "Favorites"
 msgstr "收藏"
 
@@ -6704,6 +6983,10 @@ msgstr "收藏夹可以重命名，但不能删除"
 #: src/ui/chart/cmc_gauge.rs
 msgid "Fear"
 msgstr "恐惧"
+
+#: src/ui/setup/words.rs
+msgid "Fear and Greed and Altcoin Season charts"
+msgstr "恐惧与贪婪指数和山寨币季图表"
 
 #: src/ui/chart/picker_kit/suggestions.rs
 msgid "Fed decision"
@@ -6926,6 +7209,10 @@ msgstr "按交易所筛选"
 msgid "Filter by portfolio"
 msgstr "按投资组合筛选"
 
+#: src/ui/brokers/ibkr/mod.rs
+msgid "Filter holdings"
+msgstr "筛选持仓"
+
 #: src/ui/pine/logs_view/mod.rs
 msgid "Filter levels"
 msgstr "筛选级别"
@@ -7013,6 +7300,14 @@ msgstr "查找…"
 #: src/ui/settings/graphics.rs
 msgid "Fine-tune how frames are queued. Most people can leave these alone."
 msgstr "微调画面帧的排队方式。大多数人无需改动。"
+
+#: src/platform.rs
+msgid "Finish the rest any time from Help ▸ Setup Assistant… or in Settings."
+msgstr "其余步骤可随时通过“帮助 ▸ 设置助手…”或在设置中完成。"
+
+#: src/platform.rs
+msgid "Finish the rest any time from Settings ▸ About."
+msgstr "其余步骤可随时在“设置 ▸ 关于”中完成。"
 
 #: src/pine_studio/debug/panel/mod.rs
 msgid "Finished — the script ran to the end of the bars"
@@ -7123,6 +7418,26 @@ msgstr "旗标"
 msgid "Flat top/bottom"
 msgstr "平顶/平底"
 
+#: src/ui/settings/ibkr.rs
+msgid "Flex query id"
+msgstr "Flex 查询 ID"
+
+#: src/ui/brokers/picker.rs
+msgid "Flex statement · not set up yet"
+msgstr "Flex 报表 · 尚未设置"
+
+#: src/ui/brokers/picker.rs
+msgid "Flex statement · read {when}"
+msgstr "Flex 报表 · 读取于 {when}"
+
+#: src/ui/brokers/picker.rs
+msgid "Flex statement · ready to read"
+msgstr "Flex 报表 · 可以读取"
+
+#: src/ui/settings/ibkr.rs
+msgid "Flex token"
+msgstr "Flex 令牌"
+
 #: src/ui/drawing/properties/fib_pages.rs
 msgid "Flip the drawing round its anchors."
 msgstr "绕锚点翻转绘图。"
@@ -7207,6 +7522,22 @@ msgstr "仅前台运行"
 msgid "Forex"
 msgstr "外汇"
 
+#: src/ui/setup/words.rs
+msgid "Forex history kept on this computer"
+msgstr "外汇历史数据保存在这台电脑上"
+
+#: src/ui/setup/words.rs
+msgid "Forex pairs, metals and index CFDs from Oanda"
+msgstr "来自 Oanda 的货币对、金属和指数差价合约"
+
+#: src/ui/setup/words.rs
+msgid "Forex pairs, metals and index CFDs, live and with history"
+msgstr "货币对、金属和指数差价合约，含实时行情和历史数据"
+
+#: src/ui/setup/words.rs
+msgid "Forex, metals and index CFDs"
+msgstr "外汇、金属和指数差价合约"
+
 #: src/ui/settings/snapshots.rs
 msgid "Forget"
 msgstr "忘记"
@@ -7223,6 +7554,14 @@ msgstr "表格类型"
 msgid "Forward split"
 msgstr "正向拆股"
 
+#: src/ui/setup/words.rs
+msgid "Free Basic plan"
+msgstr "免费 Basic 套餐"
+
+#: src/ui/setup/words.rs
+msgid "Free account"
+msgstr "免费账户"
+
 #: src/ui/fundamentals/labels.rs
 msgid "Free cash flow"
 msgstr "自由现金流"
@@ -7234,6 +7573,22 @@ msgstr "自由现金流利润率"
 #: src/ui/fundamentals/labels.rs
 msgid "Free cash flow yield"
 msgstr "自由现金流收益率"
+
+#: src/ui/setup/words.rs
+msgid "Free plan"
+msgstr "免费套餐"
+
+#: src/ui/setup/words.rs
+msgid "Free practice account"
+msgstr "免费模拟账户"
+
+#: src/ui/setup/words.rs
+msgid "Free with your Apple Account"
+msgstr "使用你的 Apple 账户即可免费"
+
+#: src/ui/setup/words.rs
+msgid "Free, no account"
+msgstr "免费，无需账户"
 
 #: src/ui/fundamentals/financials/dividends.rs
 msgid "Frequency"
@@ -7359,9 +7714,13 @@ msgstr "生成"
 msgid "Generate Credential"
 msgstr "生成凭据"
 
-#: src/ui/settings/ai.rs src/ui/settings/api_keys.rs
+#: src/ui/settings/ai.rs
 msgid "Get API Key"
 msgstr "获取 API 密钥"
+
+#: src/ui/setup/mod.rs
+msgid "Get Started"
+msgstr "开始"
 
 #: src/service/snapshot/providers/imgbb.rs
 msgid "Get an ImgBB API key"
@@ -7378,6 +7737,10 @@ msgstr "准备中"
 #: src/ui/settings/api_keys.rs
 msgid "Getting your credentials"
 msgstr "获取凭据"
+
+#: src/ui/settings/api_keys.rs
+msgid "Getting your key"
+msgstr "获取密钥"
 
 #: src/ui/settings/api_keys.rs
 msgid "Getting your keys"
@@ -7647,7 +8010,7 @@ msgstr "隐藏预览图表"
 msgid "Hide Watchlists"
 msgstr "隐藏自选列表"
 
-#: src/ui/chart/settings/compare.rs
+#: src/ui/brokers/ibkr/data.rs src/ui/chart/settings/compare.rs
 msgid "Hide all"
 msgstr "全部隐藏"
 
@@ -7738,6 +8101,10 @@ msgstr "隐藏按钮组只会隐藏按钮：滚轮、触控板和键盘仍然可
 msgid "High"
 msgstr "高"
 
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "High column"
+msgstr "最高值列"
+
 #: src/ui/chart/settings/style.rs
 msgid "High line"
 msgstr "最高线"
@@ -7757,6 +8124,10 @@ msgstr "高低线"
 #: src/model/chart/kind.rs
 msgid "High/Low"
 msgstr "高/低"
+
+#: src/ui/setup/words.rs
+msgid "Higher request limits with a free Basic plan key"
+msgstr "使用免费 Basic 套餐的密钥可获得更高的请求限额"
 
 #: src/model/drawings/tool.rs
 msgid "Highlighter"
@@ -7827,6 +8198,10 @@ msgstr "历史根据交易日期和市场K线生成。"
 #: src/ui/settings/tiingo.rs
 msgid "History is kept on this computer"
 msgstr "历史数据保存在这台电脑上"
+
+#: src/ui/setup/words.rs
+msgid "History kept on this computer, within the free plan's limits"
+msgstr "历史数据保存在这台电脑上，不超出免费套餐的限额"
 
 #: src/pine_studio/debug/panel/lists.rs
 msgid "Hit count"
@@ -8045,9 +8420,45 @@ msgstr "Hyperliquid 市场的写法如 BTC、xyz:SP500 或 PURR/USDC"
 msgid "H{part} '{year}"
 msgstr "'{year} H{part}"
 
+#: src/ui/chart/card/statement_marks.rs
+msgid "IBKR cost basis"
+msgstr "IBKR 成本"
+
+#: src/host/ibkr/mod.rs
+msgid "IBKR could not be reached. Check the connection."
+msgstr "无法连接到 IBKR。请检查连接。"
+
+#: src/host/ibkr/mod.rs
+msgid "IBKR is still building the statement. Try again shortly."
+msgstr "IBKR 仍在生成报表。请稍后再试。"
+
+#: src/host/ibkr/mod.rs
+msgid ""
+"IBKR refused the request: {message} (code {code}). Check the Flex token and "
+"the query id, and that the query reads CSV."
+msgstr ""
+"IBKR 拒绝了请求：{message}（代码 {code}）。请检查 Flex 令牌和查询 ID，并确认"
+"查询输出 CSV。"
+
+#: src/host/ibkr/mod.rs
+msgid ""
+"IBKR sent the statement in the XML format. This app reads the CSV format: "
+"set the query's format to CSV on IBKR's site."
+msgstr ""
+"IBKR 以 XML 格式发送了报表。本应用读取 CSV 格式：请在 IBKR 网站上把查询格式设"
+"为 CSV。"
+
+#: src/host/ibkr/mod.rs
+msgid "IBKR's answer could not be read. Try again."
+msgstr "无法读取 IBKR 的响应。请重试。"
+
 #: src/ui/chart/object_tree/mod.rs
 msgid "INDICATORS"
 msgstr "指标"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "ITM by {amount}"
+msgstr "价内 {amount}"
 
 #: src/model/pine/bundled/mod.rs
 msgid "Ichimoku Cloud"
@@ -8176,7 +8587,7 @@ msgstr "从 CoinMarketCap 导入"
 msgid "Import from CoinMarketCap…"
 msgstr "从 CoinMarketCap 导入…"
 
-#: src/ui/tradingview/mod.rs
+#: src/ui/setup/words.rs src/ui/tradingview/mod.rs
 msgid "Import from TradingView"
 msgstr "从 TradingView 导入"
 
@@ -8235,9 +8646,17 @@ msgstr "在账户管理中打开个人访问令牌页面，然后生成令牌。
 msgid "In Pine Studio"
 msgstr "在 Pine Studio 中"
 
+#: src/pine_studio/library/picker.rs
+msgid "In editor"
+msgstr "编辑器中"
+
 #: src/ui/portfolio/statistics/win_rate.rs
 msgid "In profit"
 msgstr "盈利"
+
+#: src/ui/brokers/ibkr/text.rs
+msgid "In the money"
+msgstr "价内"
 
 #: src/ui/chart/settings/compare.rs
 msgid ""
@@ -8259,6 +8678,12 @@ msgstr "使用中"
 #: src/ui/settings/window.rs
 msgid "In-App Banners"
 msgstr "应用内横幅"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"In/out of the money uses the latest quote; the statement's mark is the "
+"fallback."
+msgstr "价内或价外按最新报价判断；没有报价时使用对账单中的价格。"
 
 #: src/ui/snapshot_studio/window/tests.rs
 #: src/ui/snapshot_studio/window/toolbar.rs
@@ -8335,9 +8760,9 @@ msgstr "指标名称"
 msgid "Indicator values"
 msgstr "指标数值"
 
-#: src/model/chart/object_tree/mod.rs src/pine_studio/library/picker.rs
-#: src/ui/chart/indicator_picker/mod.rs src/ui/chart/settings/indicators.rs
-#: src/ui/chart/settings/mod.rs src/ui/snapshot_studio/window/toolbar.rs
+#: src/model/chart/object_tree/mod.rs src/ui/chart/indicator_host.rs
+#: src/ui/chart/settings/indicators.rs src/ui/chart/settings/mod.rs
+#: src/ui/indicator_picker/sections.rs src/ui/snapshot_studio/window/toolbar.rs
 #: src/ui/workspace/toolbar.rs
 msgid "Indicators"
 msgstr "指标"
@@ -8488,6 +8913,12 @@ msgstr "找不到项目"
 msgid "Iterations"
 msgstr "迭代次数"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"Its Open Positions section has no rows: the account held nothing on the "
+"statement's report date."
+msgstr "其未平仓仓位部分没有任何行：账户在报表日期没有任何持仓。"
+
 #: src/ui/settings/broker_words.rs
 msgid ""
 "Its answers are fixed examples. The balances, orders and fills do not change "
@@ -8519,6 +8950,10 @@ msgstr "填充的浓淡由其不透明度决定。"
 #: src/ui/chart/card/overlay_card.rs src/ui/chart/settings/overlay.rs
 msgid "Its own scale"
 msgstr "独立刻度"
+
+#: src/ui/settings/ibkr.rs
+msgid "Its query id is the number IBKR lists beside it. Type it above."
+msgstr "查询 ID 是 IBKR 在旁边显示的编号。请在上方输入。"
 
 #: src/model/alert/pine.rs
 msgid ""
@@ -8661,9 +9096,27 @@ msgstr "保存在 Windows 凭据管理器中，并插入到你指定的位置：
 
 #: src/platform.rs
 msgid ""
+"Kept in Windows Credential Manager and sent to IBKR only; DegenView writes "
+"it nowhere else."
+msgstr ""
+"保存在 Windows 凭据管理器中，仅发送给 IBKR；DegenView 不会写到其他地方。"
+
+#: src/platform.rs
+msgid ""
 "Kept in secure storage and inserted wherever you place it, in the URL or a "
 "header."
 msgstr "保存在安全存储中，并插入到你指定的位置：URL 或请求头。"
+
+#: src/platform.rs
+msgid ""
+"Kept in secure storage and sent to IBKR only; DegenView writes it nowhere "
+"else."
+msgstr "保存在安全存储中，仅发送给 IBKR；DegenView 不会写到其他地方。"
+
+#: src/platform.rs
+msgid ""
+"Kept in the Keychain and sent to IBKR only; DegenView writes it nowhere else."
+msgstr "保存在钥匙串中，仅发送给 IBKR；DegenView 不会写到其他地方。"
 
 #: src/platform.rs
 msgid ""
@@ -8702,6 +9155,18 @@ msgstr "密钥已移除。股票图表需要密钥才能加载。"
 #: src/ui/settings/api_keys.rs
 msgid "Keys saved"
 msgstr "密钥已保存"
+
+#: src/platform.rs
+msgid "Keys stay in Windows Credential Manager"
+msgstr "密钥保存在 Windows 凭据管理器中"
+
+#: src/platform.rs
+msgid "Keys stay in secure storage"
+msgstr "密钥保存在安全存储中"
+
+#: src/platform.rs
+msgid "Keys stay in your Keychain"
+msgstr "密钥保存在你的钥匙串中"
 
 #: src/model/editor_theme/roles.rs
 msgid "Keywords"
@@ -8825,9 +9290,14 @@ msgstr "近 1 分钟：未观测到，连接尚未建立"
 msgid "Last payment date"
 msgstr "最近派息日"
 
-#: src/model/watchlist/mod.rs src/ui/fundamentals/financials/overview.rs
+#: src/model/watchlist/mod.rs src/ui/brokers/ibkr/cards.rs
+#: src/ui/fundamentals/financials/overview.rs
 msgid "Last price"
 msgstr "最新价"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "Last read on {date}."
+msgstr "上次读取：{date}。"
 
 #: src/ui/settings/sync.rs
 msgid "Last synced"
@@ -8887,7 +9357,12 @@ msgstr "布局：{name}"
 msgid "Layouts"
 msgstr "布局"
 
-#: src/ui/tradingview/mod.rs src/ui/tradingview/welcome/mod.rs
+#: src/ui/setup/words.rs
+msgid "Layouts and drawings"
+msgstr "布局和绘图"
+
+#: src/ui/setup/words.rs src/ui/tradingview/mod.rs
+#: src/ui/tradingview/welcome/mod.rs
 msgid ""
 "Layouts, drawings, watchlists and scripts the TradingView app has loaded."
 msgstr "TradingView 应用已加载的布局、绘图、自选列表和脚本。"
@@ -8987,7 +9462,7 @@ msgstr "杠杆"
 msgid "Liabilities to assets"
 msgstr "资产负债率"
 
-#: src/pine_studio/library/picker.rs
+#: src/ui/indicator_picker/sections.rs
 msgid "Libraries"
 msgstr "库"
 
@@ -8995,7 +9470,8 @@ msgstr "库"
 msgid "Libraries export functions — they don't draw on a chart."
 msgstr "库只导出函数，不会在图表上绘制内容。"
 
-#: src/model/pine/script.rs src/ui/chart/indicator_picker/mod.rs
+#: src/model/pine/script.rs src/pine_studio/library/picker.rs
+#: src/ui/chart/indicator_host.rs
 msgid "Library"
 msgstr "库"
 
@@ -9249,22 +9725,6 @@ msgstr "链接标签页"
 msgid "Link charts"
 msgstr "链接图表"
 
-#: src/ui/workspace/link_charts.rs
-msgid "Link charts: position"
-msgstr "链接图表：位置"
-
-#: src/ui/workspace/link_charts.rs
-msgid "Link charts: position and zoom"
-msgstr "链接图表：位置和缩放"
-
-#: src/ui/workspace/link_charts.rs
-msgid "Link charts: separate timeframes"
-msgstr "链接图表：周期相互独立"
-
-#: src/ui/workspace/link_charts.rs
-msgid "Link charts: zoom"
-msgstr "链接图表：缩放"
-
 #: src/ui/window/tab_bar/mod.rs
 msgid "Linked tab: {color} ({synced})"
 msgstr "已链接的标签页：{color}（{synced}）"
@@ -9297,6 +9757,12 @@ msgstr "实时K线，会通知 · {frequency}"
 #: src/ui/portfolio/empty.rs src/ui/portfolio/tab/mod.rs
 msgid "Live market value"
 msgstr "实时市值"
+
+#: src/ui/setup/words.rs
+msgid ""
+"Live quotes and candles for US stocks and ETFs from an official feed, with "
+"years of intraday history"
+msgstr "来自官方数据源的美股和 ETF 实时报价与 K 线，附带多年日内历史数据"
 
 #: src/ui/broker/panel.rs
 msgid "Live trading"
@@ -9561,6 +10027,10 @@ msgstr "手数"
 msgid "Low"
 msgstr "低"
 
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Low column"
+msgstr "最低值列"
+
 #: src/ui/chart/settings/style.rs
 msgid "Low line"
 msgstr "最低线"
@@ -9734,6 +10204,10 @@ msgstr "市场开盘"
 #: src/ui/settings/brokers.rs
 msgid "Market orders, changing an order and Cancel all always ask."
 msgstr "市价订单、修改订单和“全部撤单”始终会询问。"
+
+#: src/ui/setup/words.rs
+msgid "Market sentiment charts"
+msgstr "市场情绪图表"
 
 #: src/ui/settings/window.rs
 msgid "Market sentiment charts, with optional higher API rate limits."
@@ -10002,6 +10476,10 @@ msgstr "动量"
 msgid "Money Flow Index"
 msgstr "资金流量指标"
 
+#: src/ui/brokers/ibkr/expiries.rs
+msgid "Moneyness"
+msgstr "价内外"
+
 #: src/ui/fundamentals/labels.rs
 msgid "Monthly"
 msgstr "每月"
@@ -10060,8 +10538,7 @@ msgstr "更多线条、通道和叉子线"
 msgid "More text and notes"
 msgstr "更多文字和笔记"
 
-#: src/ui/chart/indicator_picker/mod.rs
-#: src/ui/chart/indicator_picker/sections.rs
+#: src/ui/indicator_picker/sections.rs
 msgid "More to explore"
 msgstr "更多内容"
 
@@ -10101,7 +10578,7 @@ msgstr "将标签页移到窗口"
 msgid "Move Up"
 msgstr "上移"
 
-#: src/ui/drawing/properties/fib_pages.rs
+#: src/ui/brokers/ibkr/data.rs src/ui/drawing/properties/fib_pages.rs
 msgid "Move down"
 msgstr "下移"
 
@@ -10133,7 +10610,7 @@ msgstr "移到密钥"
 msgid "Move to Section"
 msgstr "移到分组"
 
-#: src/ui/drawing/properties/fib_pages.rs
+#: src/ui/brokers/ibkr/data.rs src/ui/drawing/properties/fib_pages.rs
 msgid "Move up"
 msgstr "上移"
 
@@ -10182,9 +10659,25 @@ msgstr "我的图表"
 msgid "My Template"
 msgstr "我的模板"
 
-#: src/ui/chart/indicator_picker/sections.rs
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "My band"
+msgstr "我的区间"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "My level"
+msgstr "我的水平线"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "My point"
+msgstr "我的点"
+
+#: src/ui/indicator_picker/sections.rs
 msgid "My scripts"
 msgstr "我的脚本"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "My series"
+msgstr "我的序列"
 
 #: src/model/chart/context/mod.rs src/ui/chart/settings/templates/mod.rs
 msgid "My templates"
@@ -10194,9 +10687,10 @@ msgstr "我的模板"
 msgid "My {tool}"
 msgstr "我的 {tool}"
 
-#: src/ui/chart/object_tree/mod.rs src/ui/drawing/properties/content.rs
-#: src/ui/portfolio/sheets.rs src/ui/settings/pine_studio/mod.rs
-#: src/ui/watchlist/sidebar/modals.rs src/ui/webhook/editor.rs
+#: src/ui/brokers/ibkr/rule_editor.rs src/ui/chart/object_tree/mod.rs
+#: src/ui/drawing/properties/content.rs src/ui/portfolio/sheets.rs
+#: src/ui/settings/pine_studio/mod.rs src/ui/watchlist/sidebar/modals.rs
+#: src/ui/webhook/editor.rs
 msgid "Name"
 msgstr "名称"
 
@@ -10260,11 +10754,15 @@ msgstr "导航"
 msgid "Near"
 msgstr "近端"
 
+#: src/ui/brokers/ibkr/text.rs
+msgid "Near the strike"
+msgstr "接近行权价"
+
 #: src/ui/settings/window.rs
 msgid "Needs approval in Login Items"
 msgstr "需要在登录项中批准"
 
-#: src/ui/settings/brokers.rs
+#: src/ui/brokers/mod.rs src/ui/settings/brokers.rs
 msgid "Needs attention"
 msgstr "需要处理"
 
@@ -10408,7 +10906,7 @@ msgstr "新图表"
 msgid "New charts start with this template. Click to stop."
 msgstr "新图表将使用此模板。点击可取消。"
 
-#: src/ui/workspace/grid_drop.rs
+#: src/ui/workspace/grid/drop.rs
 msgid "New column"
 msgstr "新建列"
 
@@ -10427,6 +10925,10 @@ msgstr "新绘图：全局同步"
 #: src/ui/workspace/tool_sidebar.rs
 msgid "New drawings: sync in layout"
 msgstr "新绘图：在布局内同步"
+
+#: src/ui/setup/progress.rs
+msgid "New in DegenView"
+msgstr "DegenView 新增"
 
 #: src/ui/trade/panel_header.rs
 msgid "New order"
@@ -10461,6 +10963,10 @@ msgstr "最新在前"
 #: src/ui/chart/table_view.rs
 msgid "Newest first: click for oldest first"
 msgstr "最新在前：点击切换为最早在前"
+
+#: src/ui/brokers/ibkr/expiries.rs
+msgid "Next 30 days"
+msgstr "未来 30 天"
 
 #: src/pine_studio/editor/diff_view.rs
 msgid "Next Change"
@@ -10568,10 +11074,6 @@ msgstr "无分组"
 msgid "No Symbols"
 msgstr "没有标的"
 
-#: src/ui/tradingview/welcome/mod.rs
-msgid "No Thanks"
-msgstr "不用了"
-
 #: src/ui/portfolio/asset_detail.rs src/ui/portfolio/import_preview.rs
 #: src/ui/portfolio/transactions.rs
 msgid "No Transactions"
@@ -10649,6 +11151,10 @@ msgstr "还没有已平仓交易"
 msgid "No colors match “{query}”."
 msgstr "没有与“{query}”匹配的颜色。"
 
+#: src/ui/brokers/ibkr/data_table.rs
+msgid "No columns are shown."
+msgstr "未显示任何列。"
+
 #: src/model/chart/context/mod.rs
 msgid "No copied drawings to paste"
 msgstr "没有可粘贴的已复制绘图"
@@ -10700,7 +11206,7 @@ msgstr "可用的交易所均未上市"
 msgid "No executable market price is available."
 msgstr "没有可成交的市场价格。"
 
-#: src/ui/chart/indicator_picker/sections.rs
+#: src/ui/indicator_picker/sections.rs
 msgid "No favorites yet. Star an indicator to keep it here."
 msgstr "还没有收藏。给指标加上星标，它就会保存在这里。"
 
@@ -10711,6 +11217,10 @@ msgstr "无已付手续费"
 #: src/ui/fundamentals/financials/mod.rs src/ui/fundamentals/summary/mod.rs
 msgid "No figures to show"
 msgstr "暂无数据"
+
+#: src/ui/brokers/ibkr/activity.rs
+msgid "No fill matches this filter."
+msgstr "没有符合此筛选的成交。"
 
 #: src/ui/broker/panel.rs
 msgid "No fills yet"
@@ -10728,11 +11238,15 @@ msgstr "此市场没有成交流"
 msgid "No gaps on this market"
 msgstr "此市场没有缺口"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No holdings in the statement"
+msgstr "对账单中没有持仓"
+
 #: src/ui/chart/symbol_picker/results.rs
 msgid "No index or portfolio view matches “{query}”."
 msgstr "没有匹配“{query}”的指数或投资组合视图。"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/chart/indicator_host.rs
 msgid "No indicators match “{query}”."
 msgstr "没有与“{query}”匹配的指标。"
 
@@ -10755,6 +11269,10 @@ msgstr "不使用密钥，因此无需授权。点击“连接”。"
 #: src/ui/settings/ai.rs
 msgid "No key needed for a local server"
 msgstr "本地服务器无需密钥"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No last price in the statement, so its P&L is left out."
+msgstr "对账单中没有最新价，因此不显示盈亏。"
 
 #: src/service/tradingview/mod.rs
 msgid ""
@@ -10793,8 +11311,7 @@ msgstr ""
 msgid "No markets found"
 msgstr "未找到市场"
 
-#: src/pine_studio/debug/panel/mod.rs src/pine_studio/library/picker.rs
-#: src/ui/chart/object_tree/mod.rs
+#: src/pine_studio/debug/panel/mod.rs src/ui/chart/object_tree/mod.rs
 msgid "No matches"
 msgstr "无匹配项"
 
@@ -10825,6 +11342,14 @@ msgstr "没有持仓——下方交易记录相互抵消，净额为零。"
 #: src/ui/paper/tables.rs
 msgid "No open positions"
 msgstr "无持仓"
+
+#: src/ui/brokers/ibkr/expiries.rs
+msgid "No option expires in this range."
+msgstr "此范围内没有期权到期。"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No option matches “{filter}”."
+msgstr "没有期权匹配“{filter}”。"
 
 #: src/ui/market_flow/book/mod.rs
 msgid "No order book"
@@ -10859,7 +11384,8 @@ msgid ""
 "No preview fetched. Choose Preview on the card's toolbar to ask for one."
 msgstr "尚未获取预览。在卡片工具栏中选择“预览”即可获取。"
 
-#: src/ui/fundamentals/labels.rs src/ui/portfolio/statistics/win_rate.rs
+#: src/ui/brokers/ibkr/cards.rs src/ui/fundamentals/labels.rs
+#: src/ui/portfolio/statistics/win_rate.rs
 msgid "No price"
 msgstr "无价格"
 
@@ -10903,7 +11429,11 @@ msgstr "没有报告"
 msgid "No results"
 msgstr "无结果"
 
-#: src/ui/chart/indicator_picker/sections.rs
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "No rules of your own yet."
+msgstr "还没有自定义规则。"
+
+#: src/ui/indicator_picker/sections.rs
 msgid "No saved scripts yet. Open Pine Studio to write one."
 msgstr "还没有保存的脚本。打开 Pine Studio 编写一个。"
 
@@ -10920,8 +11450,8 @@ msgid "No script open"
 msgstr "没有打开的脚本"
 
 #: src/pine_studio/library/picker.rs
-msgid "No script's name or source contains that text."
-msgstr "没有名称或源码包含该文本的脚本。"
+msgid "No script's name or code contains “{query}”."
+msgstr "没有脚本的名称或代码包含“{query}”。"
 
 #: src/ui/chart/settings/scripts/mod.rs
 msgid "No scripts match “{query}”"
@@ -10936,9 +11466,25 @@ msgstr "此图表上没有脚本"
 msgid "No scripts yet"
 msgstr "还没有脚本"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No share matches “{filter}”."
+msgstr "没有股票匹配“{filter}”。"
+
+#: src/ui/brokers/ibkr/mod.rs
+msgid "No statement has been read yet."
+msgstr "尚未读取任何报表。"
+
+#: src/ui/brokers/ibkr/mod.rs
+msgid "No statement yet"
+msgstr "尚无报表"
+
 #: src/ui/drawing/sync.rs
 msgid "No sync"
 msgstr "不同步"
+
+#: src/ui/settings/ibkr.rs
+msgid "No token"
+msgstr "无令牌"
 
 #: src/ui/portfolio/empty.rs
 msgid "No transactions yet."
@@ -11017,7 +11563,7 @@ msgstr "所有持仓在此范围内都没有价格历史。"
 msgid "None saved yet"
 msgstr "尚未保存"
 
-#: src/ui/settings/sync.rs
+#: src/ui/settings/sync.rs src/ui/setup/mod.rs
 msgid "Not Now"
 msgstr "暂不"
 
@@ -11036,6 +11582,10 @@ msgid ""
 msgstr ""
 "不是有效的时段。写法如 0930-1600，天数跟在冒号后（0930-1600:23456），或写 "
 "24x7。"
+
+#: src/model/watchlist/text.rs
+msgid "Not a {exchange} spot symbol (perpetuals and futures aren't supported)"
+msgstr "不是 {exchange} 现货代码（不支持永续合约和期货）"
 
 #: src/model/watchlist/text.rs
 msgid ""
@@ -11071,6 +11621,10 @@ msgstr "多个图表时不可用"
 msgid "Not available in this market."
 msgstr "此市场不可用。"
 
+#: src/ui/brokers/ibkr/not_charted.rs
+msgid "Not charted"
+msgstr "未绘图"
+
 #: src/pine_studio/editor/status.rs
 msgid "Not compiled"
 msgstr "未编译"
@@ -11097,9 +11651,9 @@ msgstr "所有交易所均未找到"
 msgid "Not in any line"
 msgstr "不属于任何一行"
 
-#: src/ui/workspace/link_charts.rs
-msgid "Not linked: {charts}. Price-based chart types have no shared time."
-msgstr "未链接：{charts}。基于价格的图表类型没有共同的时间轴。"
+#: src/ui/brokers/ibkr/data.rs src/ui/brokers/ibkr/data_table.rs
+msgid "Not in this statement: {columns}"
+msgstr "此报表中没有：{columns}"
 
 #: src/ui/kit/matching.rs
 msgid "Not matched"
@@ -11108,6 +11662,14 @@ msgstr "未匹配"
 #: src/ui/fundamentals/labels.rs
 msgid "Not meaningful"
 msgstr "无意义"
+
+#: src/ui/setup/finish_page.rs
+msgid "Not now"
+msgstr "暂不"
+
+#: src/ui/tradingview/words.rs
+msgid "Not on Yahoo Finance; try an Alpaca key"
+msgstr "Yahoo Finance 上没有；试试 Alpaca 密钥"
 
 #: src/ui/chart/session_stats_view/result.rs
 msgid "Not on this timeframe"
@@ -11165,6 +11727,10 @@ msgstr "尚未使用。用“使用密钥”选择放置位置。"
 msgid "Not watching here"
 msgstr "未在此监控"
 
+#: src/ui/chart/session_stats_view/result.rs
+msgid "Not with these hours"
+msgstr "当前交易时段不支持"
+
 #: src/ui/fundamentals/event_popover.rs
 #: src/ui/fundamentals/financials/overview.rs
 msgid "Not yet reported"
@@ -11212,7 +11778,7 @@ msgstr ""
 msgid "Nothing held yet."
 msgstr "尚无持仓。"
 
-#: src/ui/chart/indicator_picker/sections.rs
+#: src/ui/indicator_picker/sections.rs
 msgid "Nothing here."
 msgstr "这里没有内容。"
 
@@ -11276,7 +11842,7 @@ msgstr "图表上没有符合筛选条件的内容。"
 msgid "Nothing profiled yet"
 msgstr "尚无分析结果"
 
-#: src/ui/tradingview/welcome/mod.rs
+#: src/ui/setup/step_page.rs src/ui/tradingview/welcome/mod.rs
 msgid "Nothing replaced"
 msgstr "不替换任何内容"
 
@@ -11333,6 +11899,10 @@ msgstr "没有可移除的内容"
 #: src/ui/settings/pine_studio/theme_editor/mod.rs
 msgid "Nothing to reset"
 msgstr "无需重置"
+
+#: src/ui/indicator_picker/sections.rs
+msgid "Nothing used yet. What you use shows up here."
+msgstr "尚未使用任何内容。你用过的会显示在这里。"
 
 #: src/ui/settings/sync.rs
 msgid ""
@@ -11416,9 +11986,29 @@ msgstr "确定"
 msgid "Oanda instruments are written BASE_QUOTE, like EUR_USD"
 msgstr "Oanda 品种使用 BASE_QUOTE 格式，例如 EUR_USD"
 
+#: src/ui/settings/api_keys.rs
+msgid "Oanda only shows the token once."
+msgstr "Oanda 只显示一次令牌。"
+
 #: src/service/provider_message.rs
 msgid "Oanda refused your access token. Check it in Settings"
 msgstr "Oanda 拒绝了你的访问令牌。在设置中检查令牌"
+
+#: src/ui/settings/api_keys.rs
+msgid ""
+"Oanda's API is only available with accounts from the US, Canada, the UK, "
+"Australia, Singapore and Japan, practice accounts included. Oanda's EU and "
+"Global Markets accounts don't have it: use Tiingo instead."
+msgstr ""
+"Oanda 的 API 仅适用于美国、加拿大、英国、澳大利亚、新加坡和日本的账户，模拟账"
+"户也不例外。Oanda 在欧盟的账户以及 Global Markets 的账户不提供 API：请改用 "
+"Tiingo。"
+
+#: src/ui/setup/words.rs
+msgid ""
+"Oanda's markets need an account ID and an access token. A practice account "
+"works."
+msgstr "Oanda 的市场需要账户 ID 和访问令牌。模拟账户即可。"
 
 #: src/model/chart/context/mod.rs src/ui/chart/object_tree/mod.rs
 msgid "Object tree"
@@ -11494,11 +12084,24 @@ msgstr "最早在前"
 msgid "Oldest first: click for newest first"
 msgstr "最早在前：点击切换为最新在前"
 
+#: src/ui/chart/session_menu.rs
+msgid "On Alpaca's free plan, bars outside regular hours are 15 minutes late."
+msgstr "在 Alpaca 免费套餐中，常规时段以外的 K 线延迟 15 分钟。"
+
+#: src/ui/settings/ibkr.rs
+msgid ""
+"On IBKR's site, open Performance & Reports ▸ Flex Queries and make an "
+"Activity Flex Query with the Open Positions, Trades and Equity Summary in "
+"Base sections, in the CSV format."
+msgstr ""
+"在 IBKR 网站上打开 Performance & Reports ▸ Flex Queries，创建一个 Activity "
+"Flex Query，包含未平仓位、交易和 Equity Summary in Base 部分，格式为 CSV。"
+
 #: src/ui/drawing/properties/fib_pages.rs
 msgid "On a logarithmic chart, space levels by the ratio of the prices."
 msgstr "在对数图表上，按价格比例确定级别间距。"
 
-#: src/ui/chart/indicator_picker/mod.rs src/ui/chart/settings/scripts/rows.rs
+#: src/ui/chart/indicator_host.rs src/ui/chart/settings/scripts/rows.rs
 msgid "On chart"
 msgstr "已在图表上"
 
@@ -11537,6 +12140,14 @@ msgstr "每根K线一次"
 #: src/model/alert/pine.rs
 msgid "Once per bar close"
 msgstr "每根K线收盘时一次"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "One card per option leg, sold and bought apart."
+msgstr "每个期权腿一张卡片，卖出的与买入的分开。"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "One card per stock holding, shares only."
+msgstr "每个股票持仓一张卡片，仅限股票。"
 
 #: src/ui/chart/settings/canvas.rs
 msgid ""
@@ -11618,6 +12229,14 @@ msgstr "仅在代理要求用户名和密码时填写。"
 msgid "Only open orders can be edited."
 msgstr "只能编辑未成交的订单。"
 
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Only rows where"
+msgstr "仅限满足以下条件的行"
+
+#: src/model/statement/mod.rs
+msgid "Only shares and sold options are charted."
+msgstr "仅绘制股票和已卖出的期权。"
+
 #: src/ui/portfolio/cmc_import.rs
 msgid ""
 "Only transactions for matched tickers are imported. Skip a ticker to leave "
@@ -11666,7 +12285,8 @@ msgstr "不透明度（%）"
 msgid "Opacity percent"
 msgstr "不透明度百分比"
 
-#: src/ui/drawing/layer/menu.rs src/ui/tradingview/done.rs
+#: src/pine_studio/library/picker.rs src/ui/drawing/layer/menu.rs
+#: src/ui/tradingview/done.rs
 msgid "Open"
 msgstr "打开"
 
@@ -11682,6 +12302,18 @@ msgstr "24/7 开放"
 msgid "Open File…"
 msgstr "打开文件…"
 
+#: src/ui/settings/ibkr.rs
+msgid "Open Flex Web Service"
+msgstr "打开 Flex Web Service"
+
+#: src/ui/settings/ibkr.rs
+msgid ""
+"Open Flex Web Service Configuration, generate a token and paste it above: a "
+"new token cancels the one before it."
+msgstr ""
+"打开 Flex Web Service Configuration，生成令牌并粘贴到上方：新令牌会使之前的令"
+"牌失效。"
+
 #: src/ui/tradingview/done.rs
 msgid "Open Layout"
 msgstr "打开布局"
@@ -11695,7 +12327,7 @@ msgid "Open P&L: {amount}"
 msgstr "未平仓盈亏：{amount}"
 
 #: src/model/chart/context/mod.rs src/ui/alert/script_list.rs
-#: src/ui/chart/indicator_picker/mod.rs src/ui/chart/settings/scripts/mod.rs
+#: src/ui/chart/indicator_host.rs src/ui/chart/settings/scripts/mod.rs
 msgid "Open Pine Studio"
 msgstr "打开 Pine Studio"
 
@@ -11708,10 +12340,15 @@ msgid "Open Script…"
 msgstr "打开脚本…"
 
 #: src/pine_studio/ai/panel.rs src/pine_studio/preview/chart.rs
-#: src/ui/alert/center.rs src/ui/broker/panel.rs
-#: src/ui/chart/symbol_picker/notice.rs src/ui/trade/order_sheet/mod.rs
+#: src/ui/alert/center.rs src/ui/broker/panel.rs src/ui/brokers/ibkr/mod.rs
+#: src/ui/brokers/mod.rs src/ui/chart/symbol_picker/notice.rs
+#: src/ui/trade/order_sheet/mod.rs
 msgid "Open Settings"
 msgstr "打开设置"
+
+#: src/ui/settings/api_keys.rs
+msgid "Open Tiingo’s API page"
+msgstr "打开 Tiingo 的 API 页面"
 
 #: src/pine_studio/workspace.rs
 msgid "Open a Script"
@@ -11722,7 +12359,7 @@ msgid ""
 "Open a chart first: a script alert watches one chart's market and timeframe."
 msgstr "先打开一个图表：脚本提醒监控的是某个图表的市场和周期。"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/chart/indicator_host.rs
 msgid "Open a chart to add indicators to it."
 msgstr "打开一个图表后才能添加指标。"
 
@@ -11770,6 +12407,10 @@ msgstr "打开链接"
 msgid "Open orders"
 msgstr "未成交订单"
 
+#: src/ui/brokers/ibkr/expiries.rs
+msgid "Open sold options expiring within 30 days, soonest first."
+msgstr "未来 30 天内到期的未平仓卖出期权，最早到期的在前。"
+
 #: src/ui/settings/api_keys.rs
 msgid "Open the API Keys section of the dashboard and generate a key."
 msgstr "打开控制台的“API 密钥”部分并生成密钥。"
@@ -11779,8 +12420,16 @@ msgid "Open the API page and copy your API key."
 msgstr "打开 API 页面并复制你的 API 密钥。"
 
 #: src/ui/settings/api_keys.rs
+msgid "Open the API section of your account and copy your API token."
+msgstr "打开账户中的 API 部分，复制你的 API 令牌。"
+
+#: src/ui/settings/api_keys.rs
 msgid "Open the Alpaca dashboard"
 msgstr "打开 Alpaca 控制台"
+
+#: src/ui/settings/api_keys.rs
+msgid "Open the CoinMarketCap sign-up"
+msgstr "打开 CoinMarketCap 注册页面"
 
 #: src/ui/settings/broker_words.rs
 msgid ""
@@ -11798,6 +12447,10 @@ msgstr "在 GitHub 上打开发布页面"
 #: src/ui/workspace/empty_state/tiles.rs
 msgid "Open watchlist"
 msgstr "打开自选列表"
+
+#: src/pine_studio/library/picker.rs
+msgid "Open your copy"
+msgstr "打开你的副本"
 
 #: src/ui/workspace/empty_state/tiles.rs
 msgid "Open {layout}"
@@ -11831,6 +12484,10 @@ msgstr ""
 "适用于 OpenRouter、Ollama、LM Studio 等。使用 https://，本机上的服务器可用 "
 "http://。"
 
+#: src/ui/settings/about.rs
+msgid "Open…"
+msgstr "打开…"
+
 #: src/ui/fundamentals/labels.rs
 msgid "Operating expenses"
 msgstr "营业费用"
@@ -11847,10 +12504,23 @@ msgstr "营业利润率"
 msgid "Operators"
 msgstr "运算符"
 
-#: src/ui/portfolio/transaction_editor.rs src/ui/trade/order_sheet/form.rs
-#: src/ui/webhook/editor.rs
+#: src/ui/portfolio/transaction_editor.rs src/ui/setup/words.rs
+#: src/ui/trade/order_sheet/form.rs src/ui/webhook/editor.rs
 msgid "Optional"
 msgstr "可选"
+
+#: src/ui/brokers/ibkr/activity.rs src/ui/brokers/ibkr/cards.rs
+#: src/ui/brokers/mod.rs
+msgid "Options"
+msgstr "期权"
+
+#: src/model/statement/rule.rs
+msgid "Options sold"
+msgstr "卖出的期权"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "Options {amount}"
+msgstr "期权 {amount}"
 
 #: src/ui/drawing/content/sheet.rs
 msgid "Or drop a picture on the chart"
@@ -11962,6 +12632,14 @@ msgstr ""
 msgid "Other exchange"
 msgstr "其他交易所"
 
+#: src/ui/tradingview/choose/symbols.rs
+msgid "Other provider"
+msgstr "其他数据源"
+
+#: src/ui/alert/script_list.rs
+msgid "Other session on chart"
+msgstr "图表上是其他交易时段"
+
 #: src/ui/alert/script_list.rs
 msgid "Other symbol on chart"
 msgstr "图表上是其他标的"
@@ -11969,6 +12647,10 @@ msgstr "图表上是其他标的"
 #: src/model/editor_theme/roles.rs
 msgid "Other uses of the name under the caret."
 msgstr "文本光标所在名称的其他出现位置。"
+
+#: src/ui/brokers/ibkr/text.rs
+msgid "Out of the money"
+msgstr "价外"
 
 #: src/ui/chart/settings/style.rs
 msgid "Outline the bodies."
@@ -11987,9 +12669,17 @@ msgstr "没有颜色框的输出，其颜色由脚本逐根K线决定。"
 msgid "Over {period}"
 msgstr "{period} 内"
 
-#: src/ui/chart/indicator_picker/sections.rs
+#: src/ui/indicator_picker/sections.rs
 msgid "Overlays"
 msgstr "叠加"
+
+#: src/ui/chart/card/header.rs src/ui/watchlist/sidebar/detail.rs
+msgid "Overnight"
+msgstr "夜盘"
+
+#: src/ui/watchlist/rows.rs
+msgid "Overnight {price} ({percent})"
+msgstr "夜盘 {price} ({percent})"
 
 #: src/ui/fundamentals/financials/mod.rs src/ui/portfolio/tab/mod.rs
 msgid "Overview"
@@ -12002,6 +12692,10 @@ msgstr "独立窗格"
 #: src/ui/portfolio/holdings.rs
 msgid "P&L"
 msgstr "盈亏"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "P&L at last price"
+msgstr "按最新价计算的盈亏"
 
 #: src/ui/portfolio/statistics/pnl.rs
 msgid "P&L by Asset"
@@ -12168,6 +12862,10 @@ msgstr "密码"
 msgid "Past month"
 msgstr "过去一个月"
 
+#: src/ui/brokers/mod.rs
+msgid "Past trades"
+msgstr "历史交易"
+
 #: src/model/chart/context/mod.rs src/native_bridge.rs
 #: src/pine_studio/editor/navigation.rs src/pine_studio/menu_bar/edit.rs
 msgid "Paste"
@@ -12185,6 +12883,10 @@ msgstr "从剪贴板粘贴"
 msgid "Paste it below and turn ImgBB on."
 msgstr "粘贴到下方，然后开启 ImgBB。"
 
+#: src/ui/settings/api_keys.rs
+msgid "Paste it here."
+msgstr "粘贴到这里。"
+
 #: src/ui/drawing/layer/menu.rs
 msgid "Paste style"
 msgstr "粘贴样式"
@@ -12200,6 +12902,10 @@ msgstr "粘贴 X 上帖子的链接。它会放置在发帖的时间点上。"
 #: src/ui/drawing/content/sheet.rs
 msgid "Paste the link of another post on X."
 msgstr "粘贴 X 上另一个帖子的链接。"
+
+#: src/ui/settings/ibkr.rs
+msgid "Paste the token"
+msgstr "粘贴令牌"
 
 #: src/workspace/chart/context/mod.rs
 msgid "Pasted {count} drawing."
@@ -12599,7 +13305,7 @@ msgstr "点"
 msgid "Polyline"
 msgstr "多段线"
 
-#: src/ui/chart/indicator_picker/sections.rs src/ui/chart/symbol_picker/mod.rs
+#: src/ui/chart/symbol_picker/mod.rs src/ui/indicator_picker/sections.rs
 msgid "Popular"
 msgstr "热门"
 
@@ -12660,6 +13366,10 @@ msgstr "在“投资组合”标签页中创建投资组合后，投资组合视
 #: src/ui/chart/symbol_picker/detail/mod.rs
 msgid "Portfolio · {scope}"
 msgstr "投资组合 · {scope}"
+
+#: src/ui/setup/words.rs
+msgid "Portfolios and paper-trading accounts too"
+msgstr "投资组合和模拟交易账户也会同步"
 
 #: src/model/chart/snapshot/studio.rs
 msgid "Portion"
@@ -12758,6 +13468,10 @@ msgstr "预测市场数据源"
 msgid "Predictions"
 msgstr "预测"
 
+#: src/ui/brokers/ibkr/expiries.rs
+msgid "Premium"
+msgstr "权利金"
+
 #: src/ui/fundamentals/labels.rs
 msgid "Premiums earned"
 msgstr "已赚保费"
@@ -12787,6 +13501,7 @@ msgstr "预览"
 msgid "Preview Chart"
 msgstr "预览图表"
 
+#: src/ui/setup/step_page.rs src/ui/setup/words.rs
 #: src/ui/tradingview/welcome/mod.rs
 msgid "Preview first"
 msgstr "先预览"
@@ -12820,7 +13535,8 @@ msgid "Previous page (Page Up)"
 msgstr "上一页（Page Up）"
 
 #: src/trading/confirm.rs src/trading/edit/mod.rs src/ui/broker/panel.rs
-#: src/ui/chart/settings/overlay.rs src/ui/drawing/properties/coordinates.rs
+#: src/ui/brokers/ibkr/activity.rs src/ui/chart/settings/overlay.rs
+#: src/ui/drawing/properties/coordinates.rs
 #: src/ui/drawing/properties/forecast_pages.rs
 #: src/ui/market_flow/book/ladder.rs src/ui/market_flow/book/tape.rs
 #: src/ui/portfolio/holdings.rs src/ui/portfolio/import_preview.rs
@@ -13112,6 +13828,10 @@ msgstr "标点"
 msgid "Purple"
 msgstr "紫色"
 
+#: src/ui/brokers/ibkr/text.rs
+msgid "Put"
+msgstr "认沽"
+
 #: src/ui/webhook/editor.rs
 msgid "Put the secret in the URL or in a header"
 msgstr "把密钥放在 URL 或请求头中"
@@ -13131,9 +13851,9 @@ msgstr ""
 "将图表类型及其设置、颜色和整个画布恢复为默认值。指标、脚本、绘图和提醒保持不"
 "变，价格轴的小数位数也保持不变。"
 
-#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/holdings.rs
-#: src/ui/portfolio/import_preview.rs src/ui/portfolio/transaction_editor.rs
-#: src/ui/portfolio/transactions.rs
+#: src/ui/brokers/ibkr/activity.rs src/ui/portfolio/asset_detail.rs
+#: src/ui/portfolio/holdings.rs src/ui/portfolio/import_preview.rs
+#: src/ui/portfolio/transaction_editor.rs src/ui/portfolio/transactions.rs
 msgid "Quantity"
 msgstr "数量"
 
@@ -13262,6 +13982,10 @@ msgstr "阅读 {name} 的说明"
 msgid "Reading TradingView’s data…"
 msgstr "正在读取 TradingView 数据…"
 
+#: src/ui/settings/ibkr.rs
+msgid "Reading a statement changes nothing at IBKR."
+msgstr "读取报表不会更改 IBKR 上的任何内容。"
+
 #: src/ui/broker/panel.rs
 msgid "Reading finished orders from the broker."
 msgstr "正在从券商读取已完成的订单。"
@@ -13294,6 +14018,10 @@ msgstr "正在读取脚本"
 msgid "Reading the script…"
 msgstr "正在读取脚本…"
 
+#: src/ui/brokers/ibkr/mod.rs src/ui/settings/ibkr.rs
+msgid "Reading the statement…"
+msgstr "正在读取报表…"
+
 #: src/ui/settings/brokers.rs
 msgid "Reading your account…"
 msgstr "正在读取你的账户…"
@@ -13323,8 +14051,8 @@ msgstr "你的 {broker} 账户上的真实订单。"
 msgid "Realized"
 msgstr "已实现"
 
-#: src/trading/paper/stats.rs src/ui/portfolio/asset_detail.rs
-#: src/ui/portfolio/overview/summary.rs
+#: src/trading/paper/stats.rs src/ui/brokers/ibkr/activity.rs
+#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/overview/summary.rs
 msgid "Realized P&L"
 msgstr "已实现盈亏"
 
@@ -13354,13 +14082,17 @@ msgstr "应收账款"
 msgid "Recent"
 msgstr "最近"
 
-#: src/ui/mcp/activity.rs
+#: src/ui/brokers/ibkr/activity.rs src/ui/brokers/mod.rs src/ui/mcp/activity.rs
 msgid "Recent activity"
 msgstr "最近活动"
 
 #: src/ui/kit/color_picker/mod.rs
 msgid "Recent color {hex}"
 msgstr "最近使用的颜色 {hex}"
+
+#: src/ui/indicator_picker/sections.rs
+msgid "Recents"
+msgstr "最近使用"
 
 #: src/ui/chart/picker_kit/suggestions.rs
 msgid "Recession"
@@ -13409,6 +14141,22 @@ msgstr "仅减仓"
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Reflect the pattern vertically."
 msgstr "将形态上下翻转。"
+
+#: src/ui/brokers/mod.rs src/ui/settings/ibkr.rs
+msgid "Refresh"
+msgstr "刷新"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Refresh the statement to read its sections and columns."
+msgstr "刷新对账单以读取其分区和列。"
+
+#: src/ui/brokers/ibkr/mod.rs
+msgid "Refresh to read the statement."
+msgstr "刷新以读取报表。"
+
+#: src/ui/brokers/ibkr/data.rs
+msgid "Refresh to see every section and column the query carries."
+msgstr "刷新以查看查询的所有分区和列。"
 
 #: src/ui/settings/window.rs
 msgid "Registration failed"
@@ -13485,6 +14233,7 @@ msgstr "远程连接"
 #: src/model/chart/context/mod.rs src/ui/chart/card/overlay_card.rs
 #: src/ui/chart/legend/mod.rs src/ui/chart/settings/compare.rs
 #: src/ui/chart/settings/overlay_popover.rs src/workspace/chart/collection.rs
+#: src/workspace/grid/preset.rs
 msgid "Remove"
 msgstr "移除"
 
@@ -13502,8 +14251,7 @@ msgstr "移除所有断点"
 msgid "Remove Breakpoint"
 msgstr "移除断点"
 
-#: src/ui/chart/card/header.rs src/ui/chart/settings/mod.rs
-#: src/ui/portfolio/cards/mod.rs
+#: src/ui/chart/card/header_buttons.rs src/ui/chart/settings/mod.rs
 msgid "Remove Chart"
 msgstr "移除图表"
 
@@ -13564,6 +14312,10 @@ msgid "Remove breakpoint"
 msgstr "移除断点"
 
 #: src/model/chart/context/mod.rs
+msgid "Remove chart"
+msgstr "移除图表"
+
+#: src/model/chart/context/mod.rs
 msgid "Remove drawings"
 msgstr "移除绘图"
 
@@ -13587,11 +14339,11 @@ msgstr "从最近记录中移除"
 msgid "Remove from Watchlist"
 msgstr "从自选列表移除"
 
-#: src/model/chart/context/mod.rs src/ui/chart/indicator_picker/mod.rs
+#: src/model/chart/context/mod.rs src/ui/chart/indicator_host.rs
 msgid "Remove from chart"
 msgstr "从图表移除"
 
-#: src/ui/chart/indicator_picker/mod.rs src/ui/kit/star.rs
+#: src/ui/indicator_picker/card.rs src/ui/kit/star.rs
 msgid "Remove from favorites"
 msgstr "从收藏中移除"
 
@@ -13643,7 +14395,7 @@ msgstr "移除此限制"
 msgid "Remove this range"
 msgstr "移除此地址段"
 
-#: src/service/snapshot/providers/self_hosted.rs
+#: src/service/snapshot/providers/self_hosted.rs src/ui/settings/ibkr.rs
 msgid "Remove token"
 msgstr "移除令牌"
 
@@ -13658,6 +14410,11 @@ msgstr "移除监视"
 #: src/workspace/chart/collection.rs
 msgid "Remove {chart}?"
 msgstr "移除 {chart}？"
+
+#: src/workspace/grid/preset.rs
+msgid "Remove {count} chart?"
+msgid_plural "Remove {count} charts?"
+msgstr[0] "移除 {count} 个图表？"
 
 #: src/model/chart/context/mod.rs
 msgid "Remove {count} drawing"
@@ -14018,6 +14775,14 @@ msgid "Reset {count} color"
 msgid_plural "Reset {count} colors"
 msgstr[0] "重置 {count} 种颜色"
 
+#: src/ui/workspace/grid/splitter.rs
+msgid "Resize charts"
+msgstr "调整图表大小"
+
+#: src/ui/workspace/grid/splitter.rs
+msgid "Resize columns"
+msgstr "调整列宽"
+
 #: src/ui/drawing/properties/content.rs
 msgid "Resizing keeps the picture's proportions."
 msgstr "调整大小时保持图片比例。"
@@ -14111,7 +14876,7 @@ msgstr "结果：{result}"
 msgid "Result: {result} ({code})"
 msgstr "结果：{result}（{code}）"
 
-#: src/ui/chart/indicator_picker/sections.rs
+#: src/ui/indicator_picker/sections.rs
 msgid "Results"
 msgstr "结果"
 
@@ -14241,6 +15006,10 @@ msgstr "查看更改"
 msgid "Review changes"
 msgstr "审阅更改"
 
+#: src/ui/setup/words.rs
+msgid "Review what is set up and finish the rest. Every step is optional."
+msgstr "查看已设置的内容，并完成其余步骤。每一步都是可选的。"
+
 #: src/ui/portfolio/import_preview.rs
 msgid "Review what will be added to your portfolio."
 msgstr "查看将添加到投资组合的内容。"
@@ -14282,6 +15051,10 @@ msgstr[0] "已重写整个脚本（{count} 行） · {summary}"
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Right"
 msgstr "右侧"
+
+#: src/ui/brokers/ibkr/expiries.rs
+msgid "Right and strike"
+msgstr "类型与行权价"
 
 #: src/ui/drawing/properties/coordinates.rs
 msgid "Right edge"
@@ -14356,6 +15129,10 @@ msgstr "行布局"
 #: src/model/drawings/tool.rs src/ui/workspace/tool_sidebar.rs
 msgid "Ruler"
 msgstr "标尺"
+
+#: src/ui/brokers/ibkr/mod.rs src/ui/brokers/ibkr/rule_editor.rs
+msgid "Rules"
+msgstr "规则"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Run"
@@ -14568,7 +15345,7 @@ msgstr "保存此图表的外观，或换用另一种外观。"
 msgid "Saved"
 msgstr "已保存"
 
-#: src/host/settings/mod.rs
+#: src/host/settings/forms.rs
 msgid "Saved conversations cleared."
 msgstr "已清除保存的对话。"
 
@@ -14729,8 +15506,10 @@ msgstr "脚本未加载"
 msgid "Script stopped with an error"
 msgstr "脚本因错误停止"
 
-#: src/pine_studio/bar.rs src/ui/alert/center.rs src/ui/chart/settings/mod.rs
-#: src/ui/chart/settings/scripts/mod.rs src/ui/tradingview/preview/mod.rs
+#: src/pine_studio/bar.rs src/pine_studio/library/picker.rs
+#: src/ui/alert/center.rs src/ui/chart/settings/mod.rs
+#: src/ui/chart/settings/scripts/mod.rs src/ui/setup/words.rs
+#: src/ui/tradingview/preview/mod.rs
 msgid "Scripts"
 msgstr "脚本"
 
@@ -14831,10 +15610,6 @@ msgstr "搜索市场（例如比特币、美联储、大选）"
 msgid "Search matches"
 msgstr "搜索匹配项"
 
-#: src/pine_studio/library/picker.rs
-msgid "Search name or source"
-msgstr "搜索名称或源码"
-
 #: src/ui/chart/settings/scripts/mod.rs
 msgid "Search scripts"
 msgstr "搜索脚本"
@@ -14863,9 +15638,13 @@ msgstr "搜索并添加到 {list}…"
 msgid "Search tool, id or error code"
 msgstr "搜索工具、ID 或错误代码"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/chart/indicator_host.rs
 msgid "Search {total} indicators, concepts or aliases"
 msgstr "搜索 {total} 个指标、概念或别名"
+
+#: src/pine_studio/library/picker.rs
+msgid "Search {total} scripts, names and code"
+msgstr "搜索 {total} 个脚本的名称和代码"
 
 #: src/ui/portfolio/cmc_import.rs src/ui/tradingview/choose/mod.rs
 #: src/ui/tradingview/choose/symbols.rs
@@ -14919,6 +15698,10 @@ msgstr "在你的钥匙串中找不到该密钥"
 #: src/model/webhook/policy.rs
 msgid "Secrets are limited to {max} characters."
 msgstr "密钥最多 {max} 个字符。"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Section"
+msgstr "分区"
 
 #: src/ui/watchlist/sidebar/mod.rs
 msgid "Sections group symbols under a heading."
@@ -14976,7 +15759,7 @@ msgstr "在图表上选择K线"
 msgid "Select all"
 msgstr "全选"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/indicator_picker/detail.rs
 msgid "Select an indicator"
 msgstr "选择一个指标"
 
@@ -15036,6 +15819,7 @@ msgid ""
 msgstr ""
 "仅为此地址自签名。客户端必须信任的正是这份证书：核对指纹，切勿直接点过警告。"
 
+#: src/ui/brokers/ibkr/activity.rs src/ui/brokers/ibkr/text.rs
 #: src/ui/trade/fields.rs
 msgid "Sell"
 msgstr "卖出"
@@ -15172,7 +15956,15 @@ msgstr "已发送给 {provider}  ·  计划模式不会修改  ·  {context}"
 msgid "Sent to {provider}  ·  {context}"
 msgstr "已发送给 {provider}  ·  {context}"
 
-#: src/ui/chart/indicator_picker/sections.rs
+#: src/ui/setup/words.rs
+msgid ""
+"Sentiment charts such as Fear and Greed and Altcoin Season come from "
+"CoinMarketCap. They work without a key; a free one raises the request limits."
+msgstr ""
+"恐惧与贪婪指数、山寨币季等情绪图表来自 CoinMarketCap。无需密钥也能使用；免费"
+"密钥可提高请求限额。"
+
+#: src/ui/indicator_picker/sections.rs
 msgid "Separate pane"
 msgstr "独立窗格"
 
@@ -15199,6 +15991,10 @@ msgstr "服务器基础 URL"
 msgid "Services"
 msgstr "服务"
 
+#: src/ui/chart/session_menu.rs
+msgid "Session"
+msgstr "时段"
+
 #: src/model/chart/context/mod.rs src/ui/chart/session_stats_view/mod.rs
 msgid "Session statistics"
 msgstr "时段统计"
@@ -15211,6 +16007,10 @@ msgstr "时段统计需要小时或日线K线。"
 msgid "Set Flag"
 msgstr "设置旗标"
 
+#: src/ui/setup/mod.rs
+msgid "Set Up Later"
+msgstr "稍后设置"
+
 #: src/ui/alert/editor.rs
 msgid "Set a level to create the alert."
 msgstr "设置价位以创建提醒。"
@@ -15218,6 +16018,36 @@ msgstr "设置价位以创建提醒。"
 #: src/model/alert/pine.rs
 msgid "Set by script"
 msgstr "由脚本设定"
+
+#: src/host/ibkr/mod.rs
+msgid ""
+"Set the Flex Web Service token first: IBKR's site shows it under Flex Web "
+"Service configuration."
+msgstr ""
+"请先设置 Flex Web Service 令牌：IBKR 网站会在 Flex Web Service 配置中显示它。"
+
+#: src/ui/brokers/ibkr/mod.rs
+msgid ""
+"Set the Flex query id and the Flex token in Settings ▸ Brokers, then "
+"refresh. The positions and the fills of the statement appear here, and "
+"charts of those stocks draw a line at what they cost."
+msgstr ""
+"在“设置 ▸ 券商”中设置 Flex 查询 ID 和 Flex 令牌，然后刷新。报表中的仓位和成交"
+"会显示在这里，这些股票的图表会在其成本处画出一条线。"
+
+#: src/ui/settings/ibkr.rs
+msgid "Set the Flex query id and the token first"
+msgstr "请先设置 Flex 查询 ID 和令牌"
+
+#: src/ui/brokers/ibkr/mod.rs
+msgid "Set the Flex query id and the token in Settings first"
+msgstr "请先在“设置”中设置 Flex 查询 ID 和令牌"
+
+#: src/host/ibkr/mod.rs
+msgid ""
+"Set the Flex query id first: it is the number beside the query on IBKR's "
+"site."
+msgstr "请先设置 Flex 查询 ID：它就是 IBKR 网站上查询旁边的编号。"
 
 #: src/workspace/pine/setup/mod.rs
 msgid "Set the “{name}” price for “{script}”"
@@ -15279,6 +16109,14 @@ msgstr "设置"
 msgid "Settings…"
 msgstr "设置…"
 
+#: src/ui/settings/about.rs src/ui/setup/words.rs
+msgid "Setup Assistant"
+msgstr "设置助手"
+
+#: src/native_bridge.rs
+msgid "Setup Assistant…"
+msgstr "设置助手…"
+
 #: src/ui/settings/provider_card.rs
 msgid "Setup needed"
 msgstr "需要设置"
@@ -15287,7 +16125,7 @@ msgstr "需要设置"
 msgid "Shade between each band and its mirror."
 msgstr "在每条区带与其镜像之间着色。"
 
-#: src/ui/drawing/properties/style.rs
+#: src/ui/brokers/ibkr/rule_editor.rs src/ui/drawing/properties/style.rs
 msgid "Shape"
 msgstr "形状"
 
@@ -15310,6 +16148,11 @@ msgstr "股票回购"
 #: src/ui/fundamentals/labels.rs
 msgid "Shareholders' equity"
 msgstr "股东权益"
+
+#: src/ui/brokers/ibkr/activity.rs src/ui/brokers/ibkr/cards.rs
+#: src/ui/brokers/mod.rs
+msgid "Shares"
+msgstr "数量"
 
 #: src/ui/fundamentals/labels.rs src/ui/fundamentals/summary/model.rs
 msgid "Shares outstanding"
@@ -15377,6 +16220,10 @@ msgstr "显示详情"
 msgid "Show Drawer"
 msgstr "显示底部面板"
 
+#: src/ui/kit/field.rs
+msgid "Show Flex token"
+msgstr "显示 Flex 令牌"
+
 #: src/ui/workspace/toolbar.rs
 msgid "Show Market Flow"
 msgstr "显示市场流向"
@@ -15409,7 +16256,7 @@ msgstr "显示自选列表"
 msgid "Show alerts inside DegenView while the app is open."
 msgstr "应用打开时，在 DegenView 内显示提醒。"
 
-#: src/ui/chart/settings/compare.rs
+#: src/ui/brokers/ibkr/data.rs src/ui/chart/settings/compare.rs
 msgid "Show all"
 msgstr "全部显示"
 
@@ -15420,6 +16267,10 @@ msgstr "显示所有绘图"
 #: src/ui/drawing/properties/style.rs
 msgid "Show an emoji on the marker at the anchor."
 msgstr "在锚点的标记上显示表情符号。"
+
+#: src/ui/brokers/ibkr/data.rs
+msgid "Show as table"
+msgstr "以表格显示"
 
 #: src/ui/chart/settings/style.rs
 msgid "Show candle bodies."
@@ -15565,6 +16416,10 @@ msgstr "显示最近 {shown} 条，共 {total} 条"
 msgid "Showing the newest {shown} of {total}"
 msgstr "显示最新的 {shown} 条，共 {total} 条"
 
+#: src/ui/brokers/ibkr/data.rs
+msgid "Shown in the table below."
+msgstr "显示在下面的表格中。"
+
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Shown once the bars say whether the price reached the target in time."
 msgstr "待K线表明价格是否按时到达目标后才显示。"
@@ -15595,13 +16450,13 @@ msgid "Shows {count} decimal place on the price axis."
 msgid_plural "Shows {count} decimal places on the price axis."
 msgstr[0] "价格轴显示 {count} 位小数。"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/indicator_picker/grid.rs
 msgid "Shuffle"
 msgstr "随机"
 
 #: src/trading/confirm.rs src/ui/broker/panel.rs
-#: src/ui/market_flow/book/tape.rs src/ui/market_flow/mod.rs
-#: src/ui/paper/tables.rs src/ui/trade/tables.rs
+#: src/ui/brokers/ibkr/activity.rs src/ui/market_flow/book/tape.rs
+#: src/ui/market_flow/mod.rs src/ui/paper/tables.rs src/ui/trade/tables.rs
 msgid "Side"
 msgstr "方向"
 
@@ -15620,6 +16475,10 @@ msgstr "登录 iCloud 后才能删除。"
 #: src/ui/settings/sync.rs
 msgid "Sign in to iCloud to sync"
 msgstr "登录 iCloud 以同步"
+
+#: src/ui/settings/api_keys.rs
+msgid "Sign up for the free Basic plan."
+msgstr "注册免费的 Basic 套餐。"
 
 #: src/ui/mcp/activity.rs
 msgid "Sign-in refused"
@@ -15640,6 +16499,10 @@ msgstr "模拟资金。"
 #: src/pine_studio/drawer/simulation.rs
 msgid "Simulation"
 msgstr "模拟"
+
+#: src/ui/setup/words.rs
+msgid "Since you last went through setup, DegenView added these."
+msgstr "自你上次完成设置后，DegenView 新增了这些内容。"
 
 #: src/model/drawings/tool.rs
 msgid "Sine line"
@@ -15672,7 +16535,7 @@ msgstr "尺寸适用于“风格化”外观"
 msgid "Size in price units"
 msgstr "以价格单位计的大小"
 
-#: src/ui/kit/matching.rs
+#: src/ui/kit/matching.rs src/ui/setup/mod.rs
 msgid "Skip"
 msgstr "跳过"
 
@@ -15684,7 +16547,8 @@ msgstr "跳过此项"
 msgid "Skip the proxy"
 msgstr "绕过代理"
 
-#: src/ui/kit/matching.rs src/ui/watchlist/sidebar/modals.rs
+#: src/ui/kit/matching.rs src/ui/setup/finish_page.rs
+#: src/ui/watchlist/sidebar/modals.rs
 msgid "Skipped"
 msgstr "已跳过"
 
@@ -15742,6 +16606,22 @@ msgstr "快照"
 msgid "Snowman"
 msgstr "雪人"
 
+#: src/ui/brokers/ibkr/text.rs src/ui/brokers/mod.rs
+msgid "Sold"
+msgstr "卖出"
+
+#: src/ui/brokers/ibkr/activity.rs src/ui/brokers/ibkr/cards.rs
+msgid "Sold at"
+msgstr "卖出价"
+
+#: src/ui/chart/card/sold_options.rs
+msgid "Sold at {price}"
+msgstr "卖出价 {price}"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Sold options"
+msgstr "卖出期权"
+
 #: src/model/chart/kind.rs
 msgid "Solid"
 msgstr "实线"
@@ -15761,6 +16641,10 @@ msgstr "部分内容无法添加"
 #: src/ui/market_flow/flow.rs
 msgid "Some venues were not connected for all of it."
 msgstr "部分交易平台在此期间并非全程连接。"
+
+#: src/ui/setup/words.rs
+msgid "Something New to Set Up"
+msgstr "有新内容可设置"
 
 #: src/ui/settings/sync.rs
 msgid "Something went wrong syncing"
@@ -15882,7 +16766,6 @@ msgid "Star a market in the watchlist and it will show up here."
 msgstr "在自选列表中为市场加星标后，会显示在这里。"
 
 #: src/ui/drawing/properties/coordinates.rs src/ui/drawing/properties/style.rs
-#: src/ui/replay/bar.rs
 msgid "Start"
 msgstr "起点"
 
@@ -15905,6 +16788,10 @@ msgstr "开始新图表"
 #: src/ui/drawing/properties/coordinates.rs
 msgid "Start bar"
 msgstr "起始K线"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Start column"
+msgstr "开始列"
 
 #: src/pine_studio/debug/panel/toolbar.rs
 msgid "Start debugging"
@@ -15974,6 +16861,14 @@ msgid ""
 msgstr ""
 "与图表从同一起点开始。使用百分比或以 100 为基准的坐标轴可按涨跌幅查看。"
 
+#: src/ui/brokers/ibkr/mod.rs
+msgid "Statement read."
+msgstr "报表已读取。"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "Statement values, not live prices."
+msgstr "报表数值，非实时价格。"
+
 #: src/ui/fundamentals/financials/mod.rs
 msgid "Statements"
 msgstr "财务报表"
@@ -16033,6 +16928,10 @@ msgstr "单步跳出：运行到函数返回"
 msgid "Step over: run this statement and stop at the next one"
 msgstr "单步跳过：执行这条语句并停在下一条"
 
+#: src/ui/setup/progress.rs
+msgid "Step {at} of {of}"
+msgstr "第 {at} 步，共 {of} 步"
+
 #: src/ui/replay/bar.rs
 msgid "Step {number} of {count}"
 msgstr "第 {number} 步，共 {count} 步"
@@ -16062,6 +16961,10 @@ msgstr "股票K线来自 Alpaca。在设置中添加密钥后即可在股票上�
 msgid "Stock dividend"
 msgstr "股票股息"
 
+#: src/ui/brokers/ibkr/account.rs
+msgid "Stock {amount}"
+msgstr "股票 {amount}"
+
 #: src/pine_studio/preview/market_picker.rs
 #: src/ui/chart/symbol_picker/search.rs src/ui/portfolio/asset_picker.rs
 msgid "Stocks"
@@ -16082,10 +16985,6 @@ msgstr ""
 #: src/ui/chart/symbol_picker/notice.rs
 msgid "Stocks could not be searched"
 msgstr "无法搜索股票"
-
-#: src/ui/tradingview/words.rs
-msgid "Stocks need an Alpaca key (Settings)"
-msgstr "股票需要 Alpaca 密钥（设置）"
 
 #: src/ui/drawing/layer/forecast_shapes.rs
 #: src/ui/drawing/properties/coordinates.rs
@@ -16209,7 +17108,7 @@ msgstr "存放在这台电脑的安全存储中，不会写入文件。"
 msgid "Stored in your Mac's Keychain, never in a file."
 msgstr "存放在你 Mac 的钥匙串中，不会写入文件。"
 
-#: src/pine_studio/library/picker.rs
+#: src/ui/indicator_picker/sections.rs
 msgid "Strategies"
 msgstr "策略"
 
@@ -16250,9 +17149,9 @@ msgstr "结构"
 msgid "Studio"
 msgstr "工作室"
 
-#: src/ui/chart/settings/style.rs src/ui/drawing/properties/mod.rs
-#: src/ui/drawing/properties/style.rs src/ui/pine/settings_popover.rs
-#: src/ui/snapshot_studio/window/toolbar.rs
+#: src/ui/brokers/ibkr/rule_editor.rs src/ui/chart/settings/style.rs
+#: src/ui/drawing/properties/mod.rs src/ui/drawing/properties/style.rs
+#: src/ui/pine/settings_popover.rs src/ui/snapshot_studio/window/toolbar.rs
 msgid "Style"
 msgstr "样式"
 
@@ -16287,6 +17186,10 @@ msgstr "建议列表"
 msgid "Suggestions"
 msgstr "建议"
 
+#: src/ui/setup/progress.rs
+msgid "Summary"
+msgstr "概览"
+
 #: src/ui/chart/picker_kit/suggestions.rs
 msgid "Super Bowl"
 msgstr "超级碗"
@@ -16315,6 +17218,10 @@ msgstr "瑞士法郎"
 msgid "Switch a script on to run it on this chart."
 msgstr "打开脚本开关即可在此图表上运行。"
 
+#: src/model/alert/pine.rs
+msgid "Switch its chart to the {session} session to re-arm it"
+msgstr "将它的图表切换到“{session}”交易时段即可重新激活"
+
 #: src/ui/paper/header.rs
 msgid "Switch paper account"
 msgstr "切换模拟账户"
@@ -16322,6 +17229,10 @@ msgstr "切换模拟账户"
 #: src/ui/chart/symbol_picker/footer.rs
 msgid "Switch tab"
 msgstr "切换分类"
+
+#: src/ui/chart/session_menu.rs
+msgid "Switches this chart to Alpaca, which needs a free API key."
+msgstr "将此图表切换到 Alpaca，需要免费的 API 密钥。"
 
 #: src/pine_studio/ai/panel.rs
 msgid "Switches to Edit mode and asks for these changes."
@@ -16332,11 +17243,16 @@ msgid "Swords"
 msgstr "双剑"
 
 #: src/model/chart/canvas/mod.rs src/model/chart/object_tree/mod.rs
-#: src/model/watchlist/mod.rs src/ui/chart/object_tree/mod.rs
+#: src/model/watchlist/mod.rs src/ui/brokers/ibkr/activity.rs
+#: src/ui/brokers/ibkr/expiries.rs src/ui/chart/object_tree/mod.rs
 #: src/ui/chart/symbol_picker/results.rs src/ui/paper/tables.rs
 #: src/ui/watchlist/rows.rs src/ui/window/tab_link_menu/mod.rs
 msgid "Symbol"
 msgstr "标的"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Symbol column"
+msgstr "符号列"
 
 #: src/model/tab/title.rs
 msgid "Symbol only"
@@ -16380,6 +17296,10 @@ msgstr ""
 #: src/ui/workspace/tool_sidebar.rs
 msgid "Sync new drawings"
 msgstr "同步新绘图"
+
+#: src/ui/workspace/link_charts.rs
+msgid "Sync symbol"
+msgstr "同步标的"
 
 #: src/ui/window/tab_link_menu/mod.rs
 msgid "Sync this tab’s charts with other tabs."
@@ -16452,6 +17372,10 @@ msgstr "表格"
 #: src/model/chart/context/mod.rs src/ui/chart/table_view.rs
 msgid "Table view"
 msgstr "表格视图"
+
+#: src/ui/brokers/mod.rs
+msgid "Tables"
+msgstr "表格"
 
 #: src/ui/settings/appearance.rs
 msgid "Tabs"
@@ -16772,6 +17696,18 @@ msgstr ""
 "钥匙串密钥已替换，但无法清除已保存的 MCP 状态。请再次选择“重置 MCP 访问权"
 "限”。"
 
+#: src/ui/setup/words.rs
+msgid "The Pine scripts you wrote, saved to your script library."
+msgstr "您编写的 Pine 脚本，保存到您的脚本库中。"
+
+#: src/ui/setup/words.rs
+msgid ""
+"The SEC asks automated requests to say who to write to. It doesn't check the "
+"address, so a made-up one such as name@example.com works too."
+msgstr ""
+"美国证监会要求自动化请求注明联系方式。它不会核实这个地址，所以随便编一个，例"
+"如 name@example.com，也可以。"
+
 #: src/ui/fundamentals/message.rs
 msgid "The SEC lists no company under this ticker."
 msgstr "美国证监会没有以此代码登记的公司。"
@@ -16781,14 +17717,6 @@ msgid ""
 "The SEC lists this ticker under another company's name, so no filings are "
 "shown."
 msgstr "美国证监会将此代码登记在另一家公司名下，因此不显示申报文件。"
-
-#: src/ui/settings/sec_edgar.rs
-msgid ""
-"The SEC requires automated requests to say who to write to. DegenView sends "
-"this to sec.gov with each request, and nowhere else."
-msgstr ""
-"美国证监会要求自动请求注明联系人。DegenView 仅在向 sec.gov 发送请求时附带此邮"
-"箱，不发往别处。"
 
 #: src/ui/fundamentals/message.rs
 msgid "The SEC's figures do not include the {form} filed {date} yet."
@@ -16828,6 +17756,10 @@ msgstr "设置订单后账户发生了变化。订单未发送。重新检查订
 msgid "The account orders go to"
 msgstr "订单发往的账户"
 
+#: src/ui/brokers/ibkr/account.rs
+msgid "The account's value is not in this query."
+msgstr "此查询中没有账户价值。"
+
 #: src/ui/alert/pine_editor.rs
 msgid ""
 "The alert's message is posted as is. Frequency and re-arming work exactly as "
@@ -16842,6 +17774,10 @@ msgstr "此应用没有文件名。"
 #: src/service/update/install/portable_binary.rs
 msgid "The app has no parent folder."
 msgstr "此应用没有上级文件夹。"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "The app's own rules"
+msgstr "应用自带的规则"
 
 #: src/ui/drawing/properties/style.rs
 msgid "The arrow's angle as drawn on screen."
@@ -17064,6 +18000,10 @@ msgstr "连接已中断，正在重试"
 msgid "The connection test stopped unexpectedly."
 msgstr "连接测试意外中断。"
 
+#: src/ui/brokers/ibkr/activity.rs
+msgid "The contracts the statement closed, and what each trade made."
+msgstr "报表中已平仓的合约，以及每笔交易的盈亏。"
+
 #: src/ui/workspace/layout_prompts.rs
 msgid "The copy keeps what you see now and saves separately from the original."
 msgstr "副本保留你现在看到的内容，并与原布局分开保存。"
@@ -17275,6 +18215,10 @@ msgstr "密钥保留在这台电脑的安全存储中。"
 msgid "The last autosave could not be written. Choose Save layout."
 msgstr "上次自动保存写入失败。选择“保存布局”。"
 
+#: src/ui/brokers/ibkr/activity.rs
+msgid "The last fills the statement carries, newest first."
+msgstr "报表中的最近成交，最新的在前。"
+
 #: src/ui/chart/settings/canvas.rs
 msgid "The last price's tag shows the price alone."
 msgstr "最新价标签仅显示价格。"
@@ -17370,9 +18314,21 @@ msgstr "逆着当前线方向、使其转向所需的价格变动。"
 msgid "The name is also the tab title."
 msgstr "名称同时也是标签页标题。"
 
+#: src/ui/chart/session_menu.rs
+msgid "The night is Blue Ocean's, one overnight venue."
+msgstr "夜间数据来自夜盘交易场所 Blue Ocean。"
+
+#: src/ui/chart/session_menu.rs
+msgid "The night is the exchanges' own trading."
+msgstr "夜间数据来自交易所自身的交易。"
+
 #: src/ui/alert/center.rs
 msgid "The notification could not be delivered."
 msgstr "无法发送通知。"
+
+#: src/ui/settings/ibkr.rs
+msgid "The number beside the query in IBKR's Flex Web Service configuration."
+msgstr "IBKR 的 Flex Web Service 配置中查询旁边的编号。"
 
 #: src/model/editor_theme/roles.rs
 msgid "The number of the line the caret is on."
@@ -17457,6 +18413,10 @@ msgstr "端口必须在 1 到 65535 之间。"
 msgid "The portfolio database is unavailable."
 msgstr "投资组合数据库不可用。"
 
+#: src/model/statement/mod.rs
+msgid "The position is closed."
+msgstr "该持仓已平仓。"
+
 #: src/pine_studio/drawer/logs/mod.rs
 msgid "The preview chart has no bars yet."
 msgstr "预览图表还没有K线。"
@@ -17531,6 +18491,22 @@ msgstr "数据源不识别该市场"
 msgid "The provider returned no quote"
 msgstr "数据源没有返回报价"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"The query carries no section this app reads. Ask for an Open Positions "
+"section, in the CSV format, on IBKR's site, then refresh."
+msgstr ""
+"查询不包含本应用可读取的任何部分。请在 IBKR 网站上加入 CSV 格式的未平仓仓位部"
+"分，然后刷新。"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"The query carries {sections}. Ask for an Open Positions section, in the CSV "
+"format, on IBKR's site, then refresh."
+msgstr ""
+"查询包含 {sections}。请在 IBKR 网站上加入 CSV 格式的未平仓仓位部分，然后刷"
+"新。"
+
 #: src/ui/window/update_sheet/mod.rs
 msgid "The release notes could not be loaded."
 msgstr "无法加载更新说明。"
@@ -17553,9 +18529,18 @@ msgstr "价格区间周围的留白。"
 msgid "The row with the most volume."
 msgstr "成交量最大的一行。"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"The rows it carried are listed below, each with the reason it has no chart."
+msgstr "其中的每一行都列在下面，并注明无法绘图的原因。"
+
 #: src/ui/chart/settings/appearance.rs
 msgid "The same prices, written the way this chart will show them."
 msgstr "同样的价格，按这个图表呈现的方式书写。"
+
+#: src/ui/setup/words.rs
+msgid "The same setup on every Mac"
+msgstr "每台 Mac 上的设置保持一致"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "The same size, different candles."
@@ -17657,6 +18642,10 @@ msgstr "密钥不能放在主机名里，可以放在路径中或 ? 之后。"
 msgid "The secret store stopped answering."
 msgstr "密钥存储没有响应。"
 
+#: src/ui/brokers/ibkr/data.rs
+msgid "The sections and columns the Flex statement returned."
+msgstr "Flex 报表返回的分区和列。"
+
 #: src/service/annotation/link_fetch.rs
 msgid "The service refused the request ({status})."
 msgstr "服务拒绝了该请求（{status}）。"
@@ -17719,6 +18708,44 @@ msgstr "每行代码占用的空间。"
 msgid "The start is after the end, so nothing matches."
 msgstr "起始时间晚于结束时间，因此没有匹配项。"
 
+#: src/ui/brokers/ibkr/activity.rs
+msgid "The statement carries no fills."
+msgstr "报表中没有成交。"
+
+#: src/ui/brokers/ibkr/mod.rs
+msgid "The statement could not be read"
+msgstr "无法读取报表"
+
+#: src/ui/brokers/ibkr/cards.rs src/ui/brokers/mod.rs
+msgid "The statement has no Open Positions section"
+msgstr "报表没有未平仓仓位部分"
+
+#: src/model/statement/mod.rs
+msgid "The statement has no cost basis for this row."
+msgstr "报表没有这一行的成本基础。"
+
+#: src/model/statement/mod.rs
+msgid "The statement has no strike or expiry for this option."
+msgstr "报表没有该期权的行权价或到期日。"
+
+#: src/model/statement/mod.rs
+msgid "The statement has no ticker for this row."
+msgstr "报表没有这一行的代码。"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "The statement holds no open positions"
+msgstr "报表中没有未平仓仓位"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid ""
+"The statement's Equity Summary in Base section carries no total for this "
+"account."
+msgstr "报表的“Equity Summary in Base”部分没有该账户的总额。"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "The statement's rows could not be read"
+msgstr "无法读取报表的行"
+
 #: src/pine_studio/drawer/simulation.rs
 msgid ""
 "The strategy has closed {have}; the simulation takes up to {max} so the tab "
@@ -17749,6 +18776,14 @@ msgid ""
 msgstr ""
 "在最新价下方显示当前K线收盘前的剩余时间。砖形图、卡吉图、新价线、点数图和区间"
 "图不显示倒计时，回放期间或市场没有按时间收盘的K线时也不显示。"
+
+#: src/host/ibkr/mod.rs
+msgid "The token could not be removed: {error}"
+msgstr "无法移除令牌：{error}"
+
+#: src/host/ibkr/mod.rs
+msgid "The token could not be saved: {error}"
+msgstr "无法保存令牌：{error}"
 
 #: src/ui/chart/session_stats_view/result.rs
 msgid ""
@@ -17890,6 +18925,20 @@ msgstr "没有可用资金。"
 msgid "These Transactions Can't Be Valued"
 msgstr "这些交易记录无法估值"
 
+#: src/model/session_stats/mod.rs
+msgid ""
+"These bars mix pre-market and regular trades. Show the regular session, or "
+"pick 30 minutes or less."
+msgstr ""
+"这些 K 线混合了盘前和常规时段的成交。请显示常规时段，或选择 30 分钟或更短周"
+"期。"
+
+#: src/workspace/grid/preset.rs
+msgid ""
+"These leave this tab: {charts}. You can add them again from the symbol "
+"search."
+msgstr "以下图表将从此标签页移除：{charts}。你可以通过标的搜索重新添加。"
+
 #: src/ui/settings/sync.rs
 msgid ""
 "These would have left a portfolio with more sold than bought, so they wait "
@@ -17957,6 +19006,10 @@ msgstr ""
 "这个提醒来自另一台 Mac，在这台 Mac 上处于关闭状态，因此只会由一台 Mac 发出通"
 "知。选择“在这台 Mac 上监控”即可在这里也启用。"
 
+#: src/ui/brokers/ibkr/data.rs
+msgid "This app does not read this section yet."
+msgstr "此应用尚未读取此分区。"
+
 #: src/service/update/code_signature.rs
 msgid "This app's Team ID is not valid."
 msgstr "此应用的 Team ID 无效。"
@@ -18017,7 +19070,7 @@ msgstr "此图表没有按时间收盘的K线"
 msgid "This chart has no market to trade."
 msgstr "此图表没有可交易的市场。"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/chart/indicator_host.rs
 msgid "This chart takes no indicators."
 msgstr "这个图表不支持指标。"
 
@@ -18301,6 +19354,10 @@ msgstr[0] ""
 msgid "This webhook isn’t used by any alert."
 msgstr "没有提醒使用此 Webhook。"
 
+#: src/ui/brokers/ibkr/expiries.rs
+msgid "This week"
+msgstr "本周"
+
 #: src/model/drawings/tool.rs
 msgid "Three drives pattern"
 msgstr "三驱动形态"
@@ -18329,6 +19386,15 @@ msgstr "整理命名并添加注释"
 msgid "Tiingo instruments are written like EURUSD or XAUUSD"
 msgstr "Tiingo 品种的写法如 EURUSD 或 XAUUSD"
 
+#: src/ui/setup/words.rs
+msgid ""
+"Tiingo's free plan covers forex pairs, metals and index CFDs. DegenView "
+"keeps the history it downloads on this computer, so it stays within the "
+"plan's limits."
+msgstr ""
+"Tiingo 的免费套餐涵盖货币对、金属和指数差价合约。DegenView 会把下载的历史数据"
+"保存在这台电脑上，因此不会超出套餐的限额。"
+
 #: src/model/chart/table.rs src/pine_studio/debug/panel/bar_break.rs
 #: src/pine_studio/profiler/marks.rs src/ui/broker/panel.rs
 #: src/ui/drawing/properties/coordinates.rs
@@ -18343,6 +19409,10 @@ msgstr "时间"
 #: src/ui/drawing/properties/coordinates.rs
 msgid "Time (UTC)"
 msgstr "时间（UTC）"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Time column"
+msgstr "时间列"
 
 #: src/model/drawings/tool.rs
 msgid "Time cycles"
@@ -18359,6 +19429,10 @@ msgstr "时间标签"
 #: src/model/fib/gann.rs src/model/fib/mod.rs
 msgid "Time levels"
 msgstr "时间级别"
+
+#: src/ui/workspace/link_charts.rs
+msgid "Time not linked: {charts}. Price-based chart types have no shared time."
+msgstr "时间未链接：{charts}。基于价格的图表类型没有共同的时间轴。"
 
 #: src/ui/replay/bar.rs
 msgid "Time of the replay cursor, in your time zone"
@@ -18427,6 +19501,10 @@ msgstr "今天"
 #: src/pine_studio/menu_bar/edit.rs
 msgid "Toggle Comment"
 msgstr "切换注释"
+
+#: src/ui/settings/ibkr.rs
+msgid "Token saved"
+msgstr "令牌已保存"
 
 #: src/model/watchlist/mod.rs
 msgid "Too Many Watchlists"
@@ -18550,7 +19628,8 @@ msgstr "成交"
 msgid "Traded volume under the candles."
 msgstr "K线下方的成交量。"
 
-#: src/pine_studio/drawer/trades.rs src/ui/paper/tables.rs
+#: src/model/statement/rule.rs src/pine_studio/drawer/trades.rs
+#: src/ui/paper/tables.rs
 msgid "Trades"
 msgstr "交易"
 
@@ -18578,11 +19657,19 @@ msgstr "手续费"
 msgid "Trading fee ({percent}%)"
 msgstr "手续费（{percent}%）"
 
+#: src/model/chart/context/mod.rs
+msgid "Trading session"
+msgstr "交易时段"
+
+#: src/ui/chart/session_menu.rs
+msgid "Trading session: {session}"
+msgstr "交易时段：{session}"
+
 #: src/ui/trade/order_sheet/mod.rs
 msgid "Trading settings"
 msgstr "交易设置"
 
-#: src/ui/tradingview/welcome/mod.rs
+#: src/ui/setup/step_page.rs src/ui/tradingview/welcome/mod.rs
 msgid "TradingView unchanged"
 msgstr "TradingView 保持原样"
 
@@ -18835,9 +19922,21 @@ msgstr "美国股指"
 msgid "US regular hours"
 msgstr "美股常规交易时段"
 
+#: src/ui/setup/words.rs
+msgid ""
+"US stock data comes from Alpaca, which asks every app for an API key. A free "
+"account is enough. Without one, stock charts use Yahoo Finance."
+msgstr ""
+"美股数据来自 Alpaca，它要求每个应用提供 API 密钥。免费账户即可。没有密钥时，"
+"股票图表会使用 Yahoo Finance。"
+
 #: src/ui/portfolio/asset_picker.rs
 msgid "US stock symbol or company name (e.g. AAPL)"
 msgstr "美股代码或公司名称（例如 AAPL）"
+
+#: src/ui/setup/words.rs
+msgid "US stocks and ETFs"
+msgstr "美股和 ETF"
 
 #: src/model/session_stats/mod.rs
 msgid "UTC days"
@@ -18915,9 +20014,13 @@ msgstr "不支持"
 msgid "Untitled script"
 msgstr "未命名脚本"
 
-#: src/ui/chart/session_stats_view/mod.rs
+#: src/ui/brokers/ibkr/rule_editor.rs src/ui/chart/session_stats_view/mod.rs
 msgid "Up"
 msgstr "向上"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Up arrow"
+msgstr "向上箭头"
 
 #: src/ui/chart/settings/style.rs
 msgid "Up bars"
@@ -19242,8 +20345,9 @@ msgstr "正在验证并导入…"
 msgid "Valuation"
 msgstr "估值"
 
-#: src/ui/portfolio/holdings.rs src/ui/portfolio/transaction_editor.rs
-#: src/ui/webhook/editor.rs
+#: src/ui/brokers/ibkr/activity.rs src/ui/brokers/ibkr/cards.rs
+#: src/ui/brokers/ibkr/rule_editor.rs src/ui/portfolio/holdings.rs
+#: src/ui/portfolio/transaction_editor.rs src/ui/webhook/editor.rs
 msgid "Value"
 msgstr "价值"
 
@@ -19262,6 +20366,10 @@ msgstr "价值区域线"
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Value area volume"
 msgstr "价值区域成交量"
+
+#: src/ui/brokers/ibkr/rule_editor.rs
+msgid "Value column"
+msgstr "数值列"
 
 #: src/model/portfolio/card.rs
 msgid "Value over time, from one day to all time"
@@ -19400,6 +20508,10 @@ msgstr "在 GitHub 上查看项目"
 #: src/ui/portfolio/sheets.rs
 msgid "Viewing"
 msgstr "查看中"
+
+#: src/ui/brokers/mod.rs
+msgid "Views"
+msgstr "视图"
 
 #: src/model/tab/link/mod.rs
 msgid "Violet"
@@ -19579,9 +20691,9 @@ msgstr "自选列表选项"
 msgid "Watchlist: {title}"
 msgstr "自选列表：{title}"
 
-#: src/ui/chart/symbol_picker/search.rs src/ui/tradingview/choose/cards.rs
-#: src/ui/tradingview/done.rs src/ui/tradingview/preview/mod.rs
-#: src/ui/watchlist/sidebar/header.rs
+#: src/ui/chart/symbol_picker/search.rs src/ui/setup/words.rs
+#: src/ui/tradingview/choose/cards.rs src/ui/tradingview/done.rs
+#: src/ui/tradingview/preview/mod.rs src/ui/watchlist/sidebar/header.rs
 msgid "Watchlists"
 msgstr "自选列表"
 
@@ -19600,6 +20712,11 @@ msgid ""
 msgstr ""
 "自选列表、布局和绘图、模板、Pine 脚本、提醒、投资组合、模拟交易账户和偏好设"
 "置。"
+
+#: src/ui/setup/words.rs
+msgid ""
+"Watchlists, layouts, drawings, templates and scripts, the same on every Mac"
+msgstr "自选列表、布局、绘图、模板和脚本在每台 Mac 上保持一致"
 
 #: src/ui/chart/settings/canvas.rs
 msgid "Watermark"
@@ -19701,6 +20818,10 @@ msgstr "Webhook…"
 msgid "Weekly candles"
 msgstr "周K线"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Weight"
+msgstr "占比"
+
 #: src/model/pine/bundled/mod.rs
 msgid ""
 "Weights each bar's volume by where it closed inside its range and sums over "
@@ -19709,6 +20830,10 @@ msgid ""
 msgstr ""
 "按收盘价在K线区间内的位置给每根K线的成交量加权，并对 N 根K线求和。高于零表示"
 "收盘价偏向高位（买压）。需要成交量数据。"
+
+#: src/ui/setup/words.rs
+msgid "Welcome to DegenView"
+msgstr "欢迎使用 DegenView"
 
 #: src/ui/settings/appearance.rs
 msgid ""
@@ -19768,6 +20893,10 @@ msgstr "要规划什么？"
 msgid "What syncs"
 msgstr "同步内容"
 
+#: src/ui/brokers/ibkr/data.rs
+msgid "What this query carries"
+msgstr "此查询包含的内容"
+
 #: src/ui/trade/order_sheet/form.rs
 msgid ""
 "What trading this order is expected to cost. The venue's own check replaces "
@@ -19782,9 +20911,17 @@ msgstr "将要添加的内容。不会替换您的任何数据。"
 msgid "What will be requested, with the secret hidden"
 msgstr "将发出的请求（密钥已隐藏）"
 
+#: src/ui/setup/step_page.rs
+msgid "What you get"
+msgstr "你将获得"
+
 #: src/ui/portfolio/empty.rs
 msgid "What you put in"
 msgstr "你的投入"
+
+#: src/ui/brokers/ibkr/activity.rs
+msgid "When"
+msgstr "时间"
 
 #: src/ui/chart/session_stats_view/text.rs
 msgid "When (n = {days}): half by {median} · 90% by {p90}"
@@ -19814,6 +20951,10 @@ msgid ""
 msgstr ""
 "“复制链接”“在新标签页中打开”和“发推文图片”上传快照的位置。开启一个即可分享；"
 "同一时间只使用一个。"
+
+#: src/ui/settings/ibkr.rs
+msgid "Where do I find the query id and the token?"
+msgstr "在哪里找到查询 ID 和令牌？"
 
 #: src/ui/chart/settings/style.rs
 msgid ""
@@ -19918,6 +21059,15 @@ msgstr "胜率"
 msgid "Win rate"
 msgstr "胜率"
 
+#: src/ui/tradingview/choose/symbols.rs
+msgid ""
+"Without an Alpaca key, US stocks are matched on Yahoo Finance, which needs "
+"none. Add an Alpaca key in Settings to chart them on Alpaca’s own feed "
+"instead."
+msgstr ""
+"没有 Alpaca 密钥时，美国股票会匹配到无需密钥的 Yahoo Finance。在设置中添加 "
+"Alpaca 密钥，即可改用 Alpaca 自己的数据源绘制图表。"
+
 #: src/ui/portfolio/cmc_import.rs
 msgid "Won’t be imported"
 msgstr "不会导入"
@@ -19933,6 +21083,10 @@ msgstr "由其他数据计算"
 #: src/ui/trade/order_sheet/open_orders.rs src/ui/trade/tables.rs
 msgid "Working orders rest here until they fill or are cancelled."
 msgstr "挂单会留在这里，直到成交或被取消。"
+
+#: src/ui/setup/words.rs
+msgid "Works with practice and live accounts"
+msgstr "模拟账户和真实账户均可使用"
 
 #: src/ui/portfolio/overview/summary.rs
 msgid "Worst Performer"
@@ -19999,6 +21153,22 @@ msgstr "X 列"
 #: src/model/drawings/tool.rs
 msgid "XABCD pattern"
 msgstr "XABCD 形态"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "YTD {amount}"
+msgstr "年初至今 {amount}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "YTD {percent} ({amount})"
+msgstr "年初至今 {percent}（{amount}）"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "YTD —"
+msgstr "年初至今 —"
+
+#: src/ui/chart/session_menu.rs
+msgid "Yahoo reports no volume outside regular hours."
+msgstr "Yahoo 不提供常规时段以外的成交量。"
 
 #: src/ui/chart/cmc_gauge.rs
 msgid "Yearly High"
@@ -20091,6 +21261,10 @@ msgstr "如果不保存就退出 DegenView，你的更改将丢失。"
 msgid "Your changes will be lost if you switch layouts without saving."
 msgstr "不保存就切换布局，你的更改将丢失。"
 
+#: src/ui/setup/words.rs
+msgid "Your chart grids, with the markets, timeframes and drawings on them."
+msgstr "您的图表网格，包括其中的市场、周期和绘图。"
+
 #: src/ui/settings/sec_edgar.rs
 msgid "Your contact address"
 msgstr "您的联系邮箱"
@@ -20104,6 +21278,14 @@ msgstr ""
 "你的数据存放在你私人的 DegenView iCloud 存储中，与你的 Apple 账户绑定。Pine "
 "脚本按原文同步，所以要先清除粘贴进脚本的任何密钥。"
 
+#: src/ui/indicator_picker/card.rs
+msgid "Your library"
+msgstr "你的库"
+
+#: src/ui/setup/words.rs
+msgid "Your lists and their sections, matched to markets here."
+msgstr "您的列表及其分组，并匹配到这里的市场。"
+
 #: src/ui/settings/sync.rs
 msgid "Your other Macs"
 msgstr "你的其他 Mac"
@@ -20112,9 +21294,17 @@ msgstr "你的其他 Mac"
 msgid "Your portfolio at a glance"
 msgstr "投资组合一览"
 
+#: src/ui/brokers/ibkr/mod.rs src/ui/brokers/mod.rs
+msgid "Your positions"
+msgstr "你的仓位"
+
 #: src/model/indicators/catalog.rs
 msgid "Your saved Pine indicator."
 msgstr "你保存的 Pine 指标。"
+
+#: src/model/indicators/catalog.rs
+msgid "Your saved Pine library."
+msgstr "你保存的 Pine 库。"
 
 #: src/model/indicators/catalog.rs
 msgid "Your saved Pine strategy."
@@ -20124,7 +21314,7 @@ msgstr "你保存的 Pine 策略。"
 msgid "Your saved access token is sent with it."
 msgstr "已保存的访问令牌会随请求一并发送。"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/indicator_picker/card.rs
 msgid "Your script"
 msgstr "你的脚本"
 
@@ -20136,6 +21326,10 @@ msgstr "你的脚本会发送给服务商"
 msgid "Your scripts"
 msgstr "你的脚本"
 
+#: src/ui/indicator_picker/card.rs
+msgid "Your strategy"
+msgstr "你的策略"
+
 #: src/service/provider_message.rs
 msgid "Your {provider} plan does not include this data"
 msgstr "你的 {provider} 套餐不包含这些数据"
@@ -20144,9 +21338,13 @@ msgstr "你的 {provider} 套餐不包含这些数据"
 msgid "Your {provider} plan does not include this data."
 msgstr "您的 {provider} 套餐不包含此数据。"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/pine_studio/library/picker.rs src/ui/chart/indicator_host.rs
 msgid "Yours"
 msgstr "你的"
+
+#: src/ui/setup/finish_page.rs
+msgid "You’re All Set"
+msgstr "设置完成"
 
 #: src/ui/drawing/properties/fib_pages.rs
 msgid "Zero takes it from the two anchors."
@@ -20208,6 +21406,10 @@ msgstr[0] "另有 {count} 个调用位置。"
 msgid "and {rest} more"
 msgstr "另外 {rest} 个"
 
+#: src/ui/brokers/ibkr/account.rs
+msgid "as of {date}"
+msgstr "截至 {date}"
+
 #: src/host/mcp/confirmation.rs
 msgid "at market"
 msgstr "按市价"
@@ -20231,6 +21433,18 @@ msgstr "看涨"
 #: src/trading/broker/backend.rs src/ui/broker/chart_trading.rs
 msgid "cancel requested"
 msgstr "已请求撤销"
+
+#: src/ui/brokers/ibkr/text.rs
+msgid "cash cover unknown"
+msgstr "现金覆盖未知"
+
+#: src/ui/brokers/ibkr/text.rs
+msgid "cash secured"
+msgstr "现金担保"
+
+#: src/ui/brokers/ibkr/text.rs
+msgid "cash short by {amount}"
+msgstr "现金还差 {amount}"
 
 #: src/ui/chart/symbol_picker/detail/mod.rs
 msgid "chance"
@@ -20280,6 +21494,14 @@ msgstr "color.red、math.pi 及其他固定值。"
 #: src/service/update/archive.rs
 msgid "could not measure it ({error})"
 msgstr "无法测量其大小（{error}）"
+
+#: src/ui/brokers/ibkr/text.rs
+msgid "covered {covered}/{contracts}"
+msgstr "已覆盖 {covered}/{contracts}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "dollars at the {date} ECB rate"
+msgstr "美元按 {date} 的欧洲央行汇率"
 
 #: src/ui/portfolio/sheets.rs
 msgid "e.g. Long-term holds"
@@ -20348,6 +21570,14 @@ msgstr "此版本的 DegenView 不包含 iCloud 同步。"
 #: src/ui/settings/sync.rs
 msgid "iCloud Sync isn't available"
 msgstr "iCloud 同步不可用"
+
+#: src/ui/setup/words.rs
+msgid ""
+"iCloud Sync uses your Apple Account and your own iCloud storage, so there is "
+"nothing else to sign up for."
+msgstr ""
+"iCloud 同步使用你的 Apple 账户和你自己的 iCloud 存储空间，无需再注册其他任何"
+"服务。"
 
 #: src/ui/settings/sync.rs
 msgid "iCloud already has DegenView data"
@@ -20560,6 +21790,10 @@ msgstr "前日收涨"
 msgid "quantity {value}"
 msgstr "数量 {value}"
 
+#: src/ui/brokers/ibkr/account.rs
+msgid "read {when}"
+msgstr "读取于 {when}"
+
 #: src/service/net/http.rs src/service/provider_message.rs
 msgid "response exceeds {limit} bytes"
 msgstr "响应超过 {limit} 字节"
@@ -20625,6 +21859,10 @@ msgstr "今天"
 #: src/model/editor_theme/roles.rs
 msgid "true, false and na"
 msgstr "true、false 和 na"
+
+#: src/ui/brokers/ibkr/text.rs
+msgid "uncovered"
+msgstr "未覆盖"
 
 #: src/service/update/archive.rs
 msgid "unexpected executable {relative}"
@@ -20698,6 +21936,10 @@ msgstr "{allowed} / {total}"
 #: src/model/broker/ticket.rs src/ui/broker/panel.rs src/ui/trade/tables.rs
 msgid "{amount} (spend)"
 msgstr "{amount}（花费）"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "{amount} ({percent})"
+msgstr "{amount}（{percent}）"
 
 #: src/ui/chart/table_view.rs
 msgid "{amount} bar"
@@ -20879,7 +22121,7 @@ msgid "{count} change"
 msgid_plural "{count} changes"
 msgstr[0] "{count} 项更改"
 
-#: src/ui/tradingview/words.rs
+#: src/ui/tradingview/words.rs src/ui/workspace/grid/menu.rs
 msgid "{count} chart"
 msgid_plural "{count} charts"
 msgstr[0] "{count} 个图表"
@@ -20908,6 +22150,11 @@ msgstr[0] "{count} 个选项 · {symbol} {chance}"
 msgid "{count} closed trade"
 msgid_plural "{count} closed trades"
 msgstr[0] "{count} 笔已平仓交易"
+
+#: src/ui/brokers/ibkr/data.rs
+msgid "{count} column"
+msgid_plural "{count} columns"
+msgstr[0] "{count} 列"
 
 #: src/pine_studio/ai/panel.rs
 msgid "{count} compile error"
@@ -21018,6 +22265,11 @@ msgstr[0] "有 {count} 个错误待修正"
 msgid "{count} event"
 msgid_plural "{count} events"
 msgstr[0] "{count} 个事件"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "{count} expiring in 30 days"
+msgid_plural "{count} expiring in 30 days"
+msgstr[0] "{count} 个在 30 天内到期"
 
 #: src/ui/portfolio/cmc_import.rs
 msgid ""
@@ -21208,6 +22460,11 @@ msgstr[0] "{count} 个月前"
 msgid "{count} more"
 msgstr "另外 {count} 项"
 
+#: src/ui/brokers/ibkr/activity.rs
+msgid "{count} more closed trade"
+msgid_plural "{count} more closed trades"
+msgstr[0] "还有 {count} 笔已平仓交易"
+
 #: src/ui/workspace/empty_state/tiles.rs
 msgid "{count} more favorite"
 msgid_plural "{count} more favorites"
@@ -21223,6 +22480,11 @@ msgid "{count} more point: drag it on the chart."
 msgid_plural "{count} more points: drag them on the chart."
 msgstr[0] "还有 {count} 个点：在图表上拖动。"
 
+#: src/ui/brokers/ibkr/not_charted.rs
+msgid "{count} more row"
+msgid_plural "{count} more rows"
+msgstr[0] "还有 {count} 行"
+
 #: src/host/mcp/confirmation.rs
 msgid "{count} named order on “{account}”"
 msgid_plural "{count} named orders on “{account}”"
@@ -21237,6 +22499,11 @@ msgstr[0] "{count} 项新增"
 msgid "{count} new version"
 msgid_plural "{count} new versions"
 msgstr[0] "{count} 个新版本"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "{count} not converted"
+msgid_plural "{count} not converted"
+msgstr[0] "{count} 个未换算"
 
 #: src/workspace/drawing/mod.rs
 msgid "{count} of them is synced and goes from other charts too."
@@ -21306,6 +22573,11 @@ msgid "{count} portfolio · Drag to reorder, click a name to rename."
 msgid_plural "{count} portfolios · Drag to reorder, click a name to rename."
 msgstr[0] "{count} 个投资组合 · 拖动排序，点击名称重命名。"
 
+#: src/ui/brokers/ibkr/account.rs
+msgid "{count} position"
+msgid_plural "{count} positions"
+msgstr[0] "{count} 个仓位"
+
 #: src/ui/tradingview/words.rs
 msgid "{count} position whose price step is unknown"
 msgid_plural "{count} positions whose price step is unknown"
@@ -21336,13 +22608,36 @@ msgid "{count} request from {peer} refused within a minute"
 msgid_plural "{count} requests from {peer} refused within a minute"
 msgstr[0] "1 分钟内拒绝了来自 {peer} 的 {count} 个请求"
 
+#: src/ui/brokers/ibkr/data.rs src/ui/brokers/ibkr/not_charted.rs
+msgid "{count} row"
+msgid_plural "{count} rows"
+msgstr[0] "{count} 行"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"{count} row came without the header that names its columns, so no holding "
+"could be matched to it."
+msgid_plural ""
+"{count} rows came without the header that names their columns, so no holding "
+"could be matched to them."
+msgstr[0] "{count} 行缺少列标题，因此无法匹配任何持仓。"
+
+#: src/ui/brokers/ibkr/not_charted.rs
+msgid "{count} row could not be read"
+msgid_plural "{count} rows could not be read"
+msgstr[0] "{count} 行无法读取"
+
 #: src/ui/mcp/activity.rs
 msgid "{count} row dropped while the app was busy"
 msgid_plural "{count} rows dropped while the app was busy"
 msgstr[0] "应用繁忙时丢弃了 {count} 行"
 
-#: src/pine_studio/library/picker.rs src/ui/settings/sync.rs
-#: src/ui/tradingview/words.rs
+#: src/ui/brokers/ibkr/account.rs
+msgid "{count} row is not charted"
+msgid_plural "{count} rows are not charted"
+msgstr[0] "{count} 行未显示在图表上"
+
+#: src/ui/settings/sync.rs src/ui/tradingview/words.rs
 msgid "{count} script"
 msgid_plural "{count} scripts"
 msgstr[0] "{count} 个脚本"
@@ -21356,7 +22651,7 @@ msgid "{count} sec. ago"
 msgid_plural "{count} sec. ago"
 msgstr[0] "{count} 秒前"
 
-#: src/model/watchlist/text.rs
+#: src/model/watchlist/text.rs src/ui/brokers/ibkr/data.rs
 msgid "{count} section"
 msgid_plural "{count} sections"
 msgstr[0] "{count} 个分组"
@@ -21375,7 +22670,17 @@ msgid "{count} sell"
 msgid_plural "{count} sells"
 msgstr[0] "{count} 笔卖出"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/setup/progress.rs
+msgid "{count} set up"
+msgid_plural "{count} set up"
+msgstr[0] "已设置 {count} 项"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "{count} short option"
+msgid_plural "{count} short options"
+msgstr[0] "{count} 个卖出期权"
+
+#: src/ui/indicator_picker/footer.rs
 msgid "{count} shown"
 msgid_plural "{count} shown"
 msgstr[0] "显示 {count} 个"
@@ -21502,6 +22807,22 @@ msgid "{count} {tool} drawing can’t be brought over"
 msgid_plural "{count} {tool} drawings can’t be brought over"
 msgstr[0] "{count} 个 {tool} 绘图无法导入"
 
+#: src/ui/chart/card/sold_options.rs
+msgid "{count} × {strike} Call · {premium}"
+msgstr "{count} × {strike} 认购 · {premium}"
+
+#: src/ui/chart/card/sold_options.rs
+msgid "{count} × {strike} Call · {premium} → {paid} · {made}"
+msgstr "{count} × {strike} 认购 · {premium} → {paid} · {made}"
+
+#: src/ui/chart/card/sold_options.rs
+msgid "{count} × {strike} Put · {premium}"
+msgstr "{count} × {strike} 认沽 · {premium}"
+
+#: src/ui/chart/card/sold_options.rs
+msgid "{count} × {strike} Put · {premium} → {paid} · {made}"
+msgstr "{count} × {strike} 认沽 · {premium} → {paid} · {made}"
+
 #: src/model/labels.rs
 msgid "{count}-day candles"
 msgstr "{count} 天K线"
@@ -21622,11 +22943,11 @@ msgstr "{exchange} · {price}"
 msgid "{family} (default)"
 msgstr "{family}（默认）"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/indicator_picker/card.rs
 msgid "{family} · Overlay"
 msgstr "{family} · 叠加"
 
-#: src/ui/chart/indicator_picker/mod.rs
+#: src/ui/indicator_picker/card.rs
 msgid "{family} · Separate pane"
 msgstr "{family} · 独立窗格"
 
@@ -21672,7 +22993,7 @@ msgstr "{form} 申报于 {date}"
 msgid "{from} to {to}"
 msgstr "{from} 至 {to}"
 
-#: src/ui/chart/card/logs_range.rs src/ui/pine/logs_view/mod.rs
+#: src/ui/chart/time_tag.rs src/ui/pine/logs_view/mod.rs
 msgid "{from} – {to}"
 msgstr "{from} – {to}"
 
@@ -21687,6 +23008,10 @@ msgstr "另有 {hidden} 个"
 #: src/ui/settings/snapshots.rs
 msgid "{host} needs setting up"
 msgstr "{host} 需要设置"
+
+#: src/ui/chart/session_menu.rs
+msgid "{hours} New York time"
+msgstr "纽约时间 {hours}"
 
 #: src/ui/settings/about.rs
 msgid "{hours} h ago"
@@ -21965,11 +23290,11 @@ msgstr "{name} — 已编辑"
 msgid "{name}() · {calls} calls"
 msgstr "{name}() · {calls} 次调用"
 
-#: src/ui/kit/disclosure.rs src/ui/settings/brokers.rs
+#: src/ui/kit/disclosure.rs src/ui/settings/brokers.rs src/ui/settings/ibkr.rs
 msgid "{name}, collapsed"
 msgstr "{name}，已折叠"
 
-#: src/ui/kit/disclosure.rs src/ui/settings/brokers.rs
+#: src/ui/kit/disclosure.rs src/ui/settings/brokers.rs src/ui/settings/ibkr.rs
 msgid "{name}, expanded"
 msgstr "{name}，已展开"
 
@@ -22050,6 +23375,10 @@ msgid ""
 "{path} is {size} KB, which is too large to be what was asked for (the limit "
 "is {limit} KB)."
 msgstr "{path} 为 {size} KB，对于所需文件来说太大（上限为 {limit} KB）。"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "{percent} of the account"
+msgstr "占账户 {percent}"
 
 #: src/ui/portfolio/statistics/range.rs
 msgid "{percent}% of the way up"
@@ -22210,6 +23539,10 @@ msgstr "{sessions} 个时段 · {first} 至 {last}"
 msgid "{sessions} sessions, {first} to {last} · {hours}"
 msgstr "{sessions} 个时段，{first} 至 {last} · {hours}"
 
+#: src/model/chart/context/mod.rs
+msgid "{session} (Alpaca)"
+msgstr "{session}（Alpaca）"
+
 #: src/ui/fundamentals/labels.rs
 msgid "{shares} shares per share"
 msgstr "每股送 {shares} 股"
@@ -22335,9 +23668,25 @@ msgstr "已达到 {source} 的速率限制 · 显示上次结果"
 msgid "{standing}, Qty: {quantity}"
 msgstr "{standing}，数量：{quantity}"
 
+#: src/ui/setup/progress.rs
+msgid "{step}: not set up"
+msgstr "{step}：未设置"
+
+#: src/ui/setup/progress.rs
+msgid "{step}: set up"
+msgstr "{step}：已设置"
+
+#: src/ui/setup/progress.rs
+msgid "{step}: skipped"
+msgstr "{step}：已跳过"
+
 #: src/pine_studio/ai/panel.rs
 msgid "{stored} The script is sent to the provider you pick."
 msgstr "{stored} 脚本会发送给你选择的服务商。"
+
+#: src/ui/brokers/ibkr/text.rs
+msgid "{strike} {right}"
+msgstr "{strike} {right}"
 
 #: src/ui/settings/appearance.rs
 msgid "{style} tab title"
@@ -22406,6 +23755,10 @@ msgid ""
 msgstr ""
 "{symbol}，{venue}。数量以基础币种计。自 {time} 起的成交。增减为近 10 秒新增或"
 "撤走的挂单量。"
+
+#: src/ui/brokers/ibkr/not_charted.rs
+msgid "{symbol}: {reason}"
+msgstr "{symbol}：{reason}"
 
 #: src/ui/shortcut.rs
 msgid "{text} ({shortcut})"
@@ -22532,6 +23885,14 @@ msgstr[0] "{total} 个失败：{first}（另有 {count} 个）"
 msgid "{total} in all"
 msgstr "共 {total} 条"
 
+#: src/ui/brokers/ibkr/text.rs
+msgid "{underlying} {strike} Call · {expiry}"
+msgstr "{underlying} {strike} 认购 · {expiry}"
+
+#: src/ui/brokers/ibkr/text.rs
+msgid "{underlying} {strike} Put · {expiry}"
+msgstr "{underlying} {strike} 认沽 · {expiry}"
+
 #: src/host/snapshot/mod.rs
 msgid "{value} is not a choice for {title}."
 msgstr "{value} 不是 {title} 的有效选项。"
@@ -22656,6 +24017,10 @@ msgstr "{words} · {time}"
 #: src/ui/portfolio/statistics/hero.rs
 msgid "· All time"
 msgstr "· 全部时间"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "· quote"
+msgstr "· 报价"
 
 #: src/app/mcp.rs
 msgid "“{client}” is asking permission"
@@ -22959,7 +24324,7 @@ msgctxt "logpoint tag"
 msgid "log"
 msgstr "日志"
 
-#: src/native_bridge.rs
+#: src/native_bridge.rs src/pine_studio/menu_bar/mod.rs
 msgctxt "menu bar"
 msgid "Edit"
 msgstr "编辑"
@@ -23163,6 +24528,11 @@ msgid "StopLimit"
 msgstr "止损限价"
 
 #: src/ui/chart/card/paint.rs
+msgctxt "overnight price tag"
+msgid "Overnight"
+msgstr "夜盘"
+
+#: src/ui/chart/card/paint.rs
 msgctxt "post-market price tag"
 msgid "Post"
 msgstr "盘后"
@@ -23277,6 +24647,11 @@ msgctxt "release notes heading"
 msgid "New"
 msgstr "新增"
 
+#: src/ui/replay/bar.rs
+msgctxt "replay button"
+msgid "Start"
+msgstr "开始"
+
 #: src/pine_studio/ai/review_view.rs
 msgctxt "select changes"
 msgid "All"
@@ -23286,6 +24661,32 @@ msgstr "全选"
 msgctxt "select changes"
 msgid "None"
 msgstr "全不选"
+
+#: src/model/chart/session_choice.rs
+msgctxt "session button"
+msgid "23h"
+msgstr "23h"
+
+#: src/model/chart/session_choice.rs
+msgctxt "session button"
+msgid "24h"
+msgstr "24h"
+
+#: src/model/chart/session_choice.rs
+msgctxt "session button: extended trading hours"
+msgid "ETH"
+msgstr "ETH"
+
+#: src/model/chart/session_choice.rs
+msgctxt "session button: regular trading hours"
+msgid "RTH"
+msgstr "RTH"
+
+#: src/ui/setup/finish_page.rs src/ui/setup/step_page.rs
+#: src/ui/setup/welcome_page.rs
+msgctxt "setup status"
+msgid "Set up"
+msgstr "已设置"
 
 #: src/model/broker/ticket.rs src/model/paper/format.rs src/trading/draft.rs
 #: src/trading/edit/mod.rs src/ui/broker/panel.rs
@@ -23323,6 +24724,26 @@ msgstr "测试"
 msgctxt "text or image size"
 msgid "Size"
 msgstr "大小"
+
+#: src/model/chart/session_choice.rs
+msgctxt "trading session"
+msgid "23 hours"
+msgstr "23 小时"
+
+#: src/model/chart/session_choice.rs
+msgctxt "trading session"
+msgid "24 hours"
+msgstr "24 小时"
+
+#: src/model/chart/session_choice.rs
+msgctxt "trading session"
+msgid "Extended"
+msgstr "盘前盘后"
+
+#: src/model/chart/session_choice.rs
+msgctxt "trading session"
+msgid "Regular"
+msgstr "常规"
 
 #: src/service/update/check.rs
 msgctxt "update channel"
@@ -23393,688 +24814,3 @@ msgstr "范围"
 msgctxt "window button"
 msgid "Minimize"
 msgstr "最小化"
-
-#: src/model/watchlist/text.rs
-msgid "Not a {exchange} spot symbol (perpetuals and futures aren't supported)"
-msgstr "不是 {exchange} 现货代码（不支持永续合约和期货）"
-
-msgid "123456"
-msgstr "123456"
-
-msgid "Account value"
-msgstr "账户价值"
-
-msgid "Ask IBKR for the Flex statement again"
-msgstr "再次向 IBKR 请求 Flex 报表"
-
-msgid "BROKER"
-msgstr "券商"
-
-msgid "Back to the brokers"
-msgstr "返回券商列表"
-
-msgid "Bonds {amount}"
-msgstr "债券 {amount}"
-
-msgid "Broker"
-msgstr "券商"
-
-msgid "Cash {amount}"
-msgstr "现金 {amount}"
-
-msgid ""
-"Choose the broker the statement comes from. Nothing here places an order."
-msgstr "选择报表来自哪家券商。此处不会下任何订单。"
-
-msgid ""
-"Choose which columns the table shows, in what order, and what each is called."
-msgstr "选择表格显示哪些列、按什么顺序显示，以及每列的名称。"
-
-msgid ""
-"Connect a broker to trade for real from your charts. Read-only broker "
-"statements and paper trading are separate."
-msgstr "连接券商，直接在图表上进行实盘交易。只读的券商报表和模拟交易另行设置。"
-
-msgid "Contract"
-msgstr "合约"
-
-msgid "Contracts"
-msgstr "合约数"
-
-msgid "Cost basis"
-msgstr "成本"
-
-msgid "Current positions"
-msgstr "当前仓位"
-
-msgid ""
-"Every section in this query is read by the page. Open a section and choose "
-"Show as table to see all its columns."
-msgstr ""
-"页面已读取此查询的所有分区。展开一个分区并选择“以表格显示”，即可查看其所有"
-"列。"
-
-msgid "Flex query id"
-msgstr "Flex 查询 ID"
-
-msgid "Flex statement · not set up yet"
-msgstr "Flex 报表 · 尚未设置"
-
-msgid "Flex statement · read {when}"
-msgstr "Flex 报表 · 读取于 {when}"
-
-msgid "Flex statement · ready to read"
-msgstr "Flex 报表 · 可以读取"
-
-msgid "Flex token"
-msgstr "Flex 令牌"
-
-msgid "IBKR cost basis"
-msgstr "IBKR 成本"
-
-msgid "IBKR could not be reached. Check the connection."
-msgstr "无法连接到 IBKR。请检查连接。"
-
-msgid "IBKR is still building the statement. Try again shortly."
-msgstr "IBKR 仍在生成报表。请稍后再试。"
-
-msgid ""
-"IBKR refused the request: {message} (code {code}). Check the Flex token and "
-"the query id, and that the query reads CSV."
-msgstr ""
-"IBKR 拒绝了请求：{message}（代码 {code}）。请检查 Flex 令牌和查询 ID，并确认"
-"查询输出 CSV。"
-
-msgid ""
-"IBKR sent the statement in the XML format. This app reads the CSV format: "
-"set the query's format to CSV on IBKR's site."
-msgstr ""
-"IBKR 以 XML 格式发送了报表。本应用读取 CSV 格式：请在 IBKR 网站上把查询格式设"
-"为 CSV。"
-
-msgid "IBKR's answer could not be read. Try again."
-msgstr "无法读取 IBKR 的响应。请重试。"
-
-msgid ""
-"Its Open Positions section has no rows: the account held nothing on the "
-"statement's report date."
-msgstr "其未平仓仓位部分没有任何行：账户在报表日期没有任何持仓。"
-
-msgid "Its query id is the number IBKR lists beside it. Type it above."
-msgstr "查询 ID 是 IBKR 在旁边显示的编号。请在上方输入。"
-
-msgid ""
-"Kept in Windows Credential Manager and sent to IBKR only; DegenView writes "
-"it nowhere else."
-msgstr ""
-"保存在 Windows 凭据管理器中，仅发送给 IBKR；DegenView 不会写到其他地方。"
-
-msgid ""
-"Kept in secure storage and sent to IBKR only; DegenView writes it nowhere "
-"else."
-msgstr "保存在安全存储中，仅发送给 IBKR；DegenView 不会写到其他地方。"
-
-msgid ""
-"Kept in the Keychain and sent to IBKR only; DegenView writes it nowhere else."
-msgstr "保存在钥匙串中，仅发送给 IBKR；DegenView 不会写到其他地方。"
-
-msgid "No columns are shown."
-msgstr "未显示任何列。"
-
-msgid "No statement has been read yet."
-msgstr "尚未读取任何报表。"
-
-msgid "No statement yet"
-msgstr "尚无报表"
-
-msgid "No token"
-msgstr "无令牌"
-
-msgid "Not charted"
-msgstr "未绘图"
-
-msgid "Not in this statement: {columns}"
-msgstr "此报表中没有：{columns}"
-
-msgid ""
-"On IBKR's site, open Performance & Reports ▸ Flex Queries and make an "
-"Activity Flex Query with the Open Positions, Trades and Equity Summary in "
-"Base sections, in the CSV format."
-msgstr ""
-"在 IBKR 网站上打开 Performance & Reports ▸ Flex Queries，创建一个 Activity "
-"Flex Query，包含未平仓位、交易和 Equity Summary in Base 部分，格式为 CSV。"
-
-msgid "Only shares and sold options are charted."
-msgstr "仅绘制股票和已卖出的期权。"
-
-msgid "Open Flex Web Service"
-msgstr "打开 Flex Web Service"
-
-msgid ""
-"Open Flex Web Service Configuration, generate a token and paste it above: a "
-"new token cancels the one before it."
-msgstr ""
-"打开 Flex Web Service Configuration，生成令牌并粘贴到上方：新令牌会使之前的令"
-"牌失效。"
-
-msgid "Options sold"
-msgstr "卖出的期权"
-
-msgid "Options {amount}"
-msgstr "期权 {amount}"
-
-msgid "Past trades"
-msgstr "历史交易"
-
-msgid "Paste the token"
-msgstr "粘贴令牌"
-
-msgid "Premium"
-msgstr "权利金"
-
-msgid "Reading a statement changes nothing at IBKR."
-msgstr "读取报表不会更改 IBKR 上的任何内容。"
-
-msgid "Reading the statement…"
-msgstr "正在读取报表…"
-
-msgid "Refresh"
-msgstr "刷新"
-
-msgid "Refresh to read the statement."
-msgstr "刷新以读取报表。"
-
-msgid "Refresh to see every section and column the query carries."
-msgstr "刷新以查看查询的所有分区和列。"
-
-msgid ""
-"Set the Flex Web Service token first: IBKR's site shows it under Flex Web "
-"Service configuration."
-msgstr ""
-"请先设置 Flex Web Service 令牌：IBKR 网站会在 Flex Web Service 配置中显示它。"
-
-msgid ""
-"Set the Flex query id and the Flex token in Settings ▸ Brokers, then "
-"refresh. The positions and the fills of the statement appear here, and "
-"charts of those stocks draw a line at what they cost."
-msgstr ""
-"在“设置 ▸ 券商”中设置 Flex 查询 ID 和 Flex 令牌，然后刷新。报表中的仓位和成交"
-"会显示在这里，这些股票的图表会在其成本处画出一条线。"
-
-msgid "Set the Flex query id and the token first"
-msgstr "请先设置 Flex 查询 ID 和令牌"
-
-msgid "Set the Flex query id and the token in Settings first"
-msgstr "请先在“设置”中设置 Flex 查询 ID 和令牌"
-
-msgid ""
-"Set the Flex query id first: it is the number beside the query on IBKR's "
-"site."
-msgstr "请先设置 Flex 查询 ID：它就是 IBKR 网站上查询旁边的编号。"
-
-msgid "Shares"
-msgstr "数量"
-
-msgid "Show Flex token"
-msgstr "显示 Flex 令牌"
-
-msgid "Show as table"
-msgstr "以表格显示"
-
-msgid "Sold at {price}"
-msgstr "卖出价 {price}"
-
-msgid "Stock {amount}"
-msgstr "股票 {amount}"
-
-msgid "The number beside the query in IBKR's Flex Web Service configuration."
-msgstr "IBKR 的 Flex Web Service 配置中查询旁边的编号。"
-
-msgid "The position is closed."
-msgstr "该持仓已平仓。"
-
-msgid ""
-"The query carries no section this app reads. Ask for an Open Positions "
-"section, in the CSV format, on IBKR's site, then refresh."
-msgstr ""
-"查询不包含本应用可读取的任何部分。请在 IBKR 网站上加入 CSV 格式的未平仓仓位部"
-"分，然后刷新。"
-
-msgid ""
-"The query carries {sections}. Ask for an Open Positions section, in the CSV "
-"format, on IBKR's site, then refresh."
-msgstr ""
-"查询包含 {sections}。请在 IBKR 网站上加入 CSV 格式的未平仓仓位部分，然后刷"
-"新。"
-
-msgid ""
-"The rows it carried are listed below, each with the reason it has no chart."
-msgstr "其中的每一行都列在下面，并注明无法绘图的原因。"
-
-msgid "The sections and columns the Flex statement returned."
-msgstr "Flex 报表返回的分区和列。"
-
-msgid "The statement could not be read"
-msgstr "无法读取报表"
-
-msgid "The statement has no Open Positions section"
-msgstr "报表没有未平仓仓位部分"
-
-msgid "The statement has no cost basis for this row."
-msgstr "报表没有这一行的成本基础。"
-
-msgid "The statement has no strike or expiry for this option."
-msgstr "报表没有该期权的行权价或到期日。"
-
-msgid "The statement has no ticker for this row."
-msgstr "报表没有这一行的代码。"
-
-msgid "The statement holds no open positions"
-msgstr "报表中没有未平仓仓位"
-
-msgid "The statement's rows could not be read"
-msgstr "无法读取报表的行"
-
-msgid "The token could not be removed: {error}"
-msgstr "无法移除令牌：{error}"
-
-msgid "The token could not be saved: {error}"
-msgstr "无法保存令牌：{error}"
-
-msgid "This app does not read this section yet."
-msgstr "此应用尚未读取此分区。"
-
-msgid "Token saved"
-msgstr "令牌已保存"
-
-msgid "Views"
-msgstr "视图"
-
-msgid "What this query carries"
-msgstr "此查询包含的内容"
-
-msgid "When"
-msgstr "时间"
-
-msgid "Where do I find the query id and the token?"
-msgstr "在哪里找到查询 ID 和令牌？"
-
-msgid "as of {date}"
-msgstr "截至 {date}"
-
-msgid "dollars at the {date} ECB rate"
-msgstr "美元按 {date} 的欧洲央行汇率"
-
-msgid "{count} column"
-msgid_plural "{count} columns"
-msgstr[0] "{count} 列"
-
-msgid "{count} more row"
-msgid_plural "{count} more rows"
-msgstr[0] "还有 {count} 行"
-
-msgid "{count} row"
-msgid_plural "{count} rows"
-msgstr[0] "{count} 行"
-
-msgid "{count} row could not be read"
-msgid_plural "{count} rows could not be read"
-msgstr[0] "{count} 行无法读取"
-
-msgid "{count} × {strike} Call · {premium}"
-msgstr "{count} × {strike} 认购 · {premium}"
-
-msgid "{count} × {strike} Call · {premium} → {paid} · {made}"
-msgstr "{count} × {strike} 认购 · {premium} → {paid} · {made}"
-
-msgid "{count} × {strike} Put · {premium}"
-msgstr "{count} × {strike} 认沽 · {premium}"
-
-msgid "{count} × {strike} Put · {premium} → {paid} · {made}"
-msgstr "{count} × {strike} 认沽 · {premium} → {paid} · {made}"
-
-msgid "{symbol}: {reason}"
-msgstr "{symbol}：{reason}"
-
-msgid "{underlying} {strike} Call · {expiry}"
-msgstr "{underlying} {strike} 认购 · {expiry}"
-
-msgid "{underlying} {strike} Put · {expiry}"
-msgstr "{underlying} {strike} 认沽 · {expiry}"
-
-msgid "Accent"
-msgstr "强调色"
-
-msgid "Add level rule"
-msgstr "添加水平线规则"
-
-msgid "Column"
-msgstr "列"
-
-msgid ""
-"Define the marks a chart of a market draws from the statement. The app's own "
-"rules come first."
-msgstr "定义市场图表根据对账单绘制的标记。应用自带的规则排在前面。"
-
-msgid "My level"
-msgstr "我的水平线"
-
-msgid "No rules of your own yet."
-msgstr "还没有自定义规则。"
-
-msgid "Only rows where"
-msgstr "仅限满足以下条件的行"
-
-msgid "Refresh the statement to read its sections and columns."
-msgstr "刷新对账单以读取其分区和列。"
-
-msgid "Rules"
-msgstr "规则"
-
-msgid "Section"
-msgstr "分区"
-
-msgid "Symbol column"
-msgstr "符号列"
-
-msgid "The app's own rules"
-msgstr "应用自带的规则"
-
-msgid "Value column"
-msgstr "数值列"
-
-msgid "Add point rule"
-msgstr "添加点规则"
-
-msgid "My point"
-msgstr "我的点"
-
-msgid "Time column"
-msgstr "时间列"
-
-msgid "Up arrow"
-msgstr "向上箭头"
-
-msgid "Down arrow"
-msgstr "向下箭头"
-
-msgid "Add series rule"
-msgstr "添加序列规则"
-
-msgid "My series"
-msgstr "我的序列"
-
-msgid "Add band rule"
-msgstr "添加区间规则"
-
-msgid "My band"
-msgstr "我的区间"
-
-msgid "Start column"
-msgstr "开始列"
-
-msgid "End column"
-msgstr "结束列"
-
-msgid "Low column"
-msgstr "最低值列"
-
-msgid "High column"
-msgstr "最高值列"
-
-msgid "Shown in the table below."
-msgstr "显示在下面的表格中。"
-
-msgid ""
-"Ask for the Equity Summary in Base section in the Flex query on IBKR's site, "
-"then refresh."
-msgstr "在 IBKR 网站的 Flex 查询中请求“Equity Summary in Base”部分，然后刷新。"
-
-msgid "Bonds"
-msgstr "债券"
-
-msgid "Bought back at"
-msgstr "回购价"
-
-msgid "Call"
-msgstr "认购"
-
-msgid "Cards"
-msgstr "卡片"
-
-msgid "Closed options"
-msgstr "已平仓期权"
-
-msgid "Coverage"
-msgstr "覆盖"
-
-msgid "Expiries"
-msgstr "到期"
-
-msgid "Filter holdings"
-msgstr "筛选持仓"
-
-msgid "In the money"
-msgstr "价内"
-
-msgid "Last read on {date}."
-msgstr "上次读取：{date}。"
-
-msgid "Moneyness"
-msgstr "价内外"
-
-msgid "Near the strike"
-msgstr "接近行权价"
-
-msgid "Next 30 days"
-msgstr "未来 30 天"
-
-msgid "No fill matches this filter."
-msgstr "没有符合此筛选的成交。"
-
-msgid "No option expires in this range."
-msgstr "此范围内没有期权到期。"
-
-msgid "Open sold options expiring within 30 days, soonest first."
-msgstr "未来 30 天内到期的未平仓卖出期权，最早到期的在前。"
-
-msgid "Options"
-msgstr "期权"
-
-msgid "Out of the money"
-msgstr "价外"
-
-msgid "Put"
-msgstr "认沽"
-
-msgid "Right and strike"
-msgstr "类型与行权价"
-
-msgid "Sold at"
-msgstr "卖出价"
-
-msgid "Statement read."
-msgstr "报表已读取。"
-
-msgid "Statement values, not live prices."
-msgstr "报表数值，非实时价格。"
-
-msgid "Tables"
-msgstr "表格"
-
-msgid "The account's value is not in this query."
-msgstr "此查询中没有账户价值。"
-
-msgid "The contracts the statement closed, and what each trade made."
-msgstr "报表中已平仓的合约，以及每笔交易的盈亏。"
-
-msgid "The last fills the statement carries, newest first."
-msgstr "报表中的最近成交，最新的在前。"
-
-msgid "The statement carries no fills."
-msgstr "报表中没有成交。"
-
-msgid ""
-"The statement's Equity Summary in Base section carries no total for this "
-"account."
-msgstr "报表的“Equity Summary in Base”部分没有该账户的总额。"
-
-msgid "This week"
-msgstr "本周"
-
-msgid "Weight"
-msgstr "占比"
-
-msgid "Your positions"
-msgstr "你的仓位"
-
-msgid "cash cover unknown"
-msgstr "现金覆盖未知"
-
-msgid "cash secured"
-msgstr "现金担保"
-
-msgid "covered {covered}/{contracts}"
-msgstr "已覆盖 {covered}/{contracts}"
-
-msgid "read {when}"
-msgstr "读取于 {when}"
-
-msgid "uncovered"
-msgstr "未覆盖"
-
-msgid "{amount} ({percent})"
-msgstr "{amount}（{percent}）"
-
-msgid "{count} expiring in 30 days"
-msgid_plural "{count} expiring in 30 days"
-msgstr[0] "{count} 个在 30 天内到期"
-
-msgid "{count} more closed trade"
-msgid_plural "{count} more closed trades"
-msgstr[0] "还有 {count} 笔已平仓交易"
-
-msgid "{count} position"
-msgid_plural "{count} positions"
-msgstr[0] "{count} 个仓位"
-
-msgid "{count} short option"
-msgid_plural "{count} short options"
-msgstr[0] "{count} 个卖出期权"
-
-msgid "{strike} {right}"
-msgstr "{strike} {right}"
-
-msgid ""
-"{count} row came without the header that names its columns, so no holding "
-"could be matched to it."
-msgid_plural ""
-"{count} rows came without the header that names their columns, so no holding "
-"could be matched to them."
-msgstr[0] "{count} 行缺少列标题，因此无法匹配任何持仓。"
-
-msgid "No holdings in the statement"
-msgstr "对账单中没有持仓"
-
-msgid "ITM by {amount}"
-msgstr "价内 {amount}"
-
-msgid "{count} row is not charted"
-msgid_plural "{count} rows are not charted"
-msgstr[0] "{count} 行未显示在图表上"
-
-msgid "No last price in the statement, so its P&L is left out."
-msgstr "对账单中没有最新价，因此不显示盈亏。"
-
-msgid "{percent} of the account"
-msgstr "占账户 {percent}"
-
-msgid "Assignment cash {amount} · {cover}"
-msgstr "行权所需现金 {amount} · {cover}"
-
-msgid "YTD —"
-msgstr "年初至今 —"
-
-msgid "No share matches “{filter}”."
-msgstr "没有股票匹配“{filter}”。"
-
-msgid "One card per stock holding, shares only."
-msgstr "每个股票持仓一张卡片，仅限股票。"
-
-msgid "Sold"
-msgstr "卖出"
-
-msgid "YTD {percent} ({amount})"
-msgstr "年初至今 {percent}（{amount}）"
-
-msgid "YTD {amount}"
-msgstr "年初至今 {amount}"
-
-msgid "cash short by {amount}"
-msgstr "现金还差 {amount}"
-
-msgid "No option matches “{filter}”."
-msgstr "没有期权匹配“{filter}”。"
-
-msgid "P&L at last price"
-msgstr "按最新价计算的盈亏"
-
-msgid "Expires today"
-msgstr "今天到期"
-
-msgid "Expires in {count} day"
-msgid_plural "Expires in {count} days"
-msgstr[0] "{count} 天后到期"
-
-msgid "Assignment {need} of {available} cash · {percent}"
-msgstr "行权 {need}，现金 {available} · {percent}"
-
-msgid "Assignment {need} of {available} cash · short {shortfall}"
-msgstr "行权 {need}，现金 {available} · 还差 {shortfall}"
-
-msgid "Assignment {need} of {available} cash · {percent} · converted"
-msgstr "行权 {need}，现金 {available} · {percent} · 已换算"
-
-msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
-msgstr "行权 {need}，现金 {available} · 还差 {shortfall} · 已换算"
-
-msgid "Sold options"
-msgstr "卖出期权"
-
-msgid "Bought options"
-msgstr "买入期权"
-
-msgid "Bought"
-msgstr "买入"
-
-msgid "One card per option leg, sold and bought apart."
-msgstr "每个期权腿一张卡片，卖出的与买入的分开。"
-
-msgid "· quote"
-msgstr "· 报价"
-
-msgid ""
-"In/out of the money uses the latest quote; the statement's mark is the "
-"fallback."
-msgstr "价内或价外按最新报价判断；没有报价时使用对账单中的价格。"
-
-msgid "Assignment cash {need} of {available} cash · {percent}"
-msgstr "行权所需现金 {need}，现金 {available} · {percent}"
-
-msgid ""
-"Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
-msgstr "行权所需现金 {need}，现金 {available} · {percent} · 还差 {shortfall}"
-
-msgid "Assignment cash {need} of {available} cash · {percent} · {unconverted}"
-msgstr "行权所需现金 {need}，现金 {available} · {percent} · {unconverted}"
-
-msgid ""
-"Assignment cash {need} of {available} cash · {percent} · short {shortfall} · "
-"{unconverted}"
-msgstr ""
-"行权所需现金 {need}，现金 {available} · {percent} · 还差 {shortfall} · "
-"{unconverted}"
-
-msgid "{count} not converted"
-msgid_plural "{count} not converted"
-msgstr[0] "{count} 个未换算"

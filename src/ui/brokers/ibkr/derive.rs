@@ -264,7 +264,7 @@ impl OptionLeg {
     pub fn expiry_ms(&self) -> i64 {
         match &self.sold {
             Some(option) => option.expiry_ms,
-            None => session::at_local(self.contract.expiry_day, session::OPEN_MS),
+            None => session::local_instant(self.contract.expiry_day, session::OPEN_MS),
         }
     }
 
@@ -509,7 +509,7 @@ fn long_leg(
 ) -> OptionLeg {
     let key = market_key(&contract.underlying);
     let (underlying_price, underlying_is_quote) = underlying_mark(marks, live_marks, &key);
-    let expiry_ms = session::at_local(contract.expiry_day, session::OPEN_MS);
+    let expiry_ms = session::local_instant(contract.expiry_day, session::OPEN_MS);
     let last_price = position.mark_price;
     let pnl = last_price
         .map(|last| (last - position.cost_basis_price) * position.quantity * SHARES_PER_CONTRACT);
@@ -795,7 +795,7 @@ mod tests {
 
     /// A moment `days` calendar days after the test's epoch day (1 January 2027).
     fn at(days: i64) -> i64 {
-        session::at_local(days_from_civil(2027, 1, 1) + days, session::OPEN_MS)
+        session::local_instant(days_from_civil(2027, 1, 1) + days, session::OPEN_MS)
     }
 
     fn stock(symbol: &str, quantity: f64, cost: f64, mark: Option<f64>) -> Position {

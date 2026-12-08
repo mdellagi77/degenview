@@ -145,7 +145,10 @@ mod tests {
         let mut open = true;
         screen.frame(Vec::new(), &mut |ui| section(ui, &report, &mut open));
         let words = screen.words();
-        assert!(words.contains(&"3 rows"), "{words:?}");
+        assert!(
+            words.iter().any(|word| word.as_str() == "3 rows"),
+            "{words:?}"
+        );
         assert!(
             words.iter().any(|text| text.contains('2')),
             "the rows that could not be read: {words:?}"

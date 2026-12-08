@@ -7,9 +7,11 @@ pub(in crate::workspace) mod extended;
 pub(in crate::workspace) mod listing;
 pub(in crate::workspace) mod live;
 pub(in crate::workspace) mod market_state;
+pub(in crate::workspace) mod session;
 pub(in crate::workspace) mod settings;
 pub(in crate::workspace) mod snapshot;
 pub(in crate::workspace) mod symbol_picker;
+mod symbol_sync;
 
 use super::PersistedChart;
 use crate::host::portfolio::card::CardRuntime;
@@ -28,6 +30,7 @@ use degenview_market_core::market::bucket::Grid;
 use degenview_market_core::market::feed::SETTLED_POLL;
 use degenview_market_core::market::history::OlderHistory;
 use degenview_market_core::market::live::{LiveFold, LiveMark};
+use degenview_market_core::market::session::SessionMode;
 use degenview_market_core::{DataSource, Kline, PmSeries, Timeframe};
 use drawing_sets::ChartDrawings;
 use eframe::egui;
@@ -69,6 +72,11 @@ pub(super) struct Chart {
     pub(super) fetch_generation: Arc<AtomicU64>,
     pub(super) chart: ChartCard,
     pub(super) scale_mode: PriceScaleMode,
+    /// The hours chosen for this chart, kept through markets and timeframes that have none.
+    pub(super) session: SessionMode,
+    /// The hours of the candles asked for: [`Self::session`] where the market and timeframe have
+    /// it, else the regular session ([`session`]).
+    pub(super) shown_session: SessionMode,
     pub(super) indicators: IndicatorConfig,
     /// What is drawn on the chart ([`drawing_sets`]).
     pub(super) drawings: ChartDrawings,
@@ -103,12 +111,20 @@ pub(super) struct Chart {
 
 /// The market a chart shows, as undo puts it back: what names it and how it is titled, never the
 /// candles, which are fetched again.
+#[derive(Clone, PartialEq)]
 pub(super) struct MarketState {
     symbol: String,
     source: DataSource,
     title: Option<String>,
     image_url: Option<String>,
     pm_series: Vec<PmSeries>,
+}
+
+impl MarketState {
+    /// Whether a chart showing this market can have indicators and scripts.
+    pub(super) fn takes_indicators(&self) -> bool {
+        self.source.takes_indicators()
+    }
 }
 
 /// What one fetch brought back: the candles the chart reads, and for a multi-choice prediction
@@ -169,6 +185,8 @@ impl Chart {
             fetch_generation: Arc::new(AtomicU64::new(0)),
             chart: ChartCard::default(),
             scale_mode: PriceScaleMode::default(),
+            session: SessionMode::Regular,
+            shown_session: SessionMode::Regular,
             indicators: IndicatorConfig::default(),
             drawings: ChartDrawings::default(),
             last_paper_quote: None,
@@ -196,6 +214,12 @@ impl Chart {
     /// portfolio card. Every loop that reads market data skips the cards.
     pub(super) fn is_market(&self) -> bool {
         self.card.is_none()
+    }
+
+    /// Whether a tab may hold a second one: a market chart. A portfolio card and a CoinMarketCap
+    /// gauge show one thing there is only one of.
+    pub(super) fn can_copy(&self) -> bool {
+        self.is_market() && self.source != DataSource::CoinMarketCap
     }
 
     /// Whether the source answered that it lists no such market: nothing to stream, and some
@@ -338,6 +362,34 @@ impl Chart {
         self.forget_candles();
     }
 
+    /// Everything a session or a layout keeps of the chart, and a copy of it is made from.
+    pub(super) fn persisted(&self) -> PersistedChart {
+        PersistedChart {
+            id: self.id,
+            symbol: self.symbol.clone(),
+            source: self.source,
+            timeframe: self.own_timeframe,
+            log_scale: self.scale_mode.is_logarithmic(),
+            scale_mode: Some(self.scale_mode),
+            session: self.session,
+            y_zoom: self.chart.y_zoom(),
+            indicators: self.indicators,
+            appearance: self.chart.appearance(),
+            hidden_rules: self.chart.hidden_rules().clone(),
+            broker_marks: Default::default(),
+            drawings: self.stored_drawings(),
+            pine_instances: self.chart.pine_instances().to_vec(),
+            candle_count: self.chart.visible_candles() as i64,
+            viewport: self.chart.saved_viewport(),
+            title: self.chart.title().map(str::to_owned),
+            pm_series: self.pm_series.clone(),
+            image_url: self.image_url.clone(),
+            card: self.card,
+            overlays: self.overlays.clone(),
+            legend_collapsed: self.chart.legend_collapsed(),
+        }
+    }
+
     pub(super) fn restored(
         saved: PersistedChart,
         timeframe: Timeframe,
@@ -353,6 +405,8 @@ impl Chart {
         chart.overlays = saved.overlays;
         chart.image_url = saved.image_url;
         chart.own_timeframe = saved.timeframe;
+        // Before the fetch, which asks for its hours.
+        chart.session = saved.session;
         chart.fetch(saved.timeframe.unwrap_or(timeframe), ctx);
         chart.scale_mode = scale_mode;
         chart.chart.set_y_zoom(saved.y_zoom);
@@ -374,6 +428,8 @@ impl Chart {
         let (sender, receiver) = mpsc::channel();
         let symbol = self.symbol.clone();
         let source = self.source;
+        self.show_session_of(timeframe);
+        let market = self.venue_symbol();
         self.chart
             .set_market_volume(source.provides_volume(&symbol, timeframe));
         let choices = self.pm_series.clone();
@@ -389,12 +445,10 @@ impl Chart {
                 return;
             }
             let result = if choices.is_empty() {
-                service::fetch_klines_live(source, &symbol, timeframe, CANDLE_LIMIT).map(|live| {
-                    Fetched {
-                        candles: live.candles,
-                        bars: live.bars,
-                        series: Vec::new(),
-                    }
+                service::fetch_klines_live(&market, timeframe, CANDLE_LIMIT).map(|live| Fetched {
+                    candles: live.candles,
+                    bars: live.bars,
+                    series: Vec::new(),
                 })
             } else {
                 Fetched::from_choices(
@@ -423,7 +477,10 @@ impl Chart {
                 cadence
             };
         }
-        if self.source.bars_are_settled(&self.symbol, now_ms) {
+        if self
+            .source
+            .bars_are_settled(&self.symbol, self.shown_session, now_ms)
+        {
             cadence.max(SETTLED_POLL)
         } else {
             cadence
@@ -511,8 +568,12 @@ impl Chart {
         let gap = (oldest - cut).max(0) / timeframe.nominal_ms();
         // A market with closing hours trades a part of the clock, so it needs that much less:
         // US equities six and a half hours of five days in seven, currencies five days in seven.
-        let (trading, clock) = match self.source.market_grid(&self.symbol) {
+        let (trading, clock) = match self.grid() {
             Grid::UsEquities if timeframe.is_intraday() => (13 * 5, 48 * 7),
+            // Sixteen, twenty-four and twenty-three hours of five days.
+            Grid::UsExtended if timeframe.is_intraday() => (16 * 5, 24 * 7),
+            Grid::Us24h if timeframe.is_intraday() => (24 * 5, 24 * 7),
+            Grid::Us23h if timeframe.is_intraday() => (23 * 5, 24 * 7),
             // `^VIX` trades thirteen hours of its five days.
             Grid::CboeFull if timeframe.is_intraday() => (13 * 5, 24 * 7),
             Grid::Utc => (1, 1),
@@ -586,12 +647,13 @@ impl Chart {
         }
         let (sender, receiver) = mpsc::channel();
         let (source, symbol) = (self.source, self.symbol.clone());
+        let session = self.shown_session;
         let repaint = ctx.clone();
-        let asked = symbol.clone();
+        let asked = self.venue_symbol();
         service::work_queue::submit_for(source, move || {
             let page =
                 service::fetch_candles(&degenview_market::venue::candles::CandleRequest::between(
-                    &degenview_market_core::VenueSymbol::new(source, &asked),
+                    &asked,
                     timeframe,
                     0,
                     end,
@@ -605,6 +667,7 @@ impl Chart {
             receiver,
             source,
             symbol,
+            session,
             timeframe,
         });
     }
@@ -622,6 +685,7 @@ impl Chart {
         };
         let current = request.source == self.source
             && request.symbol == self.symbol
+            && request.session == self.shown_session
             && request.timeframe == timeframe;
         self.older_inbox = None;
         if !current {
@@ -652,8 +716,9 @@ impl Chart {
         match result {
             Ok(fetched) => {
                 let live_open = self.live.and_then(|mark| mark.guard_for(self.last_fetch));
+                let grid = self.grid();
                 let fresh = self.live_fold.merge_fetched(
-                    self.source.market_grid(&self.symbol),
+                    grid,
                     timeframe,
                     fetched.candles,
                     fetched.bars,
@@ -684,6 +749,7 @@ pub(super) struct OlderRequest {
     receiver: Receiver<Result<Vec<Kline>, ProviderError>>,
     source: DataSource,
     symbol: String,
+    session: SessionMode,
     timeframe: Timeframe,
 }
 
@@ -710,6 +776,7 @@ mod tests {
         sender.send(page).unwrap();
         chart.older.started();
         chart.older_inbox = Some(OlderRequest {
+            session: Default::default(),
             receiver,
             source: DataSource::Binance,
             symbol: "BTCUSDT".into(),
@@ -1145,6 +1212,7 @@ mod tests {
     #[test]
     fn a_prediction_chart_keeps_its_title_and_choices_through_a_save() {
         let mut saved = PersistedChart {
+            session: Default::default(),
             timeframe: None,
             id: 1,
             symbol: "111".into(),

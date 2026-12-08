@@ -132,6 +132,25 @@ impl Clicker {
         }
     }
 
+    /// The context the screen draws with, for a test that sets focus or an image loader up.
+    pub(crate) fn context(&self) -> egui::Context {
+        self.screen.ctx.clone()
+    }
+
+    /// Every text of the last frame.
+    pub(crate) fn words(&self) -> Vec<String> {
+        self.texts.iter().map(|(text, _)| text.clone()).collect()
+    }
+
+    /// Where every text reading `shown` was painted on the last frame.
+    pub(crate) fn rects_of(&self, shown: &str) -> Vec<egui::Rect> {
+        self.texts
+            .iter()
+            .filter(|(text, _)| text == shown)
+            .map(|(_, rect)| *rect)
+            .collect()
+    }
+
     pub(crate) fn popup_open(&self) -> bool {
         egui::Popup::is_any_open(&self.screen.ctx)
     }
@@ -139,11 +158,6 @@ impl Clicker {
     /// Whether the last frame drew something a screen reader calls `name`: a button, a row.
     pub(crate) fn has(&self, name: &str) -> bool {
         self.nodes.find(name).is_some()
-    }
-
-    /// Every text of the last frame, in the order it was painted.
-    pub(crate) fn words(&self) -> Vec<&str> {
-        self.texts.iter().map(|(text, _)| text.as_str()).collect()
     }
 
     pub(crate) fn frame(&mut self, events: Vec<egui::Event>, body: &mut impl FnMut(&mut egui::Ui)) {

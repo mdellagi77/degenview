@@ -122,7 +122,7 @@ mod tests {
     use degenview_market_core::market::session;
 
     fn at(days: i64) -> i64 {
-        session::at_local(days_from_civil(2027, 1, 1) + days, session::OPEN_MS)
+        session::local_instant(days_from_civil(2027, 1, 1) + days, session::OPEN_MS)
     }
 
     fn put(underlying: &str, currency: &str) -> SoldOption {

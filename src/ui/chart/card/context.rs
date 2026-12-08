@@ -13,6 +13,7 @@ use crate::model::{Anchor, MagnetMode, RuleId, StatementMark, Tool};
 use crate::ui::alert::lines;
 use crate::ui::drawing::layer::DrawingFrame;
 use crate::ui::drawing::layer::Projection;
+use degenview_market_core::market::session::SessionMode;
 use eframe::egui::{self, Pos2, Rect};
 use std::collections::BTreeSet;
 use std::sync::Arc;
@@ -185,6 +186,11 @@ impl ChartCard {
     /// The mode picked from the corner menu since the last call.
     pub fn take_scale_request(&mut self) -> Option<PriceScaleMode> {
         self.scale_request.take()
+    }
+
+    /// The session picked from the corner menu since the last call.
+    pub fn take_session_request(&mut self) -> Option<SessionMode> {
+        self.session_request.take()
     }
 
     /// The alert tags dropped on a new level since the last call.

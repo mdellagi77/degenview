@@ -3,6 +3,7 @@ use crate::model::chart::kind::ChartGroup;
 use degenview_market_core::TimeUnit;
 use degenview_market_core::calendar::days_from_civil;
 use degenview_market_core::market::bucket::{bucket_start_ms, next_bucket_start_ms};
+use degenview_market_core::market::session::SessionMode;
 
 fn utc(year: i64, month: i64, day: i64, hour: i64, minute: i64, second: i64) -> i64 {
     days_from_civil(year, month, day) * DAY_MS
@@ -348,47 +349,6 @@ fn biquote_publishes_no_hours_so_it_counts_down_only_while_said_open() {
 }
 
 #[test]
-fn the_axis_is_measured_with_the_widest_text_of_each_form() {
-    assert_eq!(widest_texts(Timeframe::MINUTE_5), ["59:59"]);
-    assert_eq!(widest_texts(Timeframe::HOUR_1), ["59:59"]);
-    assert_eq!(
-        widest_texts(Timeframe::new(4, TimeUnit::Hour).unwrap()),
-        ["23:59:59"]
-    );
-    assert_eq!(widest_texts(Timeframe::DAY_1), ["23:59:59"]);
-    assert_eq!(widest_texts(Timeframe::WEEK_1), ["23:59:59", "6d 23h"]);
-}
-
-#[test]
-fn no_text_is_wider_than_the_one_the_axis_is_measured_with() {
-    let width = |text: &str| text.chars().count();
-    for timeframe in [
-        Timeframe::SECOND_1,
-        Timeframe::MINUTE_5,
-        Timeframe::HOUR_1,
-        Timeframe::new(4, TimeUnit::Hour).unwrap(),
-        Timeframe::DAY_1,
-        Timeframe::WEEK_1,
-        Timeframe::MONTH_1,
-        Timeframe::YEAR_1,
-    ] {
-        let widest = widest_texts(timeframe).iter().map(|text| width(text)).max();
-        // Walk a bar: its first instant, its last, and some between.
-        let start = bucket_start_ms(timeframe, utc(2026, 11, 25, 13, 7, 9));
-        let end = next_bucket_start_ms(timeframe, start);
-        for at in [start, start + 1, start + (end - start) / 3, end - 1] {
-            let text = Countdown::resolve(&input(timeframe, Some(&candle(timeframe, at)), at))
-                .expect("counts")
-                .text();
-            assert!(
-                Some(width(&text)) <= widest,
-                "{timeframe:?} at {at}: {text}"
-            );
-        }
-    }
-}
-
-#[test]
 fn a_years_short_last_period_counts_down_to_the_next_years_first() {
     // The three-week period that opens on 29 December 2025 lasts one week (TradingView).
     let three_weeks = Timeframe::new(3, TimeUnit::Week).unwrap();
@@ -418,7 +378,8 @@ fn forex_candle(
 /// What is left of the bar `symbol` is filling when its data has reached `market_ms`: the clock of
 /// a late market is that much further on.
 fn yahoo_remaining(symbol: &str, timeframe: Timeframe, market_ms: i64) -> Option<i64> {
-    let now_ms = 2 * market_ms - DataSource::Yahoo.market_time_ms(symbol, market_ms);
+    let now_ms =
+        2 * market_ms - DataSource::Yahoo.market_time_ms(symbol, SessionMode::Regular, market_ms);
     let newest = forex_candle(DataSource::Yahoo, symbol, timeframe, market_ms);
     Countdown::resolve(&CountdownInput {
         source: DataSource::Yahoo,
