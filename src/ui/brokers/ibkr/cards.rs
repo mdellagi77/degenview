@@ -416,7 +416,9 @@ fn share_card(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
 /// The ticker and what it is, with the statement's last price on the right: the price leads the
 /// card rather than sitting among the supporting figures.
 fn heading(ui: &mut Ui, card: &ShareCard) {
-    ui.horizontal(|ui| {
+    // The price must start on the ticker's line, as the option card's price does; a centered
+    // horizontal row pushed it down by the company line's height.
+    ui.horizontal_top(|ui| {
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             ui.label(kit::text(
@@ -1120,6 +1122,10 @@ mod tests {
         assert!(
             (caption.y - ticker.y).abs() < 40.0 && caption.x > ticker.x,
             "the last price sits beside the ticker: {ticker:?}, {caption:?}"
+        );
+        assert!(
+            amount.y <= ticker.y + 2.0,
+            "the price starts on the ticker's line, not below it: {ticker:?}, {amount:?}"
         );
         assert!(
             amount.y < caption.y && amount.x > ticker.x,
