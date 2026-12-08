@@ -2040,21 +2040,21 @@ msgid "Assets you hold appear here."
 msgstr "Здесь появятся ваши активы."
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment cash {amount} · {cover}"
-msgstr "Деньги на исполнение {amount} · {cover}"
-
-#: src/ui/brokers/ibkr/account.rs
 msgid "Assignment cash {need} of {available} cash · {percent}"
 msgstr "Деньги на исполнение {need} из {available} денег · {percent}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Assignment {amount}"
+msgstr "Исполнение {amount}"
+
+#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
 msgstr ""
 "Деньги на исполнение {need} из {available} денег · {percent} · не хватает "
 "{shortfall}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall} · "
 "{unconverted}"
@@ -2062,27 +2062,10 @@ msgstr ""
 "Деньги на исполнение {need} из {available} денег · {percent} · не хватает "
 "{shortfall} · {unconverted}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid "Assignment cash {need} of {available} cash · {percent} · {unconverted}"
 msgstr ""
 "Деньги на исполнение {need} из {available} денег · {percent} · {unconverted}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · short {shortfall}"
-msgstr "Исполнение {need} из {available} денег · не хватает {shortfall}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
-msgstr ""
-"Исполнение {need} из {available} денег · не хватает {shortfall} · пересчитано"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · {percent}"
-msgstr "Исполнение {need} из {available} денег · {percent}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · {percent} · converted"
-msgstr "Исполнение {need} из {available} денег · {percent} · пересчитано"
 
 #: src/pine_studio/ai/panel.rs src/pine_studio/menu_bar/view.rs
 msgid "Assistant"
@@ -15617,6 +15600,10 @@ msgstr "Растущие столбцы."
 msgid "Risk"
 msgstr "Риск"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Risk first"
+msgstr "Сначала риск"
+
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Risk is"
 msgstr "Риск составляет"
@@ -17222,6 +17209,10 @@ msgstr "Есть что настроить"
 #: src/ui/settings/sync.rs
 msgid "Something went wrong syncing"
 msgstr "Произошёл сбой синхронизации"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Soonest expiry"
+msgstr "Ближайшая экспирация"
 
 #: src/ui/watchlist/sidebar/header.rs src/ui/watchlist/sidebar/menus.rs
 msgid "Sort By"
@@ -24559,10 +24550,6 @@ msgid ""
 msgstr ""
 "Размер {path} составляет {size} КБ, что слишком велико для запроса (лимит — "
 "{limit} КБ)."
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "{percent} of the account"
-msgstr "{percent} счёта"
 
 #: src/ui/portfolio/statistics/range.rs
 msgid "{percent}% of the way up"

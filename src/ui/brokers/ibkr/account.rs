@@ -6,9 +6,8 @@
 //! an estimate. A query that does not ask for the summary says so; it never adds the positions up
 //! into a value the statement did not state.
 
-use super::bar;
-use super::derive::{self, AssignmentSummary, CashContext};
-use super::text::{signed_money, signed_percent, whole_percent};
+use super::derive;
+use super::text::{signed_money, signed_percent};
 use crate::format;
 use crate::host::ibkr::{IbkrSnapshot, NavInUsd};
 use crate::i18n::{tr, tr_n};
@@ -20,7 +19,7 @@ use eframe::egui::{self, Ui};
 
 /// The card, above everything else the statement fills. `false` when there is no statement to state
 /// a value for, so the page leaves the space rather than draw an empty card.
-pub(super) fn card(ui: &mut Ui, snapshot: &IbkrSnapshot, cash: CashContext, now_ms: i64) -> bool {
+pub(super) fn card(ui: &mut Ui, snapshot: &IbkrSnapshot, now_ms: i64) -> bool {
     let Some(report) = &snapshot.positions else {
         return false;
     };
@@ -37,7 +36,6 @@ pub(super) fn card(ui: &mut Ui, snapshot: &IbkrSnapshot, cash: CashContext, now_
             ),
             None => missing(ui, report),
         }
-        assignment(ui, report, cash);
         context(ui, report, snapshot.read_at, now_ms);
     });
     true
@@ -129,87 +127,6 @@ fn parts(ui: &mut Ui, nav: &Nav) {
         ))
         .wrap(),
     );
-}
-
-/// The assignment cash every open sold put needs, against the account's cash: a thin bar under the
-/// parts line, green when the cash covers it and amber when it does not. Hidden when there is no
-/// open sold put or the statement states no cash: an absent comparison is not a bar of nothing.
-fn assignment(ui: &mut Ui, report: &ParsedPositions, cash: CashContext) {
-    let summary = derive::assignment_summary(report, cash);
-    if summary.puts == 0 {
-        return;
-    }
-    let Some(available) = summary.cash else {
-        return;
-    };
-    let Some(nav) = cash.nav else {
-        return;
-    };
-    let fraction = derive::assignment_fraction(summary.total, available);
-    let colour = assignment_colour(&summary, available);
-    let line = assignment_line(&summary, available, &nav.currency);
-    ui.add_space(8.0);
-    ui.add(egui::Label::new(kit::text(line, size::CAPTION + 0.5, kit::REGULAR, colour)).wrap());
-    ui.add_space(3.0);
-    bar::progress(ui, fraction, colour);
-}
-
-/// The bar's colour: green when the cash covers every put that could be converted, amber when it is
-/// short or when some put has no rate and the total is therefore incomplete.
-fn assignment_colour(summary: &AssignmentSummary, available: f64) -> egui::Color32 {
-    if summary.total > available + 1e-9 || summary.unconverted > 0 {
-        kit::ORANGE
-    } else {
-        theme::UP
-    }
-}
-
-/// The bar's label, in the account's currency: what the open sold puts' assignment needs, the cash
-/// it is compared with, its share of it, the shortfall when there is one and the puts no rate could
-/// convert. Each wording is one message, so a language can put the clauses in its own order.
-fn assignment_line(summary: &AssignmentSummary, available: f64, currency: &str) -> String {
-    let need = format::amount(summary.total, currency);
-    let cash = format::amount(available, currency);
-    let percent = whole_percent(derive::assignment_fraction(summary.total, available));
-    let short = summary.total > available + 1e-9;
-    let unconverted = (summary.unconverted > 0).then(|| {
-        tr_n!(
-            summary.unconverted,
-            "{count} not converted",
-            "{count} not converted"
-        )
-    });
-    match (short, unconverted) {
-        (false, None) => tr!(
-            "Assignment cash {need} of {available} cash · {percent}",
-            need = need,
-            available = cash,
-            percent = percent
-        ),
-        (true, None) => tr!(
-            "Assignment cash {need} of {available} cash · {percent} · short {shortfall}",
-            need = need,
-            available = cash,
-            percent = percent,
-            shortfall = format::amount(summary.total - available, currency)
-        ),
-        (false, Some(unconverted)) => tr!(
-            "Assignment cash {need} of {available} cash · {percent} · {unconverted}",
-            need = need,
-            available = cash,
-            percent = percent,
-            unconverted = unconverted
-        ),
-        (true, Some(unconverted)) => tr!(
-            "Assignment cash {need} of {available} cash · {percent} · short {shortfall} · \
-             {unconverted}",
-            need = need,
-            available = cash,
-            percent = percent,
-            shortfall = format::amount(summary.total - available, currency),
-            unconverted = unconverted
-        ),
-    }
 }
 
 /// The days the figures belong to: the statement's report date and the day of the rate.
@@ -464,16 +381,9 @@ mod tests {
     }
 
     fn draw_on(screen: &mut Screen, snapshot: &IbkrSnapshot, now: i64) -> FullOutput {
-        let cash = CashContext::new(
-            snapshot
-                .positions
-                .as_ref()
-                .and_then(|report| report.nav.as_ref()),
-            snapshot.nav_usd.as_ref().map(|usd| usd.rate),
-        );
         screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
-                card(ui, snapshot, cash, now);
+                card(ui, snapshot, now);
             });
         })
     }
@@ -641,10 +551,10 @@ mod tests {
         snapshot
     }
 
-    /// The account card's assignment bar says what every open sold put needs of the cash, in the
-    /// account's currency, and turns amber when the cash does not reach it.
+    /// The account card states the value and its parts; the sold puts' assignment bar belongs to the
+    /// sold options group, so no assignment line stands here.
     #[test]
-    fn the_account_card_states_the_cash_all_sold_puts_need() {
+    fn the_account_card_draws_no_assignment_bar() {
         let snapshot = report_with(
             vec![
                 sold_put("NU", 18.0, 2.0, "EUR", None),
@@ -654,113 +564,8 @@ mod tests {
         );
         let words = Screen::words(&draw(&snapshot));
         assert!(
-            words
-                .iter()
-                .any(|word| word == "Assignment cash €5,200.00 of €24,915.03 cash · 21%"),
+            !words.iter().any(|word| word.contains("Assignment")),
             "{words:?}"
-        );
-
-        let short = report_with(
-            vec![
-                sold_put("NU", 18.0, 2.0, "EUR", None),
-                sold_put("SOFI", 16.0, 1.0, "EUR", None),
-            ],
-            Some(3_000.0),
-        );
-        let words = Screen::words(&draw(&short));
-        assert!(
-            words.iter().any(|word| word
-                == "Assignment cash €5,200.00 of €3,000.00 cash · 100% · short €2,200.00"),
-            "{words:?}"
-        );
-    }
-
-    /// A USD put in a EUR account is converted with the statement's own rate before it joins the
-    /// total; one no rate can convert is counted, and the line says so.
-    #[test]
-    fn a_converted_put_joins_the_total_and_an_unconverted_one_is_counted() {
-        let snapshot = report_with(
-            vec![
-                sold_put("NU", 18.0, 1.0, "EUR", None),
-                sold_put("ORCL", 20.0, 1.0, "USD", Some(0.9)),
-                sold_put("SAP", 10.0, 1.0, "GBP", None),
-            ],
-            Some(10_000.0),
-        );
-        let words = Screen::words(&draw(&snapshot));
-        assert!(
-            words.iter().any(|word| word
-                == "Assignment cash €3,600.00 of €10,000.00 cash · 36% · 1 not converted"),
-            "{words:?}"
-        );
-    }
-
-    /// No open sold put, or no cash stated, hides the bar rather than drawing an empty comparison.
-    #[test]
-    fn the_assignment_bar_is_hidden_without_puts_or_cash() {
-        let no_puts = snapshot(Some(nav()), None, true);
-        let words = Screen::words(&draw(&no_puts));
-        assert!(
-            !words.iter().any(|word| word.starts_with("Assignment cash")),
-            "{words:?}"
-        );
-
-        let no_cash = report_with(vec![sold_put("NU", 18.0, 1.0, "EUR", None)], None);
-        let words = Screen::words(&draw(&no_cash));
-        assert!(
-            !words.iter().any(|word| word.starts_with("Assignment cash")),
-            "{words:?}"
-        );
-    }
-
-    /// The bar's label and colour for covered, short, zero and negative cash: a need against no cash
-    /// fills the bar and is short by the whole need.
-    #[test]
-    fn the_assignment_bar_reads_covered_and_short() {
-        let summary = AssignmentSummary {
-            total: 2_000.0,
-            puts: 1,
-            unconverted: 0,
-            cash: Some(25_000.0),
-        };
-        assert!((derive::assignment_fraction(summary.total, 25_000.0) - 0.08).abs() < 1e-9);
-        assert_eq!(assignment_colour(&summary, 25_000.0), theme::UP);
-        assert_eq!(
-            assignment_line(&summary, 25_000.0, "USD"),
-            "Assignment cash $2,000.00 of $25,000.00 cash · 8%"
-        );
-
-        let short = AssignmentSummary {
-            total: 2_000.0,
-            ..summary
-        };
-        assert_eq!(assignment_colour(&short, 1_000.0), kit::ORANGE);
-        assert_eq!(
-            assignment_line(&short, 1_000.0, "USD"),
-            "Assignment cash $2,000.00 of $1,000.00 cash · 100% · short $1,000.00"
-        );
-        assert_eq!(
-            assignment_line(&short, 0.0, "USD"),
-            "Assignment cash $2,000.00 of $0.00 cash · 100% · short $2,000.00"
-        );
-        assert_eq!(
-            assignment_line(&short, -500.0, "USD"),
-            "Assignment cash $2,000.00 of -$500.00 cash · 100% · short $2,500.00"
-        );
-        assert_eq!(derive::assignment_fraction(2_000.0, 0.0), 1.0);
-        assert_eq!(derive::assignment_fraction(2_000.0, -500.0), 1.0);
-
-        let unconverted = AssignmentSummary {
-            total: 2_000.0,
-            puts: 2,
-            unconverted: 1,
-            cash: Some(25_000.0),
-        };
-        assert_eq!(assignment_colour(&unconverted, 25_000.0), kit::ORANGE);
-        assert!(
-            assignment_line(&unconverted, 25_000.0, "USD").ends_with("· 1 not converted"),
-            "{}",
-            assignment_line(&unconverted, 25_000.0, "USD")
         );
     }
 }

@@ -248,8 +248,6 @@ pub struct OptionLeg {
     /// The same need in the account's currency, when the statement or the app's rate could convert
     /// it: what the cash bar compares with [`Nav::cash`].
     pub assignment_base: Option<f64>,
-    /// Whether [`assignment_base`](Self::assignment_base) was converted into the account's currency.
-    pub assignment_converted: bool,
     /// What the leg has gained or lost at the option's last price.
     pub pnl: Option<f64>,
 }
@@ -278,7 +276,7 @@ impl OptionLeg {
         (0..=7).contains(&self.days)
     }
 
-    /// How long the contract has left, as the expiry bar labels it.
+    /// How long the contract has left, as the expiry label reads it.
     pub fn expiry_label(&self) -> String {
         if self.days < 0 {
             return tr!("Expired").to_owned();
@@ -494,7 +492,6 @@ fn sold_leg(
         coverage: Some(coverage(option, shares, cash)),
         assignment,
         assignment_base: base.map(|(amount, _)| amount),
-        assignment_converted: base.is_some_and(|(_, converted)| converted),
         pnl,
     }
 }
@@ -534,7 +531,6 @@ fn long_leg(
         coverage: None,
         assignment: None,
         assignment_base: None,
-        assignment_converted: false,
         contract,
         sold: None,
         long: Some(position.clone()),
@@ -930,7 +926,7 @@ mod tests {
         assert_eq!(long.pnl, Some((4.5 - 3.0) * 2.0 * 100.0));
     }
 
-    /// The expiry bar follows the sale when the statement has one, and a 30-day window otherwise.
+    /// The expiry ring follows the sale when the statement has one, and a 30-day window otherwise.
     #[test]
     fn the_expiry_progress_follows_the_sale_or_a_30_day_window() {
         let mut sold = option("NU", OptionRight::Call, 18.0, 1.0, 1.0, 30, None);

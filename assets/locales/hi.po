@@ -1986,43 +1986,27 @@ msgid "Assets you hold appear here."
 msgstr "आपके पास मौजूद एसेट यहाँ दिखते हैं।"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment cash {amount} · {cover}"
-msgstr "असाइनमेंट नकद {amount} · {cover}"
-
-#: src/ui/brokers/ibkr/account.rs
 msgid "Assignment cash {need} of {available} cash · {percent}"
 msgstr "असाइनमेंट नकद {need} / {available} नकद · {percent}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Assignment {amount}"
+msgstr "असाइनमेंट {amount}"
+
+#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
 msgstr "असाइनमेंट नकद {need} / {available} नकद · {percent} · कम {shortfall}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall} · "
 "{unconverted}"
 msgstr "असाइनमेंट नकद {need} / {available} नकद · {percent} · कम {shortfall} · {unconverted}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid "Assignment cash {need} of {available} cash · {percent} · {unconverted}"
 msgstr "असाइनमेंट नकद {need} / {available} नकद · {percent} · {unconverted}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · short {shortfall}"
-msgstr "असाइनमेंट {need} / {available} नकद · कम {shortfall}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
-msgstr "असाइनमेंट {need} / {available} नकद · कम {shortfall} · परिवर्तित"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · {percent}"
-msgstr "असाइनमेंट {need} / {available} नकद · {percent}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · {percent} · converted"
-msgstr "असाइनमेंट {need} / {available} नकद · {percent} · परिवर्तित"
 
 #: src/pine_studio/ai/panel.rs src/pine_studio/menu_bar/view.rs
 msgid "Assistant"
@@ -15286,6 +15270,10 @@ msgstr "बढ़ते कॉलम।"
 msgid "Risk"
 msgstr "जोखिम"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Risk first"
+msgstr "जोखिम पहले"
+
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Risk is"
 msgstr "जोखिम की इकाई"
@@ -16852,6 +16840,10 @@ msgstr "सेट अप करने को कुछ नया"
 #: src/ui/settings/sync.rs
 msgid "Something went wrong syncing"
 msgstr "सिंक करते समय कुछ गड़बड़ हुई"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Soonest expiry"
+msgstr "सबसे निकट समाप्ति"
 
 #: src/ui/watchlist/sidebar/header.rs src/ui/watchlist/sidebar/menus.rs
 msgid "Sort By"
@@ -23847,10 +23839,6 @@ msgid ""
 "is {limit} KB)."
 msgstr ""
 "{path} {size} KB का है, जो माँगी गई चीज़ के लिए बहुत बड़ा है (सीमा {limit} KB है)।"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "{percent} of the account"
-msgstr "खाते का {percent}"
 
 #: src/ui/portfolio/statistics/range.rs
 msgid "{percent}% of the way up"

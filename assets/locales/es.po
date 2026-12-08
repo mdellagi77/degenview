@@ -2043,22 +2043,22 @@ msgid "Assets you hold appear here."
 msgstr "Aquí aparecen los activos que tienes."
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment cash {amount} · {cover}"
-msgstr "Efectivo para la asignación {amount} · {cover}"
-
-#: src/ui/brokers/ibkr/account.rs
 msgid "Assignment cash {need} of {available} cash · {percent}"
 msgstr ""
 "Efectivo para la asignación {need} de {available} en efectivo · {percent}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Assignment {amount}"
+msgstr "Asignación {amount}"
+
+#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
 msgstr ""
 "Efectivo para la asignación {need} de {available} en efectivo · {percent} · "
 "faltan {shortfall}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall} · "
 "{unconverted}"
@@ -2066,29 +2066,11 @@ msgstr ""
 "Efectivo para la asignación {need} de {available} en efectivo · {percent} · "
 "faltan {shortfall} · {unconverted}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid "Assignment cash {need} of {available} cash · {percent} · {unconverted}"
 msgstr ""
 "Efectivo para la asignación {need} de {available} en efectivo · {percent} · "
 "{unconverted}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · short {shortfall}"
-msgstr "Asignación {need} de {available} en efectivo · faltan {shortfall}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
-msgstr ""
-"Asignación {need} de {available} en efectivo · faltan {shortfall} · "
-"convertido"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · {percent}"
-msgstr "Asignación {need} de {available} en efectivo · {percent}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · {percent} · converted"
-msgstr "Asignación {need} de {available} en efectivo · {percent} · convertido"
 
 #: src/pine_studio/ai/panel.rs src/pine_studio/menu_bar/view.rs
 msgid "Assistant"
@@ -15644,6 +15626,10 @@ msgstr "Columnas ascendentes."
 msgid "Risk"
 msgstr "Riesgo"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Risk first"
+msgstr "Riesgo primero"
+
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Risk is"
 msgstr "El riesgo es"
@@ -17264,6 +17250,10 @@ msgstr "Hay novedades por configurar"
 #: src/ui/settings/sync.rs
 msgid "Something went wrong syncing"
 msgstr "Algo salió mal al sincronizar"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Soonest expiry"
+msgstr "Vencimiento más próximo"
 
 #: src/ui/watchlist/sidebar/header.rs src/ui/watchlist/sidebar/menus.rs
 msgid "Sort By"
@@ -24465,10 +24455,6 @@ msgid ""
 msgstr ""
 "{path} ocupa {size} KB, demasiado para ser lo que se pedía (el límite es de "
 "{limit} KB)."
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "{percent} of the account"
-msgstr "{percent} de la cuenta"
 
 #: src/ui/portfolio/statistics/range.rs
 msgid "{percent}% of the way up"

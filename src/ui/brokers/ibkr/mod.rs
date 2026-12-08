@@ -48,6 +48,8 @@ pub(super) struct Ibkr {
     expiries: expiries::Range,
     /// Which fills Recent activity lists.
     activity: activity::Filter,
+    /// Whether the options are risk-first or soonest first.
+    options_order: cards::OptionOrder,
 }
 
 impl Ibkr {
@@ -61,6 +63,7 @@ impl Ibkr {
             filter: String::new(),
             expiries: expiries::Range::default(),
             activity: activity::Filter::default(),
+            options_order: cards::OptionOrder::default(),
         }
     }
 
@@ -175,7 +178,7 @@ impl Ibkr {
                 report.nav.as_ref(),
                 snapshot.nav_usd.as_ref().map(|usd| usd.rate),
             );
-            account::card(ui, snapshot, cash, now);
+            account::card(ui, snapshot, now);
             ui.add_space(18.0);
             let live_marks = quotes::live_marks(report, quotes.book(), quotes.sources());
             self.positions_section(ui, report, cash, &live_marks, now);
@@ -257,7 +260,15 @@ impl Ibkr {
             ui.add_space(18.0);
         }
         if has_options {
-            cards::options_section(ui, report, cash, now, live_marks, &self.filter);
+            cards::options_section(
+                ui,
+                report,
+                cash,
+                now,
+                live_marks,
+                &self.filter,
+                &mut self.options_order,
+            );
         }
     }
 }

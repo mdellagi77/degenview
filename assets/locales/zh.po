@@ -1949,19 +1949,19 @@ msgid "Assets you hold appear here."
 msgstr "你持有的资产会显示在这里。"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment cash {amount} · {cover}"
-msgstr "行权所需现金 {amount} · {cover}"
-
-#: src/ui/brokers/ibkr/account.rs
 msgid "Assignment cash {need} of {available} cash · {percent}"
 msgstr "行权所需现金 {need}，现金 {available} · {percent}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Assignment {amount}"
+msgstr "行权 {amount}"
+
+#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
 msgstr "行权所需现金 {need}，现金 {available} · {percent} · 还差 {shortfall}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall} · "
 "{unconverted}"
@@ -1969,25 +1969,9 @@ msgstr ""
 "行权所需现金 {need}，现金 {available} · {percent} · 还差 {shortfall} · "
 "{unconverted}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid "Assignment cash {need} of {available} cash · {percent} · {unconverted}"
 msgstr "行权所需现金 {need}，现金 {available} · {percent} · {unconverted}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · short {shortfall}"
-msgstr "行权 {need}，现金 {available} · 还差 {shortfall}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
-msgstr "行权 {need}，现金 {available} · 还差 {shortfall} · 已换算"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · {percent}"
-msgstr "行权 {need}，现金 {available} · {percent}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · {percent} · converted"
-msgstr "行权 {need}，现金 {available} · {percent} · 已换算"
 
 #: src/pine_studio/ai/panel.rs src/pine_studio/menu_bar/view.rs
 msgid "Assistant"
@@ -15092,6 +15076,10 @@ msgstr "上涨的列。"
 msgid "Risk"
 msgstr "风险"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Risk first"
+msgstr "风险优先"
+
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Risk is"
 msgstr "风险为"
@@ -16649,6 +16637,10 @@ msgstr "有新内容可设置"
 #: src/ui/settings/sync.rs
 msgid "Something went wrong syncing"
 msgstr "同步出错"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Soonest expiry"
+msgstr "最先到期"
 
 #: src/ui/watchlist/sidebar/header.rs src/ui/watchlist/sidebar/menus.rs
 msgid "Sort By"
@@ -23375,10 +23367,6 @@ msgid ""
 "{path} is {size} KB, which is too large to be what was asked for (the limit "
 "is {limit} KB)."
 msgstr "{path} 为 {size} KB，对于所需文件来说太大（上限为 {limit} KB）。"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "{percent} of the account"
-msgstr "占账户 {percent}"
 
 #: src/ui/portfolio/statistics/range.rs
 msgid "{percent}% of the way up"

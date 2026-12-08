@@ -1028,7 +1028,7 @@ mod tests {
     }
 
     /// The page hands the option cards the app's own rate: a USD put in the EUR account shows its
-    /// assignment converted into the cash's currency, not "cash cover unknown".
+    /// own need in dollars and the sold puts' summary in euros, converted into the cash's currency.
     #[test]
     fn a_usd_put_in_the_eur_account_uses_the_apps_rate() {
         let mut report = report();
@@ -1050,11 +1050,18 @@ mod tests {
             let _ = tab.ui(ui, &mut host);
         });
         let words = Screen::words(&output);
+        for expected in [
+            "Assignment $4,000.00",
+            "Assignment cash €3,691.40 of €24,915.03 cash · 15%",
+        ] {
+            assert!(
+                words.iter().any(|word| word == expected),
+                "{expected} is not on the page: {words:?}"
+            );
+        }
         assert!(
-            words.iter().any(|word| {
-                word == "Assignment €3,691.40 of €24,915.03 cash · 15% · converted"
-            }),
-            "{words:?}"
+            !words.iter().any(|word| word.contains("converted")),
+            "the cards no longer name a conversion: {words:?}"
         );
     }
 

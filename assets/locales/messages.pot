@@ -1974,42 +1974,26 @@ msgid "Assets you hold appear here."
 msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment cash {amount} · {cover}"
-msgstr ""
-
-#: src/ui/brokers/ibkr/account.rs
 msgid "Assignment cash {need} of {available} cash · {percent}"
 msgstr ""
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
 msgstr ""
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall} "
 "· {unconverted}"
 msgstr ""
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid "Assignment cash {need} of {available} cash · {percent} · {unconverted}"
 msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · short {shortfall}"
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · {percent}"
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · {percent} · converted"
+msgid "Assignment {amount}"
 msgstr ""
 
 #: src/pine_studio/ai/panel.rs
@@ -15469,6 +15453,10 @@ msgstr ""
 msgid "Risk"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Risk first"
+msgstr ""
+
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Risk is"
 msgstr ""
@@ -17054,6 +17042,10 @@ msgstr ""
 
 #: src/ui/settings/sync.rs
 msgid "Something went wrong syncing"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Soonest expiry"
 msgstr ""
 
 #: src/ui/watchlist/sidebar/header.rs
@@ -23016,7 +23008,7 @@ msgid_plural "{count} new versions"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid "{count} not converted"
 msgid_plural "{count} not converted"
 msgstr[0] ""
@@ -23956,10 +23948,6 @@ msgstr ""
 msgid ""
 "{path} is {size} KB, which is too large to be what was asked for (the limit is"
 " {limit} KB)."
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "{percent} of the account"
 msgstr ""
 
 #: src/ui/portfolio/statistics/range.rs

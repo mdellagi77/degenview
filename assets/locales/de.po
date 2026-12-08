@@ -2076,20 +2076,20 @@ msgid "Assets you hold appear here."
 msgstr "Assets, die du hältst, erscheinen hier."
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment cash {amount} · {cover}"
-msgstr "Andienungs-Cash {amount} · {cover}"
-
-#: src/ui/brokers/ibkr/account.rs
 msgid "Assignment cash {need} of {available} cash · {percent}"
 msgstr "Andienungs-Cash {need} von {available} Cash · {percent}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Assignment {amount}"
+msgstr "Andienung {amount}"
+
+#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
 msgstr ""
 "Andienungs-Cash {need} von {available} Cash · {percent} · fehlt {shortfall}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall} · "
 "{unconverted}"
@@ -2097,27 +2097,10 @@ msgstr ""
 "Andienungs-Cash {need} von {available} Cash · {percent} · fehlt "
 "{shortfall} · {unconverted}"
 
-#: src/ui/brokers/ibkr/account.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid "Assignment cash {need} of {available} cash · {percent} · {unconverted}"
 msgstr ""
 "Andienungs-Cash {need} von {available} Cash · {percent} · {unconverted}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · short {shortfall}"
-msgstr "Andienung {need} von {available} Cash · fehlt {shortfall}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
-msgstr ""
-"Andienung {need} von {available} Cash · fehlt {shortfall} · umgerechnet"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · {percent}"
-msgstr "Andienung {need} von {available} Cash · {percent}"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {need} of {available} cash · {percent} · converted"
-msgstr "Andienung {need} von {available} Cash · {percent} · umgerechnet"
 
 #: src/pine_studio/ai/panel.rs src/pine_studio/menu_bar/view.rs
 msgid "Assistant"
@@ -15721,6 +15704,10 @@ msgstr "Steigende Säulen."
 msgid "Risk"
 msgstr "Risiko"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Risk first"
+msgstr "Risiko zuerst"
+
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Risk is"
 msgstr "Risiko als"
@@ -17340,6 +17327,10 @@ msgstr "Neues zum Einrichten"
 #: src/ui/settings/sync.rs
 msgid "Something went wrong syncing"
 msgstr "Beim Synchronisieren ist ein Fehler aufgetreten"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Soonest expiry"
+msgstr "Frühester Verfall"
 
 #: src/ui/watchlist/sidebar/header.rs src/ui/watchlist/sidebar/menus.rs
 msgid "Sort By"
@@ -24629,10 +24620,6 @@ msgid ""
 msgstr ""
 "{path} ist {size} KB groß und damit zu groß für das Angeforderte (das Limit "
 "ist {limit} KB)."
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "{percent} of the account"
-msgstr "{percent} des Kontos"
 
 #: src/ui/portfolio/statistics/range.rs
 msgid "{percent}% of the way up"
