@@ -21,6 +21,7 @@ use crate::service::watchlist_quotes::{WatchlistQuoteBook, WatchlistQuoteCoordin
 use crate::ui::icons::Icon;
 use crate::ui::kit;
 use crate::ui::theme;
+use degenview_market_core::DataSource;
 use eframe::egui::{self, Ui, UiBuilder};
 
 /// The width a page keeps its content in, so a wide window keeps a readable line length.
@@ -70,13 +71,35 @@ enum BarAction {
 type BarItem = kit::bar::Item<BarAction, ()>;
 type BarButton = kit::bar::Button<BarAction, ()>;
 
-/// The app's live prices as the Broker page reads them: the shared quote book, and the coordinator
-/// that asks for the underlyings a statement does not price. A tab built without them — a test, a
-/// picture — reads the statement alone.
+/// The quote sources the Broker page asks for an option underlying's price, in the order their
+/// prices are preferred.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
+pub(crate) enum QuoteSources {
+    /// Alpaca's keys are saved: its price leads, and Yahoo fills a gap.
+    AlpacaThenYahoo,
+    /// No Alpaca key: Yahoo alone.
+    #[default]
+    Yahoo,
+}
+
+impl QuoteSources {
+    /// The sources to ask, best first.
+    pub(super) fn all(self) -> &'static [DataSource] {
+        match self {
+            Self::AlpacaThenYahoo => &[DataSource::Alpaca, DataSource::Yahoo],
+            Self::Yahoo => &[DataSource::Yahoo],
+        }
+    }
+}
+
+/// The app's live prices as the Broker page reads them: the shared quote book, the coordinator
+/// that asks for every USD option underlying, and the sources it prefers. A tab built without
+/// them — a test, a picture — reads the statement alone.
 #[derive(Clone, Default)]
 pub struct BrokerQuotes {
     book: WatchlistQuoteBook,
     coordinator: Option<WatchlistQuoteCoordinator>,
+    sources: QuoteSources,
 }
 
 impl BrokerQuotes {
@@ -85,19 +108,26 @@ impl BrokerQuotes {
         Self::default()
     }
 
-    /// A book of prices without a coordinator: what a gallery or a unit test hands the page.
+    /// A book of prices without a coordinator: what a gallery or a unit test hands the page. It
+    /// prefers Yahoo alone, so a test never depends on the developer's saved Alpaca keys.
     pub fn from_book(book: WatchlistQuoteBook) -> Self {
         Self {
             book,
             coordinator: None,
+            sources: QuoteSources::Yahoo,
         }
     }
 
-    /// The app's own feed: the book the coordinator writes and the coordinator that asks for the
-    /// underlyings the statement does not price.
+    /// The app's own feed: the book the coordinator writes and the coordinator that asks for every
+    /// USD option underlying. Alpaca's price leads when its keys are saved, and Yahoo fills a gap.
     pub fn live(book: WatchlistQuoteBook, coordinator: WatchlistQuoteCoordinator) -> Self {
         Self {
             coordinator: Some(coordinator),
+            sources: if crate::service::keychain::api_keys::alpaca_configured() {
+                QuoteSources::AlpacaThenYahoo
+            } else {
+                QuoteSources::Yahoo
+            },
             ..Self::from_book(book)
         }
     }
@@ -111,6 +141,11 @@ impl BrokerQuotes {
     pub(super) fn coordinator(&self) -> Option<&WatchlistQuoteCoordinator> {
         self.coordinator.as_ref()
     }
+
+    /// The sources the page asks for an option underlying's price, best first.
+    pub(super) fn sources(&self) -> QuoteSources {
+        self.sources
+    }
 }
 
 /// Per-window state for the Broker tab: which view is shown, and the forms of the page it opened
@@ -120,8 +155,7 @@ pub struct BrokerTab {
     view: View,
     /// Whether the first frame has chosen between the picker and the one broker's page.
     started: bool,
-    /// The app's live prices, when the tab has them: moneyness for underlyings the statement does
-    /// not price.
+    /// The app's live prices, when the tab has them: moneyness for every USD option underlying.
     quotes: BrokerQuotes,
     ibkr: ibkr::Ibkr,
 }
@@ -805,7 +839,7 @@ mod tests {
                     3.0,
                     6.5,
                     day(2026, 12, 10),
-                    "EUR",
+                    "USD",
                 ),
                 sold(
                     "SOFI",
@@ -907,28 +941,27 @@ mod tests {
 
     /// The cockpit as a person sees it, with a card, an expiry, attention and a closed contract:
     /// `DEGENVIEW_GALLERY_DIR=<dir> cargo test --lib broker_cockpit_gallery -- --ignored`.
-    /// The quote book the pictures show: ORCL at $150, which is in the money for the 200 put, and
-    /// GRAB at $5, which prices the bought 4.5 and 7 calls the statement does not.
+    /// The quote book the pictures show: ORCL at $150, which is in the money for the 200 put, NU at
+    /// $20.50, which leads the statement's $19 for the 18 call, and GRAB at $5, which prices the
+    /// bought 4.5 and 7 calls the statement does not. SOFI stays on the statement's own mark.
     fn gallery_quotes() -> BrokerQuotes {
         let book = WatchlistQuoteBook::default();
         use crate::model::watchlist::quote::{Freshness, WatchlistQuote};
         use degenview_market_core::{DataSource, InstrumentId};
+        let live = |last: f64| WatchlistQuote {
+            last: Some(last),
+            freshness: Freshness::Live,
+            ..WatchlistQuote::default()
+        };
         book.apply(std::collections::HashMap::from([
             (
                 InstrumentId::new(DataSource::Yahoo, "ORCL").key(),
-                WatchlistQuote {
-                    last: Some(150.0),
-                    freshness: Freshness::Live,
-                    ..WatchlistQuote::default()
-                },
+                live(150.0),
             ),
+            (InstrumentId::new(DataSource::Yahoo, "NU").key(), live(20.5)),
             (
                 InstrumentId::new(DataSource::Yahoo, "GRAB").key(),
-                WatchlistQuote {
-                    last: Some(5.0),
-                    freshness: Freshness::Live,
-                    ..WatchlistQuote::default()
-                },
+                live(5.0),
             ),
         ]));
         BrokerQuotes::from_book(book)

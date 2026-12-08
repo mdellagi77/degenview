@@ -19531,8 +19531,8 @@ msgstr "Одна карточка на опционную ногу, продан
 msgid "· quote"
 msgstr "· котировка"
 
-msgid "In/out of the money uses the latest quote for underlyings the statement does not hold."
-msgstr "В деньгах или вне денег определяется последней котировкой базовых активов, которых нет в выписке."
+msgid "In/out of the money uses the latest quote; the statement's mark is the fallback."
+msgstr "В деньгах или вне денег определяется последней котировкой; если её нет, берётся цена из выписки."
 
 msgid "Assignment cash {need} of {available} cash · {percent}"
 msgstr "Деньги на исполнение {need} из {available} денег · {percent}"

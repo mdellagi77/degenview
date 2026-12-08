@@ -18337,8 +18337,8 @@ msgstr "每个期权腿一张卡片，卖出的与买入的分开。"
 msgid "· quote"
 msgstr "· 报价"
 
-msgid "In/out of the money uses the latest quote for underlyings the statement does not hold."
-msgstr "价内或价外按对账单未持有标的的最新报价判断。"
+msgid "In/out of the money uses the latest quote; the statement's mark is the fallback."
+msgstr "价内或价外按最新报价判断；没有报价时使用对账单中的价格。"
 
 msgid "Assignment cash {need} of {available} cash · {percent}"
 msgstr "行权所需现金 {need}，现金 {available} · {percent}"

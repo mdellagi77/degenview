@@ -134,10 +134,8 @@ pub(super) fn options_section(
     }
     note(
         ui,
-        tr!(
-            "In/out of the money uses the latest quote for underlyings the statement does not hold."
-        )
-        .to_owned(),
+        tr!("In/out of the money uses the latest quote; the statement's mark is the fallback.")
+            .to_owned(),
     );
 }
 
@@ -1275,8 +1273,9 @@ mod tests {
         );
     }
 
-    /// A quote-derived ITM amount carries the small mark that says where the price came from; a
-    /// statement mark does not.
+    /// A quote-derived ITM amount carries the small mark that says where the price came from, for
+    /// an underlying the statement holds as well; without a live quote the statement's own mark is
+    /// read and no mark is shown.
     #[test]
     fn a_quote_priced_itm_amount_says_quote() {
         let report = ParsedPositions {
@@ -1293,20 +1292,42 @@ mod tests {
             );
         }
 
-        let stated = ParsedPositions {
+        let held = ParsedPositions {
             positions: vec![stock("ORCL", 10.0, 100.0, Some(150.0))],
             options: vec![put("ORCL", 200.0, 2.0, 40)],
             ..ParsedPositions::default()
         };
-        let words = Screen::words(&draw_options_with_marks(&mut screen, &stated, None, &live));
+        let words = Screen::words(&draw_options_with_marks(&mut screen, &held, None, &live));
         assert!(
             words.iter().any(|word| word == "ITM by $10,000.00"),
+            "{words:?}"
+        );
+        assert!(
+            words.iter().any(|word| word == "· quote"),
+            "a held underlying with a live quote says so: {words:?}"
+        );
+
+        let stated = ParsedPositions {
+            positions: vec![stock("ORCL", 10.0, 100.0, Some(160.0))],
+            options: vec![put("ORCL", 200.0, 2.0, 40)],
+            ..ParsedPositions::default()
+        };
+        let no_quote = std::collections::HashMap::new();
+        let words = Screen::words(&draw_options_with_marks(
+            &mut screen,
+            &stated,
+            None,
+            &no_quote,
+        ));
+        assert!(
+            words.iter().any(|word| word == "ITM by $8,000.00"),
             "{words:?}"
         );
         assert!(!words.iter().any(|word| word == "· quote"), "{words:?}");
     }
 
-    /// The dashboard says where moneyness reads a price the statement does not carry.
+    /// The dashboard says moneyness reads the latest quote first and the statement's mark as the
+    /// fallback.
     #[test]
     fn the_dashboard_says_moneyness_may_use_a_quote() {
         let report = ParsedPositions {
@@ -1317,7 +1338,7 @@ mod tests {
         let words = Screen::words(&draw_options(&mut screen, &report, None));
         assert!(
             words.iter().any(|word| word
-                == "In/out of the money uses the latest quote for underlyings the statement does not hold."),
+                == "In/out of the money uses the latest quote; the statement's mark is the fallback."),
             "{words:?}"
         );
     }

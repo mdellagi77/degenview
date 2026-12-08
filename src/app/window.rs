@@ -85,7 +85,7 @@ pub(super) struct WindowEnv {
     pub(super) depth: crate::host::depth::DepthHost,
     pub(super) mcp_questions: McpQuestions,
     /// The shared quotes the tab strip reads its prices from, and the feed that keeps them. The
-    /// Broker page asks it for an option underlying the statement does not price.
+    /// Broker page asks it for every USD option underlying.
     pub(super) quote_book: WatchlistQuoteBook,
     pub(super) quote_coordinator: WatchlistQuoteCoordinator,
 }

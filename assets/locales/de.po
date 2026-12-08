@@ -19588,8 +19588,8 @@ msgstr "Eine Karte je Optionsbein, verkauft und gekauft getrennt."
 msgid "· quote"
 msgstr "· Kurs"
 
-msgid "In/out of the money uses the latest quote for underlyings the statement does not hold."
-msgstr "Ob im Geld oder aus dem Geld, richtet sich nach dem letzten Kurs für Basiswerte, die der Auszug nicht enthält."
+msgid "In/out of the money uses the latest quote; the statement's mark is the fallback."
+msgstr "Ob im Geld oder aus dem Geld, richtet sich nach dem letzten Kurs; fehlt er, gilt der Kurs aus dem Auszug."
 
 msgid "Assignment cash {need} of {available} cash · {percent}"
 msgstr "Andienungs-Cash {need} von {available} Cash · {percent}"

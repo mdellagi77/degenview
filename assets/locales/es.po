@@ -19425,8 +19425,8 @@ msgstr "Una tarjeta por pata de opción, vendidas y compradas por separado."
 msgid "· quote"
 msgstr "· cotización"
 
-msgid "In/out of the money uses the latest quote for underlyings the statement does not hold."
-msgstr "Estar en dinero o fuera del dinero usa la última cotización de los subyacentes que el extracto no contiene."
+msgid "In/out of the money uses the latest quote; the statement's mark is the fallback."
+msgstr "Estar en dinero o fuera del dinero usa la última cotización; el precio del extracto es la alternativa."
 
 msgid "Assignment cash {need} of {available} cash · {percent}"
 msgstr "Efectivo para la asignación {need} de {available} en efectivo · {percent}"

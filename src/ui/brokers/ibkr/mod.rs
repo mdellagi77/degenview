@@ -73,8 +73,8 @@ impl Ibkr {
         broker: Broker,
         quotes: &BrokerQuotes,
     ) -> bool {
-        // The underlyings the statement does not price are asked for on every frame the page draws;
-        // the demand is leased, so a tab left in the background stops costing requests by itself.
+        // Every USD option underlying is asked for on every frame the page draws; the demand is
+        // leased, so a tab left in the background stops costing requests by itself.
         quotes::demand(snapshot.positions.as_deref(), quotes);
         if let Some(problem) = snapshot.problem.clone() {
             egui::Panel::top(egui::Id::unique(("ibkr-problem", self.id)))
@@ -177,7 +177,7 @@ impl Ibkr {
             );
             account::card(ui, snapshot, cash, now);
             ui.add_space(18.0);
-            let live_marks = quotes::live_marks(report, quotes.book());
+            let live_marks = quotes::live_marks(report, quotes.book(), quotes.sources());
             self.positions_section(ui, report, cash, &live_marks, now);
             ui.add_space(18.0);
             if expiries::section(ui, report, cash, now, &live_marks, &mut self.expiries) {

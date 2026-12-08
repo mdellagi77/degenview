@@ -2,7 +2,7 @@
 //! drawn when the statement holds one: a statement of shares alone has no Expiries section at all.
 //!
 //! The range picks the week ahead or the whole 30 days. Each row says the day, the contract, the
-//! contracts sold, where the shares stood at the statement's mark, the premium, and what covers it.
+//! contracts sold, where the shares stand against the strike, the premium, and what covers it.
 //! A contract already closed is not here; it belongs to Recent activity.
 
 use super::derive::{self, Moneyness};

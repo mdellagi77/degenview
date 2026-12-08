@@ -6,7 +6,7 @@
 //! page states can be checked on its own. The page draws what is here and nothing else; a figure
 //! this module leaves as `None` is a figure the statement does not carry, never a zero. The one
 //! price that may come from outside the statement is an underlying's live quote, handed in as
-//! `live_marks`: the statement's own mark wins wherever it has one.
+//! `live_marks`: it leads, and the statement's own mark is the fallback.
 
 use crate::i18n::{tr, tr_n};
 use degenview_broker_core::option::{Contract, parse_occ};
@@ -229,15 +229,15 @@ pub struct OptionLeg {
     pub sold: Option<SoldOption>,
     /// The long position this leg is, or `None` for one sold.
     pub long: Option<Position>,
-    /// Where the underlying stands: the statement's last price for it where it holds it, else the
-    /// app's latest quote for an underlying the statement does not price.
+    /// Where the underlying stands: the app's latest quote where the feed has one, else the
+    /// statement's last price for it.
     pub underlying_price: Option<f64>,
     /// Whether [`underlying_price`](Self::underlying_price) is the app's quote rather than the
     /// statement's own mark: the card says so beside the ITM amount.
     pub underlying_is_quote: bool,
     pub moneyness: Option<Moneyness>,
-    /// How far in the money the contract is, in its currency: only for an ITM option the statement —
-    /// or, for an underlying it does not price, the app's quote — has an underlying price for.
+    /// How far in the money the contract is, in its currency: only for an ITM option the app's
+    /// quote — or, where the feed has none, the statement — has an underlying price for.
     pub intrinsic: Option<f64>,
     /// How many days the contract still has.
     pub days: i64,
@@ -313,8 +313,7 @@ impl OptionLeg {
 
 /// The statement's last price for each market it holds, by [`market_key`]: every price the statement
 /// carries. A stock's row keys its ticker; an option's keys the whole contract symbol. A live quote
-/// for an underlying the statement does not hold is not here: it is the `live_marks` of
-/// [`option_legs`].
+/// for an option underlying is not here: it is the `live_marks` of [`option_legs`], and it leads.
 pub fn marks(report: &ParsedPositions) -> std::collections::HashMap<String, f64> {
     report
         .positions
@@ -391,10 +390,10 @@ fn place_share(cards: &mut Vec<ShareCard>, key: &str, ticker: &str) -> usize {
 }
 
 /// Every option leg the account holds: the contracts it sold and the ones it holds long. `now_ms`
-/// decides how long each has left. `live_marks` holds the app's latest quote for each underlying the
-/// statement does not price, by [`market_key`]; the statement's own mark wins wherever it has one,
-/// and only moneyness and the ITM amount read it. One leg is one card, so nothing here mixes a
-/// contract with the shares under it.
+/// decides how long each has left. `live_marks` holds the app's latest quote for each USD option
+/// underlying, by [`market_key`]; it leads the statement's own mark, and only moneyness and the ITM
+/// amount read either. One leg is one card, so nothing here mixes a contract with the shares under
+/// it.
 pub fn option_legs(
     report: &ParsedPositions,
     cash: CashContext,
@@ -428,24 +427,21 @@ pub fn option_legs(
     legs
 }
 
-/// The mark moneyness reads for an underlying: the statement's own, else the app's quote. The second
-/// value says whether it is a quote.
+/// The price moneyness reads for an underlying: the app's latest quote, else the statement's own
+/// mark. The second value says whether the quote supplied it.
 fn underlying_mark(
     statement: &std::collections::HashMap<String, f64>,
     live: &std::collections::HashMap<String, f64>,
     key: &str,
 ) -> (Option<f64>, bool) {
-    match statement.get(key).copied() {
-        Some(mark) => (Some(mark), false),
-        None => {
-            let mark = live.get(key).copied();
-            (mark, mark.is_some())
-        }
+    match live.get(key).copied() {
+        Some(mark) => (Some(mark), true),
+        None => (statement.get(key).copied(), false),
     }
 }
 
-/// One sold option read against the statement's marks, the live marks of underlyings it does not
-/// hold, and its cash.
+/// One sold option read against the app's live marks, the statement's own marks as the fallback,
+/// and its cash.
 fn sold_leg(
     option: &SoldOption,
     report: &ParsedPositions,
@@ -642,8 +638,8 @@ pub fn coverage(option: &SoldOption, shares: f64, cash: CashContext) -> Coverage
     }
 }
 
-/// Where the shares stood at the underlying price the page has — the statement's last price, or the
-/// app's quote for an underlying it does not price — against the strike. `None` without a price: the
+/// Where the shares stood at the underlying price the page has — the app's latest quote, or the
+/// statement's last price where the feed has none — against the strike. `None` without a price: the
 /// page never claims an option is in the money on a price it does not have.
 pub fn moneyness(option: &SoldOption, mark: Option<f64>) -> Option<Moneyness> {
     moneyness_of(option.right, option.strike, mark)
@@ -1280,10 +1276,10 @@ mod tests {
         assert!(legs[0].underlying_is_quote);
     }
 
-    /// The statement's own mark wins over a live quote wherever it has one, and the card says the
-    /// price is the statement's.
+    /// The app's latest quote leads the statement's own mark, and the card says the price is the
+    /// quote's: ORCL at $150 against the statement's $160 is in the money by $10,000, not $8,000.
     #[test]
-    fn the_statements_mark_wins_over_a_live_quote() {
+    fn a_live_quote_leads_the_statements_mark() {
         let put = option("ORCL", OptionRight::Put, 200.0, 2.0, 3.0, 40, None);
         let report = ParsedPositions {
             positions: vec![stock("ORCL", 10.0, 100.0, Some(160.0))],
@@ -1292,6 +1288,59 @@ mod tests {
         };
         let live = std::collections::HashMap::from([("ORCL".to_owned(), 150.0)]);
         let legs = option_legs(&report, CashContext::default(), at(0), &live);
+        assert_eq!(legs[0].underlying_price, Some(150.0));
+        assert!(legs[0].underlying_is_quote);
+        assert_eq!(legs[0].intrinsic, Some(10_000.0));
+    }
+
+    /// A live mark leads the statement's own for a bought contract too, and one with no live mark
+    /// falls back to the statement.
+    #[test]
+    fn a_live_mark_leads_for_a_bought_leg_and_the_statement_is_the_fallback() {
+        let report = ParsedPositions {
+            positions: vec![stock("NU", 300.0, 12.0, Some(14.0))],
+            long_options: vec![
+                long_option("NU    270115C00015000", 1.0, 3.0, Some(4.0)),
+                long_option("GRAB  271217C00004500", 1.0, 2.0, Some(2.7)),
+            ],
+            ..ParsedPositions::default()
+        };
+        let live =
+            std::collections::HashMap::from([("NU".to_owned(), 16.0), ("GRAB".to_owned(), 5.0)]);
+        let legs = option_legs(&report, CashContext::default(), at(0), &live);
+        let nu = legs
+            .iter()
+            .find(|leg| leg.underlying == "NU")
+            .expect("the NU leg");
+        assert_eq!(nu.underlying_price, Some(16.0));
+        assert!(nu.underlying_is_quote);
+        assert_eq!(nu.intrinsic, Some(100.0));
+
+        let without = std::collections::HashMap::from([("GRAB".to_owned(), 5.0)]);
+        let legs = option_legs(&report, CashContext::default(), at(0), &without);
+        let nu = legs
+            .iter()
+            .find(|leg| leg.underlying == "NU")
+            .expect("the NU leg");
+        assert_eq!(nu.underlying_price, Some(14.0));
+        assert!(!nu.underlying_is_quote);
+    }
+
+    /// A sold leg with no live mark reads the statement's own, and one with neither is unknown.
+    #[test]
+    fn a_sold_leg_falls_back_to_the_statement_and_then_to_nothing() {
+        let put = option("ORCL", OptionRight::Put, 200.0, 2.0, 3.0, 40, None);
+        let report = ParsedPositions {
+            positions: vec![stock("ORCL", 10.0, 100.0, Some(160.0))],
+            options: vec![put],
+            ..ParsedPositions::default()
+        };
+        let legs = option_legs(
+            &report,
+            CashContext::default(),
+            at(0),
+            &std::collections::HashMap::new(),
+        );
         assert_eq!(legs[0].underlying_price, Some(160.0));
         assert!(!legs[0].underlying_is_quote);
         assert_eq!(legs[0].intrinsic, Some(8_000.0));

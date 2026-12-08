@@ -18174,9 +18174,7 @@ msgstr ""
 msgid "· quote"
 msgstr ""
 
-msgid ""
-"In/out of the money uses the latest quote for underlyings the statement does "
-"not hold."
+msgid "In/out of the money uses the latest quote; the statement's mark is the fallback."
 msgstr ""
 
 msgid "Assignment cash {need} of {available} cash · {percent}"

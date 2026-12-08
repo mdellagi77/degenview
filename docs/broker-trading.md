@@ -198,12 +198,13 @@ leg, sold or bought, and no card mixes the two. The options dashboard keeps one 
 and splits into **Sold options** and **Bought options**, each group drawn only when it has a card and
 each ordered risk-first on its own. Both dashboards lay out in two columns once the page is wide
 enough for a readable card each. Every figure in the cockpit is the statement's own, and a last price
-the statement lacks is left as a dash rather than guessed; the one exception is moneyness, which may
-read the app's latest quote for an underlying the statement does not price, and says so on the card.
+the statement lacks is left as a dash rather than guessed; the one exception is moneyness and the ITM
+amount, which read the app's latest quote first and fall back to the statement's own mark, and say so
+on the card.
 The cockpit's pieces are `ui/brokers/ibkr/derive.rs` (the pure share groups, option legs, coverage,
-moneyness, conversion and intrinsic rules), `quotes.rs` (the underlyings the page asks the app's quote
-feed for, and the live marks), `account.rs`, `cards.rs`, `bar.rs` (the thin bars the option cards and
-the account card share), `expiries.rs`, `activity.rs` and `text.rs`.
+moneyness, conversion and intrinsic rules), `quotes.rs` (every USD option underlying the page asks the
+app's quote feed for, and the live marks), `account.rs`, `cards.rs`, `bar.rs` (the thin bars the option
+cards and the account card share), `expiries.rs`, `activity.rs` and `text.rs`.
 
 A signal sits on the card it belongs to, not in a separate list. A share card states a group that is
 a quarter of the account or more, and says when the statement carries no last price for it. An option
@@ -211,17 +212,17 @@ card states a contract expiring within the week, one in the money or within 2% o
 sold put whose assignment the statement's cash does not cover, and no price. The moneyness badge is
 red in the money, amber near the strike and green out of it; a contract with no underlying price at
 all wears a neutral **No price** badge. An ITM option also states how far in the money it is
-(`ITM by $126.00`), from the statement's own underlying price or — for an underlying the statement
-does not price — the app's latest quote, marked `· quote`. The expiry label and bar are green with
-more than 45 days left, amber from 22 to 45 and red at 21 or fewer, an expired contract included. A
-sold put states the cash its assignment would need (`strike × contracts × 100`) against the account's
-cash, as a thin bar and a label (`Assignment $2,000 of $25,000 cash · 8%`). The assignment is
-converted into the account's currency with the statement's `fxRateToBase` when the row carries one; a
-USD option in a non-USD account may fall back to the app's own rate (`nav_usd`); when neither
-converts it, the card says the cover is unknown and draws no bar rather than inventing one. The label
-marks a converted need (`· converted`). A bought card keeps its cost basis, last price, P&L,
-moneyness and expiry bar and has no assignment bar: a long option assigns nothing. Neither card has
-a Detail button: each carries its own figures.
+(`ITM by $126.00`), from the app's latest quote for its underlying or, where the feed has none, the
+statement's own underlying price; a price the quote supplied is marked `· quote`. The expiry label and
+bar are green with more than 45 days left, amber from 22 to 45 and red at 21 or fewer, an expired
+contract included. A sold put states the cash its assignment would need (`strike × contracts × 100`)
+against the account's cash, as a thin bar and a label (`Assignment $2,000 of $25,000 cash · 8%`). The
+assignment is converted into the account's currency with the statement's `fxRateToBase` when the row
+carries one; a USD option in a non-USD account may fall back to the app's own rate (`nav_usd`); when
+neither converts it, the card says the cover is unknown and draws no bar rather than inventing one.
+The label marks a converted need (`· converted`). A bought card keeps its cost basis, last price,
+P&L, moneyness and expiry bar and has no assignment bar: a long option assigns nothing. Neither card
+has a Detail button: each carries its own figures.
 
 Under the account value's cash, stock and options parts stands one bar for every open sold put
 together: the assignment cash they need in the account's currency against the account's own cash
@@ -388,8 +389,8 @@ statement leaves out is listed with the rows that have no chart.
 
 Not done: nothing is written to IBKR and its orders are not read. The page is not a live copy of the
 account: a statement is as fresh as the last refresh, and the page says how old it is. Only moneyness
-may read the app's latest quote for an underlying the statement does not price; the option's own
-price, the P&L, the account value and the assignment stay the statement's.
+and the ITM amount may read the app's latest quote, with the statement's own mark as the fallback; the
+option's own price, the P&L, the account value and the assignment stay the statement's.
 
 ## Trying it without an account
 
