@@ -312,6 +312,101 @@ fn a_historical_rate_falls_back_up_to_a_week_and_is_cached() {
     );
 }
 
+/// A rate in the cache for exactly `date`'s day, as an earlier fetch would have stored it.
+fn seed_rate(f: &Fixture, date: &str, rate: f64) {
+    let day = parse_day(date).expect("a day");
+    f.service
+        .lock()
+        .historical
+        .rates_by_day
+        .insert(day_key(day), HashMap::from([("EUR".to_owned(), rate)]));
+}
+
+#[test]
+fn a_strict_rate_accepts_the_statements_own_day() {
+    let f = fixture(None);
+    seed_rate(&f, "2024-03-05", 0.93);
+    let found = f.service.strict_conversion(Usd, Eur, DAY).unwrap();
+    assert_eq!(found.rate, 0.93);
+    assert_eq!(found.observation_ms, DAY);
+    assert!(found.is_cached);
+    assert!(f.transport.calls().is_empty(), "the cache answered");
+}
+
+#[test]
+fn a_monday_statement_accepts_the_friday_before_it() {
+    let f = fixture(None);
+    let monday = parse_day("2024-03-04").expect("a Monday");
+    let friday = parse_day("2024-03-01").expect("the Friday before");
+    seed_rate(&f, "2024-03-01", 0.90);
+    let found = f.service.strict_conversion(Usd, Eur, monday).unwrap();
+    assert_eq!(found.rate, 0.90);
+    assert_eq!(found.observation_ms, friday);
+    assert!(f.transport.calls().is_empty(), "Friday's cache answered");
+}
+
+#[test]
+fn a_cached_wednesday_is_rejected_for_the_following_monday_and_friday_wins() {
+    let f = fixture(None);
+    let monday = parse_day("2024-03-04").expect("a Monday");
+    let friday = parse_day("2024-03-01").expect("the Friday before");
+    seed_rate(&f, "2024-02-28", 0.80);
+    f.transport.ok(
+        "to=2024-03-04",
+        &history_body(&[("2024-03-01", "EUR", 0.90)]),
+    );
+    let found = f.service.strict_conversion(Usd, Eur, monday).unwrap();
+    assert_eq!(found.rate, 0.90, "the fetched Friday won, not Wednesday");
+    assert_eq!(found.observation_ms, friday);
+    assert!(!found.is_cached);
+    assert_eq!(
+        f.transport.calls().len(),
+        1,
+        "the old cache was not trusted"
+    );
+}
+
+#[test]
+fn a_rate_two_days_before_the_last_business_day_is_rejected() {
+    let f = fixture(None);
+    let monday = parse_day("2024-03-04").expect("a Monday");
+    seed_rate(&f, "2024-02-28", 0.80);
+    f.transport.ok(
+        "to=2024-03-04",
+        &history_body(&[("2024-02-28", "EUR", 0.80)]),
+    );
+    let error = f.service.strict_conversion(Usd, Eur, monday).unwrap_err();
+    assert_eq!(
+        error,
+        FxError::RateUnavailable {
+            from: Usd,
+            to: Eur,
+            date_ms: Some(monday)
+        }
+    );
+}
+
+#[test]
+fn a_strict_rate_with_nothing_published_leaves_no_estimate() {
+    let f = fixture(None);
+    let monday = parse_day("2024-03-04").expect("a Monday");
+    f.transport.ok("to=2024-03-04", &history_body(&[]));
+    assert!(f.service.strict_conversion(Usd, Eur, monday).is_err());
+}
+
+#[test]
+fn the_portfolio_conversion_keeps_its_week_wide_fallback() {
+    let f = fixture(None);
+    let monday = parse_day("2024-03-04").expect("a Monday");
+    let wednesday = parse_day("2024-02-28").expect("the Wednesday before");
+    seed_rate(&f, "2024-02-28", 0.80);
+    let ordinary = f.service.conversion(Usd, Eur, Some(monday)).unwrap();
+    assert_eq!(ordinary.rate, 0.80);
+    assert_eq!(ordinary.observation_ms, wednesday);
+    // The strict statement rule does not take that Wednesday.
+    assert!(f.service.strict_conversion(Usd, Eur, monday).is_err());
+}
+
 #[test]
 fn a_date_with_nothing_within_a_week_is_unavailable() {
     let f = fixture(None);

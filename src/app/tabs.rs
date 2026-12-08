@@ -10,6 +10,7 @@ use crate::model::tab::link::LinkHub;
 use crate::model::tab::windows::{LAST_WINDOW_QUITS, WindowId};
 use crate::model::watchlist::WatchlistInstrument;
 use crate::pine_studio::{ExitReason, PineStudio, PineStudioAction};
+use crate::service::notify::Notify;
 use crate::service::watchlist_quotes::{WatchlistQuoteBook, WatchlistQuoteCoordinator};
 use crate::ui::icons::Icon;
 use crate::ui::portfolio::tab::PortfolioTab;
@@ -160,8 +161,15 @@ pub(super) fn show_tab(
                 env.quote_book.clone(),
                 env.quote_coordinator.clone(),
             ));
+            let ctx = ui.ctx().clone();
             let action = if let Ok(mut host) = env.ibkr_host.lock() {
-                ibkr.ui(ui, &mut host)
+                let action = ibkr.ui(ui, &mut host);
+                if action == Some(crate::ui::brokers::BrokerTabAction::Refresh) {
+                    // The tab came back or its window regained the focus: the statement is due.
+                    host.refresh(Notify::from(&ctx));
+                    ctx.request_repaint();
+                }
+                action
             } else {
                 None
             };

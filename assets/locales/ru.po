@@ -22206,10 +22206,6 @@ msgstr[2] "и ещё {count} мест вызова."
 msgid "and {rest} more"
 msgstr "и ещё {rest}"
 
-#: src/ui/brokers/ibkr/account.rs
-msgid "as of {date}"
-msgstr "по состоянию на {date}"
-
 #: src/host/mcp/confirmation.rs
 msgid "at market"
 msgstr "по рынку"
@@ -22300,10 +22296,6 @@ msgstr "не удалось измерить ({error})"
 #: src/ui/brokers/ibkr/text.rs
 msgid "covered {covered}/{contracts}"
 msgstr "покрыто {covered}/{contracts}"
-
-#: src/ui/brokers/ibkr/account.rs
-msgid "dollars at the {date} ECB rate"
-msgstr "доллары по курсу ЕЦБ на {date}"
 
 #: src/ui/portfolio/sheets.rs
 msgid "e.g. Long-term holds"
@@ -26043,3 +26035,23 @@ msgstr "Область"
 msgctxt "window button"
 msgid "Minimize"
 msgstr "Свернуть"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "Statement as of {date}"
+msgstr "Выписка на {date}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "≈ {amount} · USD estimate at the {date} ECB rate"
+msgstr "≈ {amount} · оценка в USD по курсу ЕЦБ на {date}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
+msgstr "Отчёт ведётся в {currency}; эта сумма в долларах — оценка по указанному курсу ЕЦБ."
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Mark price"
+msgstr "Цена оценки"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "IBKR statement mark, not a live quote."
+msgstr "Цена оценки из отчёта IBKR, а не биржевая котировка."

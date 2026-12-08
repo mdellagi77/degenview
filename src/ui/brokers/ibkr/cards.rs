@@ -470,6 +470,38 @@ fn last_price_header(ui: &mut Ui, last_price: Option<f64>, currency: &str) {
     };
 }
 
+/// The option's statement mark, top-right on the name's line, with its caption under it: the
+/// statement's mark, not a live quote. A leg the statement carries no mark for keeps the dash.
+fn mark_price_header(ui: &mut Ui, last_price: Option<f64>, currency: &str) {
+    let response = match last_price {
+        Some(last) => ui.label(kit::text(
+            &price(last, currency),
+            size::BODY + 1.0,
+            kit::SEMIBOLD,
+            theme::text_primary(),
+        )),
+        None => ui.label(kit::text(
+            "—",
+            size::BODY + 1.0,
+            kit::SEMIBOLD,
+            theme::text_tertiary(),
+        )),
+    };
+    response.on_hover_text(mark_price_tooltip());
+    ui.label(kit::text(
+        tr!("Mark price"),
+        size::CAPTION,
+        kit::REGULAR,
+        theme::text_secondary(),
+    ))
+    .on_hover_text(mark_price_tooltip());
+}
+
+/// What the option's price caption says: IBKR's statement mark, not a live quote.
+fn mark_price_tooltip() -> &'static str {
+    tr!("IBKR statement mark, not a live quote.")
+}
+
 /// What a person has to see about the shares before the figures: a statement row with no last price
 /// to value it at. The weight is said once, in the value row, rather than repeated as a note.
 fn states(ui: &mut Ui, card: &ShareCard) {
@@ -605,46 +637,49 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
             leg.contract.strike,
             leg.expiry_day(),
         );
-        ui.horizontal(|ui| {
+        ui.horizontal_top(|ui| {
             ui.vertical(|ui| {
                 ui.spacing_mut().item_spacing.y = 2.0;
-                ui.add(
-                    egui::Label::new(kit::text(
-                        &title,
-                        size::BODY + 1.0,
-                        kit::SEMIBOLD,
-                        theme::text_primary(),
-                    ))
-                    .wrap(),
-                );
-                if !leg.description.trim().is_empty() {
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 8.0;
+                    moneyness(ui, leg);
                     ui.add(
                         egui::Label::new(kit::text(
-                            &leg.description,
-                            size::CAPTION + 0.5,
-                            kit::REGULAR,
-                            theme::text_secondary(),
+                            &title,
+                            size::BODY + 1.0,
+                            kit::SEMIBOLD,
+                            theme::text_primary(),
                         ))
                         .wrap(),
                     );
-                }
+                });
+                ui.horizontal(|ui| {
+                    ui.spacing_mut().item_spacing.x = 8.0;
+                    ui.label(kit::text(
+                        text::leg_side(leg.is_sold()),
+                        size::CAPTION + 0.5,
+                        kit::REGULAR,
+                        theme::text_secondary(),
+                    ));
+                    if !leg.description.trim().is_empty() {
+                        ui.add(
+                            egui::Label::new(kit::text(
+                                &leg.description,
+                                size::CAPTION + 0.5,
+                                kit::REGULAR,
+                                theme::text_secondary(),
+                            ))
+                            .wrap(),
+                        );
+                    }
+                });
             });
             ui.allocate_ui_with_layout(
                 egui::vec2(ui.available_width(), 0.0),
                 egui::Layout::top_down(egui::Align::Max),
                 |ui| {
                     ui.spacing_mut().item_spacing.y = 2.0;
-                    last_price_header(ui, leg.last_price, &leg.currency);
-                    ui.add_space(4.0);
-                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                        moneyness(ui, leg);
-                        ui.label(kit::text(
-                            text::leg_side(leg.is_sold()),
-                            size::CAPTION + 0.5,
-                            kit::REGULAR,
-                            theme::text_secondary(),
-                        ));
-                    });
+                    mark_price_header(ui, leg.last_price, &leg.currency);
                 },
             );
         });
@@ -1464,7 +1499,8 @@ mod tests {
     }
 
     /// An option in the money states how far, from the statement's own underlying price, and its
-    /// last price sits in the header rather than among the figures.
+    /// mark sits top-right on the name's line with the badge at the far left and the sold/bought
+    /// label and description under them.
     #[test]
     fn an_option_in_the_money_states_its_intrinsic_amount() {
         let report = ParsedPositions {
@@ -1478,7 +1514,7 @@ mod tests {
         for expected in [
             "In the money",
             "ITM by $126.00",
-            "Last price",
+            "Mark price",
             "$2.00",
             "-$300.00",
         ] {
@@ -1488,16 +1524,70 @@ mod tests {
             );
         }
         assert_eq!(
-            words.iter().filter(|word| *word == "Last price").count(),
+            words.iter().filter(|word| *word == "Mark price").count(),
             1,
-            "the last price is in the header alone, not also among the stats: {words:?}"
+            "the mark is in the header alone, not also among the stats: {words:?}"
         );
         let title =
             Screen::position_of(&output, "NU 15 Call · Jan 21, 2027").expect("the contract title");
-        let caption = Screen::position_of(&output, "Last price").expect("the price caption");
+        let moneyness = Screen::position_of(&output, "In the money").expect("the moneyness badge");
+        let mark = Screen::position_of(&output, "$2.00").expect("the mark price");
+        let caption = Screen::position_of(&output, "Mark price").expect("the price caption");
         assert!(
-            (caption.y - title.y).abs() < 40.0 && caption.x > title.x,
-            "the last price sits beside the contract title: {title:?}, {caption:?}"
+            moneyness.x < title.x && (moneyness.y - title.y).abs() < 8.0,
+            "the badge leads the name on its line: {moneyness:?}, {title:?}"
+        );
+        assert!(
+            mark.y <= title.y + 1.0 && mark.x > title.x,
+            "the mark is top-aligned on the name's line, not floating lower: {title:?}, {mark:?}"
+        );
+        assert!(
+            caption.y > mark.y && caption.x > title.x,
+            "the Mark price caption sits under the amount: {mark:?}, {caption:?}"
+        );
+        assert_eq!(
+            mark_price_tooltip(),
+            tr!("IBKR statement mark, not a live quote.")
+        );
+    }
+
+    /// The option header's second line carries the side on the left and the statement's
+    /// description beside it, under the name whose line starts with the moneyness badge.
+    #[test]
+    fn the_option_header_puts_the_badge_left_and_the_side_under_the_name() {
+        let option = put("ORCL", 200.0, 1.0, 20);
+        let mut described = stock(&option.symbol, -1.0, 1.0, Some(4.0));
+        described.category = AssetCategory::Other("OPT".to_owned());
+        described.description = "ORCL 15JAN27 200 P".to_owned();
+        let report = ParsedPositions {
+            positions: vec![stock("ORCL", 10.0, 200.0, Some(250.0)), described],
+            options: vec![option],
+            ..ParsedPositions::default()
+        };
+        let mut screen = Screen::new(vec2(1200.0, 760.0));
+        let output = draw_options(&mut screen, &report, None);
+        let words = Screen::words(&output);
+        for expected in ["Sold", "ORCL 15JAN27 200 P", "Mark price"] {
+            assert!(
+                words.iter().any(|word| word == expected),
+                "{expected} is missing from the header: {words:?}"
+            );
+        }
+        let badge = Screen::position_of(&output, "Out of the money").expect("the badge");
+        let title = Screen::position_of(&output, "ORCL 200 Put · Jan 21, 2027").expect("the name");
+        let side = Screen::position_of(&output, "Sold").expect("the side");
+        let description = Screen::position_of(&output, "ORCL 15JAN27 200 P").expect("description");
+        assert!(
+            badge.x < title.x && (badge.y - title.y).abs() < 8.0,
+            "the badge leads the name: {badge:?}, {title:?}"
+        );
+        assert!(
+            side.y > title.y && description.y > title.y,
+            "the side and the description are on the second line: {title:?}, {side:?}, {description:?}"
+        );
+        assert!(
+            (side.y - description.y).abs() < 4.0 && description.x > side.x,
+            "the side is left and the description beside it: {side:?}, {description:?}"
         );
     }
 
@@ -1748,7 +1838,7 @@ mod tests {
             "NU 15 Call · Jan 15, 2027",
             "Cost basis",
             "$3.00",
-            "Last price",
+            "Mark price",
             "$4.50",
             "$300.00",
         ] {

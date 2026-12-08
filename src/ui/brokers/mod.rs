@@ -52,6 +52,9 @@ impl Broker {
 pub enum BrokerTabAction {
     /// The empty state's Open Settings: show the page the statement is set up on.
     OpenSettings,
+    /// The tab was opened again, or its window regained the focus, and a statement is due: ask IBKR
+    /// again through the host's own refresh path.
+    Refresh,
 }
 
 /// Which of the tab's two views is drawn: the brokers to pick from, or the page of the one picked.
@@ -155,6 +158,10 @@ pub struct BrokerTab {
     view: View,
     /// Whether the first frame has chosen between the picker and the one broker's page.
     started: bool,
+    /// The frame the tab was last drawn in, and whether its window had the focus then: what tells an
+    /// activation or a regained focus from the next frame of the same showing.
+    last_frame: Option<u64>,
+    was_focused: bool,
     /// The app's live prices, when the tab has them: moneyness for every USD option underlying.
     quotes: BrokerQuotes,
     ibkr: ibkr::Ibkr,
@@ -166,6 +173,8 @@ impl BrokerTab {
             id,
             view: View::Picker,
             started: false,
+            last_frame: None,
+            was_focused: false,
             quotes: BrokerQuotes::none(),
             ibkr: ibkr::Ibkr::new(id),
         }
@@ -187,6 +196,9 @@ impl BrokerTab {
     pub fn ui(&mut self, ui: &mut Ui, host: &mut IbkrHost) -> Option<BrokerTabAction> {
         let ctx = ui.ctx().clone();
         let snapshot = host.snapshot();
+        let frame = ctx.cumulative_frame_nr();
+        let focused = ctx.input(|input| input.viewport().focused == Some(true));
+        let activated = self.note_shown(frame, focused);
         if !self.started {
             self.started = true;
             if self.view == View::Picker {
@@ -222,7 +234,24 @@ impl BrokerTab {
             host.refresh(Notify::from(&ctx));
             ui.ctx().request_repaint();
         }
-        open_settings.then_some(BrokerTabAction::OpenSettings)
+        if open_settings {
+            return Some(BrokerTabAction::OpenSettings);
+        }
+        // Coming back to the tab or to its window asks IBKR again, at most once every five minutes,
+        // measured from the last attempt. The tab's own frames never ask.
+        let due = activated && host.snapshot().auto_refresh_due(crate::clock::now_ms());
+        due.then_some(BrokerTabAction::Refresh)
+    }
+
+    /// Notes that the tab is drawn at `frame` with the window focused or not. True when this is the
+    /// first frame of a showing, or the first after the window regained the focus: the moments the
+    /// tab may ask IBKR for a statement again.
+    fn note_shown(&mut self, frame: u64, focused: bool) -> bool {
+        let became_active = self.last_frame.is_none_or(|last| frame > last + 1);
+        let gained_focus = focused && !self.was_focused;
+        self.last_frame = Some(frame);
+        self.was_focused = focused;
+        became_active || gained_focus
     }
 }
 
@@ -653,6 +682,44 @@ mod tests {
         assert!(!opens_directly(2, true));
     }
 
+    /// The tab knows a first showing and a regained window focus from the next frame of the same
+    /// showing, and from a frame gap that means it was hidden and shown again.
+    #[test]
+    fn the_tab_notes_its_first_showing_and_a_regained_focus_not_every_frame() {
+        let mut tab = BrokerTab::new(1);
+        assert!(tab.note_shown(10, false), "the first showing");
+        assert!(!tab.note_shown(11, false), "the next frame is not new");
+        assert!(tab.note_shown(20, false), "a gap means it was shown again");
+        assert!(!tab.note_shown(21, false));
+        assert!(tab.note_shown(22, true), "the window regained the focus");
+        assert!(
+            !tab.note_shown(23, true),
+            "still focused, still the same showing"
+        );
+        assert!(!tab.note_shown(24, false), "losing the focus asks nothing");
+        assert!(tab.note_shown(25, true), "regaining it asks again");
+    }
+
+    /// Opening the tab asks the app to read the statement again, while the next frame of the same
+    /// showing asks nothing: the five-minute floor and the showing decide, never the frame count.
+    #[test]
+    fn the_tab_asks_for_a_refresh_when_it_opens_and_not_on_the_next_frame() {
+        let mut host = host_with(Some(report()), true);
+        let mut tab = BrokerTab::new(1);
+        tab.view = View::Page(Broker::InteractiveBrokers);
+        let mut screen = Screen::new(vec2(1100.0, 900.0));
+        let mut first = None;
+        screen.run(Vec::new(), |ui| {
+            first = tab.ui(ui, &mut host);
+        });
+        assert_eq!(first, Some(BrokerTabAction::Refresh));
+        let mut second = None;
+        screen.run(Vec::new(), |ui| {
+            second = tab.ui(ui, &mut host);
+        });
+        assert_eq!(second, None, "the next frame does not ask again");
+    }
+
     /// A query that asks for the fills but not the positions says which section is missing, rather
     /// than reading as an account that holds nothing.
     #[test]
@@ -1081,7 +1148,11 @@ mod tests {
             let _ = tab.ui(ui, &mut host);
         });
         let words = Screen::words(&output);
-        for expected in ["Account value", "€86,127.71", "≈ $93,327.99"] {
+        for expected in [
+            "Account value",
+            "€86,127.71",
+            "≈ $93,327.99 · USD estimate at the Dec 2, 2026 ECB rate",
+        ] {
             assert!(
                 words.iter().any(|word| word == expected),
                 "{expected} is not on the page: {words:?}"

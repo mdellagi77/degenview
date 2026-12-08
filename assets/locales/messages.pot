@@ -8624,6 +8624,10 @@ msgid ""
 "the query's format to CSV on IBKR's site."
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "IBKR statement mark, not a live quote."
+msgstr ""
+
 #: src/host/ibkr/mod.rs
 msgid "IBKR's answer could not be read. Try again."
 msgstr ""
@@ -10389,6 +10393,10 @@ msgstr ""
 #: src/ui/chart/settings/events.rs
 msgid ""
 "Mark corporate events along the bottom of the chart. Prices are not changed."
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Mark price"
 msgstr ""
 
 #: src/ui/drawing/properties/style.rs
@@ -17272,6 +17280,10 @@ msgid ""
 "change."
 msgstr ""
 
+#: src/ui/brokers/ibkr/account.rs
+msgid "Statement as of {date}"
+msgstr ""
+
 #: src/ui/brokers/ibkr/mod.rs
 msgid "Statement read."
 msgstr ""
@@ -19142,6 +19154,12 @@ msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "The statement holds no open positions"
+msgstr ""
+
+#: src/ui/brokers/ibkr/account.rs
+msgid ""
+"The statement states {currency}; this dollar figure is an estimate at the ECB "
+"rate shown."
 msgstr ""
 
 #: src/ui/brokers/ibkr/account.rs
@@ -21822,10 +21840,6 @@ msgstr[1] ""
 msgid "and {rest} more"
 msgstr ""
 
-#: src/ui/brokers/ibkr/account.rs
-msgid "as of {date}"
-msgstr ""
-
 #: src/host/mcp/confirmation.rs
 msgid "at market"
 msgstr ""
@@ -21915,10 +21929,6 @@ msgstr ""
 
 #: src/ui/brokers/ibkr/text.rs
 msgid "covered {covered}/{contracts}"
-msgstr ""
-
-#: src/ui/brokers/ibkr/account.rs
-msgid "dollars at the {date} ECB rate"
 msgstr ""
 
 #: src/ui/portfolio/sheets.rs
@@ -24650,6 +24660,10 @@ msgstr ""
 
 #: src/ui/drawing/layer/menu.rs
 msgid "− Row"
+msgstr ""
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "≈ {amount} · USD estimate at the {date} ECB rate"
 msgstr ""
 
 #: src/ui/market_flow/book/state.rs

@@ -63,6 +63,18 @@ fn system_now_ms() -> i64 {
         .map_or(0, |elapsed| elapsed.as_millis() as i64)
 }
 
+/// The last business day (Monday to Friday) before `day_ms`, as the first millisecond of its UTC
+/// day. A Monday falls back to the Friday before it; a weekend falls back to that Friday too.
+pub fn previous_business_day(day_ms: i64) -> i64 {
+    use degenview_market_core::market::session::is_weekday;
+
+    let mut day = start_of_day(day_ms).div_euclid(DAY_MS) - 1;
+    while !is_weekday(day) {
+        day -= 1;
+    }
+    day * DAY_MS
+}
+
 impl FxRateService {
     /// The app's service: real network, real clock, caches in `directory` (None = memory only).
     pub fn live(directory: Option<PathBuf>) -> Self {
@@ -109,6 +121,27 @@ impl FxRateService {
     /// Compatibility entry point used by alerts: the current rate, or None.
     pub fn rate(&self, from: PortfolioCurrency, to: PortfolioCurrency) -> Option<f64> {
         self.conversion(from, to, None).ok().map(|c| c.rate)
+    }
+
+    /// A rate for a statement's report date: that day's rate, or the rate of the last business day
+    /// before it, and never an older cached one. A statement dated Monday falls back to Friday.
+    /// Meant for the IBKR account estimate; the portfolio's conversion keeps its own week-wide
+    /// fallback through [`Self::conversion`].
+    pub fn strict_conversion(
+        &self,
+        from: PortfolioCurrency,
+        to: PortfolioCurrency,
+        on: i64,
+    ) -> Result<Conversion, FxError> {
+        if from == to {
+            return Ok(Conversion {
+                rate: 1.0,
+                observation_ms: start_of_day(on),
+                is_cached: false,
+            });
+        }
+        let mut state = self.lock();
+        self.strict_historical_conversion(&mut state, from, to, on)
     }
 
     /// Units of `to` per unit of `from`, now (`on` = None) or on a UTC day.

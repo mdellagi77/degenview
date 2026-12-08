@@ -22275,10 +22275,6 @@ msgstr[1] "y {count} sitios de llamada más."
 msgid "and {rest} more"
 msgstr "y {rest} más"
 
-#: src/ui/brokers/ibkr/account.rs
-msgid "as of {date}"
-msgstr "a fecha de {date}"
-
 #: src/host/mcp/confirmation.rs
 msgid "at market"
 msgstr "a mercado"
@@ -22368,10 +22364,6 @@ msgstr "no se ha podido medir ({error})"
 #: src/ui/brokers/ibkr/text.rs
 msgid "covered {covered}/{contracts}"
 msgstr "cubierto {covered}/{contracts}"
-
-#: src/ui/brokers/ibkr/account.rs
-msgid "dollars at the {date} ECB rate"
-msgstr "dólares al tipo del BCE del {date}"
 
 #: src/ui/portfolio/sheets.rs
 msgid "e.g. Long-term holds"
@@ -25935,3 +25927,23 @@ msgstr "Área"
 msgctxt "window button"
 msgid "Minimize"
 msgstr "Minimizar"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "Statement as of {date}"
+msgstr "Extracto a fecha de {date}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "≈ {amount} · USD estimate at the {date} ECB rate"
+msgstr "≈ {amount} · estimación en USD al tipo del BCE del {date}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
+msgstr "El extracto está en {currency}; esta cifra en dólares es una estimación al tipo del BCE mostrado."
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Mark price"
+msgstr "Precio de valoración"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "IBKR statement mark, not a live quote."
+msgstr "Precio de valoración del extracto de IBKR, no una cotización en vivo."

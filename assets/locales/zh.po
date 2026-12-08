@@ -21401,10 +21401,6 @@ msgstr[0] "另有 {count} 个调用位置。"
 msgid "and {rest} more"
 msgstr "另外 {rest} 个"
 
-#: src/ui/brokers/ibkr/account.rs
-msgid "as of {date}"
-msgstr "截至 {date}"
-
 #: src/host/mcp/confirmation.rs
 msgid "at market"
 msgstr "按市价"
@@ -21493,10 +21489,6 @@ msgstr "无法测量其大小（{error}）"
 #: src/ui/brokers/ibkr/text.rs
 msgid "covered {covered}/{contracts}"
 msgstr "已覆盖 {covered}/{contracts}"
-
-#: src/ui/brokers/ibkr/account.rs
-msgid "dollars at the {date} ECB rate"
-msgstr "美元按 {date} 的欧洲央行汇率"
 
 #: src/ui/portfolio/sheets.rs
 msgid "e.g. Long-term holds"
@@ -24802,3 +24794,23 @@ msgstr "范围"
 msgctxt "window button"
 msgid "Minimize"
 msgstr "最小化"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "Statement as of {date}"
+msgstr "对账单截至 {date}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "≈ {amount} · USD estimate at the {date} ECB rate"
+msgstr "≈ {amount} · 按 {date} 的欧洲央行汇率估算的美元"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
+msgstr "报表以 {currency} 计价；此美元金额是按所示欧洲央行汇率估算的。"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Mark price"
+msgstr "标记价格"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "IBKR statement mark, not a live quote."
+msgstr "IBKR 报表中的标记价格，并非实时报价。"

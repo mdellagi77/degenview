@@ -22410,10 +22410,6 @@ msgstr[1] "und {count} weitere Aufrufstellen."
 msgid "and {rest} more"
 msgstr "und {rest} weitere"
 
-#: src/ui/brokers/ibkr/account.rs
-msgid "as of {date}"
-msgstr "Stand {date}"
-
 #: src/host/mcp/confirmation.rs
 msgid "at market"
 msgstr "zum Marktpreis"
@@ -22505,10 +22501,6 @@ msgstr "die Größe ließ sich nicht messen ({error})"
 #: src/ui/brokers/ibkr/text.rs
 msgid "covered {covered}/{contracts}"
 msgstr "gedeckt {covered}/{contracts}"
-
-#: src/ui/brokers/ibkr/account.rs
-msgid "dollars at the {date} ECB rate"
-msgstr "Dollar zum EZB-Kurs vom {date}"
 
 #: src/ui/portfolio/sheets.rs
 msgid "e.g. Long-term holds"
@@ -26101,3 +26093,23 @@ msgstr "Ausschnitt"
 msgctxt "window button"
 msgid "Minimize"
 msgstr "Minimieren"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "Statement as of {date}"
+msgstr "Auszug vom {date}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "≈ {amount} · USD estimate at the {date} ECB rate"
+msgstr "≈ {amount} · USD-Schätzung zum EZB-Kurs vom {date}"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
+msgstr "Der Auszug ist in {currency}; dieser Dollarbetrag ist eine Schätzung zum angezeigten EZB-Kurs."
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Mark price"
+msgstr "Bewertungskurs"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "IBKR statement mark, not a live quote."
+msgstr "Bewertungskurs aus dem IBKR-Auszug, kein Live-Kurs."

@@ -46,6 +46,18 @@ pub trait PortfolioFxRates: Send + Sync {
         to: PortfolioCurrency,
         dates: &[i64],
     ) -> HashMap<i64, Result<Conversion, String>>;
+
+    /// A conversion for a statement's report date: that day's rate or the last business day
+    /// before it, never an older cached one. The default is the ordinary historical conversion, for
+    /// a rate source that does not keep a statement's stricter rule.
+    fn strict_conversion(
+        &self,
+        from: PortfolioCurrency,
+        to: PortfolioCurrency,
+        on: i64,
+    ) -> Result<Conversion, String> {
+        self.conversion(from, to, Some(on))
+    }
 }
 
 impl PortfolioFxRates for FxRateService {
@@ -68,6 +80,15 @@ impl PortfolioFxRates for FxRateService {
             .into_iter()
             .map(|(date, result)| (date, result.map_err(|error| error.to_string())))
             .collect()
+    }
+
+    fn strict_conversion(
+        &self,
+        from: PortfolioCurrency,
+        to: PortfolioCurrency,
+        on: i64,
+    ) -> Result<Conversion, String> {
+        FxRateService::strict_conversion(self, from, to, on).map_err(|error| error.to_string())
     }
 }
 

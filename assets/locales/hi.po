@@ -21692,10 +21692,6 @@ msgstr[1] "और {count} अन्य कॉल साइट।"
 msgid "and {rest} more"
 msgstr "और {rest} अन्य"
 
-#: src/ui/brokers/ibkr/account.rs
-msgid "as of {date}"
-msgstr "{date} तक"
-
 #: src/host/mcp/confirmation.rs
 msgid "at market"
 msgstr "मार्केट पर"
@@ -21785,10 +21781,6 @@ msgstr "उसका साइज़ नहीं मापा जा सका 
 #: src/ui/brokers/ibkr/text.rs
 msgid "covered {covered}/{contracts}"
 msgstr "कवर {covered}/{contracts}"
-
-#: src/ui/brokers/ibkr/account.rs
-msgid "dollars at the {date} ECB rate"
-msgstr "{date} की ECB दर पर डॉलर"
 
 #: src/ui/portfolio/sheets.rs
 msgid "e.g. Long-term holds"
@@ -25303,3 +25295,23 @@ msgstr "क्षेत्र"
 msgctxt "window button"
 msgid "Minimize"
 msgstr "मिनिमाइज़ करें"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "Statement as of {date}"
+msgstr "{date} तक का विवरण"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "≈ {amount} · USD estimate at the {date} ECB rate"
+msgstr "≈ {amount} · {date} की ECB दर पर अनुमानित USD"
+
+#: src/ui/brokers/ibkr/account.rs
+msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
+msgstr "विवरण {currency} में है; यह डॉलर राशि दिखाई गई ECB दर पर एक अनुमान है।"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Mark price"
+msgstr "मार्क प्राइस"
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "IBKR statement mark, not a live quote."
+msgstr "IBKR विवरण का मार्क प्राइस, लाइव कोट नहीं।"

@@ -66,6 +66,10 @@ struct CachedStatement {
 /// long options named by plain ticker and separate fields, and each row's `fxRateToBase`, are kept.
 const STATEMENT_VERSION: u32 = 1;
 
+/// How often an automatic refresh may ask IBKR: five minutes from the last attempt, whether it
+/// answered or failed.
+const AUTO_REFRESH_INTERVAL_MS: i64 = 5 * 60 * 1_000;
+
 /// The report last read, as it is written down: every section and column the delivery carried.
 /// Kept apart from [`CachedStatement`] so a store written before the report existed still reads,
 /// and a report that cannot be read costs only the data panel.
@@ -120,6 +124,9 @@ pub struct IbkrSnapshot {
     pub read_at: Option<i64>,
     /// Whether a statement is being fetched right now.
     pub reading: bool,
+    /// When the last fetch attempt started (ms since the epoch), so an automatic refresh waits
+    /// five minutes from it; an attempt that failed waits as long.
+    pub last_attempt_ms: Option<i64>,
     /// What went wrong last reading the statement, in the language in use: a refusal, a wait that
     /// ran out.
     pub problem: Option<String>,
@@ -139,6 +146,17 @@ impl IbkrSnapshot {
     /// already on screen waits for the Refresh button.
     pub fn wants_initial_refresh(&self) -> bool {
         self.is_connected() && self.positions.is_none() && !self.reading
+    }
+
+    /// Whether an automatic refresh is due: a statement can be asked for, none is being read, and
+    /// five minutes have passed since the last attempt. A failed attempt waits as long as one that
+    /// answered.
+    pub fn auto_refresh_due(&self, now_ms: i64) -> bool {
+        if !self.is_connected() || self.reading {
+            return false;
+        }
+        self.last_attempt_ms
+            .is_none_or(|at| now_ms.saturating_sub(at) >= AUTO_REFRESH_INTERVAL_MS)
     }
 }
 
@@ -197,6 +215,19 @@ impl IbkrHost {
         // disconnects the account, and a setting that could not be removed must not bring the data
         // back at the next start.
         if let Some(mut cached) = cached.filter(|_| token_saved) {
+            // The dollars are an estimate at the rate of the statement's own day, or of the last
+            // business day before it. A rate from further back — the cache used to search a week —
+            // is not that estimate, so it is dropped here; a refresh works out the right one.
+            if let Some(usd) = cached.nav_usd.as_ref()
+                && let Some(report_date) = cached
+                    .positions
+                    .nav
+                    .as_ref()
+                    .and_then(|nav| nav.report_date)
+                && usd.rate_ms < crate::service::fx::previous_business_day(report_date)
+            {
+                cached.nav_usd = None;
+            }
             // A statement written by an older reader kept only its typed projection, not the rows
             // that reader dropped. The report is the delivery itself, so re-reading it brings those
             // rows back without a fetch. No report leaves the typed statement as it is: a start
@@ -359,6 +390,8 @@ impl IbkrHost {
         if self.pending.is_some() {
             return;
         }
+        // Recorded before the checks so a failed attempt waits five minutes like an answered one.
+        self.snapshot.last_attempt_ms = Some(now_ms());
         if self.snapshot.query_id.trim().is_empty() {
             self.snapshot.problem = Some(
                 tr!(
@@ -490,8 +523,11 @@ fn nav_in_usd(fx: &dyn PortfolioFxRates, nav: Option<&Nav>) -> Option<NavInUsd> 
     if from == PortfolioCurrency::Usd {
         return None;
     }
+    // The statement's own report date, or the last business day before it: never the week-wide
+    // fallback the portfolio's history uses.
+    let report_date = nav.report_date?;
     let conversion = fx
-        .conversion(from, PortfolioCurrency::Usd, nav.report_date)
+        .strict_conversion(from, PortfolioCurrency::Usd, report_date)
         .ok()?;
     Some(NavInUsd {
         total: nav.total * conversion.rate,
@@ -612,6 +648,194 @@ mod tests {
     #[test]
     fn a_rate_that_cannot_be_read_leaves_the_statement_figure_alone() {
         assert_eq!(nav_in_usd(no_rates().as_ref(), Some(&euros())), None);
+    }
+
+    /// The host asks for the strict rate: the statement date's own or the last business day before
+    /// it, never whatever the portfolio's ordinary conversion would fall back to.
+    #[test]
+    fn the_statement_estimate_uses_the_strict_conversion() {
+        struct StrictFx {
+            ordinary_ms: i64,
+            strict_ms: i64,
+        }
+
+        impl PortfolioFxRates for StrictFx {
+            fn conversion(
+                &self,
+                from: PortfolioCurrency,
+                to: PortfolioCurrency,
+                on: Option<i64>,
+            ) -> Result<Conversion, String> {
+                if from == to {
+                    return Ok(Conversion {
+                        rate: 1.0,
+                        observation_ms: on.unwrap_or(self.ordinary_ms),
+                        is_cached: false,
+                    });
+                }
+                Ok(Conversion {
+                    rate: 1.0,
+                    observation_ms: self.ordinary_ms,
+                    is_cached: true,
+                })
+            }
+
+            fn conversions(
+                &self,
+                _: PortfolioCurrency,
+                _: PortfolioCurrency,
+                _: &[i64],
+            ) -> HashMap<i64, Result<Conversion, String>> {
+                HashMap::new()
+            }
+
+            fn strict_conversion(
+                &self,
+                from: PortfolioCurrency,
+                to: PortfolioCurrency,
+                _: i64,
+            ) -> Result<Conversion, String> {
+                if from == to {
+                    return Ok(Conversion {
+                        rate: 1.0,
+                        observation_ms: self.strict_ms,
+                        is_cached: false,
+                    });
+                }
+                Ok(Conversion {
+                    rate: 1.0836,
+                    observation_ms: self.strict_ms,
+                    is_cached: false,
+                })
+            }
+        }
+
+        let fx = StrictFx {
+            ordinary_ms: degenview_market_core::calendar::parse_iso8601("2026-12-02T00:00:00Z")
+                .expect("a day"),
+            strict_ms: degenview_market_core::calendar::parse_iso8601("2026-12-04T00:00:00Z")
+                .expect("a day"),
+        };
+        let usd = nav_in_usd(&fx, Some(&euros())).expect("the strict rate is there");
+        assert_eq!(
+            usd.rate, 1.0836,
+            "the ordinary fallback's rate was not used"
+        );
+        assert_eq!(usd.rate_ms, fx.strict_ms);
+    }
+
+    /// A cached estimate whose rate is older than the statement's last business day is not the
+    /// statement's estimate: it is dropped at load, and a refresh works out the right one.
+    #[test]
+    fn a_cached_estimate_older_than_the_last_business_day_is_dropped() {
+        let store = store();
+        let mut monday = euros();
+        monday.report_date = degenview_market_core::calendar::parse_iso8601("2026-12-07T00:00:00Z");
+        store
+            .lock()
+            .expect("the store")
+            .set_setting(
+                STATEMENT,
+                &CachedStatement {
+                    version: STATEMENT_VERSION,
+                    read_at: 1,
+                    positions: ParsedPositions {
+                        nav: Some(monday),
+                        ..ParsedPositions::default()
+                    },
+                    // The Wednesday before a Monday that falls back to Friday: the old week-wide
+                    // cache would have used it, the strict rule must not.
+                    nav_usd: Some(NavInUsd {
+                        total: 93_327.99,
+                        rate: 1.0836,
+                        rate_ms: degenview_market_core::calendar::parse_iso8601(
+                            "2026-12-02T00:00:00Z",
+                        )
+                        .expect("a day"),
+                    }),
+                },
+            )
+            .expect("a written statement");
+
+        let host = IbkrHost::new(store, saved_tokens(), no_rates());
+        let snapshot = host.snapshot();
+        assert!(snapshot.positions.is_some(), "{snapshot:#?}");
+        assert_eq!(
+            snapshot.nav_usd, None,
+            "the stale estimate is dropped, not drawn"
+        );
+    }
+
+    /// Friday's rate is the Monday statement's last business day, so a cached estimate at it stands.
+    #[test]
+    fn a_cached_estimate_at_the_last_business_day_is_kept() {
+        let store = store();
+        let mut monday = euros();
+        monday.report_date = degenview_market_core::calendar::parse_iso8601("2026-12-07T00:00:00Z");
+        let usd = NavInUsd {
+            total: 93_327.99,
+            rate: 1.0836,
+            rate_ms: degenview_market_core::calendar::parse_iso8601("2026-12-04T00:00:00Z")
+                .expect("a day"),
+        };
+        store
+            .lock()
+            .expect("the store")
+            .set_setting(
+                STATEMENT,
+                &CachedStatement {
+                    version: STATEMENT_VERSION,
+                    read_at: 1,
+                    positions: ParsedPositions {
+                        nav: Some(monday),
+                        ..ParsedPositions::default()
+                    },
+                    nav_usd: Some(usd.clone()),
+                },
+            )
+            .expect("a written statement");
+
+        let host = IbkrHost::new(store, saved_tokens(), no_rates());
+        assert_eq!(host.snapshot().nav_usd, Some(usd));
+    }
+
+    /// Automatic refreshes are due at once, then once every five minutes measured from the last
+    /// attempt; a failed attempt waits as long, and a reading, disconnected or half-set-up host
+    /// asks nothing.
+    #[test]
+    fn an_automatic_refresh_waits_five_minutes_from_the_last_attempt() {
+        let mut snapshot = IbkrSnapshot {
+            query_id: "123456".to_owned(),
+            token_saved: true,
+            ..IbkrSnapshot::default()
+        };
+        assert!(snapshot.auto_refresh_due(1_000), "nothing has been tried");
+        snapshot.last_attempt_ms = Some(1_000);
+        assert!(!snapshot.auto_refresh_due(1_000 + AUTO_REFRESH_INTERVAL_MS - 1));
+        assert!(
+            snapshot.auto_refresh_due(1_000 + AUTO_REFRESH_INTERVAL_MS),
+            "five minutes later"
+        );
+        // A failed attempt leaves the same stamp: it still waits five minutes.
+        assert!(!snapshot.auto_refresh_due(1_000 + AUTO_REFRESH_INTERVAL_MS - 1));
+
+        snapshot.reading = true;
+        assert!(
+            !snapshot.auto_refresh_due(1_000 + 2 * AUTO_REFRESH_INTERVAL_MS),
+            "one is already running"
+        );
+        snapshot.reading = false;
+        snapshot.token_saved = false;
+        assert!(
+            !snapshot.auto_refresh_due(1_000 + 2 * AUTO_REFRESH_INTERVAL_MS),
+            "there is no token to read with"
+        );
+        snapshot.token_saved = true;
+        snapshot.query_id = "  ".to_owned();
+        assert!(
+            !snapshot.auto_refresh_due(1_000 + 2 * AUTO_REFRESH_INTERVAL_MS),
+            "there is no query to ask for"
+        );
     }
 
     /// An account kept in dollars has nothing to convert, and a currency the app cannot convert is

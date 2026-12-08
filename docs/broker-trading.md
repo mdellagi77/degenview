@@ -186,7 +186,10 @@ IBKR builds when asked, with the user's own query id and Flex Web Service token.
 **Settings ▸ Brokers**, whose card says
 where IBKR's site has both and wears the broker's own mark (`assets/broker_logos/`). Once both are
 saved the app reads the first statement by itself; the Refresh button beside Remove token, and the
-tab's bar, read it again. Removing the token forgets the statement too: the page returns to its empty
+tab's bar, read it again. Returning to the Broker tab — the first time it opens, when it is shown
+again after another tab, or when its window gets the focus back — reads it too, at most once every
+five minutes measured from the last attempt, a failed one included, so a tab that is merely drawn
+frame after frame never asks. Removing the token forgets the statement too: the page returns to its empty
 state and charts lose the account's cost-basis lines, fill arrows and option bands, since nothing can
 be read again without it. The pages live in `ui/brokers/` (`picker.rs`, and `ibkr/` beneath it),
 which is not `ui/broker/`, the live trading panel.
@@ -251,14 +254,17 @@ under a **Last price** caption; its market value is the card's headline in the s
 with the P&L at the statement's last price beside it in the colour of its sign and the group's share
 of the portfolio on the right — **% of portfolio**, amber at 25% of the account or more. Under them
 stands the supporting row: the quantity, the average cost and the total cost (the quantity times the
-average cost). An option card states the contract and its description on the left and the option's own
-last price on the right under the same **Last price** caption, with the **Sold** or **Bought** label
-and the moneyness badge under the price; then the contracts, the premium it was sold at (or what the
-bought contract cost), the break-even, the P&L at that last price, how long it has left and, for a sold
-contract, what covers it. A last price the statement lacks is a dash in the header. A sold option's
+average cost). An option card leads with the moneyness badge at the far left and the contract beside
+it, and puts the option's own price top-right on that same line under a **Mark price** caption —
+IBKR's statement mark, not a live quote, which the caption's tooltip says. The second line carries
+the **Sold** or **Bought** label on the left and the statement's description beside it. Then the
+contracts, the premium it was sold at (or what the
+bought contract cost), the break-even, the P&L at that mark, how long it has left and, for a sold
+contract, what covers it. A mark the statement lacks is a dash in the header. A sold option's
 P&L is `(premium − last) × contracts × 100`; a bought option's is
 `(last − cost) × quantity × 100`. The statement's last price is per contract, and a leg without one
-shows `—` rather than a figure the statement never carried.
+shows `—` rather than a figure the statement never carried. A share card's price keeps the
+**Last price** caption, since it is the statement's closing price.
 
 Below the cockpit sits the raw query panel, which states what the query carried: every section, its
 row count and the columns under its header, including the sections this app does not read yet. The
@@ -291,33 +297,39 @@ and the list is sorted by the fill's own moment: IBKR writes its Trades section 
 no time order at all, so the section's order is never taken for a timeline.
 
 At the top of the page the cockpit states **what the account was worth**, from the statement's Equity Summary
-in Base section: the statement's own figure in the account's currency (`€86,127.71`), and beside it,
-smaller and grey, what the app's rates make of it (`≈ $93,327.99`) — the summary carries no rate of its
-own, so the dollars are the app's own conversion at the market's rate, and are marked as an estimate
-rather than stated as a figure the account holds. Beside them stands the year to date (`YTD +12.4%
-(+€9,531.71)`), coloured by its sign, and `YTD —` when the summary has no baseline. Under them stand
-the days the two figures belong to (`as of Dec 2, 2026 · dollars at the Dec 2, 2026 ECB rate`) and the
-parts the summary splits the value into, in the statement's own currency (`Cash €24,915.03 · Stock
-€48,205.19 · Options −€5,095.92 · Bonds €1,230.44`). A part the summary does not split out is left out
-of the line rather than shown as none. The section lists a row per report date, so the latest day is
-the one stated, and a statement carrying several accounts is read for the one its positions are held
-in. The year-to-date baseline is the latest row before that year, or the first row of the year when
-the summary carries none from before.
+in Base section: the statement's own figure in the account's currency (`€86,127.71`), with the year
+to date beside it (`YTD +12.4% (+€9,531.71)`), coloured by its sign, and `YTD —` when the summary
+has no baseline. Under the figure stand the parts the summary splits the value into, in the
+statement's own currency (`Cash €24,915.03 · Stock €48,205.19 · Options −€5,095.92 · Bonds
+€1,230.44`), then the two days as two facts: `Statement as of Dec 2, 2026`, and — smaller and grey,
+marked as an estimate — `≈ $93,327.99 · USD estimate at the Dec 2, 2026 ECB rate`. The summary
+carries no rate of its own, so the dollars are the app's own conversion at the market's rate, not a
+figure the account holds; the line's tooltip says the statement states EUR and this dollar figure is
+an estimate at the ECB rate shown. A part the summary does not split out is left out of the line
+rather than shown as none. The section lists a row per report date, so the latest day is the one
+stated, and a statement carrying several accounts is read for the one its positions are held in. The
+year-to-date baseline is the latest row before that year, or the first row of the year when the
+summary carries none from before.
 
 The conversion is worked out once, on the worker that reads the statement, and cached with it, so the
-page waits for nothing and a rate is asked of the market once per statement. A rate that cannot be read,
-or a currency the app does not convert — the summary is in the account's base currency, whatever it
-is — costs the second figure and its caption, never the statement's own figure or the parts under it:
-nothing is drawn in their place, and no banner says so, since a missing estimate is not a problem with
-the statement. A query that does not ask for the section says the account's value is not in it, and
-never adds the positions up into a figure the statement did not state.
+page waits for nothing and a rate is asked of the market once per statement. **The rate is the
+statement's report date's ECB rate, or the last business day before it when that day's rate is not
+published yet** — a Monday reads Friday's, a weekend reads that Friday's — and never an older cached
+rate, so a Dec 7 statement can no longer use a Dec 2 rate. A cached estimate whose rate is older than
+that last business day is dropped when the statement is loaded, and the next refresh works out the
+right one. A rate that cannot be read, or a currency the app does not convert — the summary is in the
+account's base currency, whatever it is — costs the estimate line and its rate, never the statement's
+own figure, its date or the parts under it: nothing is drawn in their place, and no banner says so,
+since a missing estimate is not a problem with the statement. A query that does not ask for the
+section says the account's value is not in it, and never adds the positions up into a figure the
+statement did not state.
 
 | Piece | Where |
 | --- | --- |
 | Reading the CSV | `crates/broker-core` (`ibkr/flex.rs`, on `csv::parse_records`). Header-driven: every column is found by name in both spellings IBKR writes (`Cost Basis Price` and `costBasisPrice`), and a row that cannot be charted keeps its reason. Both shapes of the file read the same: several sections led by their name with `Header`/`Data` markers, and the one-section file whose first row is the column names. `parse_report` keeps every section, column and row in a `Report`; `parse` is the typed projection of it, and `positions_from_report` runs the current reader over a kept report without a fetch. A bought option's row may carry its contract in the OCC symbol (`GRAB  271217C00004500`) or in `UnderlyingSymbol`, `Strike`, `Expiry` and `Put/Call` columns: the columns are read into the OCC symbol `option::occ_symbol` writes, and the delivery's description is kept. |
 | The statement's types | `degenview_broker_core`: `statement` (the share positions, the bought options, the fills, the rows not charted and why; a position, a bought option or a short option also keeps the statement's `fxRateToBase`) and `option` (a short option's strike, expiry, premium, last price and conversion rate, what a closed one was bought back for, and so what it made). The words are the app's — `model/statement.rs` says what a reason reads as — and the statement is stored as it comes back from the crate. |
-| The account's value | `statement::Nav` holds the figure, the account's currency, what it splits into and the report date; `ibkr/flex.rs` keeps the latest day of the **Equity Summary in Base** section — or of `NAV in Base` / `NetAssetValue in Base` — for the account the positions are held in, and a row without a total is no figure at all. `statement::YearToDate` holds the summary's baseline and latest rows (the latest row before the year, or the first row of the year), or is absent with one row. `host/ibkr/mod.rs` converts the latest figure to dollars with the app's own `FxRateService` on the worker and caches both with the statement (`nav_usd`), so a restart draws both figures without a fetch; `ui/brokers/ibkr/account.rs` draws them and computes the year-to-date percent and sum. |
-| The fetch | `host/ibkr/mod.rs`: the query id (the local-only setting `ibkr.flexQueryId`, entered in Settings ▸ Brokers), the token (the operating system's secret store, entered there too) and the statement last read (the local-only settings `ibkr.statement` and `ibkr.report`, the second the statement as its delivery wrote it), so a restart shows what the account held without asking IBKR again while the token is still saved. `CachedStatement.version` names the typed reader that wrote it; a statement older than `STATEMENT_VERSION` is re-read from the kept report at startup (read time and dollars kept), and one with no report is left untouched rather than fetched. Never iCloud. |
+| The account's value | `statement::Nav` holds the figure, the account's currency, what it splits into and the report date; `ibkr/flex.rs` keeps the latest day of the **Equity Summary in Base** section — or of `NAV in Base` / `NetAssetValue in Base` — for the account the positions are held in, and a row without a total is no figure at all. `statement::YearToDate` holds the summary's baseline and latest rows (the latest row before the year, or the first row of the year), or is absent with one row. `host/ibkr/mod.rs` converts the latest figure to dollars with the app's own `FxRateService` on the worker and caches both with the statement (`nav_usd`), so a restart draws both figures without a fetch. The conversion is the strict one (`FxRateService::strict_conversion`): the report date's rate or the last business day before it, never the portfolio's week-wide fallback; a cached `nav_usd` older than that last business day is dropped at load. `ui/brokers/ibkr/account.rs` draws them and computes the year-to-date percent and sum. |
+| The fetch | `host/ibkr/mod.rs`: the query id (the local-only setting `ibkr.flexQueryId`, entered in Settings ▸ Brokers), the token (the operating system's secret store, entered there too) and the statement last read (the local-only settings `ibkr.statement` and `ibkr.report`, the second the statement as its delivery wrote it), so a restart shows what the account held without asking IBKR again while the token is still saved. Returning to the tab or to its window asks again through the same `refresh`, at most once every five minutes from the last attempt (`IbkrSnapshot::auto_refresh_due`; the hook is in `ui/brokers/mod.rs` and `app/tabs.rs`, never the card drawing). `CachedStatement.version` names the typed reader that wrote it; a statement older than `STATEMENT_VERSION` is re-read from the kept report at startup (read time and dollars kept), and one with no report is left untouched rather than fetched. Never iCloud. |
 | What a chart draws | `workspace/ibkr.rs` hands each market chart the cost basis of its holding, the fills of it and the options sold of it, gathered once per statement; `ui/chart/card/cost_basis.rs` draws the level, `ui/chart/card/ibkr_trades.rs` the arrows, `ui/chart/card/sold_options.rs` the option bands. Each kind is an eye-only row in the Object tree (**Cost basis**, **Trades**, **Options sold**) while the chart has data for it: hiding one keeps the statement's data, is per chart, and is saved with the layout. A chart shows all three until the user hides one. |
 
 A **Trades** section is read at either level of detail. At `EXECUTION` level each row is a fill: the

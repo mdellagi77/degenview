@@ -41,8 +41,9 @@ pub(super) fn card(ui: &mut Ui, snapshot: &IbkrSnapshot, now_ms: i64) -> bool {
     true
 }
 
-/// The statement's figure and the estimate beside it, the year it is measured from, the parts it
-/// splits into, and the day both belong to.
+/// The statement's figure beside the year it is measured from, the parts it splits into, and the
+/// days the figures belong to: the statement's report date and the rate's own day, each said on its
+/// own line.
 fn value(ui: &mut Ui, nav: &Nav, usd: Option<&NavInUsd>, ytd: Option<&YearToDate>) {
     ui.label(kit::text(
         tr!("Account value"),
@@ -58,15 +59,6 @@ fn value(ui: &mut Ui, nav: &Nav, usd: Option<&NavInUsd>, ytd: Option<&YearToDate
             kit::SEMIBOLD,
             theme::text_primary(),
         ));
-        if let Some(usd) = usd {
-            ui.add_space(12.0);
-            ui.label(kit::text(
-                estimate(usd.total),
-                size::TITLE2,
-                kit::REGULAR,
-                theme::text_secondary(),
-            ));
-        }
         let (text, colour) = ytd_line(ytd);
         ui.add_space(12.0);
         ui.label(kit::text(text, size::TITLE2 - 7.0, kit::SEMIBOLD, colour));
@@ -129,31 +121,44 @@ fn parts(ui: &mut Ui, nav: &Nav) {
     );
 }
 
-/// The days the figures belong to: the statement's report date and the day of the rate.
+/// The two days the figures belong to, each as its own fact: the statement's report date, and — when
+/// the account's figure converts — the rate's own day under the estimate. A statement dated a
+/// weekend or a Monday says the Friday the rate was published on.
 fn caption(ui: &mut Ui, nav: &Nav, usd: Option<&NavInUsd>) {
-    let mut parts: Vec<String> = Vec::new();
     if let Some(day) = nav.report_date {
-        parts.push(tr!("as of {date}", date = date_text(day)));
+        ui.add_space(4.0);
+        ui.add(
+            egui::Label::new(kit::text(
+                tr!("Statement as of {date}", date = date_text(day)),
+                size::CAPTION + 0.5,
+                kit::REGULAR,
+                theme::text_secondary(),
+            ))
+            .wrap(),
+        );
     }
     if let Some(usd) = usd {
-        parts.push(tr!(
-            "dollars at the {date} ECB rate",
+        ui.add_space(2.0);
+        let text = tr!(
+            "≈ {amount} · USD estimate at the {date} ECB rate",
+            amount = format::amount(usd.total, "USD"),
             date = date_text(usd.rate_ms)
+        );
+        ui.add(
+            egui::Label::new(kit::text(
+                text,
+                size::CAPTION + 0.5,
+                kit::REGULAR,
+                theme::text_secondary(),
+            ))
+            .wrap(),
+        )
+        .on_hover_text(tr!(
+            "The statement states {currency}; this dollar figure is an estimate at the ECB rate \
+             shown.",
+            currency = nav.currency
         ));
     }
-    if parts.is_empty() {
-        return;
-    }
-    ui.add_space(4.0);
-    ui.add(
-        egui::Label::new(kit::text(
-            parts.join(" · "),
-            size::CAPTION + 0.5,
-            kit::REGULAR,
-            theme::text_secondary(),
-        ))
-        .wrap(),
-    );
 }
 
 /// What the card says when the query carries no summary: the positions are not added up into a
@@ -303,11 +308,6 @@ fn ytd_line(ytd: Option<&YearToDate>) -> (String, egui::Color32) {
     )
 }
 
-/// The dollars, marked as the estimate they are: the rate is the market's rather than IBKR's.
-fn estimate(dollars: f64) -> String {
-    format!("≈ {}", format::amount(dollars, "USD"))
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -394,9 +394,10 @@ mod tests {
         for expected in [
             "Account value",
             "€86,127.71",
-            "≈ $93,327.99",
+            "≈ $93,327.99 · USD estimate at the Dec 2, 2026 ECB rate",
             "Cash €24,915.03 · Stock €48,205.19 · Options -€5,095.92 · Bonds €1,230.44",
             "Statement values, not live prices.",
+            "Statement as of Dec 2, 2026",
             "1 position · 0 short options · 0 expiring in 30 days",
         ] {
             assert!(
@@ -407,6 +408,49 @@ mod tests {
         assert!(
             words.iter().any(|word| word.starts_with("read 2 hr. ago")),
             "{words:?}"
+        );
+    }
+
+    /// When the statement's own day has no rate, the estimate says the day of the rate it used:
+    /// a Monday's Friday rate reads as Friday.
+    #[test]
+    fn the_estimate_says_the_rates_own_day_when_it_falls_back() {
+        let mut nav = nav();
+        nav.report_date = degenview_market_core::calendar::parse_iso8601("2026-12-07T00:00:00Z");
+        let usd = NavInUsd {
+            total: 93_327.986_556,
+            rate: 1.0836,
+            rate_ms: degenview_market_core::calendar::parse_iso8601("2026-12-04T00:00:00Z")
+                .expect("a day"),
+        };
+        let words = Screen::words(&draw(&snapshot(Some(nav), Some(usd), true)));
+        for expected in [
+            "Statement as of Dec 7, 2026",
+            "≈ $93,327.99 · USD estimate at the Dec 4, 2026 ECB rate",
+        ] {
+            assert!(
+                words.iter().any(|word| word == expected),
+                "{expected} is not in the card: {words:?}"
+            );
+        }
+    }
+
+    /// Without an acceptable rate the statement date still stands, and neither the dollar amount
+    /// nor its rate line is drawn.
+    #[test]
+    fn without_a_rate_the_estimate_and_its_rate_line_are_left_out() {
+        let words = Screen::words(&draw(&snapshot(Some(nav()), None, true)));
+        assert!(
+            words
+                .iter()
+                .any(|word| word == "Statement as of Dec 2, 2026"),
+            "{words:?}"
+        );
+        assert!(
+            !words
+                .iter()
+                .any(|word| word.contains("USD estimate") || word.contains('≈')),
+            "the estimate is left out, not drawn as a dash: {words:?}"
         );
     }
 

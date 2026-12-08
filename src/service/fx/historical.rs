@@ -6,11 +6,53 @@ use super::day::{DAY_MS, day_key, start_of_day};
 use super::error::FxError;
 use super::frankfurter::{QUOTES, RATES, parse_frankfurter};
 use super::rate::{Conversion, cross_rate, is_btc_or_usd};
-use super::{FxRateService, State};
+use super::{FxRateService, State, previous_business_day};
 use crate::model::portfolio::PortfolioCurrency;
 use std::collections::HashMap;
 
 impl FxRateService {
+    /// A rate for a statement's report date: that day's rate or the last business day before it,
+    /// never a rate from further back. Bitcoin has no business days to keep, so it keeps the
+    /// ordinary history; an IBKR account is in a fiat currency.
+    pub(super) fn strict_historical_conversion(
+        &self,
+        state: &mut State,
+        from: PortfolioCurrency,
+        to: PortfolioCurrency,
+        date: i64,
+    ) -> Result<Conversion, FxError> {
+        if from == PortfolioCurrency::Btc || to == PortfolioCurrency::Btc {
+            return self.historical_conversion(state, from, to, date);
+        }
+        let report = start_of_day(date);
+        // The oldest day this estimate may read: the report day itself, or the business day just
+        // before it (Friday for a Monday or a weekend).
+        let previous = previous_business_day(report);
+        if let Some(found) = rate_on_day(state, from, to, report) {
+            return Ok(found);
+        }
+        if let Some(found) = rate_on_day(state, from, to, previous) {
+            return Ok(found);
+        }
+        // A cached rate older than the last business day is not the statement's rate: ask the
+        // source for the window ending on the report date, so a holiday's last publication (the
+        // business day before) wins over a stale week-old cache.
+        self.fetch_historical_fiat(state, previous - 14 * DAY_MS, report)?;
+        for day in [report, previous] {
+            if let Some(found) = rate_on_day(state, from, to, day) {
+                return Ok(Conversion {
+                    is_cached: false,
+                    ..found
+                });
+            }
+        }
+        Err(FxError::RateUnavailable {
+            from,
+            to,
+            date_ms: Some(date),
+        })
+    }
+
     pub(super) fn historical_conversion(
         &self,
         state: &mut State,
@@ -100,4 +142,19 @@ impl FxRateService {
         save(&self.directory, HISTORICAL_FILE, &state.historical);
         Ok(())
     }
+}
+
+/// The rate stored for exactly `day`, if the cache has one that covers both currencies.
+fn rate_on_day(
+    state: &State,
+    from: PortfolioCurrency,
+    to: PortfolioCurrency,
+    day: i64,
+) -> Option<Conversion> {
+    let rates = state.historical.rates_by_day.get(&day_key(day))?;
+    cross_rate(from, to, rates, None).map(|rate| Conversion {
+        rate,
+        observation_ms: day,
+        is_cached: true,
+    })
 }
