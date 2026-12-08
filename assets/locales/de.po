@@ -59,6 +59,9 @@ msgstr "Ab $1M"
 msgid "% of account"
 msgstr "% des Kontos"
 
+msgid "% of portfolio"
+msgstr "% des Portfolios"
+
 #: src/ui/paper/account_sheet.rs
 msgid "% of value"
 msgstr "% vom Wert"
@@ -2197,6 +2200,9 @@ msgstr "Durchschnitt"
 
 #: src/ui/portfolio/asset_detail.rs
 msgid "Average Cost"
+msgstr "Ø Einstand"
+
+msgid "Average cost"
 msgstr "Ø Einstand"
 
 #: src/model/pine/bundled/mod.rs
@@ -21780,9 +21786,6 @@ msgid "Weekly candles"
 msgstr "Wochenkerzen"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "Weight"
-msgstr "Anteil"
-
 #: src/model/pine/bundled/mod.rs
 msgid ""
 "Weights each bar's volume by where it closed inside its range and sums over "
@@ -25298,9 +25301,6 @@ msgid "· All time"
 msgstr "· Gesamte Zeit"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "· quote"
-msgstr "· Kurs"
-
 #: src/app/mcp.rs
 msgid "“{client}” is asking permission"
 msgstr "„{client}“ bittet um Berechtigung"

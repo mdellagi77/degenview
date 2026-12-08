@@ -58,6 +58,9 @@ msgstr "$1M और अधिक"
 msgid "% of account"
 msgstr "खाते का %"
 
+msgid "% of portfolio"
+msgstr "पोर्टफ़ोलियो का %"
+
 #: src/ui/paper/account_sheet.rs
 msgid "% of value"
 msgstr "वैल्यू का %"
@@ -2102,6 +2105,9 @@ msgstr "औसत"
 
 #: src/ui/portfolio/asset_detail.rs
 msgid "Average Cost"
+msgstr "औसत लागत"
+
+msgid "Average cost"
 msgstr "औसत लागत"
 
 #: src/model/pine/bundled/mod.rs
@@ -21084,9 +21090,6 @@ msgid "Weekly candles"
 msgstr "साप्ताहिक कैंडल"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "Weight"
-msgstr "भार"
-
 #: src/model/pine/bundled/mod.rs
 msgid ""
 "Weights each bar's volume by where it closed inside its range and sums over "
@@ -24504,9 +24507,6 @@ msgid "· All time"
 msgstr "· अब तक"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "· quote"
-msgstr "· कोट"
-
 #: src/app/mcp.rs
 msgid "“{client}” is asking permission"
 msgstr "“{client}” अनुमति माँग रहा है"

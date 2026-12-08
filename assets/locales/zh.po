@@ -59,6 +59,9 @@ msgstr "$1M 及以上"
 msgid "% of account"
 msgstr "占账户 %"
 
+msgid "% of portfolio"
+msgstr "占组合 %"
+
 #: src/ui/paper/account_sheet.rs
 msgid "% of value"
 msgstr "占价值 %"
@@ -2064,6 +2067,9 @@ msgstr "平均"
 
 #: src/ui/portfolio/asset_detail.rs
 msgid "Average Cost"
+msgstr "平均成本"
+
+msgid "Average cost"
 msgstr "平均成本"
 
 #: src/model/pine/bundled/mod.rs
@@ -20811,9 +20817,6 @@ msgid "Weekly candles"
 msgstr "周K线"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "Weight"
-msgstr "占比"
-
 #: src/model/pine/bundled/mod.rs
 msgid ""
 "Weights each bar's volume by where it closed inside its range and sums over "
@@ -24007,9 +24010,6 @@ msgid "· All time"
 msgstr "· 全部时间"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "· quote"
-msgstr "· 报价"
-
 #: src/app/mcp.rs
 msgid "“{client}” is asking permission"
 msgstr "“{client}”正在请求权限"

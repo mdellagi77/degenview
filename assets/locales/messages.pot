@@ -52,6 +52,10 @@ msgstr ""
 msgid "% of account"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "% of portfolio"
+msgstr ""
+
 #: src/ui/paper/account_sheet.rs
 msgid "% of value"
 msgstr ""
@@ -2097,6 +2101,10 @@ msgstr ""
 
 #: src/model/pine/bundled/mod.rs
 msgid "Average True Range: the typical bar size including gaps."
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Average cost"
 msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
@@ -19972,6 +19980,7 @@ msgid "Total assets"
 msgstr ""
 
 #: src/model/portfolio/editor.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid "Total cost"
 msgstr ""
 
@@ -21234,10 +21243,6 @@ msgstr ""
 #: src/model/drawings/style.rs
 #: src/model/labels.rs
 msgid "Weekly candles"
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Weight"
 msgstr ""
 
 #: src/model/pine/bundled/mod.rs
@@ -24579,10 +24584,6 @@ msgstr ""
 
 #: src/ui/portfolio/statistics/hero.rs
 msgid "· All time"
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "· quote"
 msgstr ""
 
 #: src/app/mcp.rs

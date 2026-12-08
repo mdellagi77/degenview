@@ -60,6 +60,9 @@ msgstr "От $1M"
 msgid "% of account"
 msgstr "% от счёта"
 
+msgid "% of portfolio"
+msgstr "% портфеля"
+
 #: src/ui/paper/account_sheet.rs
 msgid "% of value"
 msgstr "% от стоимости"
@@ -2164,6 +2167,9 @@ msgstr "Среднее"
 
 #: src/ui/portfolio/asset_detail.rs
 msgid "Average Cost"
+msgstr "Средняя цена"
+
+msgid "Average cost"
 msgstr "Средняя цена"
 
 #: src/model/pine/bundled/mod.rs
@@ -21584,9 +21590,6 @@ msgid "Weekly candles"
 msgstr "Недельные свечи"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "Weight"
-msgstr "Доля"
-
 #: src/model/pine/bundled/mod.rs
 msgid ""
 "Weights each bar's volume by where it closed inside its range and sums over "
@@ -25238,9 +25241,6 @@ msgid "· All time"
 msgstr "· За всё время"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "· quote"
-msgstr "· котировка"
-
 #: src/app/mcp.rs
 msgid "“{client}” is asking permission"
 msgstr "«{client}» запрашивает разрешение"

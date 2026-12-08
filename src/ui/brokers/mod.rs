@@ -534,7 +534,7 @@ mod tests {
         let mut tab = BrokerTab::new(1);
         // Tall enough for the whole page, so every table it carries is drawn rather than scrolled
         // out of the window.
-        let mut screen = Clicker::new(vec2(1100.0, 1300.0));
+        let mut screen = Clicker::new(vec2(1100.0, 1600.0));
         let mut body = |ui: &mut Ui| {
             let _ = tab.ui(ui, &mut host);
         };
@@ -1042,7 +1042,8 @@ mod tests {
         let mut host = host(Some(report));
         let mut tab = BrokerTab::new(1);
         tab.view = View::Page(Broker::InteractiveBrokers);
-        let mut screen = Screen::new(vec2(1100.0, 900.0));
+        // Tall enough for the card's assignment line, below the header's last price.
+        let mut screen = Screen::new(vec2(1100.0, 1600.0));
         screen.run(Vec::new(), |ui| {
             let _ = tab.ui(ui, &mut host);
         });

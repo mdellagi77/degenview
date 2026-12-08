@@ -200,7 +200,7 @@ each ordered by the options' sort on its own. Both dashboards lay out in two col
 wide enough for a readable card each. Every figure in the cockpit is the statement's own, and a last
 price the statement lacks is left as a dash rather than guessed; the one exception is moneyness and
 the ITM amount, which read the app's latest quote first and fall back to the statement's own mark, and
-say so on the card.
+the options dashboard says so in one note under its cards.
 The cockpit's pieces are `ui/brokers/ibkr/derive.rs` (the pure share groups, option legs, coverage,
 moneyness, conversion and intrinsic rules), `quotes.rs` (every USD option underlying the page asks the
 app's quote feed for, and the live marks), `account.rs`, `cards.rs`, `bar.rs` (the option cards' thin
@@ -209,21 +209,23 @@ cash bar and expiry ring), `expiries.rs`, `activity.rs` and `text.rs`.
 A signal sits on the card it belongs to, not in a separate list. A share card says when the statement
 carries no last price for it. An option card states a contract expiring within the week, one in the
 money or within 2% of its strike, a sold put whose assignment the statement's cash does not cover, and
-no price. The moneyness badge is red in the money, amber near the strike and green out of it; a
+no price. The moneyness badge follows the side of the trade: a sold contract is red in the money,
+amber near the strike and green out of it, while a bought contract reads the other way round; a
 contract with no underlying price at all wears a neutral **No price** badge. An ITM option also states
 how far in the money it is (`ITM by $126.00`), from the app's latest quote for its underlying or, where
-the feed has none, the statement's own underlying price; a price the quote supplied is marked
-`· quote`. The expiry label stands beside a small ring whose arc is the elapsed share of the contract's
-life, clockwise from twelve o'clock and a full circle at or after expiry; the ring is green with more
-than 45 days left, amber from 22 to 45 and red at 21 or fewer, an expired contract included. A sold put
-states the cash its assignment would need (`strike × contracts × 100`) in the option's own currency,
-as one line (`Assignment $2,000.00`) and a thin bar against the account's cash; the line holds no cash
-figure, percentage or shortfall of its own. The assignment is converted into the account's currency
+the feed has none, the statement's own underlying price. The expiry label stands beside a small ring
+whose arc is the elapsed share of the contract's life from the sale date the statement carries,
+clockwise from twelve o'clock and a full circle at or after expiry; the ring is green with more than
+45 days left, amber from 22 to 45 and red at 21 or fewer, an expired contract included. A bought leg,
+and a sold leg whose statement has no sale date, has no start to measure and draws its expiry label
+alone, without a ring. A sold put states the cash its assignment would need
+(`strike × contracts × 100`) in the option's own currency, as one line (`Assignment $2,000.00`) and a
+thin bar against the account's cash; the line holds no cash figure, percentage or shortfall of its own. The assignment is converted into the account's currency
 with the statement's `fxRateToBase` when the row carries one; a USD option in a non-USD account may
 fall back to the app's own rate (`nav_usd`); when neither converts it, or the statement states no cash,
 the card draws the line alone and no bar rather than inventing a comparison. A bought card keeps its
-cost basis, last price, P&L, moneyness and expiry ring and has no assignment bar: a long option assigns
-nothing. Neither card has a Detail button: each carries its own figures.
+cost basis, last price, P&L and moneyness and has no assignment bar, and no expiry ring; a long option
+assigns nothing. Neither card has a Detail button: each carries its own figures.
 
 Above the sold option cards stands one summary for every open sold put together: the assignment cash
 they need in the account's currency against the account's own cash
@@ -244,14 +246,17 @@ fresh tab starts at risk-first. A statement read more than a week ago shows the 
 the account header, and the header counts the rows no chart takes (`3 rows are not charted`). Those
 rows stay folded in **Not charted** at the foot of the page.
 
-A share card leads with the ticker and company, then its market value as the card's headline in the
-shares' own currency, the P&L at the statement's last price beside it in the colour of its sign, and
-the group's weight on the right — amber at 25% of the account or more. Under them stands the supporting
-row: the quantity, the cost basis and the statement's last price. An option card states the contract,
-the contracts, the premium it was sold at (or what the bought contract cost), the break-even, the
-option's own last price from the statement (`mark_price` of its position row, or of the bought
-position), the P&L at that last price, how long it has left and, for a sold contract, what covers it.
-A sold option's P&L is `(premium − last) × contracts × 100`; a bought option's is
+A share card leads with the ticker and company on the left and the statement's last price on the right
+under a **Last price** caption; its market value is the card's headline in the shares' own currency,
+with the P&L at the statement's last price beside it in the colour of its sign and the group's share
+of the portfolio on the right — **% of portfolio**, amber at 25% of the account or more. Under them
+stands the supporting row: the quantity, the average cost and the total cost (the quantity times the
+average cost). An option card states the contract and its description on the left and the option's own
+last price on the right under the same **Last price** caption, with the **Sold** or **Bought** label
+and the moneyness badge under the price; then the contracts, the premium it was sold at (or what the
+bought contract cost), the break-even, the P&L at that last price, how long it has left and, for a sold
+contract, what covers it. A last price the statement lacks is a dash in the header. A sold option's
+P&L is `(premium − last) × contracts × 100`; a bought option's is
 `(last − cost) × quantity × 100`. The statement's last price is per contract, and a leg without one
 shows `—` rather than a figure the statement never carried.
 
@@ -273,8 +278,10 @@ the page scrolls as one and every row the statement gave is there.
 
 **Expiries** is a supporting summary of the sold options expiring within 30 days, soonest first: the
 day, the symbol, the right and strike, the contracts, the moneyness, the premium and what covers the
-leg. The day wears the same colour rule as the cards' expiry ring. It is not the options dashboard, and
-a statement with no option in the range draws no section.
+leg. The day wears the same colour rule as the cards' expiry ring, and the moneyness column keeps the
+sold contract's tones: red in the money, amber near the strike and green out of it, since every row
+here is a contract the account sold. It is not the options dashboard, and a statement with no option
+in the range draws no section.
 **Recent activity** lists the last fills, newest first, with a filter for shares, options and bonds,
 and the closed options under them with what each trade made. A fill's value is what the statement's
 own price and quantity make of it: shares are their quantity times their price, a contract is its

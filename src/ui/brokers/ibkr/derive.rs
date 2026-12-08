@@ -159,8 +159,8 @@ impl ShareCard {
             .all(|position| position.mark_price.is_some() || position.position_value.is_some())
     }
 
-    /// What the shares cost, all of them together.
-    fn cost_money(&self) -> Option<f64> {
+    /// What the shares cost, all of them together: the quantity times the average cost.
+    pub fn cost_money(&self) -> Option<f64> {
         self.currency()?;
         Some(
             self.stocks
@@ -233,7 +233,8 @@ pub struct OptionLeg {
     /// statement's last price for it.
     pub underlying_price: Option<f64>,
     /// Whether [`underlying_price`](Self::underlying_price) is the app's quote rather than the
-    /// statement's own mark: the card says so beside the ITM amount.
+    /// statement's own mark. The dashboard's one note covers where moneyness reads from, so the
+    /// cards do not show it; the field stays for the tests that tell the two sources apart.
     pub underlying_is_quote: bool,
     pub moneyness: Option<Moneyness>,
     /// How far in the money the contract is, in its currency: only for an ITM option the app's
@@ -291,21 +292,19 @@ impl OptionLeg {
         )
     }
 
-    /// How far through its life the contract is: the share of the time since it was sold, or — for
-    /// a leg with no sale date, such as one held long — the share of a 30-day window that has passed.
-    pub fn expiry_progress(&self, now_ms: i64) -> f64 {
+    /// How far through its life the contract is, as the share of the time since it was sold: `Some`
+    /// from a sold leg that carries its sale date, and `None` for one held long or one whose
+    /// statement has no sale date. A card draws its ring only from the fraction it gets.
+    pub fn expiry_progress(&self, now_ms: i64) -> Option<f64> {
         let expiry = self.expiry_ms();
-        if let Some(sold) = self
-            .sold
+        self.sold
             .as_ref()
             .and_then(|option| option.sold_at_ms)
             .filter(|sold| *sold < expiry)
-        {
-            let total = (expiry - sold) as f64;
-            return ((now_ms - sold) as f64 / total).clamp(0.0, 1.0);
-        }
-        let days_left = days_between(now_ms, expiry).max(0);
-        (1.0 - (days_left as f64 / 30.0).clamp(0.0, 1.0)).clamp(0.0, 1.0)
+            .map(|sold| {
+                let total = (expiry - sold) as f64;
+                ((now_ms - sold) as f64 / total).clamp(0.0, 1.0)
+            })
     }
 }
 
@@ -926,9 +925,11 @@ mod tests {
         assert_eq!(long.pnl, Some((4.5 - 3.0) * 2.0 * 100.0));
     }
 
-    /// The expiry ring follows the sale when the statement has one, and a 30-day window otherwise.
+    /// The expiry ring follows the sale when the statement has one: the sold leg with a sale date
+    /// gives the elapsed share at its midpoint, while one held long or one whose statement carries
+    /// no sale date has no fraction to draw.
     #[test]
-    fn the_expiry_progress_follows_the_sale_or_a_30_day_window() {
+    fn the_expiry_progress_follows_the_sale() {
         let mut sold = option("NU", OptionRight::Call, 18.0, 1.0, 1.0, 30, None);
         sold.sold_at_ms = Some(at(0));
         let report = ParsedPositions {
@@ -941,8 +942,20 @@ mod tests {
             at(15),
             &std::collections::HashMap::new(),
         );
-        assert!((legs[0].expiry_progress(at(15)) - 0.5).abs() < 1e-9);
+        assert!((legs[0].expiry_progress(at(15)).expect("a sale date") - 0.5).abs() < 1e-9);
         assert_eq!(legs[0].expiry_label(), "Expires in 15 days");
+
+        let undated = ParsedPositions {
+            options: vec![option("NU", OptionRight::Call, 18.0, 1.0, 1.0, 30, None)],
+            ..ParsedPositions::default()
+        };
+        let legs = option_legs(
+            &undated,
+            CashContext::default(),
+            at(15),
+            &std::collections::HashMap::new(),
+        );
+        assert_eq!(legs[0].expiry_progress(at(15)), None);
 
         let long = ParsedPositions {
             long_options: vec![long_option("NU    270115C00015000", 1.0, 3.0, Some(4.0))],
@@ -954,8 +967,8 @@ mod tests {
             at(0),
             &std::collections::HashMap::new(),
         );
-        assert!((legs[0].expiry_progress(at(0)) - (1.0 - 14.0 / 30.0)).abs() < 1e-9);
-        assert_eq!(legs[0].expiry_progress(at(30)), 1.0);
+        assert_eq!(legs[0].expiry_progress(at(0)), None);
+        assert_eq!(legs[0].expiry_progress(at(30)), None);
     }
 
     /// A sold option's last price is the mark of the position row it came from, or the mark kept

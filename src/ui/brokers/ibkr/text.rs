@@ -165,13 +165,14 @@ pub(super) fn moneyness_label(moneyness: Moneyness) -> &'static str {
     }
 }
 
-/// An option in the money is red, one near its strike amber and one out of it green: the same
-/// reading a trader takes from the chain, never the neutral gray of a label with no state.
-pub(super) fn moneyness_tone(moneyness: Moneyness) -> kit::Tone {
-    match moneyness {
-        Moneyness::InTheMoney => kit::Tone::Bad,
-        Moneyness::Near => kit::Tone::Warning,
-        Moneyness::OutOfTheMoney => kit::Tone::Good,
+/// Where an option stands against the underlying's last price, as a tone that follows the side of
+/// the trade: a sold contract in the money is a loss waiting (red) and one out of it a gain (green),
+/// and a bought contract reads the other way round. Near the strike is amber either way.
+pub(super) fn moneyness_tone(moneyness: Moneyness, sold: bool) -> kit::Tone {
+    match (moneyness, sold) {
+        (Moneyness::InTheMoney, true) | (Moneyness::OutOfTheMoney, false) => kit::Tone::Bad,
+        (Moneyness::Near, _) => kit::Tone::Warning,
+        (Moneyness::OutOfTheMoney, true) | (Moneyness::InTheMoney, false) => kit::Tone::Good,
     }
 }
 

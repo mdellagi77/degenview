@@ -410,28 +410,64 @@ fn share_card(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
     });
 }
 
-/// The ticker and what it is.
+/// The ticker and what it is, with the statement's last price on the right: the price leads the
+/// card rather than sitting among the supporting figures.
 fn heading(ui: &mut Ui, card: &ShareCard) {
-    ui.vertical(|ui| {
-        ui.spacing_mut().item_spacing.y = 2.0;
-        ui.label(kit::text(
-            &card.ticker,
-            size::TITLE2 - 3.0,
+    ui.horizontal(|ui| {
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 2.0;
+            ui.label(kit::text(
+                &card.ticker,
+                size::TITLE2 - 3.0,
+                kit::SEMIBOLD,
+                theme::text_primary(),
+            ));
+            if !card.description.trim().is_empty() {
+                ui.add(
+                    egui::Label::new(kit::text(
+                        &card.description,
+                        size::CAPTION + 0.5,
+                        kit::REGULAR,
+                        theme::text_secondary(),
+                    ))
+                    .wrap(),
+                );
+            }
+        });
+        ui.allocate_ui_with_layout(
+            egui::vec2(ui.available_width(), 0.0),
+            egui::Layout::top_down(egui::Align::Max),
+            |ui| {
+                ui.spacing_mut().item_spacing.y = 2.0;
+                last_price_header(ui, card.last_price(), card.currency().unwrap_or_default());
+            },
+        );
+    });
+}
+
+/// The last price slot a card's header carries: its caption over the statement's price, or a dash
+/// when the statement has none.
+fn last_price_header(ui: &mut Ui, last_price: Option<f64>, currency: &str) {
+    ui.label(kit::text(
+        tr!("Last price"),
+        size::CAPTION,
+        kit::REGULAR,
+        theme::text_secondary(),
+    ));
+    match last_price {
+        Some(last) => ui.label(kit::text(
+            &price(last, currency),
+            size::BODY + 1.0,
             kit::SEMIBOLD,
             theme::text_primary(),
-        ));
-        if !card.description.trim().is_empty() {
-            ui.add(
-                egui::Label::new(kit::text(
-                    &card.description,
-                    size::CAPTION + 0.5,
-                    kit::REGULAR,
-                    theme::text_secondary(),
-                ))
-                .wrap(),
-            );
-        }
-    });
+        )),
+        None => ui.label(kit::text(
+            "—",
+            size::BODY + 1.0,
+            kit::SEMIBOLD,
+            theme::text_tertiary(),
+        )),
+    };
 }
 
 /// What a person has to see about the shares before the figures: a statement row with no last price
@@ -448,8 +484,9 @@ fn states(ui: &mut Ui, card: &ShareCard) {
 }
 
 /// The shares' figures: value is the card's headline, with its gain or loss at the statement's last
-/// price beside it and the group's weight on the right; the quantity, cost and last price support it
-/// underneath. A group at a quarter of the account or more says so in amber.
+/// price beside it and the group's share of the portfolio on the right; the quantity, average cost
+/// and total cost support it underneath. A group at a quarter of the account or more says so in
+/// amber.
 fn figures(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
     let currency = card.currency();
     ui.add_space(8.0);
@@ -507,7 +544,7 @@ fn figures(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
                 |ui| {
                     ui.spacing_mut().item_spacing.y = 2.0;
                     ui.label(kit::text(
-                        tr!("Weight"),
+                        tr!("% of portfolio"),
                         size::CAPTION,
                         kit::REGULAR,
                         theme::text_secondary(),
@@ -539,20 +576,18 @@ fn figures(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
         if let Some(basis) = card.cost_basis().zip(currency) {
             stat(
                 ui,
-                tr!("Cost basis"),
+                tr!("Average cost"),
                 &price(basis.0, basis.1),
                 theme::text_primary(),
             );
         }
-        if let Some(last) = card.last_price().zip(currency) {
+        if let Some(total) = card.cost_money().zip(currency) {
             stat(
                 ui,
-                tr!("Last price"),
-                &price(last.0, last.1),
+                tr!("Total cost"),
+                &price(total.0, total.1),
                 theme::text_primary(),
             );
-        } else {
-            stat(ui, tr!("Last price"), "—", theme::text_tertiary());
         }
     });
 }
@@ -594,34 +629,33 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
                     );
                 }
             });
-            ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                moneyness(ui, leg);
-                ui.label(kit::text(
-                    text::leg_side(leg.is_sold()),
-                    size::CAPTION + 0.5,
-                    kit::REGULAR,
-                    theme::text_secondary(),
-                ));
-            });
+            ui.allocate_ui_with_layout(
+                egui::vec2(ui.available_width(), 0.0),
+                egui::Layout::top_down(egui::Align::Max),
+                |ui| {
+                    ui.spacing_mut().item_spacing.y = 2.0;
+                    last_price_header(ui, leg.last_price, &leg.currency);
+                    ui.add_space(4.0);
+                    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+                        moneyness(ui, leg);
+                        ui.label(kit::text(
+                            text::leg_side(leg.is_sold()),
+                            size::CAPTION + 0.5,
+                            kit::REGULAR,
+                            theme::text_secondary(),
+                        ));
+                    });
+                },
+            );
         });
         if let Some(amount) = leg.intrinsic {
             ui.add_space(6.0);
-            ui.horizontal(|ui| {
-                ui.label(kit::text(
-                    tr!("ITM by {amount}", amount = money(amount, &leg.currency)),
-                    size::CAPTION + 0.5,
-                    kit::SEMIBOLD,
-                    theme::text_primary(),
-                ));
-                if leg.underlying_is_quote {
-                    ui.label(kit::text(
-                        tr!("· quote"),
-                        size::CAPTION + 0.5,
-                        kit::REGULAR,
-                        theme::text_tertiary(),
-                    ));
-                }
-            });
+            ui.label(kit::text(
+                tr!("ITM by {amount}", amount = money(amount, &leg.currency)),
+                size::CAPTION + 0.5,
+                kit::SEMIBOLD,
+                theme::text_primary(),
+            ));
         }
         option_figures(ui, leg);
         expiry(ui, leg, now_ms);
@@ -637,21 +671,22 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
     });
 }
 
-/// The moneyness badge: red in the money, amber near the strike, green out of it. No underlying price
+/// The moneyness badge, in the tone of the side: a sold contract is red in the money, amber near
+/// the strike and green out of it, while a bought one reads the other way round. No underlying price
 /// at all is a neutral badge rather than nothing, so a card never hides what it cannot read.
 fn moneyness(ui: &mut Ui, leg: &OptionLeg) {
     match leg.moneyness {
         Some(moneyness) => kit::status_badge(
             ui,
             text::moneyness_label(moneyness),
-            text::moneyness_tone(moneyness),
+            text::moneyness_tone(moneyness, leg.is_sold()),
         ),
         None => kit::status_badge(ui, tr!("No price"), kit::Tone::Neutral),
     };
 }
 
-/// The leg's figures: the contracts, what they were sold for or cost, where they break even, the
-/// statement's last price and the gain or loss at it.
+/// The leg's figures: the contracts, what they were sold for or cost, where they break even and the
+/// gain or loss at the statement's last price. The price itself sits in the card's header.
 fn option_figures(ui: &mut Ui, leg: &OptionLeg) {
     ui.add_space(8.0);
     ui.horizontal_wrapped(|ui| {
@@ -680,15 +715,6 @@ fn option_figures(ui: &mut Ui, leg: &OptionLeg) {
                 theme::text_primary(),
             );
         }
-        match leg.last_price {
-            Some(last) => stat(
-                ui,
-                tr!("Last price"),
-                &price(last, &leg.currency),
-                theme::text_primary(),
-            ),
-            None => stat(ui, tr!("Last price"), "—", theme::text_tertiary()),
-        }
         let text = leg
             .pnl
             .map_or_else(|| "—".to_owned(), |value| money(value, &leg.currency));
@@ -702,13 +728,17 @@ fn option_figures(ui: &mut Ui, leg: &OptionLeg) {
 }
 
 /// How far through its life the contract is, as a small ring beside the expiry label: green with
-/// more than 45 days left, amber down to three weeks, red once it has expired.
+/// more than 45 days left, amber down to three weeks, red once it has expired. The ring is drawn
+/// only for a sold leg the statement gives a sale date for; a bought or undated leg keeps the label
+/// alone.
 fn expiry(ui: &mut Ui, leg: &OptionLeg, now_ms: i64) {
     ui.add_space(8.0);
     let colour = text::expiry_colour(leg.days);
     ui.horizontal(|ui| {
-        bar::ring(ui, leg.expiry_progress(now_ms), colour);
-        ui.add_space(6.0);
+        if let Some(progress) = leg.expiry_progress(now_ms) {
+            bar::ring(ui, progress, colour);
+            ui.add_space(6.0);
+        }
         ui.label(kit::text(
             leg.expiry_label(),
             size::CAPTION + 0.5,
@@ -1011,7 +1041,8 @@ mod tests {
             ..ParsedPositions::default()
         };
         let mut screen = Screen::new(vec2(1200.0, 760.0));
-        let words = Screen::words(&draw_shares(&mut screen, &report, None));
+        let output = draw_shares(&mut screen, &report, None);
+        let words = Screen::words(&output);
         for expected in [
             "NU",
             "Shares",
@@ -1023,12 +1054,26 @@ mod tests {
             "$4,041.00",
             "$441.00 (+12.3%)",
             "P&L at last price",
+            "Average cost",
+            "Total cost",
+            "$3,600.00",
         ] {
             assert!(
                 words.iter().any(|word| word == expected),
                 "{expected} is not on a share card: {words:?}"
             );
         }
+        assert_eq!(
+            words.iter().filter(|word| *word == "Last price").count(),
+            1,
+            "the last price is in the header alone, not also among the stats: {words:?}"
+        );
+        let ticker = Screen::position_of(&output, "NU").expect("the ticker");
+        let caption = Screen::position_of(&output, "Last price").expect("the price caption");
+        assert!(
+            (caption.y - ticker.y).abs() < 40.0 && caption.x > ticker.x,
+            "the last price sits beside the ticker: {ticker:?}, {caption:?}"
+        );
         assert!(
             !words.iter().any(|word| word == "In the money"),
             "a share card is not an option card: {words:?}"
@@ -1208,7 +1253,7 @@ mod tests {
     }
 
     /// The expiry ring's arc is the elapsed share of the contract's life, complete at or after
-    /// expiry; a leg with no sale date keeps the 30-day fallback.
+    /// expiry; a bought or undated leg has no fraction to draw.
     #[test]
     fn the_expiry_ring_fills_with_the_elapsed_share_of_the_life() {
         let mut option = call("NU", 18.0, 1.0, 1.0, 10, None);
@@ -1223,9 +1268,9 @@ mod tests {
             at(4),
             &std::collections::HashMap::new(),
         );
-        assert!((legs[0].expiry_progress(at(4)) - 0.4).abs() < 1e-9);
-        assert_eq!(legs[0].expiry_progress(at(10)), 1.0);
-        assert_eq!(legs[0].expiry_progress(at(20)), 1.0);
+        assert!((legs[0].expiry_progress(at(4)).expect("a sale date") - 0.4).abs() < 1e-9);
+        assert_eq!(legs[0].expiry_progress(at(10)), Some(1.0));
+        assert_eq!(legs[0].expiry_progress(at(20)), Some(1.0));
 
         let mut bought = stock("SOFI  270111C00015000", 1.0, 3.0, Some(4.5));
         bought.category = AssetCategory::Other("OPT".to_owned());
@@ -1239,12 +1284,59 @@ mod tests {
             at(0),
             &std::collections::HashMap::new(),
         );
-        assert!((legs[0].expiry_progress(at(0)) - 2.0 / 3.0).abs() < 1e-9);
-        assert_eq!(legs[0].expiry_progress(at(30)), 1.0);
+        assert_eq!(legs[0].expiry_progress(at(0)), None);
+        assert_eq!(legs[0].expiry_progress(at(30)), None);
     }
 
-    /// The value is the card's headline, with the weight in the same row: both stand before the
-    /// supporting figures, and a heavy group says its weight once rather than as a separate note.
+    /// Counts the rings a frame painted: the expiry ring's strokes are circles of its own radius,
+    /// while a status badge's dot is a small filled one, so a card with no ring paints none of them.
+    fn rings(output: &eframe::egui::FullOutput) -> usize {
+        fn walk(shape: &egui::Shape, count: &mut usize) {
+            match shape {
+                egui::Shape::Circle(circle) if circle.radius > 10.0 => *count += 1,
+                egui::Shape::Vec(shapes) => shapes.iter().for_each(|shape| walk(shape, count)),
+                _ => {}
+            }
+        }
+        let mut count = 0;
+        for clipped in &output.shapes {
+            walk(&clipped.shape, &mut count);
+        }
+        count
+    }
+
+    /// The ring belongs to a sold option the statement carries a sale date for: a bought leg and a
+    /// sold leg without a sale date paint their expiry label alone.
+    #[test]
+    fn only_a_sold_option_with_a_sale_date_draws_a_ring() {
+        let mut dated = call("NU", 18.0, 1.0, 1.0, 20, None);
+        dated.sold_at_ms = Some(at(0));
+        let dated = ParsedPositions {
+            options: vec![dated],
+            ..ParsedPositions::default()
+        };
+        let mut bought = stock("SOFI  270111C00015000", 1.0, 3.0, Some(4.5));
+        bought.category = AssetCategory::Other("OPT".to_owned());
+        let long = ParsedPositions {
+            long_options: vec![bought],
+            ..ParsedPositions::default()
+        };
+        let undated = ParsedPositions {
+            options: vec![call("SOFI", 15.0, 1.0, 1.0, 20, None)],
+            ..ParsedPositions::default()
+        };
+        let mut screen = Screen::new(vec2(1200.0, 760.0));
+        let output = draw_options(&mut screen, &dated, None);
+        assert!(rings(&output) > 0, "a dated sale paints its ring");
+        let output = draw_options(&mut screen, &long, None);
+        assert_eq!(rings(&output), 0, "a bought leg paints no ring");
+        let output = draw_options(&mut screen, &undated, None);
+        assert_eq!(rings(&output), 0, "an undated sold leg paints no ring");
+    }
+
+    /// The value is the card's headline, with the share of the portfolio in the same row: both stand
+    /// before the supporting figures, and a heavy group says its share once rather than as a
+    /// separate note.
     #[test]
     fn the_value_and_weight_lead_a_share_card() {
         let report = ParsedPositions {
@@ -1260,19 +1352,23 @@ mod tests {
         let words = Screen::words(&output);
         assert!(words.iter().any(|word| word == "95%"), "{words:?}");
         assert!(
+            words.iter().any(|word| word == "% of portfolio"),
+            "{words:?}"
+        );
+        assert!(
             !words.iter().any(|word| word == "95% of the account"),
-            "the weight is in the value row, not a second note: {words:?}"
+            "the share is in the value row, not a second note: {words:?}"
         );
         let value = Screen::position_of(&output, "Value").expect("the value caption");
-        let weight = Screen::position_of(&output, "Weight").expect("the weight caption");
-        let supporting = Screen::position_of(&output, "Cost basis").expect("the supporting row");
+        let weight = Screen::position_of(&output, "% of portfolio").expect("the portfolio caption");
+        let supporting = Screen::position_of(&output, "Average cost").expect("the supporting row");
         assert!(
             (value.y, value.x) < (supporting.y, supporting.x),
             "the value leads the supporting figures: {value:?}, {supporting:?}"
         );
         assert!(
             (weight.y, weight.x) < (supporting.y, supporting.x),
-            "the weight leads the supporting figures: {weight:?}, {supporting:?}"
+            "the share leads the supporting figures: {weight:?}, {supporting:?}"
         );
     }
 
@@ -1324,6 +1420,11 @@ mod tests {
                 .any(|word| word.contains("No last price in the statement")),
             "{words:?}"
         );
+        assert_eq!(
+            words.iter().filter(|word| *word == "Last price").count(),
+            1,
+            "the header keeps its caption with a dash: {words:?}"
+        );
         assert!(
             !words.iter().any(|word| word == "In the money"),
             "{words:?}"
@@ -1362,7 +1463,8 @@ mod tests {
         );
     }
 
-    /// An option in the money states how far, from the statement's own underlying price.
+    /// An option in the money states how far, from the statement's own underlying price, and its
+    /// last price sits in the header rather than among the figures.
     #[test]
     fn an_option_in_the_money_states_its_intrinsic_amount() {
         let report = ParsedPositions {
@@ -1371,7 +1473,8 @@ mod tests {
             ..ParsedPositions::default()
         };
         let mut screen = Screen::new(vec2(1200.0, 760.0));
-        let words = Screen::words(&draw_options(&mut screen, &report, None));
+        let output = draw_options(&mut screen, &report, None);
+        let words = Screen::words(&output);
         for expected in [
             "In the money",
             "ITM by $126.00",
@@ -1384,6 +1487,18 @@ mod tests {
                 "{expected} is missing from the option card: {words:?}"
             );
         }
+        assert_eq!(
+            words.iter().filter(|word| *word == "Last price").count(),
+            1,
+            "the last price is in the header alone, not also among the stats: {words:?}"
+        );
+        let title =
+            Screen::position_of(&output, "NU 15 Call · Jan 21, 2027").expect("the contract title");
+        let caption = Screen::position_of(&output, "Last price").expect("the price caption");
+        assert!(
+            (caption.y - title.y).abs() < 40.0 && caption.x > title.x,
+            "the last price sits beside the contract title: {title:?}, {caption:?}"
+        );
     }
 
     /// One summary above the sold cards states every open sold put's assignment against the
@@ -1565,14 +1680,34 @@ mod tests {
         );
     }
 
-    /// The expiry label and ring, and the moneyness tones: red, amber and green.
+    /// The expiry label and ring, and the moneyness tones by side: a sold contract is red in the
+    /// money and green out of it, a bought one the other way round, and both are amber near the
+    /// strike.
     #[test]
     fn the_option_states_its_expiry_and_its_moneyness_tone() {
-        assert_eq!(text::moneyness_tone(Moneyness::InTheMoney), kit::Tone::Bad);
-        assert_eq!(text::moneyness_tone(Moneyness::Near), kit::Tone::Warning);
         assert_eq!(
-            text::moneyness_tone(Moneyness::OutOfTheMoney),
+            text::moneyness_tone(Moneyness::InTheMoney, true),
+            kit::Tone::Bad
+        );
+        assert_eq!(
+            text::moneyness_tone(Moneyness::Near, true),
+            kit::Tone::Warning
+        );
+        assert_eq!(
+            text::moneyness_tone(Moneyness::OutOfTheMoney, true),
             kit::Tone::Good
+        );
+        assert_eq!(
+            text::moneyness_tone(Moneyness::InTheMoney, false),
+            kit::Tone::Good
+        );
+        assert_eq!(
+            text::moneyness_tone(Moneyness::Near, false),
+            kit::Tone::Warning
+        );
+        assert_eq!(
+            text::moneyness_tone(Moneyness::OutOfTheMoney, false),
+            kit::Tone::Bad
         );
         let report = ParsedPositions {
             positions: vec![stock("NU", 300.0, 12.0, Some(14.0))],
@@ -1680,11 +1815,10 @@ mod tests {
         );
     }
 
-    /// A quote-derived ITM amount carries the small mark that says where the price came from, for
-    /// an underlying the statement holds as well; without a live quote the statement's own mark is
-    /// read and no mark is shown.
+    /// A quote-derived ITM amount states the same figure as the statement's own mark and carries no
+    /// marker saying where the price came from: the dashboard's single note covers it.
     #[test]
-    fn a_quote_priced_itm_amount_says_quote() {
+    fn a_quote_priced_itm_amount_carries_no_quote_mark() {
         let report = ParsedPositions {
             options: vec![put("ORCL", 200.0, 2.0, 40)],
             ..ParsedPositions::default()
@@ -1692,12 +1826,11 @@ mod tests {
         let live = std::collections::HashMap::from([("ORCL".to_owned(), 150.0)]);
         let mut screen = Screen::new(vec2(1200.0, 760.0));
         let words = Screen::words(&draw_options_with_marks(&mut screen, &report, None, &live));
-        for expected in ["In the money", "ITM by $10,000.00", "· quote"] {
-            assert!(
-                words.iter().any(|word| word == expected),
-                "{expected} is missing from the quoted card: {words:?}"
-            );
-        }
+        assert!(
+            words.iter().any(|word| word == "ITM by $10,000.00"),
+            "{words:?}"
+        );
+        assert!(!words.iter().any(|word| word == "· quote"), "{words:?}");
 
         let held = ParsedPositions {
             positions: vec![stock("ORCL", 10.0, 100.0, Some(150.0))],
@@ -1709,10 +1842,7 @@ mod tests {
             words.iter().any(|word| word == "ITM by $10,000.00"),
             "{words:?}"
         );
-        assert!(
-            words.iter().any(|word| word == "· quote"),
-            "a held underlying with a live quote says so: {words:?}"
-        );
+        assert!(!words.iter().any(|word| word == "· quote"), "{words:?}");
 
         let stated = ParsedPositions {
             positions: vec![stock("ORCL", 10.0, 100.0, Some(160.0))],
