@@ -1225,3 +1225,107 @@ Open Positions,Data,U1234567,OPT,AAPL  260116C00200000,USD,2,4.20,5.50,1100,2026
     assert_eq!(option.currency, "USD");
     assert!(parsed.skipped.is_empty(), "{parsed:#?}");
 }
+
+/// A long option the statement names with a plain ticker and the contract's fields in columns of
+/// their own is stored under the OCC symbol the page and the charts read, and keeps the row's own
+/// description.
+#[test]
+fn a_long_option_named_by_columns_is_stored_under_its_occ_symbol() {
+    let csv = "\
+AssetClass,Symbol,Description,Quantity,CostBasisPrice,MarkPrice,Currency,UnderlyingSymbol,Strike,Expiry,Put/Call
+OPT,GRAB,GRAB 17DEC27 4.5 C,1,2.35,2.7,USD,GRAB,4.5,2027-12-17,C";
+    let parsed = flex::parse(csv);
+    assert!(parsed.skipped.is_empty(), "{parsed:#?}");
+    assert_eq!(parsed.long_options.len(), 1, "{parsed:#?}");
+    let option = &parsed.long_options[0];
+    assert_eq!(option.symbol, "GRAB  271217C00004500");
+    assert_eq!(option.description, "GRAB 17DEC27 4.5 C");
+    let contract = parse_occ(&option.symbol).expect("the symbol names the contract");
+    assert_eq!(contract.underlying, "GRAB");
+    assert_eq!(contract.strike, 4.5);
+    assert_eq!(contract.right, OptionRight::Call);
+    assert_eq!(contract.expiry_day, days_from_civil(2027, 12, 17));
+}
+
+/// A long option whose symbol already names its contract keeps that symbol, not one written from
+/// the fields beside it.
+#[test]
+fn a_long_option_with_an_occ_symbol_keeps_the_statements_spelling() {
+    let csv = "\
+AssetClass,Symbol,Description,Quantity,CostBasisPrice,UnderlyingSymbol,Strike,Expiry,Put/Call
+OPT,AAPL  260116C00200000,Apple call,2,4.5,AAPL,200,2026-01-16,C";
+    let parsed = flex::parse(csv);
+    assert_eq!(parsed.long_options.len(), 1, "{parsed:#?}");
+    assert_eq!(parsed.long_options[0].symbol, "AAPL  260116C00200000");
+}
+
+/// The report kept beside the typed statement holds the delivery's own rows, so the current reader
+/// runs over them again: a long option the older typed statement dropped and the rate it did not
+/// read both come back without asking IBKR.
+#[test]
+fn the_typed_statement_is_read_again_from_the_report() {
+    let report = crate::report::Report {
+        sections: vec![crate::report::Section {
+            name: "Open Positions".to_owned(),
+            columns: [
+                "Account ID",
+                "Asset Category",
+                "Symbol",
+                "Description",
+                "Currency",
+                "Position",
+                "Cost Basis Price",
+                "Mark Price",
+                "Fx Rate To Base",
+                "UnderlyingSymbol",
+                "Strike",
+                "Expiry",
+                "Put/Call",
+            ]
+            .iter()
+            .map(|name| (*name).to_owned())
+            .collect(),
+            rows: vec![vec![
+                crate::report::Cell::Text("U1234567".to_owned()),
+                crate::report::Cell::Text("OPT".to_owned()),
+                crate::report::Cell::Text("GRAB".to_owned()),
+                crate::report::Cell::Text("GRAB 17DEC27 4.5 C".to_owned()),
+                crate::report::Cell::Text("USD".to_owned()),
+                crate::report::Cell::Text("1".to_owned()),
+                crate::report::Cell::Text("2.35".to_owned()),
+                crate::report::Cell::Text("2.7".to_owned()),
+                crate::report::Cell::Text("0.91".to_owned()),
+                crate::report::Cell::Text("GRAB".to_owned()),
+                crate::report::Cell::Text("4.5".to_owned()),
+                crate::report::Cell::Text("2027-12-17".to_owned()),
+                crate::report::Cell::Text("C".to_owned()),
+            ]],
+        }],
+    };
+    let parsed = flex::positions_from_report(&report);
+    assert_eq!(parsed.long_options.len(), 1, "{parsed:#?}");
+    assert_eq!(parsed.long_options[0].symbol, "GRAB  271217C00004500");
+    assert_eq!(parsed.long_options[0].fx_rate_to_base, Some(0.91));
+    assert_eq!(parsed.sections, vec!["Open Positions".to_owned()]);
+}
+
+/// A report with no positions section re-reads as a statement of no holdings, rather than failing
+/// or inventing one.
+#[test]
+fn a_report_without_positions_has_no_typed_holdings() {
+    let report = crate::report::Report {
+        sections: vec![crate::report::Section {
+            name: "Cash Transactions".to_owned(),
+            columns: vec!["ReportDate".to_owned(), "Amount".to_owned()],
+            rows: vec![vec![
+                crate::report::Cell::Text("2026-12-02".to_owned()),
+                crate::report::Cell::Text("12.34".to_owned()),
+            ]],
+        }],
+    };
+    let parsed = flex::positions_from_report(&report);
+    assert!(parsed.positions.is_empty(), "{parsed:#?}");
+    assert!(parsed.long_options.is_empty(), "{parsed:#?}");
+    assert!(parsed.options.is_empty(), "{parsed:#?}");
+    assert_eq!(parsed.sections, vec!["Cash Transactions".to_owned()]);
+}

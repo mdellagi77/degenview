@@ -18105,9 +18105,6 @@ msgstr[1] ""
 msgid "No last price in the statement, so its P&L is left out."
 msgstr ""
 
-msgid "One card per option leg, soonest expiry first."
-msgstr ""
-
 msgid "{percent} of the account"
 msgstr ""
 
@@ -18161,3 +18158,44 @@ msgstr ""
 
 msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
 msgstr ""
+
+msgid "Sold options"
+msgstr ""
+
+msgid "Bought options"
+msgstr ""
+
+msgid "Bought"
+msgstr ""
+
+msgid "One card per option leg, sold and bought apart."
+msgstr ""
+
+msgid "· quote"
+msgstr ""
+
+msgid ""
+"In/out of the money uses the latest quote for underlyings the statement does "
+"not hold."
+msgstr ""
+
+msgid "Assignment cash {need} of {available} cash · {percent}"
+msgstr ""
+
+msgid ""
+"Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
+msgstr ""
+
+msgid ""
+"Assignment cash {need} of {available} cash · {percent} · {unconverted}"
+msgstr ""
+
+msgid ""
+"Assignment cash {need} of {available} cash · {percent} · short {shortfall} · "
+"{unconverted}"
+msgstr ""
+
+msgid "{count} not converted"
+msgid_plural "{count} not converted"
+msgstr[0] ""
+msgstr[1] ""

@@ -153,6 +153,12 @@ pub(super) fn show_tab(
             }
         }
         TabContent::Ibkr(ibkr) => {
+            // The window's quote feed, read here each frame so a tab moved to another window or
+            // built before the feed existed still gets one.
+            ibkr.set_quotes(crate::ui::brokers::BrokerQuotes::live(
+                env.quote_book.clone(),
+                env.quote_coordinator.clone(),
+            ));
             let action = if let Ok(mut host) = env.ibkr_host.lock() {
                 ibkr.ui(ui, &mut host)
             } else {
@@ -715,9 +721,12 @@ impl DegenViewApp {
         }
 
         let id = self.tabs.allocate_id();
-        let slot = TabSlot::new(TabContent::Ibkr(Box::new(
-            crate::ui::brokers::BrokerTab::new(id),
-        )));
+        let mut tab = crate::ui::brokers::BrokerTab::new(id);
+        tab.set_quotes(crate::ui::brokers::BrokerQuotes::live(
+            self.quote_book.clone(),
+            self.quote_coordinator.clone(),
+        ));
+        let slot = TabSlot::new(TabContent::Ibkr(Box::new(tab)));
         self.tabs.register(slot, None);
     }
 }

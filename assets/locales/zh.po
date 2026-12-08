@@ -18281,9 +18281,6 @@ msgid "{percent} of the account"
 msgstr "占账户 {percent}"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "One card per option leg, soonest expiry first."
-msgstr "每个期权腿一张卡片，最早到期在前。"
-
 #: src/ui/brokers/ibkr/cards.rs
 msgid "P&L at last price"
 msgstr "按最新价计算的盈亏"
@@ -18324,3 +18321,37 @@ msgstr "行权 {need}，现金 {available} · {percent} · 已换算"
 
 msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
 msgstr "行权 {need}，现金 {available} · 还差 {shortfall} · 已换算"
+
+msgid "Sold options"
+msgstr "卖出期权"
+
+msgid "Bought options"
+msgstr "买入期权"
+
+msgid "Bought"
+msgstr "买入"
+
+msgid "One card per option leg, sold and bought apart."
+msgstr "每个期权腿一张卡片，卖出的与买入的分开。"
+
+msgid "· quote"
+msgstr "· 报价"
+
+msgid "In/out of the money uses the latest quote for underlyings the statement does not hold."
+msgstr "价内或价外按对账单未持有标的的最新报价判断。"
+
+msgid "Assignment cash {need} of {available} cash · {percent}"
+msgstr "行权所需现金 {need}，现金 {available} · {percent}"
+
+msgid "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
+msgstr "行权所需现金 {need}，现金 {available} · {percent} · 还差 {shortfall}"
+
+msgid "Assignment cash {need} of {available} cash · {percent} · {unconverted}"
+msgstr "行权所需现金 {need}，现金 {available} · {percent} · {unconverted}"
+
+msgid "Assignment cash {need} of {available} cash · {percent} · short {shortfall} · {unconverted}"
+msgstr "行权所需现金 {need}，现金 {available} · {percent} · 还差 {shortfall} · {unconverted}"
+
+msgid "{count} not converted"
+msgid_plural "{count} not converted"
+msgstr[0] "{count} 个未换算"

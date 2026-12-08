@@ -17,6 +17,7 @@ mod picker;
 use crate::host::ibkr::{IbkrHost, IbkrSnapshot};
 use crate::i18n::tr;
 use crate::service::notify::Notify;
+use crate::service::watchlist_quotes::{WatchlistQuoteBook, WatchlistQuoteCoordinator};
 use crate::ui::icons::Icon;
 use crate::ui::kit;
 use crate::ui::theme;
@@ -69,6 +70,49 @@ enum BarAction {
 type BarItem = kit::bar::Item<BarAction, ()>;
 type BarButton = kit::bar::Button<BarAction, ()>;
 
+/// The app's live prices as the Broker page reads them: the shared quote book, and the coordinator
+/// that asks for the underlyings a statement does not price. A tab built without them — a test, a
+/// picture — reads the statement alone.
+#[derive(Clone, Default)]
+pub struct BrokerQuotes {
+    book: WatchlistQuoteBook,
+    coordinator: Option<WatchlistQuoteCoordinator>,
+}
+
+impl BrokerQuotes {
+    /// No quote access: the page states only what the statement carries.
+    pub fn none() -> Self {
+        Self::default()
+    }
+
+    /// A book of prices without a coordinator: what a gallery or a unit test hands the page.
+    pub fn from_book(book: WatchlistQuoteBook) -> Self {
+        Self {
+            book,
+            coordinator: None,
+        }
+    }
+
+    /// The app's own feed: the book the coordinator writes and the coordinator that asks for the
+    /// underlyings the statement does not price.
+    pub fn live(book: WatchlistQuoteBook, coordinator: WatchlistQuoteCoordinator) -> Self {
+        Self {
+            coordinator: Some(coordinator),
+            ..Self::from_book(book)
+        }
+    }
+
+    /// The prices themselves, for the page's live marks.
+    pub(super) fn book(&self) -> &WatchlistQuoteBook {
+        &self.book
+    }
+
+    /// The feed's coordinator, when one is there to ask.
+    pub(super) fn coordinator(&self) -> Option<&WatchlistQuoteCoordinator> {
+        self.coordinator.as_ref()
+    }
+}
+
 /// Per-window state for the Broker tab: which view is shown, and the forms of the page it opened
 /// onto. The statement, the token and what went wrong stay in the host.
 pub struct BrokerTab {
@@ -76,6 +120,9 @@ pub struct BrokerTab {
     view: View,
     /// Whether the first frame has chosen between the picker and the one broker's page.
     started: bool,
+    /// The app's live prices, when the tab has them: moneyness for underlyings the statement does
+    /// not price.
+    quotes: BrokerQuotes,
     ibkr: ibkr::Ibkr,
 }
 
@@ -85,8 +132,14 @@ impl BrokerTab {
             id,
             view: View::Picker,
             started: false,
+            quotes: BrokerQuotes::none(),
             ibkr: ibkr::Ibkr::new(id),
         }
+    }
+
+    /// Hands the tab the app's quote feed. A tab that is not handed one reads only the statement.
+    pub fn set_quotes(&mut self, quotes: BrokerQuotes) {
+        self.quotes = quotes;
     }
 
     pub fn id(&self) -> u64 {
@@ -128,7 +181,7 @@ impl BrokerTab {
                 }
             }
             View::Page(broker) => {
-                open_settings = self.ibkr.page(ui, &snapshot, host, broker);
+                open_settings = self.ibkr.page(ui, &snapshot, host, broker, &self.quotes);
             }
         }
         if refresh {
@@ -250,6 +303,34 @@ mod tests {
         host_with(report, false)
     }
 
+    /// A long option the account bought, as its Open Positions row keeps it: the contract in its
+    /// symbol, what it cost and the statement's last price for it.
+    fn bought_option(
+        symbol: &str,
+        description: &str,
+        quantity: f64,
+        cost: f64,
+        mark: f64,
+        currency: &str,
+    ) -> Position {
+        Position {
+            account: "U1234567".to_owned(),
+            conid: None,
+            symbol: symbol.to_owned(),
+            description: description.to_owned(),
+            category: AssetCategory::Other("OPT".to_owned()),
+            listing_exchange: "NASDAQ".to_owned(),
+            currency: currency.to_owned(),
+            fx_rate_to_base: None,
+            quantity,
+            cost_basis_price: cost,
+            cost_basis_money: Some(cost * quantity),
+            mark_price: Some(mark),
+            position_value: Some(mark * quantity),
+            report_date: None,
+        }
+    }
+
     /// A statement of one holding, one fill of it, one contract sold and one row no chart takes.
     fn report() -> ParsedPositions {
         use degenview_broker_core::{SkipReason, Skipped};
@@ -292,25 +373,73 @@ mod tests {
                 price: 6.5,
                 at_ms: 1_770_212_400_000,
             }],
-            options: vec![SoldOption {
-                underlying: "NU".to_owned(),
-                symbol: "NU    270115C00018000".to_owned(),
-                conid: None,
-                right: OptionRight::Call,
-                strike: 18.0,
-                expiry_ms: degenview_market_core::market::session::at_local(
-                    degenview_market_core::calendar::days_from_civil(2027, 1, 15),
-                    degenview_market_core::market::session::OPEN_MS,
-                ),
-                contracts: 3.0,
-                premium: 6.5,
-                currency: "USD".to_owned(),
-                fx_rate_to_base: None,
-                mark_price: None,
-                sold_at_ms: Some(1_770_212_400_000),
-                closed_at_ms: None,
-                bought_back: None,
-            }],
+            options: vec![
+                SoldOption {
+                    underlying: "NU".to_owned(),
+                    symbol: "NU    270115C00018000".to_owned(),
+                    conid: None,
+                    right: OptionRight::Call,
+                    strike: 18.0,
+                    expiry_ms: degenview_market_core::market::session::at_local(
+                        degenview_market_core::calendar::days_from_civil(2027, 1, 15),
+                        degenview_market_core::market::session::OPEN_MS,
+                    ),
+                    contracts: 3.0,
+                    premium: 6.5,
+                    currency: "USD".to_owned(),
+                    fx_rate_to_base: None,
+                    mark_price: None,
+                    sold_at_ms: Some(1_770_212_400_000),
+                    closed_at_ms: None,
+                    bought_back: None,
+                },
+                SoldOption {
+                    underlying: "SOFI".to_owned(),
+                    symbol: "SOFI  270115P00016000".to_owned(),
+                    conid: None,
+                    right: OptionRight::Put,
+                    strike: 16.0,
+                    expiry_ms: degenview_market_core::market::session::at_local(
+                        degenview_market_core::calendar::days_from_civil(2027, 1, 15),
+                        degenview_market_core::market::session::OPEN_MS,
+                    ),
+                    contracts: 1.0,
+                    premium: 1.2,
+                    currency: "USD".to_owned(),
+                    fx_rate_to_base: Some(0.85),
+                    mark_price: None,
+                    sold_at_ms: None,
+                    closed_at_ms: None,
+                    bought_back: None,
+                },
+                SoldOption {
+                    underlying: "ORCL".to_owned(),
+                    symbol: "ORCL  270219P00200000".to_owned(),
+                    conid: None,
+                    right: OptionRight::Put,
+                    strike: 200.0,
+                    expiry_ms: degenview_market_core::market::session::at_local(
+                        degenview_market_core::calendar::days_from_civil(2027, 2, 19),
+                        degenview_market_core::market::session::OPEN_MS,
+                    ),
+                    contracts: 1.0,
+                    premium: 4.0,
+                    currency: "USD".to_owned(),
+                    fx_rate_to_base: Some(0.85),
+                    mark_price: None,
+                    sold_at_ms: None,
+                    closed_at_ms: None,
+                    bought_back: None,
+                },
+            ],
+            long_options: vec![bought_option(
+                "GRAB  271217C00004500",
+                "GRAB 17DEC27 4.5 C",
+                1.0,
+                2.35,
+                2.7,
+                "USD",
+            )],
             bond_fills: vec![Trade {
                 account: "U1234567".to_owned(),
                 conid: None,
@@ -652,6 +781,16 @@ mod tests {
             closed_at_ms: None,
             bought_back: None,
         };
+        let mut orcl = sold(
+            "ORCL",
+            OptionRight::Put,
+            200.0,
+            1.0,
+            4.0,
+            day(2027, 2, 19),
+            "USD",
+        );
+        orcl.fx_rate_to_base = Some(0.85);
         ParsedPositions {
             positions: vec![
                 stock("NU", 300.0, Some(19.0)),
@@ -676,6 +815,25 @@ mod tests {
                     1.2,
                     day(2026, 12, 24),
                     "EUR",
+                ),
+                orcl,
+            ],
+            long_options: vec![
+                bought_option(
+                    "GRAB  271217C00004500",
+                    "GRAB 17DEC27 4.5 C",
+                    1.0,
+                    2.35,
+                    2.7,
+                    "USD",
+                ),
+                bought_option(
+                    "GRAB  271217C00007000",
+                    "GRAB 17DEC27 7 C",
+                    2.0,
+                    1.10,
+                    1.45,
+                    "USD",
                 ),
             ],
             trades: vec![Trade {
@@ -749,6 +907,33 @@ mod tests {
 
     /// The cockpit as a person sees it, with a card, an expiry, attention and a closed contract:
     /// `DEGENVIEW_GALLERY_DIR=<dir> cargo test --lib broker_cockpit_gallery -- --ignored`.
+    /// The quote book the pictures show: ORCL at $150, which is in the money for the 200 put, and
+    /// GRAB at $5, which prices the bought 4.5 and 7 calls the statement does not.
+    fn gallery_quotes() -> BrokerQuotes {
+        let book = WatchlistQuoteBook::default();
+        use crate::model::watchlist::quote::{Freshness, WatchlistQuote};
+        use degenview_market_core::{DataSource, InstrumentId};
+        book.apply(std::collections::HashMap::from([
+            (
+                InstrumentId::new(DataSource::Yahoo, "ORCL").key(),
+                WatchlistQuote {
+                    last: Some(150.0),
+                    freshness: Freshness::Live,
+                    ..WatchlistQuote::default()
+                },
+            ),
+            (
+                InstrumentId::new(DataSource::Yahoo, "GRAB").key(),
+                WatchlistQuote {
+                    last: Some(5.0),
+                    freshness: Freshness::Live,
+                    ..WatchlistQuote::default()
+                },
+            ),
+        ]));
+        BrokerQuotes::from_book(book)
+    }
+
     #[test]
     #[ignore = "writes images for a person to look at: DEGENVIEW_GALLERY_DIR=… cargo test --lib broker_cockpit_gallery -- --ignored"]
     fn broker_cockpit_gallery() {
@@ -760,6 +945,7 @@ mod tests {
             apply(&screen.ctx, app_theme);
             let mut tab = BrokerTab::new(1);
             tab.view = View::Page(Broker::InteractiveBrokers);
+            tab.set_quotes(gallery_quotes());
             screen.run(Vec::new(), |ui| {
                 let _ = tab.ui(ui, &mut host);
             });
@@ -927,6 +1113,7 @@ mod tests {
             // The picker and the page it opens onto. The first frame lays each one out, the second
             // draws it where it sits.
             let mut tab = BrokerTab::new(1);
+            tab.set_quotes(gallery_quotes());
             screen.run(Vec::new(), |ui| {
                 let _ = tab.ui(ui, &mut host);
             });

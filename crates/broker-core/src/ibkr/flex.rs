@@ -6,7 +6,9 @@
 //! cannot carry a chart line is kept aside with its reason rather than guessed at.
 
 use crate::csv::parse_records;
-use crate::option::{Contract, OptionRight, SoldOption, closed_options, match_sales, parse_occ};
+use crate::option::{
+    Contract, OptionRight, SoldOption, closed_options, match_sales, occ_symbol, parse_occ,
+};
 use crate::report::{Cell, Report, Section};
 use crate::statement::{
     AssetCategory, NAV_SECTIONS, Nav, POSITIONS_SECTION, ParsedPositions, Position, SkipReason,
@@ -257,6 +259,41 @@ pub fn parse_report(csv: &str) -> Report {
         }
     }
     report
+}
+
+/// Re-reads the typed statement from the report kept beside it, without asking IBKR again.
+///
+/// A reader learns to keep something an earlier build dropped — a long option the statement named
+/// with a plain ticker and separate fields, a row's rate to the account's currency — and a statement
+/// cached before it holds only the typed projection, never the rows that were dropped. The report is
+/// the delivery itself, every section and column, so the current reader runs over it here.
+///
+/// Each section is written back as the one-table shape: its column names and its data rows, which is
+/// the CSV [`parse`] reads without section names. The report has already done the sectioning, so a
+/// section with no columns is skipped: it has no rows a reader could place.
+pub fn positions_from_report(report: &Report) -> ParsedPositions {
+    let mut csv = String::new();
+    for section in &report.sections {
+        if section.columns.is_empty() {
+            continue;
+        }
+        csv.push_str(&crate::csv::row(&section.columns));
+        csv.push('\n');
+        for row in &section.rows {
+            let cells: Vec<String> = row.iter().map(|cell| cell.text().to_owned()).collect();
+            csv.push_str(&crate::csv::row(&cells));
+            csv.push('\n');
+        }
+    }
+    let mut parsed = parse(&csv);
+    // The one-table shape names a section only by the columns this reader knows; the report knows
+    // every name the delivery wrote, which is what the page says a query carried.
+    parsed.sections = report
+        .sections
+        .iter()
+        .map(|section| section.name.clone())
+        .collect();
+    parsed
 }
 
 /// The section `name` names, added if the statement has not carried it yet. A name is compared the
@@ -762,11 +799,13 @@ fn position(header: &Header, record: &[String]) -> Result<Read, Skipped> {
     })
 }
 
-/// One option the account holds long, read as a position: its symbol names the contract, and the
-/// cost basis and mark are the premium it was bought at and the statement's last price for it. It
-/// draws no band — its premium is not a level the shares have to reach — but the page states it
-/// beside the contracts the account sold. A row whose symbol names no contract has no expiry or
-/// strike to state.
+/// One option the account holds long, read as a position: its symbol names the contract, or — for a
+/// statement that asks for the fields instead — the underlying, strike, expiry and right in columns
+/// of their own, and then the contract is stored under the OCC symbol the page reads. Its cost basis
+/// and mark are the premium it was bought at and the statement's last price for it. It draws no band
+/// — its premium is not a level the shares have to reach — but the page states it beside the
+/// contracts the account sold. A row that names no contract either way has no expiry or strike to
+/// state.
 fn long_option(
     header: &Header,
     record: &[String],
@@ -782,13 +821,20 @@ fn long_option(
     else {
         return Err(skipped(SkipReason::NoQuantity));
     };
-    if parse_occ(&symbol).is_none() {
+    let Some(contract) = contract(header, record, &symbol) else {
         return Err(skipped(SkipReason::NotAChartable));
-    }
+    };
     let Some(cost_basis_price) =
         number(field(header, record, "costbasisprice")).filter(|price| *price > 0.0)
     else {
         return Err(skipped(SkipReason::NoCostBasis));
+    };
+    // The row's own symbol is kept when it names the contract; otherwise the fields do, and the
+    // symbol is written from them. The description stays the delivery's own.
+    let symbol = if parse_occ(&symbol).is_some() {
+        symbol
+    } else {
+        occ_symbol(&contract).unwrap_or(symbol)
     };
     Ok(Position {
         account: field(header, record, "accountid").to_owned(),

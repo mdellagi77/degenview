@@ -4,7 +4,9 @@
 //!
 //! Pure: no egui, no network and no clock of its own — the moment is handed in — so every rule the
 //! page states can be checked on its own. The page draws what is here and nothing else; a figure
-//! this module leaves as `None` is a figure the statement does not carry, never a zero.
+//! this module leaves as `None` is a figure the statement does not carry, never a zero. The one
+//! price that may come from outside the statement is an underlying's live quote, handed in as
+//! `live_marks`: the statement's own mark wins wherever it has one.
 
 use crate::i18n::{tr, tr_n};
 use degenview_broker_core::option::{Contract, parse_occ};
@@ -227,9 +229,15 @@ pub struct OptionLeg {
     pub sold: Option<SoldOption>,
     /// The long position this leg is, or `None` for one sold.
     pub long: Option<Position>,
+    /// Where the underlying stands: the statement's last price for it where it holds it, else the
+    /// app's latest quote for an underlying the statement does not price.
+    pub underlying_price: Option<f64>,
+    /// Whether [`underlying_price`](Self::underlying_price) is the app's quote rather than the
+    /// statement's own mark: the card says so beside the ITM amount.
+    pub underlying_is_quote: bool,
     pub moneyness: Option<Moneyness>,
-    /// How far in the money the contract is, in its currency: only for an ITM option the statement
-    /// has an underlying price for.
+    /// How far in the money the contract is, in its currency: only for an ITM option the statement —
+    /// or, for an underlying it does not price, the app's quote — has an underlying price for.
     pub intrinsic: Option<f64>,
     /// How many days the contract still has.
     pub days: i64,
@@ -303,8 +311,10 @@ impl OptionLeg {
     }
 }
 
-/// The statement's last price for each market it holds, by [`market_key`]: the only price the page
-/// has. A stock's row keys its ticker; an option's keys the whole contract symbol.
+/// The statement's last price for each market it holds, by [`market_key`]: every price the statement
+/// carries. A stock's row keys its ticker; an option's keys the whole contract symbol. A live quote
+/// for an underlying the statement does not hold is not here: it is the `live_marks` of
+/// [`option_legs`].
 pub fn marks(report: &ParsedPositions) -> std::collections::HashMap<String, f64> {
     report
         .positions
@@ -381,13 +391,20 @@ fn place_share(cards: &mut Vec<ShareCard>, key: &str, ticker: &str) -> usize {
 }
 
 /// Every option leg the account holds: the contracts it sold and the ones it holds long. `now_ms`
-/// decides how long each has left. One leg is one card, so nothing here mixes a contract with the
-/// shares under it.
-pub fn option_legs(report: &ParsedPositions, cash: CashContext, now_ms: i64) -> Vec<OptionLeg> {
+/// decides how long each has left. `live_marks` holds the app's latest quote for each underlying the
+/// statement does not price, by [`market_key`]; the statement's own mark wins wherever it has one,
+/// and only moneyness and the ITM amount read it. One leg is one card, so nothing here mixes a
+/// contract with the shares under it.
+pub fn option_legs(
+    report: &ParsedPositions,
+    cash: CashContext,
+    now_ms: i64,
+    live_marks: &std::collections::HashMap<String, f64>,
+) -> Vec<OptionLeg> {
     let marks = marks(report);
     let mut legs: Vec<OptionLeg> = open_sold(report)
         .into_iter()
-        .map(|option| sold_leg(option, report, cash, &marks, now_ms))
+        .map(|option| sold_leg(option, report, cash, &marks, live_marks, now_ms))
         .collect();
     let long_positions = report.long_options.iter().chain(
         report
@@ -406,21 +423,39 @@ pub fn option_legs(report: &ParsedPositions, cash: CashContext, now_ms: i64) -> 
         }) {
             continue;
         }
-        legs.push(long_leg(position, contract, &marks, now_ms));
+        legs.push(long_leg(position, contract, &marks, live_marks, now_ms));
     }
     legs
 }
 
-/// One sold option read against the statement's marks and cash.
+/// The mark moneyness reads for an underlying: the statement's own, else the app's quote. The second
+/// value says whether it is a quote.
+fn underlying_mark(
+    statement: &std::collections::HashMap<String, f64>,
+    live: &std::collections::HashMap<String, f64>,
+    key: &str,
+) -> (Option<f64>, bool) {
+    match statement.get(key).copied() {
+        Some(mark) => (Some(mark), false),
+        None => {
+            let mark = live.get(key).copied();
+            (mark, mark.is_some())
+        }
+    }
+}
+
+/// One sold option read against the statement's marks, the live marks of underlyings it does not
+/// hold, and its cash.
 fn sold_leg(
     option: &SoldOption,
     report: &ParsedPositions,
     cash: CashContext,
     marks: &std::collections::HashMap<String, f64>,
+    live_marks: &std::collections::HashMap<String, f64>,
     now_ms: i64,
 ) -> OptionLeg {
     let key = option.market();
-    let underlying_mark = marks.get(&key).copied();
+    let (underlying_price, underlying_is_quote) = underlying_mark(marks, live_marks, &key);
     let shares = shares_of(report, &key);
     let last_price = sold_last_price(report, option);
     let pnl =
@@ -450,12 +485,14 @@ fn sold_leg(
         currency: option.currency.clone(),
         sold: Some(option.clone()),
         long: None,
-        moneyness: moneyness(option, underlying_mark),
+        underlying_price,
+        underlying_is_quote,
+        moneyness: moneyness(option, underlying_price),
         intrinsic: intrinsic(
             option.right,
             option.strike,
             option.contracts,
-            underlying_mark,
+            underlying_price,
         ),
         days: days_to_expiry(option, now_ms),
         coverage: Some(coverage(option, shares, cash)),
@@ -471,10 +508,11 @@ fn long_leg(
     position: &Position,
     contract: Contract,
     marks: &std::collections::HashMap<String, f64>,
+    live_marks: &std::collections::HashMap<String, f64>,
     now_ms: i64,
 ) -> OptionLeg {
     let key = market_key(&contract.underlying);
-    let underlying_mark = marks.get(&key).copied();
+    let (underlying_price, underlying_is_quote) = underlying_mark(marks, live_marks, &key);
     let expiry_ms = session::at_local(contract.expiry_day, session::OPEN_MS);
     let last_price = position.mark_price;
     let pnl = last_price
@@ -487,12 +525,14 @@ fn long_leg(
         basis: position.cost_basis_price,
         contracts: position.quantity,
         currency: position.currency.clone(),
-        moneyness: moneyness_of(contract.right, contract.strike, underlying_mark),
+        underlying_price,
+        underlying_is_quote,
+        moneyness: moneyness_of(contract.right, contract.strike, underlying_price),
         intrinsic: intrinsic(
             contract.right,
             contract.strike,
             position.quantity,
-            underlying_mark,
+            underlying_price,
         ),
         days: days_between(now_ms, expiry_ms),
         coverage: None,
@@ -602,8 +642,9 @@ pub fn coverage(option: &SoldOption, shares: f64, cash: CashContext) -> Coverage
     }
 }
 
-/// Where the shares stood at the statement's last price, against the strike. `None` without a
-/// price: the page never claims an option is in the money on a price it does not have.
+/// Where the shares stood at the underlying price the page has — the statement's last price, or the
+/// app's quote for an underlying it does not price — against the strike. `None` without a price: the
+/// page never claims an option is in the money on a price it does not have.
 pub fn moneyness(option: &SoldOption, mark: Option<f64>) -> Option<Moneyness> {
     moneyness_of(option.right, option.strike, mark)
 }
@@ -630,7 +671,7 @@ pub fn moneyness_of(right: OptionRight, strike: f64, mark: Option<f64>) -> Optio
 }
 
 /// How far in the money a contract is, in its currency: the shares it stands for times the distance
-/// between the underlying and the strike. `None` when it is not in the money or the statement has no
+/// between the underlying and the strike. `None` when it is not in the money or the page has no
 /// underlying price for it.
 pub fn intrinsic(
     right: OptionRight,
@@ -645,6 +686,59 @@ pub fn intrinsic(
         _ => return None,
     };
     Some(each * contracts * SHARES_PER_CONTRACT)
+}
+
+/// What every open sold put in the account would need together, in the account's currency: the
+/// assignment cash of the ones the statement or the app can convert, how many puts stand open, how
+/// many have no rate, and the cash the account holds.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct AssignmentSummary {
+    /// The assignment cash of the puts that could be converted, in the account's currency.
+    pub total: f64,
+    /// Open sold puts, converted or not.
+    pub puts: usize,
+    /// Open sold puts whose option currency has no rate into the account's: their assignment is not
+    /// in [`Self::total`].
+    pub unconverted: usize,
+    /// The cash the account's summary states, in its own currency.
+    pub cash: Option<f64>,
+}
+
+/// Every open sold put added up against the account's cash: what their assignment would take, and
+/// what the statement cannot convert. Calls and closed trades are not here: a call's assignment is
+/// shares, not cash.
+pub fn assignment_summary(report: &ParsedPositions, cash: CashContext) -> AssignmentSummary {
+    let mut summary = AssignmentSummary {
+        total: 0.0,
+        puts: 0,
+        unconverted: 0,
+        cash: cash.nav.and_then(|nav| nav.cash),
+    };
+    for option in open_sold(report)
+        .into_iter()
+        .filter(|option| option.right == OptionRight::Put)
+    {
+        summary.puts += 1;
+        let need = assignment_cash(option.strike, option.contracts);
+        match assignment_base(option, need, cash) {
+            Some((amount, _)) => summary.total += amount,
+            None => summary.unconverted += 1,
+        }
+    }
+    summary
+}
+
+/// How much of the available cash an assignment needs: `need / available`, kept to the bar's own
+/// 0…1. An assignment larger than the cash fills the bar and is short by the difference; a need
+/// against no cash at all fills it too, since nothing covers it.
+pub fn assignment_fraction(need: f64, available: f64) -> f64 {
+    if need <= 0.0 {
+        return 0.0;
+    }
+    if available <= 0.0 {
+        return 1.0;
+    }
+    (need / available).clamp(0.0, 1.0)
 }
 
 /// The tiles the account header states under its value.
@@ -801,7 +895,12 @@ mod tests {
         assert_eq!(shares.len(), 2, "{shares:#?}");
         assert!(shares.iter().all(|card| card.stocks.len() == 1));
         assert!(shares.iter().all(|card| card.ticker != "OPT"));
-        let legs = option_legs(&report, CashContext::default(), at(0));
+        let legs = option_legs(
+            &report,
+            CashContext::default(),
+            at(0),
+            &std::collections::HashMap::new(),
+        );
         assert_eq!(legs.len(), 2, "{legs:#?}");
         assert!(legs.iter().all(OptionLeg::is_sold));
         assert_eq!(legs[0].underlying, "SOFI", "soonest expiry first");
@@ -817,7 +916,12 @@ mod tests {
             options: vec![option("NU", OptionRight::Call, 18.0, 1.0, 6.5, 20, None)],
             ..ParsedPositions::default()
         };
-        let legs = option_legs(&report, CashContext::default(), at(0));
+        let legs = option_legs(
+            &report,
+            CashContext::default(),
+            at(0),
+            &std::collections::HashMap::new(),
+        );
         assert_eq!(legs.len(), 2, "{legs:#?}");
         assert!(legs.iter().any(|leg| !leg.is_sold()));
         let long = legs
@@ -839,7 +943,12 @@ mod tests {
             options: vec![sold],
             ..ParsedPositions::default()
         };
-        let legs = option_legs(&report, CashContext::default(), at(15));
+        let legs = option_legs(
+            &report,
+            CashContext::default(),
+            at(15),
+            &std::collections::HashMap::new(),
+        );
         assert!((legs[0].expiry_progress(at(15)) - 0.5).abs() < 1e-9);
         assert_eq!(legs[0].expiry_label(), "Expires in 15 days");
 
@@ -847,7 +956,12 @@ mod tests {
             long_options: vec![long_option("NU    270115C00015000", 1.0, 3.0, Some(4.0))],
             ..ParsedPositions::default()
         };
-        let legs = option_legs(&long, CashContext::default(), at(0));
+        let legs = option_legs(
+            &long,
+            CashContext::default(),
+            at(0),
+            &std::collections::HashMap::new(),
+        );
         assert!((legs[0].expiry_progress(at(0)) - (1.0 - 14.0 / 30.0)).abs() < 1e-9);
         assert_eq!(legs[0].expiry_progress(at(30)), 1.0);
     }
@@ -1126,5 +1240,145 @@ mod tests {
         let closed = closed(&report);
         assert_eq!(closed.len(), 1, "{closed:#?}");
         assert_eq!(closed[0].profit(), Some(300.0));
+    }
+
+    /// A quote for an underlying the statement does not hold makes the card's moneyness, and says it
+    /// did: ORCL at $150 against a 100 put is out of the money, with no ITM amount.
+    #[test]
+    fn a_live_quote_gives_moneyness_to_an_underlying_the_statement_does_not_price() {
+        let put = option("ORCL", OptionRight::Put, 100.0, 2.0, 3.0, 40, None);
+        let report = ParsedPositions {
+            options: vec![put],
+            ..ParsedPositions::default()
+        };
+        let live = std::collections::HashMap::from([("ORCL".to_owned(), 150.0)]);
+        let legs = option_legs(&report, CashContext::default(), at(0), &live);
+        assert_eq!(legs.len(), 1, "{legs:#?}");
+        let leg = &legs[0];
+        assert_eq!(leg.moneyness, Some(Moneyness::OutOfTheMoney));
+        assert_eq!(leg.intrinsic, None, "out of the money has no amount");
+        assert_eq!(leg.underlying_price, Some(150.0));
+        assert!(leg.underlying_is_quote);
+        // The statement has no last price for the option itself: only moneyness reads the quote.
+        assert_eq!(leg.last_price, None);
+        assert_eq!(leg.pnl, None);
+    }
+
+    /// A quote for an underlying the statement does not price gives an in-the-money contract its ITM
+    /// amount, from that quote.
+    #[test]
+    fn an_itm_amount_uses_the_live_quote() {
+        let put = option("ORCL", OptionRight::Put, 200.0, 2.0, 3.0, 40, None);
+        let report = ParsedPositions {
+            options: vec![put],
+            ..ParsedPositions::default()
+        };
+        let live = std::collections::HashMap::from([("ORCL".to_owned(), 150.0)]);
+        let legs = option_legs(&report, CashContext::default(), at(0), &live);
+        assert_eq!(legs[0].moneyness, Some(Moneyness::InTheMoney));
+        assert_eq!(legs[0].intrinsic, Some(10_000.0));
+        assert!(legs[0].underlying_is_quote);
+    }
+
+    /// The statement's own mark wins over a live quote wherever it has one, and the card says the
+    /// price is the statement's.
+    #[test]
+    fn the_statements_mark_wins_over_a_live_quote() {
+        let put = option("ORCL", OptionRight::Put, 200.0, 2.0, 3.0, 40, None);
+        let report = ParsedPositions {
+            positions: vec![stock("ORCL", 10.0, 100.0, Some(160.0))],
+            options: vec![put],
+            ..ParsedPositions::default()
+        };
+        let live = std::collections::HashMap::from([("ORCL".to_owned(), 150.0)]);
+        let legs = option_legs(&report, CashContext::default(), at(0), &live);
+        assert_eq!(legs[0].underlying_price, Some(160.0));
+        assert!(!legs[0].underlying_is_quote);
+        assert_eq!(legs[0].intrinsic, Some(8_000.0));
+    }
+
+    /// No statement mark and no quote leaves moneyness and the ITM amount unknown, never a guess.
+    #[test]
+    fn without_a_price_moneyness_is_unknown() {
+        let put = option("ORCL", OptionRight::Put, 200.0, 2.0, 3.0, 40, None);
+        let report = ParsedPositions {
+            options: vec![put],
+            ..ParsedPositions::default()
+        };
+        let legs = option_legs(
+            &report,
+            CashContext::default(),
+            at(0),
+            &std::collections::HashMap::new(),
+        );
+        assert_eq!(legs[0].moneyness, None);
+        assert_eq!(legs[0].intrinsic, None);
+        assert_eq!(legs[0].underlying_price, None);
+        assert!(!legs[0].underlying_is_quote);
+    }
+
+    /// The assignment summary adds every open sold put up in the account's currency, counts the ones
+    /// with no rate, and states the cash. Calls and closed trades are not assignments.
+    #[test]
+    fn the_assignment_summary_adds_the_open_sold_puts_up() {
+        let mut closed = option("SOFI", OptionRight::Put, 5.0, 1.0, 1.0, 40, None);
+        closed.closed_at_ms = Some(at(0));
+        closed.bought_back = Some(1.0);
+        let report = ParsedPositions {
+            options: vec![
+                option("NU", OptionRight::Put, 18.0, 2.0, 1.0, 20, None),
+                option("SOFI", OptionRight::Put, 16.0, 1.0, 1.0, 20, None),
+                option("NU", OptionRight::Call, 20.0, 3.0, 1.0, 20, None),
+                closed,
+            ],
+            ..ParsedPositions::default()
+        };
+        let summary = assignment_summary(
+            &report,
+            CashContext::new(Some(&nav(9_000.0, Some(4_000.0))), None),
+        );
+        assert_eq!(summary.puts, 2);
+        assert_eq!(summary.unconverted, 0);
+        assert_eq!(summary.total, 5_200.0);
+        assert_eq!(summary.cash, Some(4_000.0));
+        assert!((assignment_fraction(summary.total, 4_000.0) - 1.0).abs() < 1e-9);
+        assert!((assignment_fraction(2_000.0, 25_000.0) - 0.08).abs() < 1e-9);
+        assert_eq!(assignment_fraction(2_000.0, 0.0), 1.0);
+    }
+
+    /// A put in another currency is counted in the account's when the statement's rate converts it,
+    /// and counted as unconverted when it cannot.
+    #[test]
+    fn the_assignment_summary_counts_what_it_could_not_convert() {
+        let mut converted = option("ORCL", OptionRight::Put, 10.0, 1.0, 1.0, 20, None);
+        converted.fx_rate_to_base = Some(0.9);
+        let mut unknown = option("SAP", OptionRight::Put, 20.0, 1.0, 1.0, 20, None);
+        unknown.currency = "GBP".to_owned();
+        let mut account = nav(9_000.0, Some(4_000.0));
+        account.currency = "EUR".to_owned();
+        let report = ParsedPositions {
+            options: vec![converted, unknown],
+            ..ParsedPositions::default()
+        };
+        let summary = assignment_summary(&report, CashContext::new(Some(&account), None));
+        assert_eq!(summary.puts, 2);
+        assert_eq!(summary.unconverted, 1);
+        assert_eq!(summary.total, 900.0);
+    }
+
+    /// No open sold put is no assignment to state.
+    #[test]
+    fn an_account_without_sold_puts_has_no_assignment() {
+        let report = ParsedPositions {
+            options: vec![option("NU", OptionRight::Call, 20.0, 3.0, 1.0, 20, None)],
+            ..ParsedPositions::default()
+        };
+        let summary = assignment_summary(
+            &report,
+            CashContext::new(Some(&nav(9_000.0, Some(4_000.0))), None),
+        );
+        assert_eq!(summary.puts, 0);
+        assert_eq!(summary.total, 0.0);
+        assert_eq!(summary.unconverted, 0);
     }
 }

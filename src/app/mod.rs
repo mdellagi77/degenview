@@ -444,9 +444,12 @@ impl DegenViewApp {
                         kind: PersistedSpecialTabKind::Ibkr,
                     }) if !has_ibkr => {
                         has_ibkr = true;
-                        Some(TabSlot::new(TabContent::Ibkr(Box::new(
-                            crate::ui::brokers::BrokerTab::new(id),
-                        ))))
+                        let mut tab = crate::ui::brokers::BrokerTab::new(id);
+                        tab.set_quotes(crate::ui::brokers::BrokerQuotes::live(
+                            quote_book.clone(),
+                            quote_coordinator.clone(),
+                        ));
+                        Some(TabSlot::new(TabContent::Ibkr(Box::new(tab))))
                     }
                     PersistedTab::Special(_) | PersistedTab::Unknown(_) => None,
                 })

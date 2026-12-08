@@ -16,11 +16,12 @@ mod data_table;
 mod derive;
 mod expiries;
 mod not_charted;
+mod quotes;
 mod rule_editor;
 mod table_cache;
 mod text;
 
-use super::{Broker, PAGE_MARGIN, centred};
+use super::{Broker, BrokerQuotes, PAGE_MARGIN, centred};
 use crate::clock::now_ms;
 use crate::host::ibkr::{IbkrHost, IbkrSnapshot};
 use crate::i18n::tr;
@@ -70,7 +71,11 @@ impl Ibkr {
         snapshot: &IbkrSnapshot,
         host: &mut IbkrHost,
         broker: Broker,
+        quotes: &BrokerQuotes,
     ) -> bool {
+        // The underlyings the statement does not price are asked for on every frame the page draws;
+        // the demand is leased, so a tab left in the background stops costing requests by itself.
+        quotes::demand(snapshot.positions.as_deref(), quotes);
         if let Some(problem) = snapshot.problem.clone() {
             egui::Panel::top(egui::Id::unique(("ibkr-problem", self.id)))
                 .frame(
@@ -111,7 +116,7 @@ impl Ibkr {
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
                         centred(ui, |ui| {
-                            let (opened, change) = self.body(ui, snapshot, broker);
+                            let (opened, change) = self.body(ui, snapshot, broker, quotes);
                             open_settings = opened;
                             data_change = change;
                         });
@@ -137,6 +142,7 @@ impl Ibkr {
         ui: &mut Ui,
         snapshot: &IbkrSnapshot,
         broker: Broker,
+        quotes: &BrokerQuotes,
     ) -> (bool, Option<data::DataChange>) {
         ui.add_space(PAGE_MARGIN);
         ui.spacing_mut().item_spacing.y = 0.0;
@@ -165,15 +171,16 @@ impl Ibkr {
         let mut open_settings = false;
         let now = now_ms();
         if let Some(report) = &snapshot.positions {
-            account::card(ui, snapshot, now);
-            ui.add_space(18.0);
             let cash = derive::CashContext::new(
                 report.nav.as_ref(),
                 snapshot.nav_usd.as_ref().map(|usd| usd.rate),
             );
-            self.positions_section(ui, report, cash, now);
+            account::card(ui, snapshot, cash, now);
             ui.add_space(18.0);
-            if expiries::section(ui, report, cash, now, &mut self.expiries) {
+            let live_marks = quotes::live_marks(report, quotes.book());
+            self.positions_section(ui, report, cash, &live_marks, now);
+            ui.add_space(18.0);
+            if expiries::section(ui, report, cash, now, &live_marks, &mut self.expiries) {
                 ui.add_space(18.0);
             }
             activity::section(ui, report, &mut self.activity);
@@ -217,6 +224,7 @@ impl Ibkr {
         ui: &mut Ui,
         report: &degenview_broker_core::ParsedPositions,
         cash: derive::CashContext,
+        live_marks: &std::collections::HashMap<String, f64>,
         now: i64,
     ) {
         ui.label(kit::text(
@@ -237,7 +245,7 @@ impl Ibkr {
         });
         ui.add_space(8.0);
         let has_shares = !derive::share_cards(report).is_empty();
-        let has_options = !derive::option_legs(report, cash, now).is_empty();
+        let has_options = !derive::option_legs(report, cash, now, live_marks).is_empty();
         if !has_shares && !has_options {
             cards::empty(ui, report);
             return;
@@ -249,7 +257,7 @@ impl Ibkr {
             ui.add_space(18.0);
         }
         if has_options {
-            cards::options_section(ui, report, cash, now, &self.filter);
+            cards::options_section(ui, report, cash, now, live_marks, &self.filter);
         }
     }
 }

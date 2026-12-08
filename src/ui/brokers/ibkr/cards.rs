@@ -71,26 +71,28 @@ pub(super) fn shares_section(
     });
 }
 
-/// The options dashboard: one card per leg, the riskier ones first. Options never share a card with
-/// the shares under them.
+/// The options dashboard: the top-level heading, then the contracts the account sold and the ones it
+/// bought as two labelled groups, each riskier first. Options never share a card with the shares
+/// under them, and a card is on one side or the other.
 pub(super) fn options_section(
     ui: &mut Ui,
     report: &ParsedPositions,
     cash: CashContext,
     now_ms: i64,
+    live_marks: &std::collections::HashMap<String, f64>,
     filter: &str,
 ) {
-    let legs = derive::option_legs(report, cash, now_ms);
+    let legs = derive::option_legs(report, cash, now_ms, live_marks);
     if legs.is_empty() {
         return;
     }
     crate::ui::settings::card::section_title(
         ui,
         tr!("Options"),
-        Some(tr!("One card per option leg, soonest expiry first.")),
+        Some(tr!("One card per option leg, sold and bought apart.")),
     );
     let query = filter.trim().to_lowercase();
-    let mut matching: Vec<&OptionLeg> = legs
+    let matching: Vec<&OptionLeg> = legs
         .iter()
         .filter(|leg| {
             query.is_empty()
@@ -105,7 +107,55 @@ pub(super) fn options_section(
         );
         return;
     }
-    matching.sort_by(|a, b| {
+    let mut sold: Vec<&OptionLeg> = matching
+        .iter()
+        .copied()
+        .filter(|leg| leg.is_sold())
+        .collect();
+    let mut bought: Vec<&OptionLeg> = matching
+        .iter()
+        .copied()
+        .filter(|leg| !leg.is_sold())
+        .collect();
+    let mut drew = false;
+    if !sold.is_empty() {
+        group_title(ui, tr!("Sold options"));
+        sort_legs(&mut sold);
+        layout(ui, &sold, |ui, leg| option_card(ui, leg, cash, now_ms));
+        drew = true;
+    }
+    if !bought.is_empty() {
+        if drew {
+            ui.add_space(18.0);
+        }
+        group_title(ui, tr!("Bought options"));
+        sort_legs(&mut bought);
+        layout(ui, &bought, |ui, leg| option_card(ui, leg, cash, now_ms));
+    }
+    note(
+        ui,
+        tr!(
+            "In/out of the money uses the latest quote for underlyings the statement does not hold."
+        )
+        .to_owned(),
+    );
+}
+
+/// A group's name under the dashboard's heading: which side of the options the cards below are.
+fn group_title(ui: &mut Ui, title: &str) {
+    ui.label(kit::text(
+        title,
+        size::BODY,
+        kit::SEMIBOLD,
+        theme::text_primary(),
+    ));
+    ui.add_space(6.0);
+}
+
+/// The legs riskiest first: soonest expiry, then moneyness, then a sold put whose cash does not cover
+/// it. Each group is ordered on its own.
+fn sort_legs(legs: &mut [&OptionLeg]) {
+    legs.sort_by(|a, b| {
         option_rank(a)
             .cmp(&option_rank(b))
             .then_with(|| a.expiry_ms().cmp(&b.expiry_ms()))
@@ -116,7 +166,6 @@ pub(super) fn options_section(
             })
             .then_with(|| a.contract.strike.total_cmp(&b.contract.strike))
     });
-    layout(ui, &matching, |ui, leg| option_card(ui, leg, cash, now_ms));
 }
 
 /// Draws `items` in two columns once the page is wide enough, one otherwise, keeping their order.
@@ -341,7 +390,7 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
                 }
             });
             ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-                moneyness(ui, leg.moneyness);
+                moneyness(ui, leg);
                 ui.label(kit::text(
                     text::leg_side(leg.is_sold()),
                     size::CAPTION + 0.5,
@@ -352,12 +401,22 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
         });
         if let Some(amount) = leg.intrinsic {
             ui.add_space(6.0);
-            ui.label(kit::text(
-                tr!("ITM by {amount}", amount = money(amount, &leg.currency)),
-                size::CAPTION + 0.5,
-                kit::SEMIBOLD,
-                theme::text_primary(),
-            ));
+            ui.horizontal(|ui| {
+                ui.label(kit::text(
+                    tr!("ITM by {amount}", amount = money(amount, &leg.currency)),
+                    size::CAPTION + 0.5,
+                    kit::SEMIBOLD,
+                    theme::text_primary(),
+                ));
+                if leg.underlying_is_quote {
+                    ui.label(kit::text(
+                        tr!("· quote"),
+                        size::CAPTION + 0.5,
+                        kit::REGULAR,
+                        theme::text_tertiary(),
+                    ));
+                }
+            });
         }
         option_figures(ui, leg);
         expiry(ui, leg, now_ms);
@@ -373,16 +432,17 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
     });
 }
 
-/// The moneyness badge: red in the money, amber near the strike, green out of it.
-fn moneyness(ui: &mut Ui, moneyness: Option<Moneyness>) {
-    let Some(moneyness) = moneyness else {
-        return;
+/// The moneyness badge: red in the money, amber near the strike, green out of it. No underlying price
+/// at all is a neutral badge rather than nothing, so a card never hides what it cannot read.
+fn moneyness(ui: &mut Ui, leg: &OptionLeg) {
+    match leg.moneyness {
+        Some(moneyness) => kit::status_badge(
+            ui,
+            text::moneyness_label(moneyness),
+            text::moneyness_tone(moneyness),
+        ),
+        None => kit::status_badge(ui, tr!("No price"), kit::Tone::Neutral),
     };
-    kit::status_badge(
-        ui,
-        text::moneyness_label(moneyness),
-        text::moneyness_tone(moneyness),
-    );
 }
 
 /// The leg's figures: the contracts, what they were sold for or cost, where they break even, the
@@ -436,11 +496,11 @@ fn option_figures(ui: &mut Ui, leg: &OptionLeg) {
     });
 }
 
-/// How far through its life the contract is, as a labelled bar: amber within the week, red once it
-/// has expired, neutral before then.
+/// How far through its life the contract is, as a labelled bar: green with more than 45 days left,
+/// amber down to three weeks, red once it has expired.
 fn expiry(ui: &mut Ui, leg: &OptionLeg, now_ms: i64) {
     ui.add_space(8.0);
-    let colour = expiry_colour(leg.days);
+    let colour = text::expiry_colour(leg.days);
     ui.label(kit::text(
         leg.expiry_label(),
         size::CAPTION + 0.5,
@@ -449,17 +509,6 @@ fn expiry(ui: &mut Ui, leg: &OptionLeg, now_ms: i64) {
     ));
     ui.add_space(3.0);
     bar::progress(ui, leg.expiry_progress(now_ms), colour);
-}
-
-/// The colour of the expiry bar: the contract's own urgency, not the card's.
-fn expiry_colour(days: i64) -> egui::Color32 {
-    if days < 0 {
-        theme::DOWN
-    } else if days <= 7 {
-        kit::ORANGE
-    } else {
-        theme::text_secondary()
-    }
 }
 
 /// The cash a sold put's assignment would take, as a labelled bar against the account's cash. A put
@@ -494,7 +543,7 @@ fn assignment(ui: &mut Ui, leg: &OptionLeg, cash: CashContext) {
         let currency = cash
             .nav
             .map_or(leg.currency.as_str(), |nav| nav.currency.as_str());
-        let fraction = assignment_fraction(need, available);
+        let fraction = derive::assignment_fraction(need, available);
         let colour = assignment_colour(coverage);
         let line = assignment_label(
             need,
@@ -520,18 +569,6 @@ fn assignment(ui: &mut Ui, leg: &OptionLeg, cash: CashContext) {
             );
         }
     }
-}
-
-/// How much of the available cash the assignment needs: `need / available`, kept to the bar's own
-/// 0…1. An assignment larger than the cash fills the bar and is short by the difference.
-fn assignment_fraction(need: f64, available: f64) -> f64 {
-    if need <= 0.0 {
-        return 0.0;
-    }
-    if available <= 0.0 {
-        return 1.0;
-    }
-    (need / available).clamp(0.0, 1.0)
 }
 
 /// The cash bar's colour: the theme's gain green when the cash covers it, amber when it does not.
@@ -790,9 +827,25 @@ mod tests {
         report: &ParsedPositions,
         nav: Option<&Nav>,
     ) -> eframe::egui::FullOutput {
+        draw_options_with_marks(screen, report, nav, &std::collections::HashMap::new())
+    }
+
+    fn draw_options_with_marks(
+        screen: &mut Screen,
+        report: &ParsedPositions,
+        nav: Option<&Nav>,
+        live_marks: &std::collections::HashMap<String, f64>,
+    ) -> eframe::egui::FullOutput {
         screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
-                options_section(ui, report, CashContext::new(nav, None), at(0), "");
+                options_section(
+                    ui,
+                    report,
+                    CashContext::new(nav, None),
+                    at(0),
+                    live_marks,
+                    "",
+                );
             });
         })
     }
@@ -1080,6 +1133,7 @@ mod tests {
                     &report,
                     CashContext::new(Some(&account), Some(1.25)),
                     at(0),
+                    &std::collections::HashMap::new(),
                     "",
                 );
             });
@@ -1097,8 +1151,8 @@ mod tests {
     /// green when covered and amber when short.
     #[test]
     fn the_cash_bar_fraction_and_colours_read_the_cover() {
-        assert!((assignment_fraction(2_000.0, 25_000.0) - 0.08).abs() < 1e-9);
-        assert!((assignment_fraction(30_000.0, 25_000.0) - 1.0).abs() < 1e-9);
+        assert!((derive::assignment_fraction(2_000.0, 25_000.0) - 0.08).abs() < 1e-9);
+        assert!((derive::assignment_fraction(30_000.0, 25_000.0) - 1.0).abs() < 1e-9);
         assert_eq!(assignment_colour(Coverage::CashSecured), theme::UP);
         assert_eq!(
             assignment_colour(Coverage::CashShort { shortfall: 1.0 }),
@@ -1130,9 +1184,12 @@ mod tests {
             words.iter().any(|word| word == "Out of the money"),
             "{words:?}"
         );
-        assert_eq!(expiry_colour(31), theme::text_secondary());
-        assert_eq!(expiry_colour(3), kit::ORANGE);
-        assert_eq!(expiry_colour(-1), theme::DOWN);
+        assert_eq!(text::expiry_colour(46), theme::UP);
+        assert_eq!(text::expiry_colour(45), kit::ORANGE);
+        assert_eq!(text::expiry_colour(22), kit::ORANGE);
+        assert_eq!(text::expiry_colour(21), theme::DOWN);
+        assert_eq!(text::expiry_colour(0), theme::DOWN);
+        assert_eq!(text::expiry_colour(-1), theme::DOWN);
     }
 
     #[test]
@@ -1146,6 +1203,8 @@ mod tests {
         let mut screen = Screen::new(vec2(1200.0, 760.0));
         let words = Screen::words(&draw_options(&mut screen, &report, None));
         for expected in [
+            "Bought options",
+            "Bought",
             "NU 15 Call · Jan 15, 2027",
             "Cost basis",
             "$3.00",
@@ -1160,6 +1219,108 @@ mod tests {
         }
     }
 
+    /// The option dashboard is two groups: the contracts the account sold, then the ones it bought.
+    /// No card mixes the two, and each group is ordered on its own.
+    #[test]
+    fn the_option_dashboard_groups_sold_and_bought_cards() {
+        let mut bought = stock("SOFI  270115C00015000", 1.0, 2.0, Some(3.0));
+        bought.category = AssetCategory::Other("OPT".to_owned());
+        let report = ParsedPositions {
+            options: vec![call("NU", 18.0, 1.0, 1.0, 20, None)],
+            long_options: vec![bought],
+            ..ParsedPositions::default()
+        };
+        let mut screen = Screen::new(vec2(1200.0, 900.0));
+        let output = draw_options(&mut screen, &report, None);
+        let words = Screen::words(&output);
+        for expected in ["Sold options", "Bought options", "Sold", "Bought"] {
+            assert!(
+                words.iter().any(|word| word == expected),
+                "{expected} is missing from the dashboard: {words:?}"
+            );
+        }
+        assert_eq!(words.iter().filter(|word| *word == "Sold").count(), 1);
+        assert_eq!(words.iter().filter(|word| *word == "Bought").count(), 1);
+
+        let sold_heading = Screen::position_of(&output, "Sold options").expect("the sold group");
+        let sold =
+            Screen::position_of(&output, "NU 18 Call · Jan 21, 2027").expect("the sold card");
+        let bought_heading =
+            Screen::position_of(&output, "Bought options").expect("the bought group");
+        let bought_card =
+            Screen::position_of(&output, "SOFI 15 Call · Jan 15, 2027").expect("the bought card");
+        assert!((sold_heading.y, sold_heading.x) < (sold.y, sold.x));
+        assert!((sold.y, sold.x) < (bought_heading.y, bought_heading.x));
+        assert!((bought_heading.y, bought_heading.x) < (bought_card.y, bought_card.x));
+    }
+
+    /// A card with no underlying price says so with a neutral badge instead of leaving the place
+    /// empty.
+    #[test]
+    fn an_option_without_a_price_says_no_price() {
+        let report = ParsedPositions {
+            options: vec![put("ORCL", 100.0, 1.0, 40)],
+            ..ParsedPositions::default()
+        };
+        let mut screen = Screen::new(vec2(1200.0, 760.0));
+        let words = Screen::words(&draw_options(&mut screen, &report, None));
+        assert!(words.iter().any(|word| word == "No price"), "{words:?}");
+        assert!(
+            !words.iter().any(|word| word == "In the money"),
+            "{words:?}"
+        );
+        assert!(
+            !words.iter().any(|word| word == "Out of the money"),
+            "{words:?}"
+        );
+    }
+
+    /// A quote-derived ITM amount carries the small mark that says where the price came from; a
+    /// statement mark does not.
+    #[test]
+    fn a_quote_priced_itm_amount_says_quote() {
+        let report = ParsedPositions {
+            options: vec![put("ORCL", 200.0, 2.0, 40)],
+            ..ParsedPositions::default()
+        };
+        let live = std::collections::HashMap::from([("ORCL".to_owned(), 150.0)]);
+        let mut screen = Screen::new(vec2(1200.0, 760.0));
+        let words = Screen::words(&draw_options_with_marks(&mut screen, &report, None, &live));
+        for expected in ["In the money", "ITM by $10,000.00", "· quote"] {
+            assert!(
+                words.iter().any(|word| word == expected),
+                "{expected} is missing from the quoted card: {words:?}"
+            );
+        }
+
+        let stated = ParsedPositions {
+            positions: vec![stock("ORCL", 10.0, 100.0, Some(150.0))],
+            options: vec![put("ORCL", 200.0, 2.0, 40)],
+            ..ParsedPositions::default()
+        };
+        let words = Screen::words(&draw_options_with_marks(&mut screen, &stated, None, &live));
+        assert!(
+            words.iter().any(|word| word == "ITM by $10,000.00"),
+            "{words:?}"
+        );
+        assert!(!words.iter().any(|word| word == "· quote"), "{words:?}");
+    }
+
+    /// The dashboard says where moneyness reads a price the statement does not carry.
+    #[test]
+    fn the_dashboard_says_moneyness_may_use_a_quote() {
+        let report = ParsedPositions {
+            options: vec![call("NU", 18.0, 1.0, 1.0, 20, None)],
+            ..ParsedPositions::default()
+        };
+        let mut screen = Screen::new(vec2(1200.0, 900.0));
+        let words = Screen::words(&draw_options(&mut screen, &report, None));
+        assert!(
+            words.iter().any(|word| word
+                == "In/out of the money uses the latest quote for underlyings the statement does not hold."),
+            "{words:?}"
+        );
+    }
     #[test]
     fn a_signed_percentage_keeps_its_sign_and_one_decimal() {
         assert_eq!(signed_percent(12.24), "+12.2%");

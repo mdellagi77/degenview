@@ -19471,9 +19471,6 @@ msgid "{percent} of the account"
 msgstr "{percent} счёта"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "One card per option leg, soonest expiry first."
-msgstr "Одна карточка на опционную ногу, ближайший срок первым."
-
 #: src/ui/brokers/ibkr/cards.rs
 msgid "P&L at last price"
 msgstr "P&L по последней цене"
@@ -19518,3 +19515,39 @@ msgstr "Исполнение {need} из {available} денег · {percent} · 
 
 msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
 msgstr "Исполнение {need} из {available} денег · не хватает {shortfall} · пересчитано"
+
+msgid "Sold options"
+msgstr "Проданные опционы"
+
+msgid "Bought options"
+msgstr "Купленные опционы"
+
+msgid "Bought"
+msgstr "Куплен"
+
+msgid "One card per option leg, sold and bought apart."
+msgstr "Одна карточка на опционную ногу, проданные и купленные отдельно."
+
+msgid "· quote"
+msgstr "· котировка"
+
+msgid "In/out of the money uses the latest quote for underlyings the statement does not hold."
+msgstr "В деньгах или вне денег определяется последней котировкой базовых активов, которых нет в выписке."
+
+msgid "Assignment cash {need} of {available} cash · {percent}"
+msgstr "Деньги на исполнение {need} из {available} денег · {percent}"
+
+msgid "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
+msgstr "Деньги на исполнение {need} из {available} денег · {percent} · не хватает {shortfall}"
+
+msgid "Assignment cash {need} of {available} cash · {percent} · {unconverted}"
+msgstr "Деньги на исполнение {need} из {available} денег · {percent} · {unconverted}"
+
+msgid "Assignment cash {need} of {available} cash · {percent} · short {shortfall} · {unconverted}"
+msgstr "Деньги на исполнение {need} из {available} денег · {percent} · не хватает {shortfall} · {unconverted}"
+
+msgid "{count} not converted"
+msgid_plural "{count} not converted"
+msgstr[0] "{count} без курса"
+msgstr[1] "{count} без курса"
+msgstr[2] "{count} без курса"

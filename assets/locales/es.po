@@ -19367,9 +19367,6 @@ msgid "{percent} of the account"
 msgstr "{percent} de la cuenta"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "One card per option leg, soonest expiry first."
-msgstr "Una tarjeta por pata de opción, el vencimiento más próximo primero."
-
 #: src/ui/brokers/ibkr/cards.rs
 msgid "P&L at last price"
 msgstr "P&G al último precio"
@@ -19412,3 +19409,38 @@ msgstr "Asignación {need} de {available} en efectivo · {percent} · convertido
 
 msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
 msgstr "Asignación {need} de {available} en efectivo · faltan {shortfall} · convertido"
+
+msgid "Sold options"
+msgstr "Opciones vendidas"
+
+msgid "Bought options"
+msgstr "Opciones compradas"
+
+msgid "Bought"
+msgstr "Comprada"
+
+msgid "One card per option leg, sold and bought apart."
+msgstr "Una tarjeta por pata de opción, vendidas y compradas por separado."
+
+msgid "· quote"
+msgstr "· cotización"
+
+msgid "In/out of the money uses the latest quote for underlyings the statement does not hold."
+msgstr "Estar en dinero o fuera del dinero usa la última cotización de los subyacentes que el extracto no contiene."
+
+msgid "Assignment cash {need} of {available} cash · {percent}"
+msgstr "Efectivo para la asignación {need} de {available} en efectivo · {percent}"
+
+msgid "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
+msgstr "Efectivo para la asignación {need} de {available} en efectivo · {percent} · faltan {shortfall}"
+
+msgid "Assignment cash {need} of {available} cash · {percent} · {unconverted}"
+msgstr "Efectivo para la asignación {need} de {available} en efectivo · {percent} · {unconverted}"
+
+msgid "Assignment cash {need} of {available} cash · {percent} · short {shortfall} · {unconverted}"
+msgstr "Efectivo para la asignación {need} de {available} en efectivo · {percent} · faltan {shortfall} · {unconverted}"
+
+msgid "{count} not converted"
+msgid_plural "{count} not converted"
+msgstr[0] "{count} sin convertir"
+msgstr[1] "{count} sin convertir"

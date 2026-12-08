@@ -18,10 +18,13 @@
 //! it.
 
 use crate::statement::{Trade, TradeSide, market_key};
-use degenview_market_core::calendar::days_from_civil;
+use degenview_market_core::calendar::{civil_from_days, days_from_civil};
 use degenview_market_core::market::session;
 use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
+
+#[cfg(test)]
+mod tests;
 
 /// Which side of the underlying an option gives its holder.
 #[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
@@ -104,6 +107,36 @@ pub fn parse_occ(symbol: &str) -> Option<Contract> {
         right: OptionRight::of(right)?,
         strike,
     })
+}
+
+/// The symbol a contract is written as in IBKR's exports: the underlying padded to six characters,
+/// the expiry's `yymmdd`, the right and the strike in thousandths as eight digits
+/// (`GRAB  271217C00004500`). The spelling is [`parse_occ`]'s, so a contract read from the fields of
+/// a statement is stored under the one name the page and the charts already read.
+///
+/// `None` for a contract this spelling cannot carry: no underlying, a year outside 2000–2099, or a
+/// strike that is no positive whole number of thousandths as eight digits.
+pub fn occ_symbol(contract: &Contract) -> Option<String> {
+    let underlying = contract.underlying.trim();
+    if underlying.is_empty() || !underlying.is_ascii() {
+        return None;
+    }
+    let (year, month, day) = civil_from_days(contract.expiry_day);
+    if !(2000..=2099).contains(&year) {
+        return None;
+    }
+    let strike = (contract.strike * 1000.0).round();
+    if !strike.is_finite() || strike <= 0.0 || strike > 99_999_999.0 {
+        return None;
+    }
+    Some(format!(
+        "{underlying:<6}{:02}{:02}{:02}{}{:08}",
+        year - 2000,
+        month,
+        day,
+        contract.right.letter(),
+        strike as u64
+    ))
 }
 
 /// An option the account sold — one it still holds short, or one it has closed: what a chart of the

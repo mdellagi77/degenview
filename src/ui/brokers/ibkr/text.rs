@@ -138,9 +138,22 @@ pub(super) fn bond_percent(price: f64) -> String {
     format!("{}%", group_thousands(text))
 }
 
-/// The side of a contract the page states: the one the account sold, or the one it holds long.
+/// The side of a contract the page states: the one the account sold, or the one it bought.
 pub(super) fn leg_side(sold: bool) -> &'static str {
-    if sold { tr!("Sold") } else { tr!("Long") }
+    if sold { tr!("Sold") } else { tr!("Bought") }
+}
+
+/// The colour of an expiry: more than 45 days left is the theme's gain green, more than 21 amber,
+/// and three weeks or fewer — an expired contract included — the theme's loss red. The same rule
+/// colours the option cards' bar and the Expiries table's date.
+pub(super) fn expiry_colour(days: i64) -> Color32 {
+    if days > 45 {
+        theme::UP
+    } else if days > 21 {
+        kit::ORANGE
+    } else {
+        theme::DOWN
+    }
 }
 
 /// Where an option stands against the underlying's last price, in the language in use.

@@ -19530,9 +19530,6 @@ msgid "{percent} of the account"
 msgstr "{percent} des Kontos"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "One card per option leg, soonest expiry first."
-msgstr "Eine Karte je Optionsbein, frühester Verfall zuerst."
-
 #: src/ui/brokers/ibkr/cards.rs
 msgid "P&L at last price"
 msgstr "G&V zum letzten Preis"
@@ -19575,3 +19572,38 @@ msgstr "Andienung {need} von {available} Cash · {percent} · umgerechnet"
 
 msgid "Assignment {need} of {available} cash · short {shortfall} · converted"
 msgstr "Andienung {need} von {available} Cash · fehlt {shortfall} · umgerechnet"
+
+msgid "Sold options"
+msgstr "Verkaufte Optionen"
+
+msgid "Bought options"
+msgstr "Gekaufte Optionen"
+
+msgid "Bought"
+msgstr "Gekauft"
+
+msgid "One card per option leg, sold and bought apart."
+msgstr "Eine Karte je Optionsbein, verkauft und gekauft getrennt."
+
+msgid "· quote"
+msgstr "· Kurs"
+
+msgid "In/out of the money uses the latest quote for underlyings the statement does not hold."
+msgstr "Ob im Geld oder aus dem Geld, richtet sich nach dem letzten Kurs für Basiswerte, die der Auszug nicht enthält."
+
+msgid "Assignment cash {need} of {available} cash · {percent}"
+msgstr "Andienungs-Cash {need} von {available} Cash · {percent}"
+
+msgid "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
+msgstr "Andienungs-Cash {need} von {available} Cash · {percent} · fehlt {shortfall}"
+
+msgid "Assignment cash {need} of {available} cash · {percent} · {unconverted}"
+msgstr "Andienungs-Cash {need} von {available} Cash · {percent} · {unconverted}"
+
+msgid "Assignment cash {need} of {available} cash · {percent} · short {shortfall} · {unconverted}"
+msgstr "Andienungs-Cash {need} von {available} Cash · {percent} · fehlt {shortfall} · {unconverted}"
+
+msgid "{count} not converted"
+msgid_plural "{count} not converted"
+msgstr[0] "{count} nicht umgerechnet"
+msgstr[1] "{count} nicht umgerechnet"

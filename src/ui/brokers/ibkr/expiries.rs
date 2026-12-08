@@ -6,7 +6,9 @@
 //! A contract already closed is not here; it belongs to Recent activity.
 
 use super::derive::{self, Moneyness};
-use super::text::{coverage_label, moneyness_label, price, right_and_strike, shares};
+use super::text::{
+    coverage_label, expiry_colour, moneyness_label, price, right_and_strike, shares,
+};
 use crate::i18n::tr;
 use crate::ui::kit::table::{self, col};
 use crate::ui::kit::time_text::date_text;
@@ -47,9 +49,10 @@ pub(super) fn section(
     report: &ParsedPositions,
     cash: derive::CashContext,
     now_ms: i64,
+    live_marks: &std::collections::HashMap<String, f64>,
     range: &mut Range,
 ) -> bool {
-    let legs = derive::option_legs(report, cash, now_ms);
+    let legs = derive::option_legs(report, cash, now_ms, live_marks);
     let within_month: Vec<&derive::OptionLeg> = legs
         .iter()
         .filter(|leg| leg.is_sold() && (0..=30).contains(&leg.days))
@@ -155,7 +158,7 @@ fn table(ui: &mut Ui, rows: &[&derive::OptionLeg]) {
         |ui, row, column| {
             let leg = rows[row];
             match column {
-                0 => table::figure(ui, &dates[row], theme::text_secondary()),
+                0 => table::figure(ui, &dates[row], expiry_colour(leg.days)),
                 1 => table::text_cell(ui, symbols[row], theme::text_primary()),
                 2 => table::text_cell(ui, &strikes[row], theme::text_primary()),
                 3 => table::figure(ui, &contracts[row], theme::text_primary()),
@@ -241,7 +244,14 @@ mod tests {
         let now = at(0);
         screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
-                section(ui, report, derive::CashContext::default(), now, range);
+                section(
+                    ui,
+                    report,
+                    derive::CashContext::default(),
+                    now,
+                    &std::collections::HashMap::new(),
+                    range,
+                );
             });
         })
     }

@@ -23,7 +23,7 @@ use crate::model::tab::saved_window::WindowState;
 use crate::model::tab::windows::WindowId;
 use crate::native_bridge;
 use crate::service::alert::background_service::BackgroundAlertService;
-use crate::service::watchlist_quotes::WatchlistQuoteBook;
+use crate::service::watchlist_quotes::{WatchlistQuoteBook, WatchlistQuoteCoordinator};
 use crate::ui::icons::Icon;
 use crate::ui::kit;
 use crate::ui::settings::mcp::McpSettingsInput;
@@ -84,8 +84,10 @@ pub(super) struct WindowEnv {
     pub(super) taker_flow: crate::host::taker_flow::TakerFlowHost,
     pub(super) depth: crate::host::depth::DepthHost,
     pub(super) mcp_questions: McpQuestions,
-    /// The shared quotes the tab strip reads its prices from.
+    /// The shared quotes the tab strip reads its prices from, and the feed that keeps them. The
+    /// Broker page asks it for an option underlying the statement does not price.
     pub(super) quote_book: WatchlistQuoteBook,
+    pub(super) quote_coordinator: WatchlistQuoteCoordinator,
 }
 
 /// One window: the tab strip, then the tab showing.
@@ -386,6 +388,7 @@ impl DegenViewApp {
             depth: self.depth.clone(),
             mcp_questions: self.mcp.questions().clone(),
             quote_book: self.quote_book.clone(),
+            quote_coordinator: self.quote_coordinator.clone(),
         };
         for (window, placement) in self.tabs.windows().snapshot() {
             let (title, is_scripts) = env

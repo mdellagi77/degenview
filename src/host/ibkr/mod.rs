@@ -46,14 +46,25 @@ const RULES: &str = "ibkr.rules";
 /// The statement last read, as it is written down: the positions, the moment they were read so
 /// the tab can say how old they are, and what the account was worth in dollars when the app's rate
 /// service could say so — worked out once, on the worker that read the statement.
+///
+/// `version` is the typed reader's: bump [`STATEMENT_VERSION`] whenever the reader starts keeping
+/// something an older build dropped. A statement written before this field existed reads as
+/// version 0 and is re-read from [`REPORT`] at the next start, so a reader fix reaches statements
+/// cached before it without asking IBKR again.
 #[derive(Clone, Debug, Deserialize, Serialize)]
 struct CachedStatement {
+    #[serde(default)]
+    version: u32,
     read_at: i64,
     positions: ParsedPositions,
     /// Absent from a statement written down before the account's value was converted.
     #[serde(default)]
     nav_usd: Option<NavInUsd>,
 }
+
+/// The typed reader's version, written with every statement. 1 is the first versioned statement:
+/// long options named by plain ticker and separate fields, and each row's `fxRateToBase`, are kept.
+const STATEMENT_VERSION: u32 = 1;
 
 /// The report last read, as it is written down: every section and column the delivery carried.
 /// Kept apart from [`CachedStatement`] so a store written before the report existed still reads,
@@ -185,7 +196,24 @@ impl IbkrHost {
         // A statement is only shown while the token that read it is still saved: removing the token
         // disconnects the account, and a setting that could not be removed must not bring the data
         // back at the next start.
-        if let Some(cached) = cached.filter(|_| token_saved) {
+        if let Some(mut cached) = cached.filter(|_| token_saved) {
+            // A statement written by an older reader kept only its typed projection, not the rows
+            // that reader dropped. The report is the delivery itself, so re-reading it brings those
+            // rows back without a fetch. No report leaves the typed statement as it is: a start
+            // never asks IBKR by itself.
+            if cached.version < STATEMENT_VERSION
+                && let Some(cached_report) = cached_report.as_ref()
+                && !cached_report.report.sections.is_empty()
+            {
+                cached.positions =
+                    degenview_broker_core::ibkr::flex::positions_from_report(&cached_report.report);
+                cached.version = STATEMENT_VERSION;
+                // Written now, so the next start reads a current statement. The read time and the
+                // dollars converted from the account's figure are the ones it was read with.
+                if let Ok(store) = store.lock() {
+                    let _ = store.set_setting(STATEMENT, &cached);
+                }
+            }
             snapshot.positions = Some(Arc::new(cached.positions));
             snapshot.read_at = Some(cached.read_at);
             snapshot.nav_usd = cached.nav_usd;
@@ -386,6 +414,7 @@ impl IbkrHost {
                 self.save_setting(
                     STATEMENT,
                     &CachedStatement {
+                        version: STATEMENT_VERSION,
                         read_at,
                         positions: fetched.positions.clone(),
                         nav_usd: nav_usd.clone(),
@@ -607,6 +636,7 @@ mod tests {
     #[test]
     fn a_stored_statement_keeps_the_dollars_it_was_written_with() {
         let cached = CachedStatement {
+            version: STATEMENT_VERSION,
             read_at: 1,
             positions: ParsedPositions::default(),
             nav_usd: Some(NavInUsd {
@@ -618,10 +648,177 @@ mod tests {
         let stored = serde_json::to_string(&cached).expect("a stored statement");
         let back: CachedStatement = serde_json::from_str(&stored).expect("a stored statement");
         assert_eq!(back.nav_usd, cached.nav_usd);
+        assert_eq!(back.version, STATEMENT_VERSION);
         let older = r#"{"read_at": 1, "positions": {"positions": [], "skipped": [],
             "unreadable": 0, "sections": []}}"#;
         let back: CachedStatement = serde_json::from_str(older).expect("a statement stored before");
         assert_eq!(back.nav_usd, None);
+        assert_eq!(
+            back.version, 0,
+            "a statement stored before the field has none"
+        );
+    }
+
+    /// The report a statement was read from carries the rows the old typed reader dropped: a long
+    /// option named by columns and the rate to the account's currency. A statement cached before
+    /// those were kept is re-read from it at the next start, with no fetch, and keeps its read time
+    /// and dollars.
+    #[test]
+    fn a_statement_older_than_the_reader_is_re_read_from_its_report() {
+        let store = store();
+        let older = r#"{
+            "read_at": 1796169600000,
+            "positions": {"positions": [], "long_options": [], "skipped": [],
+                "unreadable": 0, "sections": ["Open Positions"]},
+            "nav_usd": {"total": 93327.99, "rate": 1.0836, "rate_ms": 1796169600000}
+        }"#;
+        let cached: CachedStatement = serde_json::from_str(older).expect("a snapshot");
+        assert_eq!(cached.version, 0);
+        assert!(cached.positions.long_options.is_empty());
+        store
+            .lock()
+            .expect("the store")
+            .set_setting(STATEMENT, &cached)
+            .expect("a written statement");
+        store
+            .lock()
+            .expect("the store")
+            .set_setting(
+                REPORT,
+                &CachedReport {
+                    report: long_option_report(),
+                },
+            )
+            .expect("a written report");
+
+        let host = IbkrHost::new(store.clone(), saved_tokens(), crate::host::ibkr::no_rates());
+        let snapshot = host.snapshot();
+        let positions = snapshot.positions.expect("the statement is shown");
+        assert_eq!(positions.long_options.len(), 1, "{positions:#?}");
+        assert_eq!(positions.long_options[0].symbol, "GRAB  271217C00004500");
+        assert_eq!(positions.long_options[0].fx_rate_to_base, Some(0.91));
+        assert_eq!(snapshot.read_at, Some(1_796_169_600_000));
+        assert_eq!(snapshot.nav_usd.expect("the dollars").total, 93_327.99);
+
+        // What was written down is current, so the next start reads it as it is.
+        let stored = store
+            .lock()
+            .expect("the store")
+            .setting::<CachedStatement>(STATEMENT)
+            .expect("a stored statement");
+        assert_eq!(stored.version, STATEMENT_VERSION);
+        assert_eq!(stored.positions.long_options.len(), 1);
+    }
+
+    /// A statement already written by this reader is not re-read, even when its report would say
+    /// something else: the typed statement is what the app read and showed.
+    #[test]
+    fn a_current_statement_is_not_re_read_from_its_report() {
+        let store = store();
+        store
+            .lock()
+            .expect("the store")
+            .set_setting(
+                STATEMENT,
+                &CachedStatement {
+                    version: STATEMENT_VERSION,
+                    read_at: 1,
+                    positions: ParsedPositions::default(),
+                    nav_usd: None,
+                },
+            )
+            .expect("a written statement");
+        store
+            .lock()
+            .expect("the store")
+            .set_setting(
+                REPORT,
+                &CachedReport {
+                    report: long_option_report(),
+                },
+            )
+            .expect("a written report");
+
+        let host = IbkrHost::new(store, saved_tokens(), crate::host::ibkr::no_rates());
+        let positions = host.snapshot().positions.expect("the statement is shown");
+        assert!(
+            positions.long_options.is_empty(),
+            "a current statement is read as it was written: {positions:#?}"
+        );
+    }
+
+    /// An old statement with no report beside it is left as it is: a start never asks IBKR by
+    /// itself, and there is nothing else to read it from.
+    #[test]
+    fn an_old_statement_without_a_report_is_left_alone() {
+        let store = store();
+        let older = r#"{
+            "read_at": 1,
+            "positions": {"positions": [], "skipped": [], "unreadable": 0,
+                "sections": ["Open Positions"]}
+        }"#;
+        let cached: CachedStatement = serde_json::from_str(older).expect("a snapshot");
+        store
+            .lock()
+            .expect("the store")
+            .set_setting(STATEMENT, &cached)
+            .expect("a written statement");
+
+        let host = IbkrHost::new(store.clone(), saved_tokens(), crate::host::ibkr::no_rates());
+        assert!(host.snapshot().positions.is_some());
+        let stored = store
+            .lock()
+            .expect("the store")
+            .setting::<CachedStatement>(STATEMENT)
+            .expect("a stored statement");
+        assert_eq!(
+            stored.version, 0,
+            "nothing wrote a version it could not read"
+        );
+    }
+
+    /// The report of one open long option, as the delivery wrote it: a plain ticker with the
+    /// contract's fields beside it, and the row's rate to the account's currency.
+    fn long_option_report() -> Report {
+        use degenview_broker_core::{Cell, Section};
+        Report {
+            sections: vec![Section {
+                name: "Open Positions".to_owned(),
+                columns: [
+                    "Account ID",
+                    "Asset Category",
+                    "Symbol",
+                    "Description",
+                    "Currency",
+                    "Position",
+                    "Cost Basis Price",
+                    "Mark Price",
+                    "Fx Rate To Base",
+                    "UnderlyingSymbol",
+                    "Strike",
+                    "Expiry",
+                    "Put/Call",
+                ]
+                .iter()
+                .map(|name| (*name).to_owned())
+                .collect(),
+                rows: vec![vec![
+                    Cell::Text("U1234567".to_owned()),
+                    Cell::Text("OPT".to_owned()),
+                    Cell::Text("GRAB".to_owned()),
+                    Cell::Text("GRAB 17DEC27 4.5 C".to_owned()),
+                    Cell::Text("USD".to_owned()),
+                    Cell::Text("1".to_owned()),
+                    Cell::Text("2.35".to_owned()),
+                    Cell::Text("2.7".to_owned()),
+                    Cell::Text("0.91".to_owned()),
+                    Cell::Text("GRAB".to_owned()),
+                    Cell::Text("4.5".to_owned()),
+                    Cell::Text("2027-12-17".to_owned()),
+                    Cell::Text("C".to_owned()),
+                ]],
+            }],
+        }
     }
 
     /// A store that refuses every write and removal, as the Keychain can.
@@ -750,6 +947,7 @@ mod tests {
             .set_setting(
                 STATEMENT,
                 &CachedStatement {
+                    version: STATEMENT_VERSION,
                     read_at: 1,
                     positions: ParsedPositions::default(),
                     nav_usd: None,
@@ -832,6 +1030,7 @@ mod tests {
         host.save_setting(
             STATEMENT,
             &CachedStatement {
+                version: STATEMENT_VERSION,
                 read_at: 1,
                 positions: ParsedPositions::default(),
                 nav_usd: Some(NavInUsd {
@@ -897,6 +1096,7 @@ mod tests {
             .set_setting(
                 STATEMENT,
                 &CachedStatement {
+                    version: STATEMENT_VERSION,
                     read_at: 1,
                     positions: ParsedPositions::default(),
                     nav_usd: None,
