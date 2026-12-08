@@ -228,7 +228,9 @@ with the statement's `fxRateToBase` when the row carries one; a USD option in a 
 fall back to the app's own rate (`nav_usd`); when neither converts it, or the statement states no cash,
 the card draws the line alone and no bar rather than inventing a comparison. A bought card keeps its
 cost basis, last price, P&L and moneyness and has no assignment bar, and no expiry ring; a long option
-assigns nothing. Neither card has a Detail button: each carries its own figures.
+assigns nothing. A bought card's frame ends a little tighter at the bottom than a sold card's, and a
+card that draws the expiry ring gives it two points of room above and below its row. Neither card has
+a Detail button: each carries its own figures.
 
 Above the sold option cards stands one summary for every open sold put together: the assignment cash
 they need in the account's currency against the account's own cash
@@ -249,22 +251,21 @@ fresh tab starts at risk-first. A statement read more than a week ago shows the 
 the account header, and the header counts the rows no chart takes (`3 rows are not charted`). Those
 rows stay folded in **Not charted** at the foot of the page.
 
-A share card leads with the ticker and company on the left and the statement's last price on the right
-under a **Last price** caption; its market value is the card's headline in the shares' own currency,
-with the P&L at the statement's last price beside it in the colour of its sign and the group's share
-of the portfolio on the right — **% of portfolio**, amber at 25% of the account or more. Under them
-stands the supporting row: the quantity, the average cost and the total cost (the quantity times the
-average cost). An option card leads with the moneyness badge at the far left and the contract beside
-it, and puts the option's own price top-right on that same line under a **Mark price** caption —
-IBKR's statement mark, not a live quote, which the caption's tooltip says. The second line carries
-the **Sold** or **Bought** label on the left and the statement's description beside it. Then the
-contracts, the premium it was sold at (or what the
-bought contract cost), the break-even, the P&L at that mark, how long it has left and, for a sold
-contract, what covers it. A mark the statement lacks is a dash in the header. A sold option's
-P&L is `(premium − last) × contracts × 100`; a bought option's is
+A share card leads with the ticker and company on the left and the statement's last price on the right,
+the amount above a **Last price** caption; its market value is the card's headline in the shares' own
+currency, with the P&L at the statement's last price beside it in the colour of its sign and the
+group's share of the portfolio on the right — **% of portfolio**, amber at 25% of the account or
+more. Under them stands the supporting row: the quantity, the average cost and the total cost (the
+quantity times the average cost). An option card leads with the moneyness badge at the far left and
+the contract beside it, and puts the option's own price top-right on that same line, the amount above
+the same **Last price** caption; the amount and the caption say in their tooltip that the price is
+from the statement, not a live quote. The second line carries the **Sold** or **Bought** label on the
+left and the statement's description beside it. Then the contracts, the premium it was sold at (or
+what the bought contract cost), the break-even, the P&L at that last price, how long it has left and,
+for a sold contract, what covers it. A last price the statement lacks is a dash in the header on
+either card. A sold option's P&L is `(premium − last) × contracts × 100`; a bought option's is
 `(last − cost) × quantity × 100`. The statement's last price is per contract, and a leg without one
-shows `—` rather than a figure the statement never carried. A share card's price keeps the
-**Last price** caption, since it is the statement's closing price.
+shows `—` rather than a figure the statement never carried.
 
 Below the cockpit sits the raw query panel, which states what the query carried: every section, its
 row count and the columns under its header, including the sections this app does not read yet. The

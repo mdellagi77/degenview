@@ -3,12 +3,12 @@
     "kind": "new",
     "rank": 7,
     "text": {
-      "en": "The IBKR cockpit puts each share's and option's price beside its name, with the moneyness badge at the left and a Mark price caption on options. It refreshes itself when you return to the tab, and the dollar estimate uses only the statement date's ECB rate or the last business day before it.",
-      "de": "Im IBKR-Cockpit steht bei jeder Aktie und Option der Preis neben dem Namen, das Geldnähe-Abzeichen links und bei Optionen die Beschriftung „Bewertungskurs“. Beim Zurückkehren auf den Tab lädt es selbst neu, und die Dollarschätzung nutzt nur den EZB-Kurs vom Datum des Auszugs oder vom letzten Geschäftstag davor.",
-      "es": "En el panel de IBKR, el precio de cada acción y opción aparece junto a su nombre, con la insignia de moneyness a la izquierda y, en las opciones, la etiqueta «Precio de valoración». Se actualiza al volver a la pestaña, y la estimación en dólares usa solo el tipo del BCE de la fecha del extracto o del último día hábil anterior.",
-      "ru": "В кокпите IBKR цена каждой акции и опциона стоит рядом с названием, значок «в деньгах» — слева, а у опционов есть подпись «Цена оценки». При возврате на вкладку данные обновляются сами, а оценка в долларах использует только курс ЕЦБ на дату отчёта или на последний рабочий день перед ней.",
-      "zh": "IBKR 驾驶舱将每只股票和期权的价格放在名称旁，左侧是价内/价外标记，期权还带有「标记价格」说明。返回该标签页时会自动刷新，美元估算只使用报表日期当天或之前最后一个工作日的欧洲央行汇率。",
-      "hi": "IBKR कॉकपिट हर शेयर और विकल्प का मूल्य नाम के पास दिखाता है, बाईं ओर मनीनेस बैज और विकल्पों पर मार्क प्राइस कैप्शन होता है। टैब पर लौटने पर यह अपने आप रीफ़्रेश होता है, और डॉलर अनुमान केवल विवरण की तारीख या उससे पहले के अंतिम कार्यदिवस की ECB दर का उपयोग करता है।"
+      "en": "The IBKR cockpit puts each share's and option's price beside its name, with the moneyness badge at the left and a Last price caption on both cards. It refreshes itself when you return to the tab, and the dollar estimate uses only the statement date's ECB rate or the last business day before it.",
+      "de": "Im IBKR-Cockpit steht bei jeder Aktie und Option der Preis neben dem Namen, das Geldnähe-Abzeichen links und auf beiden Karten die Beschriftung „Letzter Preis“. Beim Zurückkehren auf den Tab lädt es selbst neu, und die Dollarschätzung nutzt nur den EZB-Kurs vom Datum des Auszugs oder vom letzten Geschäftstag davor.",
+      "es": "En el panel de IBKR, el precio de cada acción y opción aparece junto a su nombre, con la insignia de moneyness a la izquierda y, en ambas tarjetas, la etiqueta «Último precio». Se actualiza al volver a la pestaña, y la estimación en dólares usa solo el tipo del BCE de la fecha del extracto o del último día hábil anterior.",
+      "ru": "В кокпите IBKR цена каждой акции и опциона стоит рядом с названием, значок «в деньгах» — слева, а на обеих карточках есть подпись «Последняя цена». При возврате на вкладку данные обновляются сами, а оценка в долларах использует только курс ЕЦБ на дату отчёта или на последний рабочий день перед ней.",
+      "zh": "IBKR 驾驶舱将每只股票和期权的价格放在名称旁，左侧是价内/价外标记，两张卡片都带有「最新价」说明。返回该标签页时会自动刷新，美元估算只使用报表日期当天或之前最后一个工作日的欧洲央行汇率。",
+      "hi": "IBKR कॉकपिट हर शेयर और विकल्प का मूल्य नाम के पास दिखाता है, बाईं ओर मनीनेस बैज और दोनों कार्ड पर लास्ट प्राइस कैप्शन होता है। टैब पर लौटने पर यह अपने आप रीफ़्रेश होता है, और डॉलर अनुमान केवल विवरण की तारीख या उससे पहले के अंतिम कार्यदिवस की ECB दर का उपयोग करता है।"
     }
   }
 ]

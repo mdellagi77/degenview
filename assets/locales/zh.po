@@ -7612,6 +7612,10 @@ msgstr "来自 TradingView 应用。"
 msgid "From the loaded bars only"
 msgstr "仅基于已加载的K线"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "From the statement, not a live quote."
+msgstr "来自报表，并非实时报价。"
+
 #: src/ui/mcp/activity.rs
 msgid "From: {peer}"
 msgstr "来自：{peer}"
@@ -24806,11 +24810,3 @@ msgstr "≈ {amount} · 按 {date} 的欧洲央行汇率估算的美元"
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
 msgstr "报表以 {currency} 计价；此美元金额是按所示欧洲央行汇率估算的。"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Mark price"
-msgstr "标记价格"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "IBKR statement mark, not a live quote."
-msgstr "IBKR 报表中的标记价格，并非实时报价。"

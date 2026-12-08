@@ -7788,6 +7788,10 @@ msgstr ""
 msgid "From the loaded bars only"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "From the statement, not a live quote."
+msgstr ""
+
 #: src/ui/mcp/activity.rs
 msgid "From: {peer}"
 msgstr ""
@@ -8622,10 +8626,6 @@ msgstr ""
 msgid ""
 "IBKR sent the statement in the XML format. This app reads the CSV format: set "
 "the query's format to CSV on IBKR's site."
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "IBKR statement mark, not a live quote."
 msgstr ""
 
 #: src/host/ibkr/mod.rs
@@ -10393,10 +10393,6 @@ msgstr ""
 #: src/ui/chart/settings/events.rs
 msgid ""
 "Mark corporate events along the bottom of the chart. Prices are not changed."
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Mark price"
 msgstr ""
 
 #: src/ui/drawing/properties/style.rs

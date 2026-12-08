@@ -7709,6 +7709,10 @@ msgstr "TradingView ऐप से।"
 msgid "From the loaded bars only"
 msgstr "सिर्फ़ लोड हुए बार से"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "From the statement, not a live quote."
+msgstr "विवरण से, लाइव कोट नहीं।"
+
 #: src/ui/mcp/activity.rs
 msgid "From: {peer}"
 msgstr "स्रोत: {peer}"
@@ -25307,11 +25311,3 @@ msgstr "≈ {amount} · {date} की ECB दर पर अनुमानित
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
 msgstr "विवरण {currency} में है; यह डॉलर राशि दिखाई गई ECB दर पर एक अनुमान है।"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Mark price"
-msgstr "मार्क प्राइस"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "IBKR statement mark, not a live quote."
-msgstr "IBKR विवरण का मार्क प्राइस, लाइव कोट नहीं।"

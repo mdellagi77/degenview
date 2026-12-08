@@ -11,7 +11,7 @@ const HEIGHT: f32 = 5.0;
 
 /// The ring's diameter and stroke: small enough to stand beside its label, thin enough to read as
 /// a gauge rather than a badge.
-const RING_DIAMETER: f32 = 24.0;
+pub(super) const RING_DIAMETER: f32 = 24.0;
 const RING_STROKE: f32 = 2.0;
 /// The segments an arc is drawn with: enough for a smooth small circle at any display scale.
 const RING_SEGMENTS: usize = 32;

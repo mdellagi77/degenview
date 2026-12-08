@@ -7945,6 +7945,10 @@ msgstr "Aus der TradingView-App."
 msgid "From the loaded bars only"
 msgstr "Nur aus den geladenen Balken"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "From the statement, not a live quote."
+msgstr "Aus dem Auszug, kein Live-Kurs."
+
 #: src/ui/mcp/activity.rs
 msgid "From: {peer}"
 msgstr "Von: {peer}"
@@ -26105,11 +26109,3 @@ msgstr "≈ {amount} · USD-Schätzung zum EZB-Kurs vom {date}"
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
 msgstr "Der Auszug ist in {currency}; dieser Dollarbetrag ist eine Schätzung zum angezeigten EZB-Kurs."
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Mark price"
-msgstr "Bewertungskurs"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "IBKR statement mark, not a live quote."
-msgstr "Bewertungskurs aus dem IBKR-Auszug, kein Live-Kurs."

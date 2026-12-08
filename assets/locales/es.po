@@ -7888,6 +7888,10 @@ msgstr "Desde la app de TradingView."
 msgid "From the loaded bars only"
 msgstr "Solo de las barras cargadas"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "From the statement, not a live quote."
+msgstr "Del extracto, no una cotización en vivo."
+
 #: src/ui/mcp/activity.rs
 msgid "From: {peer}"
 msgstr "Desde: {peer}"
@@ -25939,11 +25943,3 @@ msgstr "≈ {amount} · estimación en USD al tipo del BCE del {date}"
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
 msgstr "El extracto está en {currency}; esta cifra en dólares es una estimación al tipo del BCE mostrado."
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Mark price"
-msgstr "Precio de valoración"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "IBKR statement mark, not a live quote."
-msgstr "Precio de valoración del extracto de IBKR, no una cotización en vivo."

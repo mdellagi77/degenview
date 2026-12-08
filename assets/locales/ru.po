@@ -7883,6 +7883,10 @@ msgstr "Из приложения TradingView."
 msgid "From the loaded bars only"
 msgstr "Только по загруженным барам"
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "From the statement, not a live quote."
+msgstr "Из отчёта, а не живая котировка."
+
 #: src/ui/mcp/activity.rs
 msgid "From: {peer}"
 msgstr "От: {peer}"
@@ -26047,11 +26051,3 @@ msgstr "≈ {amount} · оценка в USD по курсу ЕЦБ на {date}"
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
 msgstr "Отчёт ведётся в {currency}; эта сумма в долларах — оценка по указанному курсу ЕЦБ."
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Mark price"
-msgstr "Цена оценки"
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "IBKR statement mark, not a live quote."
-msgstr "Цена оценки из отчёта IBKR, а не биржевая котировка."
