@@ -23115,10 +23115,6 @@ msgstr "Deckung"
 msgid "Moneyness"
 msgstr "Geldnähe"
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "One card per stock holding, shares only."
-msgstr "Eine Karte je Aktienposition, nur Stücke."
-
 #: src/ui/brokers/ibkr/text.rs
 msgid "covered {covered}/{contracts}"
 msgstr "gedeckt {covered}/{contracts}"
@@ -23349,10 +23345,6 @@ msgstr "Mein Band"
 #: src/ui/brokers/ibkr/expiries.rs
 msgid "No option expires in this range."
 msgstr "In diesem Zeitraum verfällt keine Option."
-
-#: src/ui/brokers/ibkr/text.rs src/ui/brokers/mod.rs
-msgid "Sold"
-msgstr "Verkauft"
 
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
@@ -23863,10 +23855,6 @@ msgstr[1] "{count} Positionen"
 msgid "The statement has no ticker for this row."
 msgstr "Der Auszug enthält keinen Ticker für diese Zeile."
 
-#: src/ui/brokers/ibkr/mod.rs
-msgid "Filter holdings"
-msgstr "Positionen filtern"
-
 #: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
@@ -23936,10 +23924,6 @@ msgstr "Keine Aktie passt zu „{filter}“."
 #: src/ui/brokers/ibkr/cards.rs
 msgid "P&L at last price"
 msgstr "G&V zum letzten Preis"
-
-#: src/ui/brokers/ibkr/mod.rs src/ui/brokers/mod.rs
-msgid "Your positions"
-msgstr "Deine Positionen"
 
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Section"
@@ -24024,10 +24008,6 @@ msgstr "Kontrakt"
 msgid "Soonest expiry"
 msgstr "Frühester Verfall"
 
-#: src/ui/brokers/ibkr/text.rs
-msgid "Bought"
-msgstr "Gekauft"
-
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Symbol column"
 msgstr "Symbolspalte"
@@ -24099,9 +24079,6 @@ msgstr "Vom neuesten Optionskurs."
 msgid "No quote, chain price or statement mark."
 msgstr "Kein Kurs, kein Kettenpreis und keine Bewertung im Auszug."
 
-msgid "Stale underlying"
-msgstr "Veralteter Basiswert"
-
 msgid "The statement's mark, read {when}."
 msgstr "Die Bewertung aus dem Auszug, gelesen {when}."
 
@@ -24110,3 +24087,22 @@ msgstr "Ein Basiswertkurs aus dem Auszug ist veraltet."
 
 msgid "From the option chain's price."
 msgstr "Aus dem Preis der Optionskette."
+
+msgid "Filter shares"
+msgstr "Aktien filtern"
+
+msgid "Filter options"
+msgstr "Optionen filtern"
+
+msgid "The statement holds no shares."
+msgstr "Der Auszug enthält keine Aktien."
+
+msgid "The statement holds no options."
+msgstr "Der Auszug enthält keine Optionen."
+
+msgid "{contracts} × {contract}"
+msgstr "{contracts} × {contract}"
+
+msgctxt "broker page tab"
+msgid "Shares"
+msgstr "Aktien"

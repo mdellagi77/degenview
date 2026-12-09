@@ -589,12 +589,11 @@ mod tests {
         screen.click_text("Interactive Brokers", &mut body);
         let words = screen.words();
         for expected in [
-            tr!("Your positions"),
+            tr!("Account"),
             tr!("Shares"),
             tr!("Options"),
+            tr!("Account value"),
             tr!("Recent activity"),
-            "NU",
-            "NU 18 Call · Jan 15, 2027",
         ] {
             assert!(
                 words.iter().any(|text| *text == expected),
@@ -614,6 +613,19 @@ mod tests {
                 "{gone} is still on the cockpit: {words:?}"
             );
         }
+        // The options have a tab of their own, with the contract card on it.
+        screen.click_text(tr!("Options"), &mut body);
+        let words = screen.words();
+        for expected in ["3 × NU 18 Call · Jan 15, 2027"] {
+            assert!(
+                words.iter().any(|text| *text == expected),
+                "{expected} is not on the options tab: {words:?}"
+            );
+        }
+        assert!(
+            !words.iter().any(|word| word == tr!("Account value")),
+            "one tab shows one part at a time: {words:?}"
+        );
     }
 
     /// One broker that is set up is not a choice: its page opens without a picker click, and there
@@ -631,13 +643,10 @@ mod tests {
         });
         let words = Screen::words(&output);
         assert!(
-            words.iter().any(|word| word == tr!("Your positions")),
-            "{words:?}"
-        );
-        assert!(
             words.iter().any(|word| word == tr!("Account value")),
             "{words:?}"
         );
+        assert!(words.iter().any(|word| word == tr!("Shares")), "{words:?}");
         assert!(
             !words.iter().any(|word| word == "Choose"),
             "the picker is behind the page: {words:?}"
@@ -776,6 +785,7 @@ mod tests {
         }));
         let mut tab = BrokerTab::new(1);
         tab.view = View::Page(Broker::InteractiveBrokers);
+        tab.ibkr.select(ibkr::Tab::Options);
         let mut screen = Screen::new(vec2(1100.0, 900.0));
         screen.run(Vec::new(), |ui| {
             let _ = tab.ui(ui, &mut host);
@@ -785,10 +795,9 @@ mod tests {
         });
         let words = Screen::words(&output);
         for expected in [
-            tr!("Your positions"),
             tr!("Options"),
-            "NU 18 Call · Jan 15, 2027",
-            tr!("Sold"),
+            "1 × NU 18 Call · Jan 15, 2027",
+            tr!("Sold options"),
         ] {
             assert!(
                 words.iter().any(|word| *word == expected),
@@ -797,44 +806,48 @@ mod tests {
         }
     }
 
-    /// The cockpit is drawn in the pseudo-locale without a cut label and without a literal that
-    /// slipped past `tr!`.
+    /// The page is drawn in the pseudo-locale, on every tab, without a cut label and without a
+    /// literal that slipped past `tr!`.
     #[test]
     fn the_cockpit_is_drawn_in_the_pseudo_locale() {
         use crate::i18n::{Locale, with_locale};
         let mut host = host(Some(cockpit_report()));
-        let mut tab = BrokerTab::new(1);
-        tab.view = View::Page(Broker::InteractiveBrokers);
         let mut screen = Screen::new(vec2(1100.0, 1900.0));
-        let output = with_locale(Locale::PSEUDO, || {
-            screen.run(Vec::new(), |ui| {
-                let _ = tab.ui(ui, &mut host);
+        for section in [ibkr::Tab::Account, ibkr::Tab::Shares, ibkr::Tab::Options] {
+            let mut tab = BrokerTab::new(1);
+            tab.view = View::Page(Broker::InteractiveBrokers);
+            tab.ibkr.select(section);
+            let drawn = with_locale(Locale::PSEUDO, || {
+                screen.run(Vec::new(), |ui| {
+                    let _ = tab.ui(ui, &mut host);
+                });
+                screen.run(Vec::new(), |ui| {
+                    let _ = tab.ui(ui, &mut host);
+                })
             });
-            screen.run(Vec::new(), |ui| {
-                let _ = tab.ui(ui, &mut host);
-            })
-        });
-        assert!(
-            Screen::truncated_text(&output).is_empty(),
-            "{:?}",
-            Screen::truncated_text(&output)
-        );
-        let words = Screen::words(&output);
-        let untranslated = Screen::untranslated(
-            &words,
-            &[
-                "Interactive Brokers",
-                "NU",
-                "SOFI",
-                "PATH",
-                "U1234567",
-                "Nu Holdings Ltd - Class A",
-                "SOFI Inc",
-                "PATH Inc",
-                "NU Inc",
-            ],
-        );
-        assert!(untranslated.is_empty(), "{untranslated:?}");
+            assert!(
+                Screen::truncated_text(&drawn).is_empty(),
+                "{section:?}: {:?}",
+                Screen::truncated_text(&drawn)
+            );
+            let words = Screen::words(&drawn);
+            let untranslated = Screen::untranslated(
+                &words,
+                &[
+                    "Interactive Brokers",
+                    "NU",
+                    "SOFI",
+                    "PATH",
+                    "GRAB",
+                    "U1234567",
+                    "Nu Holdings Ltd - Class A",
+                    "SOFI Inc",
+                    "PATH Inc",
+                    "NU Inc",
+                ],
+            );
+            assert!(untranslated.is_empty(), "{section:?}: {untranslated:?}");
+        }
     }
 
     /// The cockpit with something to raise, an expiry and a closed contract.
@@ -1084,10 +1097,38 @@ mod tests {
             ("GRAB271217C00007000".to_owned(), 1.45),
         ]);
         for (name, app_theme) in [("dark", AppTheme::Dark), ("light", AppTheme::Light)] {
-            let mut screen = Screen::new(vec2(1200.0, 1900.0));
-            apply(&screen.ctx, app_theme);
+            for (tab_name, section) in [
+                ("account", ibkr::Tab::Account),
+                ("shares", ibkr::Tab::Shares),
+                ("options", ibkr::Tab::Options),
+            ] {
+                let mut screen = Screen::new(vec2(1200.0, 1900.0));
+                apply(&screen.ctx, app_theme);
+                let mut tab = BrokerTab::new(1);
+                tab.view = View::Page(Broker::InteractiveBrokers);
+                tab.ibkr.select(section);
+                tab.set_quotes(gallery_quotes());
+                screen.run(Vec::new(), |ui| {
+                    let _ = tab.ui(ui, &mut host);
+                });
+                let page = screen.run(Vec::new(), |ui| {
+                    let _ = tab.ui(ui, &mut host);
+                });
+                if gallery_dir().is_some() {
+                    screen.save(&format!("broker-cockpit-{name}-{tab_name}"), page);
+                }
+            }
+        }
+        // The two card tabs at a narrow window: one column each, and the greeks wrap.
+        for (tab_name, section) in [
+            ("shares", ibkr::Tab::Shares),
+            ("options", ibkr::Tab::Options),
+        ] {
+            let mut screen = Screen::new(vec2(600.0, 1400.0));
+            apply(&screen.ctx, AppTheme::Dark);
             let mut tab = BrokerTab::new(1);
             tab.view = View::Page(Broker::InteractiveBrokers);
+            tab.ibkr.select(section);
             tab.set_quotes(gallery_quotes());
             screen.run(Vec::new(), |ui| {
                 let _ = tab.ui(ui, &mut host);
@@ -1096,7 +1137,7 @@ mod tests {
                 let _ = tab.ui(ui, &mut host);
             });
             if gallery_dir().is_some() {
-                screen.save(&format!("broker-cockpit-{name}"), page);
+                screen.save(&format!("broker-cockpit-narrow-{tab_name}"), page);
             }
         }
     }
@@ -1146,6 +1187,7 @@ mod tests {
         let mut host = host(Some(report));
         let mut tab = BrokerTab::new(1);
         tab.view = View::Page(Broker::InteractiveBrokers);
+        tab.ibkr.select(ibkr::Tab::Options);
         // Tall enough for the card's assignment line, below the header's last price.
         let mut screen = Screen::new(vec2(1100.0, 1600.0));
         screen.run(Vec::new(), |ui| {
@@ -1179,6 +1221,7 @@ mod tests {
         host.plant_chain_underlyings([("NU".to_owned(), 14.5)]);
         let mut tab = BrokerTab::new(1);
         tab.view = View::Page(Broker::InteractiveBrokers);
+        tab.ibkr.select(ibkr::Tab::Options);
         let mut screen = Screen::new(vec2(1100.0, 1600.0));
         screen.run(Vec::new(), |ui| {
             let _ = tab.ui(ui, &mut host);
@@ -1208,6 +1251,7 @@ mod tests {
         host.plant_option_prices([("NU270115C00018000".to_owned(), 1.3)]);
         let mut tab = BrokerTab::new(1);
         tab.view = View::Page(Broker::InteractiveBrokers);
+        tab.ibkr.select(ibkr::Tab::Options);
         let mut screen = Screen::new(vec2(1100.0, 1600.0));
         screen.run(Vec::new(), |ui| {
             let _ = tab.ui(ui, &mut host);
@@ -1251,9 +1295,9 @@ mod tests {
         }
     }
 
-    /// The raw query panel sits under the statement, where it can fold away.
+    /// The raw query panel sits under the account and its activity, where it can fold away.
     #[test]
-    fn the_query_panel_sits_below_the_statement_tables() {
+    fn the_query_panel_sits_below_the_account_and_its_activity() {
         let mut host = host(Some(report()));
         host.plant_report(degenview_broker_core::Report {
             sections: vec![degenview_broker_core::Section {
@@ -1272,17 +1316,17 @@ mod tests {
             let _ = tab.ui(ui, &mut host);
         });
         let words = Screen::words(&output);
-        let positions = words
+        let activity = words
             .iter()
-            .position(|word| word == "Your positions")
-            .expect("the positions section");
+            .position(|word| word == "Recent activity")
+            .expect("the activity section");
         let query = words
             .iter()
             .position(|word| word == "What this query carries")
             .expect("the query panel");
         assert!(
-            positions < query,
-            "the query panel is at the foot of the page: {words:?}"
+            activity < query,
+            "the query panel is at the foot of the account tab: {words:?}"
         );
     }
 
@@ -1336,14 +1380,21 @@ mod tests {
                 screen.save(&format!("broker-picker-{name}"), picked);
             }
             tab.view = View::Page(Broker::InteractiveBrokers);
-            screen.run(Vec::new(), |ui| {
-                let _ = tab.ui(ui, &mut host);
-            });
-            let page = screen.run(Vec::new(), |ui| {
-                let _ = tab.ui(ui, &mut host);
-            });
-            if gallery_dir().is_some() {
-                screen.save(&format!("broker-page-{name}"), page);
+            for (tab_name, section) in [
+                ("account", ibkr::Tab::Account),
+                ("shares", ibkr::Tab::Shares),
+                ("options", ibkr::Tab::Options),
+            ] {
+                tab.ibkr.select(section);
+                screen.run(Vec::new(), |ui| {
+                    let _ = tab.ui(ui, &mut host);
+                });
+                let page = screen.run(Vec::new(), |ui| {
+                    let _ = tab.ui(ui, &mut host);
+                });
+                if gallery_dir().is_some() {
+                    screen.save(&format!("broker-page-{name}-{tab_name}"), page);
+                }
             }
             // The page before the Flex query id and token are set: the empty state and its way
             // into Settings.

@@ -1,5 +1,6 @@
-//! IBKR's page in the Broker section: what the account was worth and its year to date, the shares
-//! it holds and the option legs it sold or holds long, and the fills it made. The Flex query id and
+//! IBKR's page in the Broker section: the account and what it last did, the shares it holds, and the
+//! option legs it sold or holds long with the contracts it closed. The page is three tabs, so a
+//! person reads one part at a time instead of scrolling through all of it. The Flex query id and
 //! token it is read with, and the steps that find both on IBKR's site, are in Settings ▸ Brokers.
 //! Read-only: a chart of one of those stocks draws a line at what it cost, and nothing here places
 //! an order.
@@ -24,17 +25,49 @@ mod text;
 use super::{Broker, BrokerQuotes, PAGE_MARGIN, centred};
 use crate::clock::now_ms;
 use crate::host::ibkr::{IbkrHost, IbkrSnapshot};
-use crate::i18n::tr;
+use crate::i18n::{tr, tr_c};
 use crate::ui::icons::Icon;
 use crate::ui::kit::time_text::relative_time;
 use crate::ui::kit::{self, size};
 use crate::ui::theme;
+use degenview_broker_core::ParsedPositions;
 use eframe::egui::{self, ScrollArea, Ui};
+use std::collections::HashMap;
 
-/// What the page keeps between frames: the search over the cards, the Expiries range and the
-/// Recent activity filter.
+/// Which of the page's tabs is drawn: the account and what it last did, the shares, or the options.
+#[derive(Clone, Copy, Debug, Default, Eq, PartialEq, Hash)]
+pub(super) enum Tab {
+    #[default]
+    Account,
+    Shares,
+    Options,
+}
+
+impl Tab {
+    fn title(self) -> &'static str {
+        match self {
+            Self::Account => tr!("Account"),
+            // The tab's name, not the share count a card's caption reads.
+            Self::Shares => tr_c!("broker page tab", "Shares"),
+            Self::Options => tr!("Options"),
+        }
+    }
+
+    fn icon(self) -> Icon {
+        match self {
+            Self::Account => Icon::Banknote,
+            Self::Shares => Icon::Layers,
+            Self::Options => Icon::SplitColumns,
+        }
+    }
+}
+
+/// What the page keeps between frames: which tab is showing, the search over its cards, the Expiries
+/// range and the Recent activity filter.
 pub(super) struct Ibkr {
     id: u64,
+    /// The tab in front. A fresh tab opens on the account, and the choice is kept with the window.
+    tab: Tab,
     /// Whether the rows the statement carried that no chart takes are unfolded.
     skips_open: bool,
     /// Which section the data panel's table shows.
@@ -43,8 +76,10 @@ pub(super) struct Ibkr {
     rules: rule_editor::RulesState,
     /// Measured table layouts, kept while the statement does not change.
     tables: table_cache::TableCache,
-    /// The search over the cards' tickers and names.
-    filter: String,
+    /// The search over the shares' tickers and names.
+    shares_filter: String,
+    /// The search over the options' underlyings.
+    options_filter: String,
     /// How far ahead the Expiries table looks.
     expiries: expiries::Range,
     /// Which fills Recent activity lists.
@@ -57,15 +92,23 @@ impl Ibkr {
     pub(super) fn new(id: u64) -> Self {
         Self {
             id,
+            tab: Tab::default(),
             skips_open: false,
             data: data::DataState::default(),
             rules: rule_editor::RulesState::default(),
             tables: table_cache::TableCache::default(),
-            filter: String::new(),
+            shares_filter: String::new(),
+            options_filter: String::new(),
             expiries: expiries::Range::default(),
             activity: activity::Filter::default(),
             options_order: cards::OptionOrder::default(),
         }
+    }
+
+    /// Shows a tab directly rather than clicking its title: a test or a picture asks for one.
+    #[cfg(test)]
+    pub(super) fn select(&mut self, tab: Tab) {
+        self.tab = tab;
     }
 
     /// Draws the page. Returns whether the empty state's Open Settings button was clicked.
@@ -117,12 +160,15 @@ impl Ibkr {
                     .inner_margin(egui::Margin::same(8)),
             )
             .show(ui, |ui| {
+                // The heading and the tabs stay above the scroll area, so changing tab never means
+                // scrolling back up; each tab keeps its own scroll position.
+                centred(ui, |ui| self.header(ui, snapshot, broker));
                 ScrollArea::vertical()
-                    .id_salt(("ibkr-page", self.id))
+                    .id_salt(("ibkr-page", self.id, self.tab))
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
                         centred(ui, |ui| {
-                            let (opened, change) = self.body(ui, snapshot, broker, quotes);
+                            let (opened, change) = self.body(ui, snapshot, quotes);
                             open_settings = opened;
                             data_change = change;
                         });
@@ -139,17 +185,8 @@ impl Ibkr {
         open_settings
     }
 
-    /// The page, from its heading down: the cockpit (the account's statement value, the shares and
-    /// the options as two dashboards), then what the statement last did, then the raw query panel
-    /// at the foot. Returns whether Open Settings was clicked and the column choices the sheet
-    /// changed.
-    fn body(
-        &mut self,
-        ui: &mut Ui,
-        snapshot: &IbkrSnapshot,
-        broker: Broker,
-        quotes: &BrokerQuotes,
-    ) -> (bool, Option<data::DataChange>) {
+    /// The page's heading, the Rules button and the tab bar, above the scrolling content.
+    fn header(&mut self, ui: &mut Ui, snapshot: &IbkrSnapshot, broker: Broker) {
         ui.add_space(PAGE_MARGIN);
         ui.spacing_mut().item_spacing.y = 0.0;
         ui.label(kit::text(
@@ -173,143 +210,230 @@ impl Ibkr {
                 }
             });
         });
-        ui.add_space(8.0);
-        let mut open_settings = false;
-        let now = now_ms();
-        if let Some(report) = &snapshot.positions {
-            let cash = derive::CashContext::new(
-                report.nav.as_ref(),
-                snapshot.nav_usd.as_ref().map(|usd| usd.rate),
-            );
-            account::card(ui, snapshot, now);
-            ui.add_space(18.0);
-            let live = quotes::live(report, quotes.book(), quotes.sources());
-            let market = derive::MarketPrices {
-                tickers: live.tickers,
-                contracts: live.contracts,
-                chain_tickers: (*snapshot.chain_underlyings).clone(),
-                chain_contracts: (*snapshot.option_prices).clone(),
-            };
-            let stale_tip = match snapshot.read_at {
-                Some(read_at) => tr!(
-                    "The statement's mark, read {when}.",
-                    when = relative_time(now, read_at)
-                ),
-                None => tr!("The statement's mark.").to_owned(),
-            };
-            let implied_vols = snapshot.implied_vols.as_ref();
-            self.positions_section(ui, report, cash, &market, implied_vols, &stale_tip, now);
-            ui.add_space(18.0);
-            // The Expiries table names no greeks: it reads the legs without a chain's volatility,
-            // so a frame pays for the model once, where the cards show it.
-            if expiries::section(ui, report, cash, now, &market, &mut self.expiries) {
-                ui.add_space(18.0);
-            }
-            activity::section(ui, report, &mut self.activity);
-            if !report.skipped.is_empty() || report.unreadable > 0 {
-                ui.add_space(18.0);
-                not_charted::section(ui, report, &mut self.skips_open);
-            }
-        } else {
-            let area =
-                egui::Rect::from_min_size(ui.cursor().min, egui::vec2(ui.available_width(), 220.0));
-            kit::empty_state(
-                ui,
-                area,
-                Icon::Briefcase,
-                tr!("No statement yet"),
-                tr!(
-                    "Set the Flex query id and the Flex token in Settings ▸ Brokers, then refresh. \
-                     The positions and the fills of the statement appear here, and charts of those \
-                     stocks draw a line at what they cost."
-                ),
-            );
-            ui.advance_cursor_after_rect(area);
+        if snapshot.positions.is_some() {
             ui.add_space(8.0);
-            ui.vertical_centered(|ui| {
-                if kit::push_button(ui, None, tr!("Open Settings"), true).clicked() {
-                    open_settings = true;
-                }
-            });
+            tabs(ui, &mut self.tab, self.id);
+            ui.add_space(4.0);
         }
-
-        // What the query carried, at the foot of the page: a section the cards do not read
-        // still has its own table here, and the whole panel folds away like its sections.
-        ui.add_space(18.0);
-        let change = data::panel(ui, snapshot, &mut self.data, &mut self.tables);
-        (open_settings, change)
     }
 
-    /// The holdings, as two dashboards under one search: the shares, then the options.
-    fn positions_section(
+    /// The selected tab. Returns whether Open Settings was clicked and the column choices the raw
+    /// query panel changed.
+    fn body(
         &mut self,
         ui: &mut Ui,
-        report: &degenview_broker_core::ParsedPositions,
-        cash: derive::CashContext,
-        market: &derive::MarketPrices,
-        implied_vols: &std::collections::HashMap<String, f64>,
-        stale_tip: &str,
-        now: i64,
+        snapshot: &IbkrSnapshot,
+        quotes: &BrokerQuotes,
+    ) -> (bool, Option<data::DataChange>) {
+        ui.spacing_mut().item_spacing.y = 0.0;
+        ui.add_space(8.0);
+        let Some(report) = snapshot.positions.as_deref() else {
+            return (empty_statement(ui), None);
+        };
+        match self.tab {
+            Tab::Account => self.account_tab(ui, snapshot, report),
+            Tab::Shares => {
+                self.shares_tab(ui, snapshot, report, quotes);
+                (false, None)
+            }
+            Tab::Options => {
+                self.options_tab(ui, snapshot, report, quotes);
+                (false, None)
+            }
+        }
+    }
+
+    /// The account's own tab: what it was worth, the fills it last made, the rows no chart takes and
+    /// the raw query panel at the foot.
+    fn account_tab(
+        &mut self,
+        ui: &mut Ui,
+        snapshot: &IbkrSnapshot,
+        report: &ParsedPositions,
+    ) -> (bool, Option<data::DataChange>) {
+        let now = now_ms();
+        account::card(ui, snapshot, now);
+        if !holds_anything(report, now) {
+            ui.add_space(18.0);
+            cards::empty(ui, report);
+        }
+        ui.add_space(18.0);
+        activity::section(ui, report, &mut self.activity);
+        if !report.skipped.is_empty() || report.unreadable > 0 {
+            ui.add_space(18.0);
+            not_charted::section(ui, report, &mut self.skips_open);
+        }
+        ui.add_space(18.0);
+        let change = data::panel(ui, snapshot, &mut self.data, &mut self.tables);
+        (false, change)
+    }
+
+    /// The share holdings, with the search over their tickers and names.
+    fn shares_tab(
+        &mut self,
+        ui: &mut Ui,
+        snapshot: &IbkrSnapshot,
+        report: &ParsedPositions,
+        quotes: &BrokerQuotes,
     ) {
-        ui.label(kit::text(
-            tr!("Your positions"),
-            15.0,
-            kit::SEMIBOLD,
-            theme::text_primary(),
-        ));
-        ui.add_space(4.0);
+        let (_, market, stale_tip) = prices(snapshot, report, quotes);
+        if derive::share_cards(report, &market.tickers, &market.chain_tickers).is_empty() {
+            cards::empty_tab(ui, report, cards::Holding::Shares);
+            return;
+        }
+        ui.add_space(2.0);
         ui.horizontal(|ui| {
             kit::search_field(
                 ui,
-                ui.scope_id().with("ibkr-holdings-filter"),
-                &mut self.filter,
-                tr!("Filter holdings"),
+                ui.scope_id().with(("ibkr-shares-filter", self.id)),
+                &mut self.shares_filter,
+                tr!("Filter shares"),
                 220.0,
             );
         });
         ui.add_space(8.0);
-        let has_shares =
-            !derive::share_cards(report, &market.tickers, &market.chain_tickers).is_empty();
+        cards::shares_section(
+            ui,
+            report,
+            report.nav.as_ref(),
+            &self.shares_filter,
+            &market,
+            &stale_tip,
+        );
+    }
+
+    /// The option legs — sold and bought — with the contracts expiring soonest and the ones the
+    /// statement closed under them.
+    fn options_tab(
+        &mut self,
+        ui: &mut Ui,
+        snapshot: &IbkrSnapshot,
+        report: &ParsedPositions,
+        quotes: &BrokerQuotes,
+    ) {
+        let (cash, market, stale_tip) = prices(snapshot, report, quotes);
+        let now = now_ms();
         // Whether any leg exists needs no chain: the model runs once, in the cards below.
-        let has_options = !derive::option_legs(
+        let has_legs = !derive::option_legs(
             report,
             cash,
             now,
-            &std::collections::HashMap::new(),
+            &HashMap::new(),
             &derive::MarketPrices::default(),
         )
         .is_empty();
-        if !has_shares && !has_options {
-            cards::empty(ui, report);
+        if !has_legs {
+            cards::empty_tab(ui, report, cards::Holding::Options);
+            ui.add_space(18.0);
+            activity::closed_section(ui, report);
             return;
         }
-        if has_shares {
-            cards::shares_section(
+        ui.add_space(2.0);
+        ui.horizontal(|ui| {
+            kit::search_field(
                 ui,
-                report,
-                report.nav.as_ref(),
-                &self.filter,
-                market,
-                stale_tip,
+                ui.scope_id().with(("ibkr-options-filter", self.id)),
+                &mut self.options_filter,
+                tr!("Filter options"),
+                220.0,
             );
-        }
-        if has_shares && has_options {
+        });
+        ui.add_space(8.0);
+        cards::options_section(
+            ui,
+            report,
+            cash,
+            now,
+            snapshot.implied_vols.as_ref(),
+            &market,
+            &self.options_filter,
+            &mut self.options_order,
+            &stale_tip,
+        );
+        ui.add_space(18.0);
+        if expiries::section(ui, report, cash, now, &market, &mut self.expiries) {
             ui.add_space(18.0);
         }
-        if has_options {
-            cards::options_section(
-                ui,
-                report,
-                cash,
-                now,
-                implied_vols,
-                market,
-                &self.filter,
-                &mut self.options_order,
-                stale_tip,
-            );
-        }
+        activity::closed_section(ui, report);
     }
+}
+
+/// The page's tabs: the account and what it last did, the shares, the options.
+fn tabs(ui: &mut Ui, selected: &mut Tab, id: u64) {
+    let items = [Tab::Account, Tab::Shares, Tab::Options].map(|tab| kit::TabItem {
+        value: tab,
+        title: tab.title(),
+        icon: tab.icon(),
+        count: 0,
+    });
+    kit::tab_bar_regular(ui, egui::Id::unique(("ibkr-tabs", id)), &items, selected);
+}
+
+/// Whether the statement holds any share group or option leg: what tells the Account tab that it is
+/// the one to explain a query with no holdings.
+fn holds_anything(report: &ParsedPositions, now: i64) -> bool {
+    !derive::share_cards(report, &HashMap::new(), &HashMap::new()).is_empty()
+        || !derive::option_legs(
+            report,
+            derive::CashContext::default(),
+            now,
+            &HashMap::new(),
+            &derive::MarketPrices::default(),
+        )
+        .is_empty()
+}
+
+/// What a positions tab reads from the app's feeds: the account's cash, the live and chain prices,
+/// and the sentence for a statement mark's age.
+fn prices<'a>(
+    snapshot: &'a IbkrSnapshot,
+    report: &'a ParsedPositions,
+    quotes: &BrokerQuotes,
+) -> (derive::CashContext<'a>, derive::MarketPrices, String) {
+    let cash = derive::CashContext::new(
+        report.nav.as_ref(),
+        snapshot.nav_usd.as_ref().map(|usd| usd.rate),
+    );
+    let live = quotes::live(report, quotes.book(), quotes.sources());
+    let market = derive::MarketPrices {
+        tickers: live.tickers,
+        contracts: live.contracts,
+        chain_tickers: (*snapshot.chain_underlyings).clone(),
+        chain_contracts: (*snapshot.option_prices).clone(),
+    };
+    let stale_tip = match snapshot.read_at {
+        Some(read_at) => tr!(
+            "The statement's mark, read {when}.",
+            when = relative_time(now_ms(), read_at)
+        ),
+        None => tr!("The statement's mark.").to_owned(),
+    };
+    (cash, market, stale_tip)
+}
+
+/// The page before a statement has been read: what to set up, and the way into Settings.
+fn empty_statement(ui: &mut Ui) -> bool {
+    let area = egui::Rect::from_min_size(ui.cursor().min, egui::vec2(ui.available_width(), 220.0));
+    kit::empty_state(
+        ui,
+        area,
+        Icon::Briefcase,
+        tr!("No statement yet"),
+        tr!(
+            "Set the Flex query id and the Flex token in Settings ▸ Brokers, then refresh. \
+             The positions and the fills of the statement appear here, and charts of those \
+             stocks draw a line at what they cost."
+        ),
+    );
+    ui.advance_cursor_after_rect(area);
+    ui.add_space(8.0);
+    let mut open_settings = false;
+    ui.vertical_centered(|ui| {
+        if kit::push_button(ui, None, tr!("Open Settings"), true).clicked() {
+            open_settings = true;
+        }
+    });
+    open_settings
 }
 
 /// What the bar's Refresh button says it will do: the statement is IBKR's, and the two settings it

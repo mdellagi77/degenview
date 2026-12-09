@@ -291,7 +291,6 @@ pub struct OptionLeg {
     pub key: String,
     /// The underlying's ticker as the statement writes it.
     pub underlying: String,
-    pub description: String,
     pub contract: Contract,
     /// The option's latest price, a share of the contract: the app's quote, the chain's last trade,
     /// or the statement's mark.
@@ -646,13 +645,6 @@ fn sold_leg(
     );
     let advice = option_advice(option, days, greeks, last_price, now_ms);
     OptionLeg {
-        description: report
-            .positions
-            .iter()
-            .chain(report.long_options.iter())
-            .find(|position| same_contract(option, position))
-            .map(|position| position.description.clone())
-            .unwrap_or_default(),
         key,
         underlying: option.underlying.clone(),
         contract: Contract {
@@ -718,7 +710,6 @@ fn long_leg(
     OptionLeg {
         key,
         underlying: contract.underlying.clone(),
-        description: position.description.clone(),
         last_price,
         last_price_source,
         basis: position.cost_basis_price,

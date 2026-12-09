@@ -22838,10 +22838,6 @@ msgstr "覆盖"
 msgid "Moneyness"
 msgstr "价内外"
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "One card per stock holding, shares only."
-msgstr "每个股票持仓一张卡片，仅限股票。"
-
 #: src/ui/brokers/ibkr/text.rs
 msgid "covered {covered}/{contracts}"
 msgstr "已覆盖 {covered}/{contracts}"
@@ -23054,10 +23050,6 @@ msgstr "我的区间"
 #: src/ui/brokers/ibkr/expiries.rs
 msgid "No option expires in this range."
 msgstr "此范围内没有期权到期。"
-
-#: src/ui/brokers/ibkr/text.rs src/ui/brokers/mod.rs
-msgid "Sold"
-msgstr "卖出"
 
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
@@ -23543,10 +23535,6 @@ msgstr[0] "{count} 个仓位"
 msgid "The statement has no ticker for this row."
 msgstr "报表没有这一行的代码。"
 
-#: src/ui/brokers/ibkr/mod.rs
-msgid "Filter holdings"
-msgstr "筛选持仓"
-
 #: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
@@ -23613,10 +23601,6 @@ msgstr "没有股票匹配“{filter}”。"
 #: src/ui/brokers/ibkr/cards.rs
 msgid "P&L at last price"
 msgstr "按最新价计算的盈亏"
-
-#: src/ui/brokers/ibkr/mod.rs src/ui/brokers/mod.rs
-msgid "Your positions"
-msgstr "你的仓位"
 
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Section"
@@ -23696,10 +23680,6 @@ msgstr "合约"
 msgid "Soonest expiry"
 msgstr "最先到期"
 
-#: src/ui/brokers/ibkr/text.rs
-msgid "Bought"
-msgstr "买入"
-
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Symbol column"
 msgstr "符号列"
@@ -23768,9 +23748,6 @@ msgstr "来自最新的期权报价。"
 msgid "No quote, chain price or statement mark."
 msgstr "没有报价、期权链价格或对账单价格。"
 
-msgid "Stale underlying"
-msgstr "标的过时"
-
 msgid "The statement's mark, read {when}."
 msgstr "对账单价格，读取于 {when}。"
 
@@ -23779,3 +23756,22 @@ msgstr "取自对账单的标的价格已过时。"
 
 msgid "From the option chain's price."
 msgstr "来自期权链的价格。"
+
+msgid "Filter shares"
+msgstr "筛选股票"
+
+msgid "Filter options"
+msgstr "筛选期权"
+
+msgid "The statement holds no shares."
+msgstr "报表中没有股票。"
+
+msgid "The statement holds no options."
+msgstr "报表中没有期权。"
+
+msgid "{contracts} × {contract}"
+msgstr "{contracts} × {contract}"
+
+msgctxt "broker page tab"
+msgid "Shares"
+msgstr "股票"

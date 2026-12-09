@@ -23137,10 +23137,6 @@ msgstr "कवरेज"
 msgid "Moneyness"
 msgstr "मनीनेस"
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "One card per stock holding, shares only."
-msgstr "हर स्टॉक होल्डिंग के लिए एक कार्ड, केवल शेयर।"
-
 #: src/ui/brokers/ibkr/text.rs
 msgid "covered {covered}/{contracts}"
 msgstr "कवर {covered}/{contracts}"
@@ -23354,10 +23350,6 @@ msgstr "मेरा बैंड"
 #: src/ui/brokers/ibkr/expiries.rs
 msgid "No option expires in this range."
 msgstr "इस सीमा में कोई विकल्प समाप्त नहीं होता।"
-
-#: src/ui/brokers/ibkr/text.rs src/ui/brokers/mod.rs
-msgid "Sold"
-msgstr "बेचा"
 
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
@@ -23836,10 +23828,6 @@ msgstr[1] "{count} स्थितियाँ"
 msgid "The statement has no ticker for this row."
 msgstr "विवरण में इस पंक्ति का टिकर नहीं है।"
 
-#: src/ui/brokers/ibkr/mod.rs
-msgid "Filter holdings"
-msgstr "होल्डिंग्स फ़िल्टर करें"
-
 #: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
@@ -23905,10 +23893,6 @@ msgstr "“{filter}” से कोई शेयर नहीं मिलत�
 #: src/ui/brokers/ibkr/cards.rs
 msgid "P&L at last price"
 msgstr "अंतिम मूल्य पर P&L"
-
-#: src/ui/brokers/ibkr/mod.rs src/ui/brokers/mod.rs
-msgid "Your positions"
-msgstr "आपकी स्थितियाँ"
 
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Section"
@@ -23987,10 +23971,6 @@ msgstr "अनुबंध"
 msgid "Soonest expiry"
 msgstr "सबसे निकट समाप्ति"
 
-#: src/ui/brokers/ibkr/text.rs
-msgid "Bought"
-msgstr "खरीदा"
-
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Symbol column"
 msgstr "सिंबल कॉलम"
@@ -24062,9 +24042,6 @@ msgstr "नवीनतम ऑप्शन कोट से।"
 msgid "No quote, chain price or statement mark."
 msgstr "कोई कोट, चेन मूल्य या विवरण मूल्य नहीं।"
 
-msgid "Stale underlying"
-msgstr "पुराना अंडरलाइंग"
-
 msgid "The statement's mark, read {when}."
 msgstr "विवरण मूल्य, {when} पढ़ा गया।"
 
@@ -24073,3 +24050,22 @@ msgstr "विवरण से लिया गया अंडरलाइं�
 
 msgid "From the option chain's price."
 msgstr "ऑप्शन चेन के मूल्य से।"
+
+msgid "Filter shares"
+msgstr "शेयर फ़िल्टर करें"
+
+msgid "Filter options"
+msgstr "विकल्प फ़िल्टर करें"
+
+msgid "The statement holds no shares."
+msgstr "विवरण में कोई शेयर नहीं है"
+
+msgid "The statement holds no options."
+msgstr "विवरण में कोई विकल्प नहीं है"
+
+msgid "{contracts} × {contract}"
+msgstr "{contracts} × {contract}"
+
+msgctxt "broker page tab"
+msgid "Shares"
+msgstr "शेयर"

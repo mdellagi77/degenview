@@ -685,6 +685,8 @@ msgid "Accession {number}"
 msgstr ""
 
 #: src/trading/confirm.rs
+#: src/ui/brokers/ibkr/mod.rs
+#: src/ui/brokers/mod.rs
 #: src/ui/drawing/properties/forecast_pages.rs
 #: src/ui/drawing/properties/tests.rs
 #: src/ui/settings/brokers.rs
@@ -2561,10 +2563,6 @@ msgstr ""
 msgid "Bottom puts the text on the line, top under it."
 msgstr ""
 
-#: src/ui/brokers/ibkr/text.rs
-msgid "Bought"
-msgstr ""
-
 #: src/ui/brokers/ibkr/activity.rs
 msgid "Bought back at"
 msgstr ""
@@ -4376,7 +4374,6 @@ msgid "Contract"
 msgstr ""
 
 #: src/ui/brokers/ibkr/activity.rs
-#: src/ui/brokers/ibkr/cards.rs
 #: src/ui/brokers/ibkr/expiries.rs
 msgid "Contracts"
 msgstr ""
@@ -7476,10 +7473,6 @@ msgstr ""
 msgid "Filter by portfolio"
 msgstr ""
 
-#: src/ui/brokers/ibkr/mod.rs
-msgid "Filter holdings"
-msgstr ""
-
 #: src/ui/pine/logs_view/mod.rs
 msgid "Filter levels"
 msgstr ""
@@ -7488,8 +7481,16 @@ msgstr ""
 msgid "Filter objects"
 msgstr ""
 
+#: src/ui/brokers/ibkr/mod.rs
+msgid "Filter options"
+msgstr ""
+
 #: src/ui/chart/symbol_picker/search.rs
 msgid "Filter sentiment charts and portfolio views"
+msgstr ""
+
+#: src/ui/brokers/ibkr/mod.rs
+msgid "Filter shares"
 msgstr ""
 
 #: src/ui/chart/symbol_picker/mod.rs
@@ -12578,10 +12579,6 @@ msgstr ""
 msgid "One card per option leg, sold and bought apart."
 msgstr ""
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "One card per stock holding, shares only."
-msgstr ""
-
 #: src/ui/chart/settings/canvas.rs
 msgid ""
 "One color, or a gradient from top to bottom, behind the plot, its scales and "
@@ -12942,6 +12939,7 @@ msgstr ""
 
 #: src/ui/brokers/ibkr/activity.rs
 #: src/ui/brokers/ibkr/cards.rs
+#: src/ui/brokers/ibkr/mod.rs
 #: src/ui/brokers/mod.rs
 msgid "Options"
 msgstr ""
@@ -17197,11 +17195,6 @@ msgstr ""
 msgid "Snowman"
 msgstr ""
 
-#: src/ui/brokers/ibkr/text.rs
-#: src/ui/brokers/mod.rs
-msgid "Sold"
-msgstr ""
-
 #: src/ui/brokers/ibkr/activity.rs
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Sold at"
@@ -17212,6 +17205,7 @@ msgid "Sold at {price}"
 msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs
+#: src/ui/brokers/mod.rs
 msgid "Sold options"
 msgstr ""
 
@@ -17339,10 +17333,6 @@ msgstr ""
 #: src/model/watchlist/quote.rs
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Stale"
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Stale underlying"
 msgstr ""
 
 #: src/model/chart/kind.rs
@@ -19350,6 +19340,14 @@ msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "The statement holds no open positions"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "The statement holds no options."
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "The statement holds no shares."
 msgstr ""
 
 #: src/ui/brokers/ibkr/account.rs
@@ -21951,11 +21949,6 @@ msgstr ""
 msgid "Your portfolio at a glance"
 msgstr ""
 
-#: src/ui/brokers/ibkr/mod.rs
-#: src/ui/brokers/mod.rs
-msgid "Your positions"
-msgstr ""
-
 #: src/host/ibkr/mod.rs
 msgid "Your positions could not be saved to a watchlist."
 msgstr ""
@@ -22709,6 +22702,10 @@ msgstr ""
 
 #: src/ui/chart/table_view.rs
 msgid "{column} {value}"
+msgstr ""
+
+#: src/ui/brokers/ibkr/text.rs
+msgid "{contracts} × {contract}"
 msgstr ""
 
 #: src/ui/portfolio/cmc_import.rs
@@ -25054,6 +25051,11 @@ msgstr ""
 #: src/ui/drawing/layer/menu.rs
 msgctxt "bold button"
 msgid "B"
+msgstr ""
+
+#: src/ui/brokers/ibkr/mod.rs
+msgctxt "broker page tab"
+msgid "Shares"
 msgstr ""
 
 #: src/pine_studio/menu_bar/edit.rs

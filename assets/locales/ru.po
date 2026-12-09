@@ -24785,10 +24785,6 @@ msgstr "Покрытие"
 msgid "Moneyness"
 msgstr "Деньги"
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "One card per stock holding, shares only."
-msgstr "Одна карточка на позицию акций, только акции."
-
 #: src/ui/brokers/ibkr/text.rs
 msgid "covered {covered}/{contracts}"
 msgstr "покрыто {covered}/{contracts}"
@@ -25018,10 +25014,6 @@ msgstr "Моя полоса"
 #: src/ui/brokers/ibkr/expiries.rs
 msgid "No option expires in this range."
 msgstr "В этом диапазоне нет экспираций."
-
-#: src/ui/brokers/ibkr/text.rs src/ui/brokers/mod.rs
-msgid "Sold"
-msgstr "Продан"
 
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
@@ -25540,10 +25532,6 @@ msgstr[2] "{count} позиций"
 msgid "The statement has no ticker for this row."
 msgstr "В отчёте нет тикера для этой строки."
 
-#: src/ui/brokers/ibkr/mod.rs
-msgid "Filter holdings"
-msgstr "Фильтр позиций"
-
 #: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
@@ -25616,10 +25604,6 @@ msgstr "Ни одна акция не совпадает с «{filter}»."
 #: src/ui/brokers/ibkr/cards.rs
 msgid "P&L at last price"
 msgstr "P&L по последней цене"
-
-#: src/ui/brokers/ibkr/mod.rs src/ui/brokers/mod.rs
-msgid "Your positions"
-msgstr "Ваши позиции"
 
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Section"
@@ -25702,10 +25686,6 @@ msgstr "Контракт"
 msgid "Soonest expiry"
 msgstr "Ближайшая экспирация"
 
-#: src/ui/brokers/ibkr/text.rs
-msgid "Bought"
-msgstr "Куплен"
-
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Symbol column"
 msgstr "Столбец символа"
@@ -25780,9 +25760,6 @@ msgstr "По последней цене опциона."
 msgid "No quote, chain price or statement mark."
 msgstr "Нет котировки, цены цепочки или оценки в выписке."
 
-msgid "Stale underlying"
-msgstr "Устаревший базовый актив"
-
 msgid "The statement's mark, read {when}."
 msgstr "Оценка из выписки, прочитана {when}."
 
@@ -25791,3 +25768,22 @@ msgstr "Цена базового актива из выписки устаре�
 
 msgid "From the option chain's price."
 msgstr "По цене цепочки опционов."
+
+msgid "Filter shares"
+msgstr "Фильтр акций"
+
+msgid "Filter options"
+msgstr "Фильтр опционов"
+
+msgid "The statement holds no shares."
+msgstr "В отчёте нет акций."
+
+msgid "The statement holds no options."
+msgstr "В отчёте нет опционов."
+
+msgid "{contracts} × {contract}"
+msgstr "{contracts} × {contract}"
+
+msgctxt "broker page tab"
+msgid "Shares"
+msgstr "Акции"

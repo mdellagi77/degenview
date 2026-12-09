@@ -212,19 +212,21 @@ quoted by the ordinary watchlist feed, not by IBKR — contracts 15 minutes late
 list's rows are the statement's, so the list is as fresh as the last statement read. The list
 exports and imports as text like any other, contract symbols included.
 
-The page opens on a cockpit built from the same statement: the account's value and its year to date,
-then two dashboards — **Shares** and **Options** — then the Expiries and Recent activity summaries
-and the last fills. A share card is one stock holding, added up over its lots; an option card is one
-leg, sold or bought, and no card mixes the two. The options dashboard keeps one **Options** heading
-and splits into **Sold options** and **Bought options**, each group drawn only when it has a card and
-each ordered by the options' sort on its own. Both dashboards lay out in two columns once the page is
-wide enough for a readable card each. The page prices every market figure from three sources: the
-app's live quote first, the option chain's last trade or underlying price next, and the statement's
-own mark only as the last resort. A figure taken from the statement is drawn with a **Stale** badge
-and the time the statement was read; a live or chain price carries no such mark. A price no source
-carries is left as a dash rather than guessed. The account value, cash, year to date, cost basis,
-break-even, premium and assignment remain statement facts; there is no live feed for them. The
-options dashboard says where the prices come from in notes under its cards.
+The page is three tabs under its heading, with the tab bar kept above the scrolling content:
+**Account** (the account's value and its year to date, then Recent activity, the rows no chart takes
+and the raw query panel at the foot), **Shares** and **Options**. A share card is one stock holding,
+added up over its lots; an option card is one leg, sold or bought, and no card mixes the two. The
+options tab carries the options dashboard, the Expiries summary and the contracts the statement
+closed under them. The dashboard splits into **Sold options** and **Bought options**, each group drawn
+only when it has a card and each ordered by the options' sort on its own. Both dashboards lay out in
+two columns once the page is wide enough for a readable card each. The Shares and Options tabs each
+carry their own filter for a ticker or name. The page prices every market figure from three sources:
+the app's live quote first, the option chain's last trade or underlying price next, and the
+statement's own mark only as the last resort. A figure taken from the statement is drawn with a
+**Stale** badge and the time the statement was read; a live or chain price carries no such mark. A
+price no source carries is left as a dash rather than guessed. The account value, cash, year to date,
+cost basis, break-even, premium and assignment remain statement facts; there is no live feed for
+them. The options dashboard says where the prices come from in notes under its cards.
 
 An option card also states **delta, gamma, theta and vega**, per share and signed by the side held: a
 sold call's delta is negative and its theta positive, a bought call's the other way round. (One
@@ -306,18 +308,21 @@ currency, with the P&L at the statement's last price beside it in the colour of 
 group's share of the portfolio on the right — **% of portfolio**, amber at 25% of the account or
 more. Under them stands the supporting row: the quantity, the average cost and the total cost (the
 quantity times the average cost). An option card leads with the moneyness badge at the far left and
-the contract beside it, and puts the option's own price top-right on that same line, the amount above
-the same **Last price** caption; the amount and the caption say in their tooltip that the price is
-from the statement, not a live quote. The second line carries the **Sold** or **Bought** label on the
-left and the statement's description beside it. Then the contracts, the premium it was sold at (or
-what the bought contract cost), the break-even, the P&L at that last price, how long it has left and,
-for a sold contract, what covers it. A last price the statement lacks is a dash in the header on
+the contract — the contracts held before its name (`3 × NU 18 Call · Jan 15, 2027`) — beside it, and
+puts the option's own price top-right on that same line, the amount above the same **Last price**
+caption; the amount and the caption say in their tooltip that the price is from the statement, not a
+live quote. The second line carries the underlying and where it stands (`NU $20.50`), marked
+**Stale** when only the statement carries its price and a dash when no source does. Then the premium
+it was sold at (or what the bought contract cost), the break-even, the P&L at that last price, how
+long it has left and, for a sold contract, what covers it. Delta leads the greeks at headline size,
+with gamma, theta and vega beside it. A last price the statement lacks is a dash in the header on
 either card. A sold option's P&L is `(premium − last) × contracts × 100`; a bought option's is
 `(last − cost) × quantity × 100`. The statement's last price is per contract, and a leg without one
 shows `—` rather than a figure the statement never carried.
 
-Below the cockpit sits the raw query panel, which states what the query carried: every section, its
-row count and the columns under its header, including the sections this app does not read yet. The
+At the foot of the Account tab sits the raw query panel, which states what the query carried: every
+section, its row count and the columns under its header, including the sections this app does not
+read yet. The
 report behind it is the statement as its delivery wrote it, kept beside the typed statement in the
 local-only settings `ibkr.report` and `ibkr.statement`. Any section can be shown as a plain table
 under the panel: its own column names and cells, exactly as the delivery wrote them, with a picker to
@@ -334,20 +339,23 @@ the page scrolls as one and every row the statement gave is there.
 
 **Expiries** is a supporting summary of the sold options expiring within 30 days, soonest first: the
 day, the symbol, the right and strike, the contracts, the moneyness, the premium and what covers the
-leg. The day wears the same colour rule as the cards' expiry ring, and the moneyness column keeps the
-sold contract's tones: amber within 2% of the strike, either side, red in the money and green out of
-it beyond that band, since every row here is a contract the account sold. It is not the options
-dashboard, and a statement with no option in the range draws no section.
-**Recent activity** lists the last fills, newest first, with a filter for shares, options and bonds,
-and the closed options under them with what each trade made. A fill's value is what the statement's
+leg. It sits on the Options tab under the cards. The day wears the same colour rule as the cards'
+expiry ring, and the moneyness column keeps the sold contract's tones: amber within 2% of the strike,
+either side, red in the money and green out of it beyond that band, since every row here is a contract
+the account sold. It is not the options dashboard, and a statement with no option in the range draws
+no section.
+**Recent activity** lists the last fills on the Account tab, newest first, with a filter for shares,
+options and bonds. The contracts the statement closed are not here: the Options tab lists them under
+its cards, each with what the trade made. A fill's value is what the statement's
 own price and quantity make of it: shares are their quantity times their price, a contract is its
 contracts times its premium over the hundred shares it stands for, and a bond is its face value times
 the percentage of face it was quoted at (`98.5156%`, which is no share's price). Every fill is listed
 and the list is sorted by the fill's own moment: IBKR writes its Trades section grouped by ticker, in
 no time order at all, so the section's order is never taken for a timeline.
 
-At the top of the page the cockpit states **what the account was worth**, from the statement's Equity Summary
-in Base section: the statement's own figure in the account's currency (`€86,127.71`), with the year
+At the top of the Account tab the cockpit states **what the account was worth**, from the
+statement's Equity Summary in Base section: the statement's own figure in the account's currency
+(`€86,127.71`), with the year
 to date beside it (`YTD +12.4% (+€9,531.71)`), coloured by its sign, and `YTD —` when the summary
 has no baseline. Under the figure stand the parts the summary splits the value into, in the
 statement's own currency (`Cash €24,915.03 · Stock €48,205.19 · Options −€5,095.92 · Bonds

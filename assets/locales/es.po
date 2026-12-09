@@ -23053,10 +23053,6 @@ msgstr "Cobertura"
 msgid "Moneyness"
 msgstr "Dinero"
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "One card per stock holding, shares only."
-msgstr "Una tarjeta por posición de títulos, solo títulos."
-
 #: src/ui/brokers/ibkr/text.rs
 msgid "covered {covered}/{contracts}"
 msgstr "cubierto {covered}/{contracts}"
@@ -23285,10 +23281,6 @@ msgstr "Mi banda"
 #: src/ui/brokers/ibkr/expiries.rs
 msgid "No option expires in this range."
 msgstr "Ninguna opción vence en este intervalo."
-
-#: src/ui/brokers/ibkr/text.rs src/ui/brokers/mod.rs
-msgid "Sold"
-msgstr "Vendida"
 
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
@@ -23798,10 +23790,6 @@ msgstr[1] "{count} posiciones"
 msgid "The statement has no ticker for this row."
 msgstr "El extracto no tiene ticker para esta fila."
 
-#: src/ui/brokers/ibkr/mod.rs
-msgid "Filter holdings"
-msgstr "Filtrar posiciones"
-
 #: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Assignment cash {need} of {available} cash · {percent} · short {shortfall}"
@@ -23873,10 +23861,6 @@ msgstr "Ningún título coincide con «{filter}»."
 #: src/ui/brokers/ibkr/cards.rs
 msgid "P&L at last price"
 msgstr "P&G al último precio"
-
-#: src/ui/brokers/ibkr/mod.rs src/ui/brokers/mod.rs
-msgid "Your positions"
-msgstr "Tus posiciones"
 
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Section"
@@ -23960,10 +23944,6 @@ msgstr "Contrato"
 msgid "Soonest expiry"
 msgstr "Vencimiento más próximo"
 
-#: src/ui/brokers/ibkr/text.rs
-msgid "Bought"
-msgstr "Comprada"
-
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Symbol column"
 msgstr "Columna de símbolo"
@@ -24035,9 +24015,6 @@ msgstr "Del último precio de la opción."
 msgid "No quote, chain price or statement mark."
 msgstr "Sin cotización, precio de la cadena ni marca en el extracto."
 
-msgid "Stale underlying"
-msgstr "Subyacente desactualizado"
-
 msgid "The statement's mark, read {when}."
 msgstr "La marca del extracto, leída {when}."
 
@@ -24046,3 +24023,22 @@ msgstr "Un precio del subyacente tomado del extracto está desactualizado."
 
 msgid "From the option chain's price."
 msgstr "Del precio de la cadena de opciones."
+
+msgid "Filter shares"
+msgstr "Filtrar acciones"
+
+msgid "Filter options"
+msgstr "Filtrar opciones"
+
+msgid "The statement holds no shares."
+msgstr "El extracto no contiene acciones."
+
+msgid "The statement holds no options."
+msgstr "El extracto no contiene opciones."
+
+msgid "{contracts} × {contract}"
+msgstr "{contracts} × {contract}"
+
+msgctxt "broker page tab"
+msgid "Shares"
+msgstr "Acciones"

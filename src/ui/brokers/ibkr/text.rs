@@ -157,9 +157,20 @@ pub(super) fn bond_percent(price: f64) -> String {
     format!("{}%", group_thousands(text))
 }
 
-/// The side of a contract the page states: the one the account sold, or the one it bought.
-pub(super) fn leg_side(sold: bool) -> &'static str {
-    if sold { tr!("Sold") } else { tr!("Bought") }
+/// A contract's own words with the contracts held before them, for the option cards:
+/// `3 × SOFI 15 Call · Jan 15, 2027`.
+pub(super) fn leg_title(
+    contracts: f64,
+    underlying: &str,
+    right: OptionRight,
+    strike: f64,
+    expiry_day: i64,
+) -> String {
+    tr!(
+        "{contracts} × {contract}",
+        contracts = shares(contracts),
+        contract = contract_parts(underlying, right, strike, expiry_day)
+    )
 }
 
 /// The colour of an expiry: more than 45 days left is the theme's gain green, more than 21 amber,

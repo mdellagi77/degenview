@@ -1,5 +1,6 @@
 //! The last fills the statement carries, newest first, with a filter for the shares, the contracts
-//! and the bonds, and the options the statement closed with what each trade made.
+//! and the bonds, and — drawn by the Options tab, not by this section — the options the statement
+//! closed with what each trade made.
 //!
 //! A fill's value is what the statement's own price and quantity make of it: shares are their
 //! quantity times their price, a contract is its contracts times its premium over the hundred shares
@@ -140,7 +141,6 @@ pub(super) fn section(ui: &mut Ui, report: &ParsedPositions, filter: &mut Filter
     } else {
         fills(ui, &rows);
     }
-    closed(ui, report);
 }
 
 /// The fills table: when, what traded, the side, the quantity, the price and what the fill came to.
@@ -190,13 +190,12 @@ fn fills(ui: &mut Ui, rows: &[Row<'_>]) {
 
 /// The closed options, one row per trade: the contract, the contracts, what it was sold for, what
 /// it was bought back for and what it made. A contract carried into its expiry was bought back for
-/// nothing, and the statement's row says so.
-fn closed(ui: &mut Ui, report: &ParsedPositions) {
+/// nothing, and the statement's row says so. The Options tab draws this under its open cards.
+pub(super) fn closed_section(ui: &mut Ui, report: &ParsedPositions) {
     let closed = derive::closed(report);
     if closed.is_empty() {
         return;
     }
-    ui.add_space(18.0);
     crate::ui::settings::card::section_title(
         ui,
         tr!("Closed options"),
@@ -494,9 +493,8 @@ mod tests {
             ),
         ];
         let mut screen = Screen::new(vec2(1200.0, 640.0));
-        let mut filter = Filter::All;
         let output = screen.run(Vec::new(), |ui| {
-            crate::ui::brokers::centred(ui, |ui| section(ui, &report, &mut filter));
+            crate::ui::brokers::centred(ui, |ui| closed_section(ui, &report));
         });
         let words = Screen::words(&output);
         for expected in [
