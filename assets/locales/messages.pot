@@ -1610,6 +1610,10 @@ msgstr ""
 msgid "An outline around matching brackets. Fully transparent draws none."
 msgstr ""
 
+#: src/ui/brokers/ibkr/expiries.rs
+msgid "An underlying price taken from the statement is stale."
+msgstr ""
+
 #: src/ui/drawing/properties/coordinates.rs
 msgid "Anchor"
 msgstr ""
@@ -3922,8 +3926,8 @@ msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid ""
-"Close suggestions use the option chain's last price; the playbook is advisory "
-"and places no order."
+"Close suggestions use the latest option price; a statement mark is marked "
+"stale, and the playbook is advisory and places no order."
 msgstr ""
 
 #: src/ui/chart/table_view.rs
@@ -7880,16 +7884,24 @@ msgstr ""
 msgid "From the TradingView app."
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "From the latest option quote."
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "From the latest quote."
+msgstr ""
+
 #: src/ui/drawing/layer/volume_shapes.rs
 msgid "From the loaded bars only"
 msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "From the option chain's last price."
+msgid "From the option chain's last trade."
 msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "From the statement, not a live quote."
+msgid "From the option chain's price."
 msgstr ""
 
 #: src/ui/mcp/activity.rs
@@ -8979,12 +8991,6 @@ msgstr ""
 
 #: src/ui/settings/window.rs
 msgid "In-App Banners"
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid ""
-"In/out of the money uses the latest quote; the statement's mark is the "
-"fallback."
 msgstr ""
 
 #: src/ui/snapshot_studio/window/tests.rs
@@ -10103,6 +10109,12 @@ msgstr ""
 msgid ""
 "Live quotes and candles for US stocks and ETFs from an official feed, with "
 "years of intraday history"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"Live quotes come first; the option chain follows, and the statement's mark is "
+"the last resort, marked stale."
 msgstr ""
 
 #: src/ui/broker/panel.rs
@@ -11665,10 +11677,6 @@ msgstr ""
 msgid "No key needed for a local server"
 msgstr ""
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "No last price in the statement, so its P&L is left out."
-msgstr ""
-
 #: src/service/tradingview/mod.rs
 msgid ""
 "No layouts, watchlists or scripts were found. Open them in TradingView first, "
@@ -11815,6 +11823,14 @@ msgstr ""
 
 #: src/model/watchlist/quote.rs
 msgid "No quote"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No quote or statement mark, so its P&L is left out."
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No quote, chain price or statement mark."
 msgstr ""
 
 #: src/model/watchlist/quote.rs
@@ -17321,7 +17337,12 @@ msgid "Staking Reward"
 msgstr ""
 
 #: src/model/watchlist/quote.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid "Stale"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Stale underlying"
 msgstr ""
 
 #: src/model/chart/kind.rs
@@ -19341,6 +19362,14 @@ msgstr ""
 msgid ""
 "The statement's Equity Summary in Base section carries no total for this "
 "account."
+msgstr ""
+
+#: src/ui/brokers/ibkr/mod.rs
+msgid "The statement's mark, read {when}."
+msgstr ""
+
+#: src/ui/brokers/ibkr/mod.rs
+msgid "The statement's mark."
 msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs

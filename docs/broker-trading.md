@@ -218,11 +218,13 @@ and the last fills. A share card is one stock holding, added up over its lots; a
 leg, sold or bought, and no card mixes the two. The options dashboard keeps one **Options** heading
 and splits into **Sold options** and **Bought options**, each group drawn only when it has a card and
 each ordered by the options' sort on its own. Both dashboards lay out in two columns once the page is
-wide enough for a readable card each. Every figure in the cockpit is the statement's own, and a last
-price the statement lacks is left as a dash rather than guessed; the exceptions are moneyness and the
-ITM amount, which read the app's latest quote first and fall back to the statement's own mark, and the
-greeks, which use the chain's implied volatility with that same underlying price. The options
-dashboard says so in notes under its cards.
+wide enough for a readable card each. The page prices every market figure from three sources: the
+app's live quote first, the option chain's last trade or underlying price next, and the statement's
+own mark only as the last resort. A figure taken from the statement is drawn with a **Stale** badge
+and the time the statement was read; a live or chain price carries no such mark. A price no source
+carries is left as a dash rather than guessed. The account value, cash, year to date, cost basis,
+break-even, premium and assignment remain statement facts; there is no live feed for them. The
+options dashboard says where the prices come from in notes under its cards.
 
 An option card also states **delta, gamma, theta and vega**, per share and signed by the side held: a
 sold call's delta is negative and its theta positive, a bought call's the other way round. (One
@@ -240,20 +242,20 @@ price or a live expiry shows a dash under each caption and a note saying why. Th
 `host/ibkr/options.rs`.
 
 The cockpit's pieces are `ui/brokers/ibkr/derive.rs` (the pure share groups, option legs, greeks, the
-playbook's rules, coverage, moneyness, conversion and intrinsic rules), `quotes.rs` (every USD option
-underlying the page asks the app's quote feed for, and the live marks), `account.rs`, `cards.rs`,
-`bar.rs` (the option cards' thin cash bar and expiry ring), `expiries.rs`, `activity.rs` and `text.rs`.
+playbook's rules, coverage, moneyness, conversion and intrinsic rules), `quotes.rs` (every stock
+holding, option underlying and open option contract the page asks the app's quote feed for, and the
+live prices), `account.rs`, `cards.rs`, `bar.rs` (the option cards' thin cash bar and expiry ring),
+`expiries.rs`, `activity.rs` and `text.rs`.
 
-The option cards carry a playbook read from the same statement and chain. A sold leg is marked
-**Close** once 80% of its premium is captured, or once 50% is captured within the first quarter of
-the trade's sale-to-expiry life; it is marked **Roll** when its absolute delta is over 0.42 with
-fewer than 21 days left. A close wins over a roll when both reach, and the 50%-early reason is shown
-when it applies. The first quarter is measured from the statement's sale date, so a leg without one
-can only meet the 80% rule. Captured premium is read from the chain's last price, never the
-statement's mark; the card's own last price and P&L stay the statement's. The options dashboard
-counts the suggestions above its groups (`2 to close · 1 to roll`), and its sort can raise the
-advised legs first. The suggestions are advisory and place no order. The thresholds are constants in
-`derive.rs`.
+The option cards carry a playbook read from the same prices. A sold leg is marked **Close** once 80%
+of its premium is captured, or once 50% is captured within the first quarter of the trade's
+sale-to-expiry life; it is marked **Roll** when its absolute delta is over 0.42 with fewer than 21
+days left. A close wins over a roll when both reach, and the 50%-early reason is shown when it
+applies. The first quarter is measured from the statement's sale date, so a leg without one can only
+meet the 80% rule. Captured premium reads the same live → chain → statement price as the card, so a
+statement mark is marked stale there too. The options dashboard counts the suggestions above its
+groups (`2 to close · 1 to roll`), and its sort can raise the advised legs first. The suggestions are
+advisory and place no order. The thresholds are constants in `derive.rs`.
 
 A signal sits on the card it belongs to, not in a separate list. A share card says when the statement
 carries no last price for it. An option card states a contract expiring within the week, one in the
@@ -462,10 +464,9 @@ statement leaves out is listed with the rows that have no chart.
 
 Not done: nothing is written to IBKR, its orders are not read and the playbook places no order. The
 page is not a live copy of the account: a statement is as fresh as the last refresh, and the page says
-how old it is. Only moneyness, the ITM amount, the greeks and the playbook's captured premium may read
-the app's latest quote or an option chain, with the statement's own mark as the fallback for the
-underlying price; the option's own price, the P&L, the account value and the assignment stay the
-statement's.
+how old it is. Live quotes lead every market price, then the option chain, and the statement's mark is
+the last resort, marked stale. The account value, cash, year to date, cost basis, break-even, premium
+and assignment remain the statement's.
 
 ## Trying it without an account
 

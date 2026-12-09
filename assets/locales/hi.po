@@ -23561,9 +23561,9 @@ msgstr "IBKR का उत्तर पढ़ा नहीं जा सका�
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid ""
-"In/out of the money uses the latest quote; the statement's mark is the "
-"fallback."
-msgstr "लाभ में/बाहर होना नवीनतम कोट से तय होता है; विवरण का मूल्य विकल्प है।"
+"Live quotes come first; the option chain follows, and the statement's mark is "
+"the last resort, marked stale."
+msgstr "लाइव कोट पहले, फिर ऑप्शन चेन; विवरण मूल्य अंतिम विकल्प है और पुराना चिह्नित होता है।"
 
 #: src/ui/brokers/ibkr/expiries.rs
 msgid "This week"
@@ -23644,8 +23644,8 @@ msgid ""
 msgstr "क्वेरी में {sections} हैं। IBKR की साइट पर CSV प्रारूप में Open Positions अनुभाग माँगें, फिर रीफ़्रेश करें।"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "From the statement, not a live quote."
-msgstr "विवरण से, लाइव कोट नहीं।"
+msgid "The statement's mark."
+msgstr "विवरण मूल्य।"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Sold options"
@@ -23688,8 +23688,8 @@ msgid "≈ {amount} · USD estimate at the {date} ECB rate"
 msgstr "≈ {amount} · {date} की ECB दर पर अनुमानित USD"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "No last price in the statement, so its P&L is left out."
-msgstr "विवरण में कोई अंतिम मूल्य नहीं है, इसलिए इसका P&L छोड़ा गया है।"
+msgid "No quote or statement mark, so its P&L is left out."
+msgstr "कोई कोट या विवरण मूल्य नहीं है, इसलिए इसका P&L छोड़ा गया है।"
 
 #: src/host/ibkr/mod.rs
 msgid ""
@@ -24024,14 +24024,14 @@ msgid_plural "Delta {delta} with {count} days left"
 msgstr[0] "Delta {delta}, {count} दिन बाकी"
 msgstr[1] "Delta {delta}, {count} दिन बाकी"
 
-msgid "From the option chain's last price."
-msgstr "ऑप्शन चेन के अंतिम मूल्य से।"
+msgid "From the option chain's last trade."
+msgstr "ऑप्शन चेन के अंतिम ट्रेड से।"
 
 msgid "Roll"
 msgstr "रोल करें"
 
-msgid "Close suggestions use the option chain's last price; the playbook is advisory and places no order."
-msgstr "बंद करने के सुझाव ऑप्शन चेन के अंतिम मूल्य का उपयोग करते हैं; प्लेबुक केवल सलाह है और कोई ऑर्डर नहीं लगाता।"
+msgid "Close suggestions use the latest option price; a statement mark is marked stale, and the playbook is advisory and places no order."
+msgstr "बंद करने के सुझाव नवीनतम ऑप्शन मूल्य का उपयोग करते हैं; विवरण मूल्य पुराना चिह्नित होता है, और प्लेबुक केवल सलाह है और कोई ऑर्डर नहीं लगाता।"
 
 msgid "{count} to close"
 msgid_plural "{count} to close"
@@ -24052,3 +24052,24 @@ msgstr "प्रीमियम का {percent} हासिल"
 msgctxt "option action"
 msgid "Close"
 msgstr "बंद करें"
+
+msgid "From the latest quote."
+msgstr "नवीनतम कोट से।"
+
+msgid "From the latest option quote."
+msgstr "नवीनतम ऑप्शन कोट से।"
+
+msgid "No quote, chain price or statement mark."
+msgstr "कोई कोट, चेन मूल्य या विवरण मूल्य नहीं।"
+
+msgid "Stale underlying"
+msgstr "पुराना अंडरलाइंग"
+
+msgid "The statement's mark, read {when}."
+msgstr "विवरण मूल्य, {when} पढ़ा गया।"
+
+msgid "An underlying price taken from the statement is stale."
+msgstr "विवरण से लिया गया अंडरलाइंग मूल्य पुराना है।"
+
+msgid "From the option chain's price."
+msgstr "ऑप्शन चेन के मूल्य से।"

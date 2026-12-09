@@ -1,0 +1,14 @@
+[
+  {
+    "kind": "new",
+    "rank": 6,
+    "text": {
+      "en": "The IBKR page uses live quotes for stocks and option contracts first, then the option chain, and marks a price taken from the statement as stale.",
+      "de": "Die IBKR-Seite nutzt zuerst Live-Kurse für Aktien und Optionskontrakte, dann die Optionskette; ein Preis aus dem Auszug wird als veraltet markiert.",
+      "es": "La página de IBKR usa primero cotizaciones en vivo para acciones y contratos de opciones, luego la cadena de opciones, y marca como desactualizado un precio tomado del extracto.",
+      "ru": "Страница IBKR сначала использует живые котировки акций и опционных контрактов, затем цепочку опционов, а цена из выписки помечается как устаревшая.",
+      "zh": "IBKR 页面优先使用股票和期权合约的实时报价，其次是期权链；取自对账单的价格会标记为过时。",
+      "hi": "IBKR पेज स्टॉक और ऑप्शन अनुबंधों के लिए पहले लाइव कोट का उपयोग करता है, फिर ऑप्शन चेन का; विवरण से लिया गया मूल्य पुराना चिह्नित होता है।"
+    }
+  }
+]

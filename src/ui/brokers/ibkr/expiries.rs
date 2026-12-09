@@ -49,7 +49,7 @@ pub(super) fn section(
     report: &ParsedPositions,
     cash: derive::CashContext,
     now_ms: i64,
-    live_marks: &std::collections::HashMap<String, f64>,
+    market: &derive::MarketPrices,
     range: &mut Range,
 ) -> bool {
     // The table shows no greeks, so it reads the legs without any chain's volatility.
@@ -57,9 +57,8 @@ pub(super) fn section(
         report,
         cash,
         now_ms,
-        live_marks,
         &std::collections::HashMap::new(),
-        &std::collections::HashMap::new(),
+        market,
     );
     let within_month: Vec<&derive::OptionLeg> = legs
         .iter()
@@ -111,6 +110,21 @@ pub(super) fn section(
     }
 
     table(ui, &rows);
+    if rows
+        .iter()
+        .any(|leg| leg.underlying_source == Some(derive::PriceSource::Statement))
+    {
+        ui.add_space(4.0);
+        ui.add(
+            egui::Label::new(kit::text(
+                tr!("An underlying price taken from the statement is stale."),
+                size::CAPTION + 0.5,
+                kit::REGULAR,
+                kit::ORANGE,
+            ))
+            .wrap(),
+        );
+    }
     true
 }
 
@@ -257,7 +271,7 @@ mod tests {
                     report,
                     derive::CashContext::default(),
                     now,
-                    &std::collections::HashMap::new(),
+                    &derive::MarketPrices::default(),
                     range,
                 );
             });

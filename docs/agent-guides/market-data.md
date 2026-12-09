@@ -519,8 +519,10 @@ Price alerts follow the same rule through `model::alert::PriceUnit`
   Chains come through `OptionChains` (`crates/market/src/yahoo/options.rs`), one expiry a request,
   always with the cookie and crumb (`Auth::Session`). The IBKR page reads them too, while it draws:
   each held contract's `(underlying, expiry)` is asked for once and held for fifteen minutes; its
-  implied volatility feeds the card's greeks and its last price the playbook's captured premium
-  (`host/ibkr/options.rs`).
+  implied volatility feeds the card's greeks and its last price stands between the live quote and the
+  statement's mark (`host/ibkr/options.rs`). The page also asks the ordinary quote feed for every
+  stock holding, option underlying and open option contract while it draws (`ui/brokers/ibkr/quotes.rs`),
+  so a live price leads the chain and the statement's mark is the marked-stale fallback.
 - **Alpaca's contracts** need the saved keys. A chain is two requests joined
   (`crates/market/src/alpaca/options.rs`): the trading API's contract list (every date, with open
   interest; held 10 minutes) and the data API's snapshots of one date, `feed=indicative`. That feed

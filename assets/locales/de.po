@@ -23561,9 +23561,9 @@ msgstr "Die Antwort von IBKR konnte nicht gelesen werden. Versuche es erneut."
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid ""
-"In/out of the money uses the latest quote; the statement's mark is the "
-"fallback."
-msgstr ""
+"Live quotes come first; the option chain follows, and the statement's mark is "
+"the last resort, marked stale."
+msgstr "Live-Kurse zuerst, dann die Optionskette; die Bewertung aus dem Auszug ist die letzte Wahl und wird als veraltet markiert."
 "Ob im Geld oder aus dem Geld, richtet sich nach dem letzten Kurs; fehlt er, "
 "gilt der Kurs aus dem Auszug."
 
@@ -23652,8 +23652,8 @@ msgstr ""
 "Positionen im CSV-Format ein und aktualisiere dann."
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "From the statement, not a live quote."
-msgstr "Aus dem Auszug, kein Live-Kurs."
+msgid "The statement's mark."
+msgstr "Die Bewertung aus dem Auszug."
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Sold options"
@@ -23696,8 +23696,8 @@ msgid "≈ {amount} · USD estimate at the {date} ECB rate"
 msgstr "≈ {amount} · USD-Schätzung zum EZB-Kurs vom {date}"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "No last price in the statement, so its P&L is left out."
-msgstr "Kein letzter Preis im Auszug, daher entfällt die G&V."
+msgid "No quote or statement mark, so its P&L is left out."
+msgstr "Kein Kurs und keine Bewertung im Auszug, daher entfällt die G&V."
 
 #: src/host/ibkr/mod.rs
 msgid ""
@@ -24061,14 +24061,14 @@ msgid_plural "Delta {delta} with {count} days left"
 msgstr[0] "Delta {delta} mit noch {count} Tag"
 msgstr[1] "Delta {delta} mit noch {count} Tagen"
 
-msgid "From the option chain's last price."
-msgstr "Vom letzten Preis der Optionskette."
+msgid "From the option chain's last trade."
+msgstr "Vom letzten Handel der Optionskette."
 
 msgid "Roll"
 msgstr "Rollen"
 
-msgid "Close suggestions use the option chain's last price; the playbook is advisory and places no order."
-msgstr "Schließen-Vorschläge nutzen den letzten Preis der Optionskette; das Playbook ist ein Hinweis und löst keine Order aus."
+msgid "Close suggestions use the latest option price; a statement mark is marked stale, and the playbook is advisory and places no order."
+msgstr "Schließen-Vorschläge nutzen den neuesten Optionskurs; eine Bewertung aus dem Auszug wird als veraltet markiert, und das Playbook ist ein Hinweis und löst keine Order aus."
 
 msgid "{count} to close"
 msgid_plural "{count} to close"
@@ -24089,3 +24089,24 @@ msgstr "{percent} der Prämie erzielt"
 msgctxt "option action"
 msgid "Close"
 msgstr "Schließen"
+
+msgid "From the latest quote."
+msgstr "Vom neuesten Kurs."
+
+msgid "From the latest option quote."
+msgstr "Vom neuesten Optionskurs."
+
+msgid "No quote, chain price or statement mark."
+msgstr "Kein Kurs, kein Kettenpreis und keine Bewertung im Auszug."
+
+msgid "Stale underlying"
+msgstr "Veralteter Basiswert"
+
+msgid "The statement's mark, read {when}."
+msgstr "Die Bewertung aus dem Auszug, gelesen {when}."
+
+msgid "An underlying price taken from the statement is stale."
+msgstr "Ein Basiswertkurs aus dem Auszug ist veraltet."
+
+msgid "From the option chain's price."
+msgstr "Aus dem Preis der Optionskette."

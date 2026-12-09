@@ -25233,9 +25233,9 @@ msgstr "Не удалось прочитать ответ IBKR. Попробуй
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid ""
-"In/out of the money uses the latest quote; the statement's mark is the "
-"fallback."
-msgstr ""
+"Live quotes come first; the option chain follows, and the statement's mark is "
+"the last resort, marked stale."
+msgstr "Сначала живые котировки, затем цепочка опционов; оценка из выписки — последний вариант, помечается как устаревшая."
 "В деньгах или вне денег определяется последней котировкой; если её нет, "
 "берётся цена из выписки."
 
@@ -25324,8 +25324,8 @@ msgstr ""
 "формате CSV и обновите."
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "From the statement, not a live quote."
-msgstr "Из отчёта, а не живая котировка."
+msgid "The statement's mark."
+msgstr "Оценка из выписки."
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Sold options"
@@ -25368,8 +25368,8 @@ msgid "≈ {amount} · USD estimate at the {date} ECB rate"
 msgstr "≈ {amount} · оценка в USD по курсу ЕЦБ на {date}"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "No last price in the statement, so its P&L is left out."
-msgstr "В выписке нет последней цены, поэтому P&L не указан."
+msgid "No quote or statement mark, so its P&L is left out."
+msgstr "Нет ни котировки, ни оценки в выписке, поэтому P&L не указан."
 
 #: src/host/ibkr/mod.rs
 msgid ""
@@ -25740,14 +25740,14 @@ msgstr[0] "Дельта {delta}, остался {count} день"
 msgstr[1] "Дельта {delta}, осталось {count} дня"
 msgstr[2] "Дельта {delta}, осталось {count} дней"
 
-msgid "From the option chain's last price."
-msgstr "По последней цене цепочки опционов."
+msgid "From the option chain's last trade."
+msgstr "По последней сделке в цепочке опционов."
 
 msgid "Roll"
 msgstr "Переложить"
 
-msgid "Close suggestions use the option chain's last price; the playbook is advisory and places no order."
-msgstr "Предложения о закрытии используют последнюю цену цепочки опционов; playbook носит рекомендательный характер и не размещает ордер."
+msgid "Close suggestions use the latest option price; a statement mark is marked stale, and the playbook is advisory and places no order."
+msgstr "Предложения о закрытии используют последнюю цену опциона; оценка из выписки помечается как устаревшая, а playbook носит рекомендательный характер и не размещает ордер."
 
 msgid "{count} to close"
 msgid_plural "{count} to close"
@@ -25770,3 +25770,24 @@ msgstr "Получено {percent} премии"
 msgctxt "option action"
 msgid "Close"
 msgstr "Закрыть"
+
+msgid "From the latest quote."
+msgstr "По последней котировке."
+
+msgid "From the latest option quote."
+msgstr "По последней цене опциона."
+
+msgid "No quote, chain price or statement mark."
+msgstr "Нет котировки, цены цепочки или оценки в выписке."
+
+msgid "Stale underlying"
+msgstr "Устаревший базовый актив"
+
+msgid "The statement's mark, read {when}."
+msgstr "Оценка из выписки, прочитана {when}."
+
+msgid "An underlying price taken from the statement is stale."
+msgstr "Цена базового актива из выписки устарела."
+
+msgid "From the option chain's price."
+msgstr "По цене цепочки опционов."

@@ -1044,6 +1044,14 @@ mod tests {
             ),
             (InstrumentId::new(DataSource::Yahoo, "NU").key(), live(20.5)),
             (
+                InstrumentId::new(DataSource::Yahoo, "SOFI").key(),
+                live(15.5),
+            ),
+            (
+                InstrumentId::new(DataSource::Yahoo, "PATH").key(),
+                live(10.5),
+            ),
+            (
                 InstrumentId::new(DataSource::Yahoo, "GRAB").key(),
                 live(5.0),
             ),
@@ -1072,6 +1080,8 @@ mod tests {
             ("SOFI270115P00016000".to_owned(), 0.9),
             ("ORCL270115P00200000".to_owned(), 3.0),
             ("GRAB270115C00010000".to_owned(), 0.06),
+            ("GRAB271217C00004500".to_owned(), 2.70),
+            ("GRAB271217C00007000".to_owned(), 1.45),
         ]);
         for (name, app_theme) in [("dark", AppTheme::Dark), ("light", AppTheme::Light)] {
             let mut screen = Screen::new(vec2(1200.0, 1900.0));
@@ -1166,6 +1176,7 @@ mod tests {
     fn the_page_shows_the_option_greeks_from_the_chain() {
         let mut host = host(Some(report()));
         host.plant_implied_vols([("NU270115C00018000".to_owned(), 0.42)]);
+        host.plant_chain_underlyings([("NU".to_owned(), 14.5)]);
         let mut tab = BrokerTab::new(1);
         tab.view = View::Page(Broker::InteractiveBrokers);
         let mut screen = Screen::new(vec2(1100.0, 1600.0));

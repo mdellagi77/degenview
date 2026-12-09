@@ -26,6 +26,7 @@ use crate::clock::now_ms;
 use crate::host::ibkr::{IbkrHost, IbkrSnapshot};
 use crate::i18n::tr;
 use crate::ui::icons::Icon;
+use crate::ui::kit::time_text::relative_time;
 use crate::ui::kit::{self, size};
 use crate::ui::theme;
 use eframe::egui::{self, ScrollArea, Ui};
@@ -182,22 +183,26 @@ impl Ibkr {
             );
             account::card(ui, snapshot, now);
             ui.add_space(18.0);
-            let live_marks = quotes::live_marks(report, quotes.book(), quotes.sources());
+            let live = quotes::live(report, quotes.book(), quotes.sources());
+            let market = derive::MarketPrices {
+                tickers: live.tickers,
+                contracts: live.contracts,
+                chain_tickers: (*snapshot.chain_underlyings).clone(),
+                chain_contracts: (*snapshot.option_prices).clone(),
+            };
+            let stale_tip = match snapshot.read_at {
+                Some(read_at) => tr!(
+                    "The statement's mark, read {when}.",
+                    when = relative_time(now, read_at)
+                ),
+                None => tr!("The statement's mark.").to_owned(),
+            };
             let implied_vols = snapshot.implied_vols.as_ref();
-            let option_prices = snapshot.option_prices.as_ref();
-            self.positions_section(
-                ui,
-                report,
-                cash,
-                &live_marks,
-                implied_vols,
-                option_prices,
-                now,
-            );
+            self.positions_section(ui, report, cash, &market, implied_vols, &stale_tip, now);
             ui.add_space(18.0);
             // The Expiries table names no greeks: it reads the legs without a chain's volatility,
             // so a frame pays for the model once, where the cards show it.
-            if expiries::section(ui, report, cash, now, &live_marks, &mut self.expiries) {
+            if expiries::section(ui, report, cash, now, &market, &mut self.expiries) {
                 ui.add_space(18.0);
             }
             activity::section(ui, report, &mut self.activity);
@@ -241,9 +246,9 @@ impl Ibkr {
         ui: &mut Ui,
         report: &degenview_broker_core::ParsedPositions,
         cash: derive::CashContext,
-        live_marks: &std::collections::HashMap<String, f64>,
+        market: &derive::MarketPrices,
         implied_vols: &std::collections::HashMap<String, f64>,
-        option_prices: &std::collections::HashMap<String, f64>,
+        stale_tip: &str,
         now: i64,
     ) {
         ui.label(kit::text(
@@ -263,15 +268,15 @@ impl Ibkr {
             );
         });
         ui.add_space(8.0);
-        let has_shares = !derive::share_cards(report).is_empty();
+        let has_shares =
+            !derive::share_cards(report, &market.tickers, &market.chain_tickers).is_empty();
         // Whether any leg exists needs no chain: the model runs once, in the cards below.
         let has_options = !derive::option_legs(
             report,
             cash,
             now,
-            live_marks,
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &derive::MarketPrices::default(),
         )
         .is_empty();
         if !has_shares && !has_options {
@@ -279,7 +284,14 @@ impl Ibkr {
             return;
         }
         if has_shares {
-            cards::shares_section(ui, report, report.nav.as_ref(), &self.filter);
+            cards::shares_section(
+                ui,
+                report,
+                report.nav.as_ref(),
+                &self.filter,
+                market,
+                stale_tip,
+            );
         }
         if has_shares && has_options {
             ui.add_space(18.0);
@@ -290,11 +302,11 @@ impl Ibkr {
                 report,
                 cash,
                 now,
-                live_marks,
                 implied_vols,
-                option_prices,
+                market,
                 &self.filter,
                 &mut self.options_order,
+                stale_tip,
             );
         }
     }

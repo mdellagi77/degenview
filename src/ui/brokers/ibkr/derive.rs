@@ -4,9 +4,9 @@
 //!
 //! Pure: no egui, no network and no clock of its own — the moment is handed in — so every rule the
 //! page states can be checked on its own. The page draws what is here and nothing else; a figure
-//! this module leaves as `None` is a figure the statement does not carry, never a zero. The one
-//! price that may come from outside the statement is an underlying's live quote, handed in as
-//! `live_marks`: it leads, and the statement's own mark is the fallback.
+//! this module leaves as `None` is a figure no source carries, never a zero. A market price leads
+//! from the app's live quote, then the option chain's own last trade or underlying price, and only
+//! then the statement's mark — the last resort, which the card marks stale.
 
 use crate::i18n::{tr, tr_n};
 use degenview_broker_core::option::greeks::{self, Greeks};
@@ -15,6 +15,30 @@ use degenview_broker_core::{
     Nav, OptionRight, ParsedPositions, Position, SoldOption, closed_options, market_key,
 };
 use degenview_market_core::market::session;
+use std::collections::HashMap;
+
+/// Where one market figure came from, cheapest first: the app's live quote, the option chain's
+/// last trade or underlying price, the statement's own mark.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum PriceSource {
+    Live,
+    Chain,
+    Statement,
+}
+
+/// The prices the page hands its cards: live quotes by [`market_key`], and the chain's last price
+/// and underlying price by the same key.
+#[derive(Clone, Debug, Default)]
+pub struct MarketPrices {
+    /// Stock and underlying quotes from the app's feed.
+    pub tickers: HashMap<String, f64>,
+    /// Option contract quotes from the app's feed.
+    pub contracts: HashMap<String, f64>,
+    /// Each option chain's underlying price.
+    pub chain_tickers: HashMap<String, f64>,
+    /// Each option chain's last trade for a contract.
+    pub chain_contracts: HashMap<String, f64>,
+}
 
 /// The milliseconds in a day: how an expiry's day and a statement's age are counted.
 pub const DAY_MS: i64 = 86_400_000;
@@ -137,6 +161,10 @@ pub struct ShareCard {
     pub ticker: String,
     pub description: String,
     pub stocks: Vec<Position>,
+    /// The app's latest quote for the ticker, when it has one.
+    pub quote: Option<f64>,
+    /// An option chain's price for the ticker, when it has one.
+    pub chain_quote: Option<f64>,
 }
 
 impl ShareCard {
@@ -157,8 +185,14 @@ impl ShareCard {
             .then_some(first)
     }
 
-    /// What the shares are worth at the statement's last prices, when every one of them has a value.
+    /// What the shares are worth at the latest price the page has, when every one of them has a
+    /// value.
     pub fn value(&self) -> Option<f64> {
+        Some(self.last_price()? * self.shares())
+    }
+
+    /// What the shares were worth at the statement's own last prices.
+    fn statement_value(&self) -> Option<f64> {
         self.currency()?;
         self.stocks
             .iter()
@@ -182,11 +216,20 @@ impl ShareCard {
         self.weight(nav).is_some_and(|weight| weight >= 0.25)
     }
 
-    /// Whether every share the group holds has a last price in the statement.
+    /// Whether the page has any last price for the group: live, or the statement's own.
     pub fn has_last_price(&self) -> bool {
-        self.stocks
-            .iter()
-            .all(|position| position.mark_price.is_some() || position.position_value.is_some())
+        self.last_price().is_some()
+    }
+
+    /// Where the group's last price came from: the app's quote, or the statement's mark.
+    pub fn price_source(&self) -> Option<PriceSource> {
+        if self.quote.is_some() {
+            Some(PriceSource::Live)
+        } else if self.chain_quote.is_some() {
+            Some(PriceSource::Chain)
+        } else {
+            self.statement_last_price().map(|_| PriceSource::Statement)
+        }
     }
 
     /// What the shares cost, all of them together: the quantity times the average cost.
@@ -209,23 +252,26 @@ impl ShareCard {
         Some(self.cost_money()? / quantity)
     }
 
-    /// The last price the statement puts on the shares: the group's value over its shares.
+    /// The latest price the page has for the shares: the app's quote, the option chain's price,
+    /// else the statement's own.
     pub fn last_price(&self) -> Option<f64> {
+        self.quote
+            .or(self.chain_quote)
+            .or_else(|| self.statement_last_price())
+    }
+
+    /// The last price the statement puts on the shares: the group's value over its shares.
+    fn statement_last_price(&self) -> Option<f64> {
         let quantity = self.shares();
         if quantity.abs() < 1e-9 {
             return None;
         }
-        Some(self.value()? / quantity)
+        Some(self.statement_value()? / quantity)
     }
 
-    /// The gain or loss at the statement's last price, when every share has one.
+    /// The gain or loss at the latest price, when every share has one.
     pub fn unrealized(&self) -> Option<f64> {
-        self.currency()?;
-        self.stocks
-            .iter()
-            .map(Position::unrealized)
-            .collect::<Option<Vec<f64>>>()
-            .map(|values| values.into_iter().sum())
+        Some(self.value()? - self.cost_money()?)
     }
 
     /// That gain or loss as a share of what the shares cost, when the cost is not zero.
@@ -247,8 +293,11 @@ pub struct OptionLeg {
     pub underlying: String,
     pub description: String,
     pub contract: Contract,
-    /// The option's last price in the statement, a share of the contract.
+    /// The option's latest price, a share of the contract: the app's quote, the chain's last trade,
+    /// or the statement's mark.
     pub last_price: Option<f64>,
+    /// Where [`last_price`](Self::last_price) came from.
+    pub last_price_source: Option<PriceSource>,
     /// The premium the account sold it at, or what the long contract cost it: a share of the
     /// contract.
     pub basis: f64,
@@ -259,13 +308,11 @@ pub struct OptionLeg {
     pub sold: Option<SoldOption>,
     /// The long position this leg is, or `None` for one sold.
     pub long: Option<Position>,
-    /// Where the underlying stands: the app's latest quote where the feed has one, else the
-    /// statement's last price for it.
+    /// Where the underlying stands: the app's latest quote, the option chain's underlying price, or
+    /// the statement's last price for it.
     pub underlying_price: Option<f64>,
-    /// Whether [`underlying_price`](Self::underlying_price) is the app's quote rather than the
-    /// statement's own mark. The dashboard's one note covers where moneyness reads from, so the
-    /// cards do not show it; the field stays for the tests that tell the two sources apart.
-    pub underlying_is_quote: bool,
+    /// Where [`underlying_price`](Self::underlying_price) came from.
+    pub underlying_source: Option<PriceSource>,
     pub moneyness: Option<Moneyness>,
     /// How far in the money the contract is, in its currency: only for an ITM option the app's
     /// quote — or, where the feed has none, the statement — has an underlying price for.
@@ -363,15 +410,13 @@ fn option_advice(
     option: &SoldOption,
     days: i64,
     greeks: Option<Greeks>,
-    option_prices: &std::collections::HashMap<String, f64>,
+    price: Option<f64>,
     now_ms: i64,
 ) -> Option<Advice> {
     if days <= 0 {
         return None;
     }
-    let captured = option_prices
-        .get(&market_key(&option.symbol))
-        .copied()
+    let captured = price
         .and_then(|price| captured_fraction(option, price))
         .map(rounded_fraction);
     if let Some(captured) = captured.filter(|captured| *captured >= EARLY_CLOSE_CAPTURED) {
@@ -396,8 +441,8 @@ fn option_advice(
 }
 
 /// The statement's last price for each market it holds, by [`market_key`]: every price the statement
-/// carries. A stock's row keys its ticker; an option's keys the whole contract symbol. A live quote
-/// for an option underlying is not here: it is the `live_marks` of [`option_legs`], and it leads.
+/// carries. A stock's row keys its ticker; an option's keys the whole contract symbol. Live quotes
+/// and chain prices are not here: they are the [`MarketPrices`] of [`option_legs`], and they lead.
 pub fn marks(report: &ParsedPositions) -> std::collections::HashMap<String, f64> {
     report
         .positions
@@ -434,7 +479,11 @@ pub fn open_sold(report: &ParsedPositions) -> Vec<&SoldOption> {
 
 /// The shares the account holds, one card per underlying, added up over their lots. Options are
 /// not here: they are legs of their own ([`option_legs`]), never mixed into a share card.
-pub fn share_cards(report: &ParsedPositions) -> Vec<ShareCard> {
+pub fn share_cards(
+    report: &ParsedPositions,
+    tickers: &HashMap<String, f64>,
+    chain_tickers: &HashMap<String, f64>,
+) -> Vec<ShareCard> {
     let mut cards: Vec<ShareCard> = Vec::new();
     for position in &report.positions {
         if !position.category.is_stock() {
@@ -445,6 +494,8 @@ pub fn share_cards(report: &ParsedPositions) -> Vec<ShareCard> {
         cards[index].stocks.push(position.clone());
     }
     for card in &mut cards {
+        card.quote = tickers.get(&card.key).copied();
+        card.chain_quote = chain_tickers.get(&card.key).copied();
         if card.description.trim().is_empty()
             && let Some(description) = card
                 .stocks
@@ -469,40 +520,28 @@ fn place_share(cards: &mut Vec<ShareCard>, key: &str, ticker: &str) -> usize {
         ticker: ticker.trim().to_owned(),
         description: String::new(),
         stocks: Vec::new(),
+        quote: None,
+        chain_quote: None,
     });
     cards.len() - 1
 }
 
 /// Every option leg the account holds: the contracts it sold and the ones it holds long. `now_ms`
-/// decides how long each has left. `live_marks` holds the app's latest quote for each USD option
-/// underlying, by [`market_key`]; it leads the statement's own mark, and only moneyness, the ITM
-/// amount and the greeks read either. `implied_vols` holds each contract's implied volatility from
-/// its chain, by the same key; a contract without one has no greeks. `option_prices` holds each
-/// contract's last chain price by the same key, which is what the playbook reads a captured
-/// premium from. One leg is one card, so nothing here mixes a contract with the shares under it.
+/// decides how long each has left. `implied_vols` holds each contract's implied volatility from its
+/// chain, by [`market_key`]. `market` holds the live quotes, the chain's last prices and underlying
+/// prices: a live price leads, the chain follows, and the statement's own mark is the last resort.
+/// One leg is one card, so nothing here mixes a contract with the shares under it.
 pub fn option_legs(
     report: &ParsedPositions,
     cash: CashContext,
     now_ms: i64,
-    live_marks: &std::collections::HashMap<String, f64>,
-    implied_vols: &std::collections::HashMap<String, f64>,
-    option_prices: &std::collections::HashMap<String, f64>,
+    implied_vols: &HashMap<String, f64>,
+    market: &MarketPrices,
 ) -> Vec<OptionLeg> {
     let marks = marks(report);
     let mut legs: Vec<OptionLeg> = open_sold(report)
         .into_iter()
-        .map(|option| {
-            sold_leg(
-                option,
-                report,
-                cash,
-                &marks,
-                live_marks,
-                implied_vols,
-                option_prices,
-                now_ms,
-            )
-        })
+        .map(|option| sold_leg(option, report, cash, &marks, implied_vols, market, now_ms))
         .collect();
     let long_positions = report.long_options.iter().chain(
         report
@@ -525,24 +564,50 @@ pub fn option_legs(
             position,
             contract,
             &marks,
-            live_marks,
             implied_vols,
+            market,
             now_ms,
         ));
     }
     legs
 }
 
-/// The price moneyness reads for an underlying: the app's latest quote, else the statement's own
-/// mark. The second value says whether the quote supplied it.
+/// The price moneyness reads for an underlying: the app's latest quote, then the option chain's
+/// underlying price, then the statement's own mark.
 fn underlying_mark(
-    statement: &std::collections::HashMap<String, f64>,
-    live: &std::collections::HashMap<String, f64>,
+    statement: &HashMap<String, f64>,
+    market: &MarketPrices,
     key: &str,
-) -> (Option<f64>, bool) {
-    match live.get(key).copied() {
-        Some(mark) => (Some(mark), true),
-        None => (statement.get(key).copied(), false),
+) -> (Option<f64>, Option<PriceSource>) {
+    if let Some(price) = market.tickers.get(key) {
+        return (Some(*price), Some(PriceSource::Live));
+    }
+    if let Some(price) = market.chain_tickers.get(key) {
+        return (Some(*price), Some(PriceSource::Chain));
+    }
+    match statement.get(key).copied() {
+        Some(price) => (Some(price), Some(PriceSource::Statement)),
+        None => (None, None),
+    }
+}
+
+/// The price of one option contract: the app's quote, then the chain's last trade, then the
+/// statement's mark.
+fn option_price(
+    symbol: &str,
+    statement: Option<f64>,
+    market: &MarketPrices,
+) -> (Option<f64>, Option<PriceSource>) {
+    let key = market_key(symbol);
+    if let Some(price) = market.contracts.get(&key) {
+        return (Some(*price), Some(PriceSource::Live));
+    }
+    if let Some(price) = market.chain_contracts.get(&key) {
+        return (Some(*price), Some(PriceSource::Chain));
+    }
+    match statement {
+        Some(price) => (Some(price), Some(PriceSource::Statement)),
+        None => (None, None),
     }
 }
 
@@ -552,16 +617,16 @@ fn sold_leg(
     option: &SoldOption,
     report: &ParsedPositions,
     cash: CashContext,
-    marks: &std::collections::HashMap<String, f64>,
-    live_marks: &std::collections::HashMap<String, f64>,
-    implied_vols: &std::collections::HashMap<String, f64>,
-    option_prices: &std::collections::HashMap<String, f64>,
+    marks: &HashMap<String, f64>,
+    implied_vols: &HashMap<String, f64>,
+    market: &MarketPrices,
     now_ms: i64,
 ) -> OptionLeg {
     let key = option.market();
-    let (underlying_price, underlying_is_quote) = underlying_mark(marks, live_marks, &key);
+    let (underlying_price, underlying_source) = underlying_mark(marks, market, &key);
     let shares = shares_of(report, &key);
-    let last_price = sold_last_price(report, option);
+    let (last_price, last_price_source) =
+        option_price(&option.symbol, sold_last_price(report, option), market);
     let pnl =
         last_price.map(|last| (option.premium - last) * option.contracts * SHARES_PER_CONTRACT);
     let assignment = (option.right == OptionRight::Put)
@@ -579,7 +644,7 @@ fn sold_leg(
         ),
         true,
     );
-    let advice = option_advice(option, days, greeks, option_prices, now_ms);
+    let advice = option_advice(option, days, greeks, last_price, now_ms);
     OptionLeg {
         description: report
             .positions
@@ -597,13 +662,14 @@ fn sold_leg(
             strike: option.strike,
         },
         last_price,
+        last_price_source,
         basis: option.premium,
         contracts: option.contracts,
         currency: option.currency.clone(),
         sold: Some(option.clone()),
         long: None,
         underlying_price,
-        underlying_is_quote,
+        underlying_source,
         moneyness: moneyness(option, underlying_price),
         intrinsic: intrinsic(
             option.right,
@@ -625,15 +691,16 @@ fn sold_leg(
 fn long_leg(
     position: &Position,
     contract: Contract,
-    marks: &std::collections::HashMap<String, f64>,
-    live_marks: &std::collections::HashMap<String, f64>,
-    implied_vols: &std::collections::HashMap<String, f64>,
+    marks: &HashMap<String, f64>,
+    implied_vols: &HashMap<String, f64>,
+    market: &MarketPrices,
     now_ms: i64,
 ) -> OptionLeg {
     let key = market_key(&contract.underlying);
-    let (underlying_price, underlying_is_quote) = underlying_mark(marks, live_marks, &key);
+    let (underlying_price, underlying_source) = underlying_mark(marks, market, &key);
     let expiry_ms = session::local_instant(contract.expiry_day, session::OPEN_MS);
-    let last_price = position.mark_price;
+    let (last_price, last_price_source) =
+        option_price(&position.symbol, position.mark_price, market);
     let pnl = last_price
         .map(|last| (last - position.cost_basis_price) * position.quantity * SHARES_PER_CONTRACT);
     let days = days_between(now_ms, expiry_ms);
@@ -653,11 +720,12 @@ fn long_leg(
         underlying: contract.underlying.clone(),
         description: position.description.clone(),
         last_price,
+        last_price_source,
         basis: position.cost_basis_price,
         contracts: position.quantity,
         currency: position.currency.clone(),
         underlying_price,
-        underlying_is_quote,
+        underlying_source,
         moneyness: moneyness_of(contract.right, contract.strike, underlying_price),
         intrinsic: intrinsic(
             contract.right,
@@ -1062,7 +1130,11 @@ mod tests {
     #[test]
     fn shares_and_options_are_read_apart() {
         let report = report();
-        let shares = share_cards(&report);
+        let shares = share_cards(
+            &report,
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+        );
         assert_eq!(shares.len(), 2, "{shares:#?}");
         assert!(shares.iter().all(|card| card.stocks.len() == 1));
         assert!(shares.iter().all(|card| card.ticker != "OPT"));
@@ -1071,8 +1143,7 @@ mod tests {
             CashContext::default(),
             at(0),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         assert_eq!(legs.len(), 2, "{legs:#?}");
         assert!(legs.iter().all(OptionLeg::is_sold));
@@ -1094,8 +1165,7 @@ mod tests {
             CashContext::default(),
             at(0),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         assert_eq!(legs.len(), 2, "{legs:#?}");
         assert!(legs.iter().any(|leg| !leg.is_sold()));
@@ -1125,8 +1195,7 @@ mod tests {
             CashContext::default(),
             at(15),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         assert!((legs[0].expiry_progress(at(15)).expect("a sale date") - 0.5).abs() < 1e-9);
         assert_eq!(legs[0].expiry_label(), "Expires in 15 days");
@@ -1140,8 +1209,7 @@ mod tests {
             CashContext::default(),
             at(15),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         assert_eq!(legs[0].expiry_progress(at(15)), None);
 
@@ -1154,8 +1222,7 @@ mod tests {
             CashContext::default(),
             at(0),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         assert_eq!(legs[0].expiry_progress(at(0)), None);
         assert_eq!(legs[0].expiry_progress(at(30)), None);
@@ -1367,7 +1434,11 @@ mod tests {
             ],
             ..ParsedPositions::default()
         };
-        let card = &share_cards(&report)[0];
+        let card = &share_cards(
+            &report,
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+        )[0];
         assert_eq!(card.shares(), 300.0);
         assert_eq!(card.cost_basis(), Some(12.0));
         assert_eq!(card.last_price(), Some(12.0));
@@ -1384,7 +1455,11 @@ mod tests {
             positions: vec![stock("NU", 300.0, 12.0, Some(13.0))],
             ..ParsedPositions::default()
         };
-        let card = &share_cards(&report)[0];
+        let card = &share_cards(
+            &report,
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+        )[0];
         assert!(card.is_heavy(Some(&nav(1_000.0, None))));
         let mut euros = nav(1_000.0, None);
         euros.currency = "EUR".to_owned();
@@ -1398,7 +1473,11 @@ mod tests {
             positions: vec![stock("PATH", 250.0, 18.4, None)],
             ..ParsedPositions::default()
         };
-        let card = &share_cards(&report)[0];
+        let card = &share_cards(
+            &report,
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+        )[0];
         assert!(!card.has_last_price());
         assert_eq!(card.unrealized(), None);
     }
@@ -1430,9 +1509,8 @@ mod tests {
             &report,
             CashContext::default(),
             at(0),
-            &std::collections::HashMap::new(),
             &vols,
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         let sold = legs
             .iter()
@@ -1458,6 +1536,110 @@ mod tests {
         );
     }
 
+    /// A live quote leads the chain's last trade, which leads the statement's mark; the same holds
+    /// for the underlying, and the source travels with the figure.
+    #[test]
+    fn a_live_price_leads_the_chain_and_then_the_statement() {
+        let report = ParsedPositions {
+            positions: vec![stock("NU", 300.0, 12.0, Some(14.0))],
+            options: vec![option(
+                "NU",
+                OptionRight::Call,
+                18.0,
+                1.0,
+                5.0,
+                20,
+                Some(4.0),
+            )],
+            ..ParsedPositions::default()
+        };
+        let key = "NU270115C00018000";
+        let contracts = std::collections::HashMap::from([(key.to_owned(), 1.0)]);
+        let chain_contracts = std::collections::HashMap::from([(key.to_owned(), 2.0)]);
+        let tickers = std::collections::HashMap::from([("NU".to_owned(), 20.0)]);
+        let chain_tickers = std::collections::HashMap::from([("NU".to_owned(), 18.0)]);
+        let market = MarketPrices {
+            tickers: tickers.clone(),
+            contracts,
+            chain_tickers: chain_tickers.clone(),
+            chain_contracts,
+        };
+        let legs = option_legs(
+            &report,
+            CashContext::default(),
+            at(0),
+            &std::collections::HashMap::new(),
+            &market,
+        );
+        assert_eq!(legs[0].last_price, Some(1.0));
+        assert_eq!(legs[0].last_price_source, Some(PriceSource::Live));
+        assert_eq!(legs[0].underlying_price, Some(20.0));
+        assert_eq!(legs[0].underlying_source, Some(PriceSource::Live));
+        assert_eq!(
+            legs[0].advice,
+            Some(Advice::Close {
+                captured: 0.8,
+                early: None
+            })
+        );
+
+        let chain = MarketPrices {
+            tickers: std::collections::HashMap::new(),
+            contracts: std::collections::HashMap::new(),
+            chain_tickers: chain_tickers.clone(),
+            chain_contracts: std::collections::HashMap::from([(key.to_owned(), 2.0)]),
+        };
+        let legs = option_legs(
+            &report,
+            CashContext::default(),
+            at(0),
+            &std::collections::HashMap::new(),
+            &chain,
+        );
+        assert_eq!(legs[0].last_price, Some(2.0));
+        assert_eq!(legs[0].last_price_source, Some(PriceSource::Chain));
+        assert_eq!(legs[0].underlying_price, Some(18.0));
+        assert_eq!(legs[0].underlying_source, Some(PriceSource::Chain));
+
+        let legs = option_legs(
+            &report,
+            CashContext::default(),
+            at(0),
+            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
+        );
+        assert_eq!(legs[0].last_price, Some(4.0));
+        assert_eq!(legs[0].last_price_source, Some(PriceSource::Statement));
+        assert_eq!(legs[0].underlying_price, Some(14.0));
+        assert_eq!(legs[0].underlying_source, Some(PriceSource::Statement));
+    }
+
+    /// A stock's live quote leads its statement mark and carries the value and P&L with it.
+    #[test]
+    fn a_live_stock_quote_leads_the_statement_mark() {
+        let report = ParsedPositions {
+            positions: vec![stock("NU", 300.0, 12.0, Some(13.47))],
+            ..ParsedPositions::default()
+        };
+        let live = share_cards(
+            &report,
+            &std::collections::HashMap::from([("NU".to_owned(), 20.0)]),
+            &std::collections::HashMap::new(),
+        );
+        assert_eq!(live[0].last_price(), Some(20.0));
+        assert_eq!(live[0].value(), Some(6_000.0));
+        assert_eq!(live[0].unrealized(), Some(2_400.0));
+        assert_eq!(live[0].price_source(), Some(PriceSource::Live));
+
+        let stated = share_cards(
+            &report,
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+        );
+        assert_eq!(stated[0].last_price(), Some(13.47));
+        assert_eq!(stated[0].price_source(), Some(PriceSource::Statement));
+    }
+
     /// A contract whose chain has no implied volatility, or whose expiry has passed, has no
     /// greeks: the page writes a dash rather than a guess.
     #[test]
@@ -1480,8 +1662,7 @@ mod tests {
             CashContext::default(),
             at(0),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         assert_eq!(legs[0].greeks, None);
 
@@ -1490,9 +1671,8 @@ mod tests {
             &report,
             CashContext::default(),
             at(30),
-            &std::collections::HashMap::new(),
             &vols,
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         assert_eq!(expired[0].days, -10);
         assert_eq!(expired[0].greeks, None);
@@ -1517,10 +1697,6 @@ mod tests {
         }
     }
 
-    fn price_map(price: f64) -> std::collections::HashMap<String, f64> {
-        std::collections::HashMap::from([("NU270115C00018000".to_owned(), price)])
-    }
-
     fn held_greeks(delta: f64) -> Option<Greeks> {
         Some(Greeks {
             delta,
@@ -1530,22 +1706,35 @@ mod tests {
         })
     }
 
+    /// A market with live ticker prices.
+    fn market(tickers: &std::collections::HashMap<String, f64>) -> MarketPrices {
+        MarketPrices {
+            tickers: tickers.clone(),
+            ..MarketPrices::default()
+        }
+    }
+
+    /// A market whose option prices come from the chain.
+    fn chain_prices(contracts: &std::collections::HashMap<String, f64>) -> MarketPrices {
+        MarketPrices {
+            chain_contracts: contracts.clone(),
+            ..MarketPrices::default()
+        }
+    }
+
     /// A sold option whose chain price has fallen to a fifth of its premium has captured 80% and
     /// closes; a tenth of a percent less does not.
     #[test]
     fn eighty_percent_of_the_premium_closes_the_leg() {
         let option = sold_for_advice(5.0, None, at(40));
         assert_eq!(
-            option_advice(&option, 40, None, &price_map(1.0), at(10)),
+            option_advice(&option, 40, None, Some(1.0), at(10)),
             Some(Advice::Close {
                 captured: 0.8,
                 early: None
             })
         );
-        assert_eq!(
-            option_advice(&option, 40, None, &price_map(1.005), at(10)),
-            None
-        );
+        assert_eq!(option_advice(&option, 40, None, Some(1.005), at(10)), None);
     }
 
     /// The same 50% captured in the first quarter of the trade closes; captured later, it does
@@ -1554,18 +1743,15 @@ mod tests {
     fn fifty_percent_early_closes_while_later_it_does_not() {
         let option = sold_for_advice(5.0, Some(at(0)), at(40));
         assert_eq!(
-            option_advice(&option, 40, None, &price_map(2.5), at(5)),
+            option_advice(&option, 40, None, Some(2.5), at(5)),
             Some(Advice::Close {
                 captured: 0.5,
                 early: Some(0.125)
             })
         );
+        assert_eq!(option_advice(&option, 40, None, Some(2.5), at(20)), None);
         assert_eq!(
-            option_advice(&option, 40, None, &price_map(2.5), at(20)),
-            None
-        );
-        assert_eq!(
-            option_advice(&option, 40, None, &price_map(1.0), at(20)),
+            option_advice(&option, 40, None, Some(1.0), at(20)),
             Some(Advice::Close {
                 captured: 0.8,
                 early: None
@@ -1579,23 +1765,23 @@ mod tests {
     fn a_high_delta_near_expiry_rolls() {
         let option = sold_for_advice(5.0, None, at(40));
         assert_eq!(
-            option_advice(&option, 20, held_greeks(0.5), &price_map(5.0), at(10)),
+            option_advice(&option, 20, held_greeks(0.5), Some(5.0), at(10)),
             Some(Advice::Roll {
                 delta: 0.5,
                 days: 20
             })
         );
         assert_eq!(
-            option_advice(&option, 20, held_greeks(0.42), &price_map(5.0), at(10)),
+            option_advice(&option, 20, held_greeks(0.42), Some(5.0), at(10)),
             None
         );
         assert_eq!(
-            option_advice(&option, 21, held_greeks(0.5), &price_map(5.0), at(10)),
+            option_advice(&option, 21, held_greeks(0.5), Some(5.0), at(10)),
             None
         );
         // A low delta at 20 days does not roll either.
         assert_eq!(
-            option_advice(&option, 20, held_greeks(0.3), &price_map(1.0), at(10)),
+            option_advice(&option, 20, held_greeks(0.3), Some(1.0), at(10)),
             Some(Advice::Close {
                 captured: 0.8,
                 early: None
@@ -1609,27 +1795,21 @@ mod tests {
     fn a_close_wins_over_a_roll_and_a_leg_without_a_price_only_rolls() {
         let option = sold_for_advice(5.0, None, at(40));
         assert_eq!(
-            option_advice(&option, 20, held_greeks(0.5), &price_map(1.0), at(10)),
+            option_advice(&option, 20, held_greeks(0.5), Some(1.0), at(10)),
             Some(Advice::Close {
                 captured: 0.8,
                 early: None
             })
         );
         assert_eq!(
-            option_advice(
-                &option,
-                20,
-                held_greeks(0.5),
-                &std::collections::HashMap::new(),
-                at(10)
-            ),
+            option_advice(&option, 20, held_greeks(0.5), None, at(10)),
             Some(Advice::Roll {
                 delta: 0.5,
                 days: 20
             })
         );
         assert_eq!(
-            option_advice(&option, 0, held_greeks(0.5), &price_map(1.0), at(10)),
+            option_advice(&option, 0, held_greeks(0.5), Some(1.0), at(10)),
             None,
             "an expired contract has no advice"
         );
@@ -1649,8 +1829,7 @@ mod tests {
             CashContext::default(),
             at(0),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &prices,
+            &chain_prices(&prices),
         );
         let sold = legs
             .iter()
@@ -1718,16 +1897,15 @@ mod tests {
             &report,
             CashContext::default(),
             at(0),
-            &live,
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &market(&live),
         );
         assert_eq!(legs.len(), 1, "{legs:#?}");
         let leg = &legs[0];
         assert_eq!(leg.moneyness, Some(Moneyness::OutOfTheMoney));
         assert_eq!(leg.intrinsic, None, "out of the money has no amount");
         assert_eq!(leg.underlying_price, Some(150.0));
-        assert!(leg.underlying_is_quote);
+        assert_eq!(leg.underlying_source, Some(PriceSource::Live));
         // The statement has no last price for the option itself: only moneyness reads the quote.
         assert_eq!(leg.last_price, None);
         assert_eq!(leg.pnl, None);
@@ -1747,13 +1925,12 @@ mod tests {
             &report,
             CashContext::default(),
             at(0),
-            &live,
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &market(&live),
         );
         assert_eq!(legs[0].moneyness, Some(Moneyness::InTheMoney));
         assert_eq!(legs[0].intrinsic, Some(10_000.0));
-        assert!(legs[0].underlying_is_quote);
+        assert_eq!(legs[0].underlying_source, Some(PriceSource::Live));
     }
 
     /// The app's latest quote leads the statement's own mark, and the card says the price is the
@@ -1771,12 +1948,11 @@ mod tests {
             &report,
             CashContext::default(),
             at(0),
-            &live,
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &market(&live),
         );
         assert_eq!(legs[0].underlying_price, Some(150.0));
-        assert!(legs[0].underlying_is_quote);
+        assert_eq!(legs[0].underlying_source, Some(PriceSource::Live));
         assert_eq!(legs[0].intrinsic, Some(10_000.0));
     }
 
@@ -1798,16 +1974,15 @@ mod tests {
             &report,
             CashContext::default(),
             at(0),
-            &live,
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &market(&live),
         );
         let nu = legs
             .iter()
             .find(|leg| leg.underlying == "NU")
             .expect("the NU leg");
         assert_eq!(nu.underlying_price, Some(16.0));
-        assert!(nu.underlying_is_quote);
+        assert_eq!(nu.underlying_source, Some(PriceSource::Live));
         assert_eq!(nu.intrinsic, Some(100.0));
 
         let without = std::collections::HashMap::from([("GRAB".to_owned(), 5.0)]);
@@ -1815,16 +1990,15 @@ mod tests {
             &report,
             CashContext::default(),
             at(0),
-            &without,
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &market(&without),
         );
         let nu = legs
             .iter()
             .find(|leg| leg.underlying == "NU")
             .expect("the NU leg");
         assert_eq!(nu.underlying_price, Some(14.0));
-        assert!(!nu.underlying_is_quote);
+        assert_eq!(nu.underlying_source, Some(PriceSource::Statement));
     }
 
     /// A sold leg with no live mark reads the statement's own, and one with neither is unknown.
@@ -1841,11 +2015,10 @@ mod tests {
             CashContext::default(),
             at(0),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         assert_eq!(legs[0].underlying_price, Some(160.0));
-        assert!(!legs[0].underlying_is_quote);
+        assert_eq!(legs[0].underlying_source, Some(PriceSource::Statement));
         assert_eq!(legs[0].intrinsic, Some(8_000.0));
     }
 
@@ -1862,13 +2035,12 @@ mod tests {
             CashContext::default(),
             at(0),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         assert_eq!(legs[0].moneyness, None);
         assert_eq!(legs[0].intrinsic, None);
         assert_eq!(legs[0].underlying_price, None);
-        assert!(!legs[0].underlying_is_quote);
+        assert_eq!(legs[0].underlying_source, None);
     }
 
     /// The assignment summary adds every open sold put up in the account's currency, counts the ones

@@ -146,6 +146,9 @@ pub struct IbkrSnapshot {
     /// The last trade of each held option contract, by the same key: what the page's playbook
     /// reads a captured premium from. Empty for a contract the chain carries no trade for.
     pub option_prices: Arc<HashMap<String, f64>>,
+    /// Each option chain's underlying price, by [`market_key`] of the underlying: the fallback
+    /// between a live quote and the statement's mark.
+    pub chain_underlyings: Arc<HashMap<String, f64>>,
     /// The statement as its delivery wrote it: every section and column the query carried, which
     /// is what the page's data panel reads. Written beside the typed statement under `ibkr.report`.
     pub report: Option<Arc<Report>>,
@@ -406,6 +409,13 @@ impl IbkrHost {
     #[cfg(test)]
     pub fn plant_option_prices(&mut self, prices: impl IntoIterator<Item = (String, f64)>) {
         self.snapshot.option_prices = Arc::new(prices.into_iter().collect());
+        self.options_at = Some((self.snapshot.revision, self.chains.version()));
+    }
+
+    /// Plants the chain's underlying prices, so a page test prices the cards without a network.
+    #[cfg(test)]
+    pub fn plant_chain_underlyings(&mut self, prices: impl IntoIterator<Item = (String, f64)>) {
+        self.snapshot.chain_underlyings = Arc::new(prices.into_iter().collect());
         self.options_at = Some((self.snapshot.revision, self.chains.version()));
     }
 
@@ -790,6 +800,7 @@ impl IbkrHost {
             .unwrap_or_default();
         self.snapshot.implied_vols = Arc::new(self.chains.volatilities(&contracts));
         self.snapshot.option_prices = Arc::new(self.chains.prices(&contracts));
+        self.snapshot.chain_underlyings = Arc::new(self.chains.underlyings());
         self.options_at = Some(at);
     }
 
@@ -1838,6 +1849,7 @@ mod tests {
             host.snapshot().option_prices.get("NU260116C00200000"),
             Some(&1.0)
         );
+        assert_eq!(host.snapshot().chain_underlyings.get("NU"), Some(&14.0));
     }
 
     /// A provider that lists three US tickers and nothing else; `DOWN` is a ticker it cannot

@@ -23262,9 +23262,9 @@ msgstr "无法读取 IBKR 的响应。请重试。"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid ""
-"In/out of the money uses the latest quote; the statement's mark is the "
-"fallback."
-msgstr "价内或价外按最新报价判断；没有报价时使用对账单中的价格。"
+"Live quotes come first; the option chain follows, and the statement's mark is "
+"the last resort, marked stale."
+msgstr "实时报价优先，其次是期权链；对账单价格是最后的选择，并标记为过时。"
 
 #: src/ui/brokers/ibkr/expiries.rs
 msgid "This week"
@@ -23346,8 +23346,8 @@ msgstr ""
 "新。"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "From the statement, not a live quote."
-msgstr "来自报表，并非实时报价。"
+msgid "The statement's mark."
+msgstr "对账单价格。"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Sold options"
@@ -23390,8 +23390,8 @@ msgid "≈ {amount} · USD estimate at the {date} ECB rate"
 msgstr "≈ {amount} · 按 {date} 的欧洲央行汇率估算的美元"
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "No last price in the statement, so its P&L is left out."
-msgstr "对账单中没有最新价，因此不显示盈亏。"
+msgid "No quote or statement mark, so its P&L is left out."
+msgstr "没有报价，对账单中也没有价格，因此不显示盈亏。"
 
 #: src/host/ibkr/mod.rs
 msgid ""
@@ -23732,14 +23732,14 @@ msgid "Delta {delta} with {count} day left"
 msgid_plural "Delta {delta} with {count} days left"
 msgstr[0] "Delta {delta}，剩余 {count} 天"
 
-msgid "From the option chain's last price."
-msgstr "来自期权链的最新价格。"
+msgid "From the option chain's last trade."
+msgstr "来自期权链的最近成交。"
 
 msgid "Roll"
 msgstr "转仓"
 
-msgid "Close suggestions use the option chain's last price; the playbook is advisory and places no order."
-msgstr "平仓建议使用期权链的最新价格；操作建议仅供参考，不会下单。"
+msgid "Close suggestions use the latest option price; a statement mark is marked stale, and the playbook is advisory and places no order."
+msgstr "平仓建议使用最新的期权价格；对账单价格会标记为过时，操作建议仅供参考，不会下单。"
 
 msgid "{count} to close"
 msgid_plural "{count} to close"
@@ -23758,3 +23758,24 @@ msgstr "已获取 {percent} 的权利金"
 msgctxt "option action"
 msgid "Close"
 msgstr "平仓"
+
+msgid "From the latest quote."
+msgstr "来自最新报价。"
+
+msgid "From the latest option quote."
+msgstr "来自最新的期权报价。"
+
+msgid "No quote, chain price or statement mark."
+msgstr "没有报价、期权链价格或对账单价格。"
+
+msgid "Stale underlying"
+msgstr "标的过时"
+
+msgid "The statement's mark, read {when}."
+msgstr "对账单价格，读取于 {when}。"
+
+msgid "An underlying price taken from the statement is stale."
+msgstr "取自对账单的标的价格已过时。"
+
+msgid "From the option chain's price."
+msgstr "来自期权链的价格。"

@@ -1,8 +1,9 @@
 //! The holdings as two dashboards: the shares, one card per stock holding, and the options, one
-//! card per leg. A card says what the statement carries — quantity, cost, last price, value, the
-//! gain or loss at that price and what covers an option sold — and never a price the statement does
-//! not have. An option card also states its delta, gamma, theta and vega when its chain's implied
-//! volatility is known. The risk a person has to see first comes first by default: an option about to expire,
+//! card per leg. A card says what the page carries — quantity, cost, the latest price, value, the
+//! gain or loss at that price and what covers an option sold. The latest price is the app's live
+//! quote, then the option chain's, then the statement's mark, which is marked stale. An option card
+//! also states its delta, gamma, theta and vega when its chain's implied volatility is known. The
+//! risk a person has to see first comes first by default: an option about to expire,
 //! one in the money or near its strike, a sold put whose assignment the cash does not cover; a share
 //! group a quarter of the account or more. The options' sort can instead read the contract's own
 //! date, soonest first.
@@ -11,7 +12,9 @@
 //! once the page is wide enough for a readable card each.
 
 use super::bar;
-use super::derive::{self, Advice, CashContext, Coverage, Moneyness, OptionLeg, ShareCard};
+use super::derive::{
+    self, Advice, CashContext, Coverage, MarketPrices, Moneyness, OptionLeg, PriceSource, ShareCard,
+};
 use super::text::{self, contract_parts, money, price, shares, signed_percent, whole_percent};
 use crate::format;
 use crate::i18n::{join_list, tr, tr_c, tr_n};
@@ -34,8 +37,10 @@ pub(super) fn shares_section(
     report: &ParsedPositions,
     nav: Option<&Nav>,
     filter: &str,
+    market: &MarketPrices,
+    stale_tip: &str,
 ) {
-    let cards = derive::share_cards(report);
+    let cards = derive::share_cards(report, &market.tickers, &market.chain_tickers);
     if cards.is_empty() {
         return;
     }
@@ -72,7 +77,7 @@ pub(super) fn shares_section(
             .then_with(|| a.ticker.to_uppercase().cmp(&b.ticker.to_uppercase()))
     });
     layout(ui, &matching, |ui, card| {
-        share_card(ui, card, nav);
+        share_card(ui, card, nav, stale_tip);
     });
 }
 
@@ -123,20 +128,13 @@ pub(super) fn options_section(
     report: &ParsedPositions,
     cash: CashContext,
     now_ms: i64,
-    live_marks: &std::collections::HashMap<String, f64>,
     implied_vols: &std::collections::HashMap<String, f64>,
-    option_prices: &std::collections::HashMap<String, f64>,
+    market: &MarketPrices,
     filter: &str,
     order: &mut OptionOrder,
+    stale_tip: &str,
 ) {
-    let legs = derive::option_legs(
-        report,
-        cash,
-        now_ms,
-        live_marks,
-        implied_vols,
-        option_prices,
-    );
+    let legs = derive::option_legs(report, cash, now_ms, implied_vols, market);
     if legs.is_empty() {
         return;
     }
@@ -173,7 +171,9 @@ pub(super) fn options_section(
         group_title(ui, tr!("Sold options"));
         sold_puts_assignment(ui, report, cash);
         order.sort(&mut sold);
-        layout(ui, &sold, |ui, leg| option_card(ui, leg, cash, now_ms));
+        layout(ui, &sold, |ui, leg| {
+            option_card(ui, leg, cash, now_ms, stale_tip)
+        });
         drew = true;
     }
     if !bought.is_empty() {
@@ -182,11 +182,13 @@ pub(super) fn options_section(
         }
         group_title(ui, tr!("Bought options"));
         order.sort(&mut bought);
-        layout(ui, &bought, |ui, leg| option_card(ui, leg, cash, now_ms));
+        layout(ui, &bought, |ui, leg| {
+            option_card(ui, leg, cash, now_ms, stale_tip)
+        });
     }
     note(
         ui,
-        tr!("In/out of the money uses the latest quote; the statement's mark is the fallback.")
+        tr!("Live quotes come first; the option chain follows, and the statement's mark is the last resort, marked stale.")
             .to_owned(),
     );
     note(
@@ -196,7 +198,7 @@ pub(super) fn options_section(
     );
     note(
         ui,
-        tr!("Close suggestions use the option chain's last price; the playbook is advisory and places no order.")
+        tr!("Close suggestions use the latest option price; a statement mark is marked stale, and the playbook is advisory and places no order.")
             .to_owned(),
     );
 }
@@ -361,8 +363,9 @@ fn advice_summary(ui: &mut Ui, legs: &[&OptionLeg]) {
     ui.add_space(8.0);
 }
 
-/// The playbook's suggestion for one sold leg: a Close or Roll badge and why.
-fn advice_line(ui: &mut Ui, advice: Advice) {
+/// The playbook's suggestion for one sold leg: a Close or Roll badge and why. A close's tooltip
+/// says which price its captured premium reads.
+fn advice_line(ui: &mut Ui, advice: Advice, source: Option<PriceSource>, stale_tip: &str) {
     let (label, tone) = match advice {
         Advice::Close { .. } => (tr_c!("option action", "Close"), kit::Tone::Good),
         Advice::Roll { .. } => (tr!("Roll"), kit::Tone::Warning),
@@ -403,7 +406,13 @@ fn advice_line(ui: &mut Ui, advice: Advice) {
             .wrap(),
         );
         if matches!(advice, Advice::Close { .. }) {
-            response.on_hover_text(tr!("From the option chain's last price."));
+            let tip = match source {
+                Some(PriceSource::Live) => tr!("From the latest option quote."),
+                Some(PriceSource::Chain) => tr!("From the option chain's last trade."),
+                Some(PriceSource::Statement) => stale_tip,
+                None => stale_tip,
+            };
+            response.on_hover_text(tip);
         }
     });
 }
@@ -530,20 +539,20 @@ fn option_rank(leg: &OptionLeg) -> u8 {
 }
 
 /// One underlying's shares.
-fn share_card(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
+fn share_card(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>, stale_tip: &str) {
     kit::card_frame(false).show(ui, |ui| {
         let width = ui.available_width();
         ui.set_width(width);
         ui.spacing_mut().item_spacing.y = 0.0;
-        heading(ui, card);
+        heading(ui, card, stale_tip);
         states(ui, card);
         figures(ui, card, nav);
     });
 }
 
-/// The ticker and what it is, with the statement's last price on the right: the price leads the
-/// card rather than sitting among the supporting figures.
-fn heading(ui: &mut Ui, card: &ShareCard) {
+/// The ticker and what it is, with the latest last price on the right: the price leads the card
+/// rather than sitting among the supporting figures.
+fn heading(ui: &mut Ui, card: &ShareCard, stale_tip: &str) {
     // The price must start on the ticker's line, as the option card's price does; a centered
     // horizontal row pushed it down by the company line's height.
     ui.horizontal_top(|ui| {
@@ -572,16 +581,29 @@ fn heading(ui: &mut Ui, card: &ShareCard) {
             egui::Layout::top_down(egui::Align::Max),
             |ui| {
                 ui.spacing_mut().item_spacing.y = 2.0;
-                last_price_header(ui, card.last_price(), card.currency().unwrap_or_default());
+                last_price_header(
+                    ui,
+                    card.last_price(),
+                    card.currency().unwrap_or_default(),
+                    card.price_source(),
+                    stale_tip,
+                );
             },
         );
     });
 }
 
-/// The last price block both card headers carry: the statement's price above a **Last price**
-/// caption, or a dash when the statement has none. The tooltip says where the price comes from on
-/// the amount and on its caption.
-fn last_price_header(ui: &mut Ui, last_price: Option<f64>, currency: &str) {
+/// The last price block both card headers carry: the latest price above a **Last price** caption,
+/// with a **Stale** badge when only the statement's mark carries it. The tooltip says where the
+/// price comes from on the amount and on its caption.
+fn last_price_header(
+    ui: &mut Ui,
+    last_price: Option<f64>,
+    currency: &str,
+    source: Option<PriceSource>,
+    stale_tip: &str,
+) {
+    let tooltip = last_price_tooltip(source, stale_tip);
     let response = match last_price {
         Some(last) => ui.label(kit::text(
             &price(last, currency),
@@ -596,28 +618,39 @@ fn last_price_header(ui: &mut Ui, last_price: Option<f64>, currency: &str) {
             theme::text_tertiary(),
         )),
     };
-    response.on_hover_text(last_price_tooltip());
-    ui.label(kit::text(
-        tr!("Last price"),
-        size::CAPTION,
-        kit::REGULAR,
-        theme::text_secondary(),
-    ))
-    .on_hover_text(last_price_tooltip());
+    response.on_hover_text(tooltip);
+    ui.horizontal(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        ui.label(kit::text(
+            tr!("Last price"),
+            size::CAPTION,
+            kit::REGULAR,
+            theme::text_secondary(),
+        ))
+        .on_hover_text(tooltip);
+        if source == Some(PriceSource::Statement) {
+            kit::status_badge(ui, tr!("Stale"), kit::Tone::Warning);
+        }
+    });
 }
 
-/// What the header price says: it is the statement's own figure, not a live quote.
-fn last_price_tooltip() -> &'static str {
-    tr!("From the statement, not a live quote.")
+/// What the header price says: the app's quote, the chain's last trade, or the statement's mark.
+fn last_price_tooltip(source: Option<PriceSource>, stale_tip: &str) -> &str {
+    match source {
+        Some(PriceSource::Live) => tr!("From the latest quote."),
+        Some(PriceSource::Chain) => tr!("From the option chain's price."),
+        Some(PriceSource::Statement) => stale_tip,
+        None => tr!("No quote, chain price or statement mark."),
+    }
 }
 
-/// What a person has to see about the shares before the figures: a statement row with no last price
-/// to value it at. The weight is said once, in the value row, rather than repeated as a note.
+/// What a person has to see about the shares before the figures: no source has a price to value
+/// them at. The weight is said once, in the value row, rather than repeated as a note.
 fn states(ui: &mut Ui, card: &ShareCard) {
     if !card.has_last_price() {
         note_colour(
             ui,
-            tr!("No last price in the statement, so its P&L is left out.").to_owned(),
+            tr!("No quote or statement mark, so its P&L is left out.").to_owned(),
             kit::ORANGE,
         );
         ui.add_space(2.0);
@@ -748,8 +781,8 @@ fn option_card_frame(sold: bool) -> egui::Frame {
 }
 
 /// One option leg: what it is, how it stands against the underlying, the premium or cost, the
-/// statement's last price, the gain or loss there, how long it has and what covers it.
-fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
+/// latest last price, the gain or loss there, how long it has and what covers it.
+fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64, stale_tip: &str) {
     option_card_frame(leg.is_sold()).show(ui, |ui| {
         let width = ui.available_width();
         ui.set_width(width);
@@ -765,7 +798,7 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
                 ui.spacing_mut().item_spacing.y = 2.0;
                 ui.horizontal(|ui| {
                     ui.spacing_mut().item_spacing.x = 8.0;
-                    moneyness(ui, leg);
+                    moneyness(ui, leg, stale_tip);
                     ui.add(
                         egui::Label::new(kit::text(
                             &title,
@@ -802,7 +835,13 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
                 egui::Layout::top_down(egui::Align::Max),
                 |ui| {
                     ui.spacing_mut().item_spacing.y = 2.0;
-                    last_price_header(ui, leg.last_price, &leg.currency);
+                    last_price_header(
+                        ui,
+                        leg.last_price,
+                        &leg.currency,
+                        leg.last_price_source,
+                        stale_tip,
+                    );
                 },
             );
         });
@@ -817,7 +856,7 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
         }
         if let Some(advice) = leg.advice {
             ui.add_space(6.0);
-            advice_line(ui, advice);
+            advice_line(ui, advice, leg.last_price_source, stale_tip);
         }
         option_figures(ui, leg);
         option_greeks(ui, leg);
@@ -826,7 +865,7 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
         if leg.last_price.is_none() {
             note_colour(
                 ui,
-                tr!("No last price in the statement, so its P&L is left out.").to_owned(),
+                tr!("No quote or statement mark, so its P&L is left out.").to_owned(),
                 kit::ORANGE,
             );
         }
@@ -846,8 +885,9 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
 
 /// The moneyness badge, in the tone of the side: a sold contract is red in the money, amber near
 /// the strike and green out of it, while a bought one reads the other way round. No underlying price
-/// at all is a neutral badge rather than nothing, so a card never hides what it cannot read.
-fn moneyness(ui: &mut Ui, leg: &OptionLeg) {
+/// at all is a neutral badge rather than nothing, so a card never hides what it cannot read. A
+/// statement mark leaves the badge marked stale beside it.
+fn moneyness(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     match leg.moneyness {
         Some(moneyness) => kit::status_badge(
             ui,
@@ -856,10 +896,19 @@ fn moneyness(ui: &mut Ui, leg: &OptionLeg) {
         ),
         None => kit::status_badge(ui, tr!("No price"), kit::Tone::Neutral),
     };
+    if leg.underlying_source == Some(PriceSource::Statement) {
+        ui.label(kit::text(
+            tr!("Stale underlying"),
+            size::CAPTION,
+            kit::REGULAR,
+            kit::ORANGE,
+        ))
+        .on_hover_text(stale_tip);
+    }
 }
 
 /// The leg's figures: the contracts, what they were sold for or cost, where they break even and the
-/// gain or loss at the statement's last price. The price itself sits in the card's header.
+/// gain or loss at the latest last price. The price itself sits in the card's header.
 fn option_figures(ui: &mut Ui, leg: &OptionLeg) {
     ui.add_space(8.0);
     ui.horizontal_wrapped(|ui| {
@@ -1221,7 +1270,7 @@ mod tests {
     ) -> eframe::egui::FullOutput {
         screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
-                shares_section(ui, report, nav, "");
+                shares_section(ui, report, nav, "", &MarketPrices::default(), "");
             });
         })
     }
@@ -1244,9 +1293,11 @@ mod tests {
             screen,
             report,
             nav,
-            live_marks,
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices {
+                tickers: live_marks.clone(),
+                ..MarketPrices::default()
+            },
         )
     }
 
@@ -1254,9 +1305,8 @@ mod tests {
         screen: &mut Screen,
         report: &ParsedPositions,
         nav: Option<&Nav>,
-        live_marks: &std::collections::HashMap<String, f64>,
         implied_vols: &std::collections::HashMap<String, f64>,
-        option_prices: &std::collections::HashMap<String, f64>,
+        market: &MarketPrices,
     ) -> eframe::egui::FullOutput {
         let mut order = OptionOrder::default();
         screen.run(Vec::new(), |ui| {
@@ -1266,11 +1316,11 @@ mod tests {
                     report,
                     CashContext::new(nav, None),
                     at(0),
-                    live_marks,
                     implied_vols,
-                    option_prices,
+                    market,
                     "",
                     &mut order,
+                    "",
                 );
             });
         })
@@ -1417,14 +1467,8 @@ mod tests {
         };
         let vols = std::collections::HashMap::from([("NU270115C00018000".to_owned(), 0.42)]);
         let mut screen = Screen::new(vec2(1200.0, 900.0));
-        let output = draw_options_with_vols(
-            &mut screen,
-            &report,
-            None,
-            &std::collections::HashMap::new(),
-            &vols,
-            &std::collections::HashMap::new(),
-        );
+        let output =
+            draw_options_with_vols(&mut screen, &report, None, &vols, &MarketPrices::default());
         let words = Screen::words(&output);
         for expected in ["Delta", "Gamma", "Theta (per day)", "Vega (per 1% vol)"] {
             assert!(
@@ -1476,8 +1520,10 @@ mod tests {
             &report,
             None,
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &prices,
+            &MarketPrices {
+                chain_contracts: prices.clone(),
+                ..MarketPrices::default()
+            },
         );
         let words = Screen::words(&output);
         for expected in ["Close", "80.0% of the premium captured", "1 to close"] {
@@ -1486,6 +1532,83 @@ mod tests {
                 "{expected} is not on the page: {words:?}"
             );
         }
+    }
+
+    /// A statement mark is marked stale, and a live quote takes its place without the mark.
+    #[test]
+    fn a_statement_price_is_marked_stale_and_a_live_one_is_not() {
+        let report = ParsedPositions {
+            positions: vec![stock("NU", 300.0, 12.0, Some(14.0))],
+            options: vec![call("NU", 18.0, 1.0, 5.0, 20, Some(4.0))],
+            ..ParsedPositions::default()
+        };
+        let mut screen = Screen::new(vec2(1200.0, 900.0));
+        let words = Screen::words(&draw_options(&mut screen, &report, None));
+        assert!(words.iter().any(|word| word == "Stale"), "{words:?}");
+        assert!(
+            words.iter().any(|word| word == "Stale underlying"),
+            "{words:?}"
+        );
+
+        let market = MarketPrices {
+            tickers: std::collections::HashMap::from([("NU".to_owned(), 20.0)]),
+            contracts: std::collections::HashMap::from([("NU270115C00018000".to_owned(), 1.0)]),
+            ..MarketPrices::default()
+        };
+        let output = draw_options_with_vols(
+            &mut screen,
+            &report,
+            None,
+            &std::collections::HashMap::new(),
+            &market,
+        );
+        let words = Screen::words(&output);
+        assert!(
+            !words
+                .iter()
+                .any(|word| word == "Stale" || word == "Stale underlying"),
+            "a live price is not stale: {words:?}"
+        );
+        assert!(words.iter().any(|word| word == "$1.00"), "{words:?}");
+    }
+
+    /// A stock card uses the live quote when the book has one, and marks the statement's mark
+    /// stale when it does not.
+    #[test]
+    fn a_stock_card_marks_a_statement_mark_stale() {
+        let report = ParsedPositions {
+            positions: vec![stock("NU", 300.0, 12.0, Some(13.47))],
+            ..ParsedPositions::default()
+        };
+        let live = std::collections::HashMap::from([("NU".to_owned(), 20.0)]);
+        let mut screen = Screen::new(vec2(1200.0, 760.0));
+        let output = screen.run(Vec::new(), |ui| {
+            crate::ui::brokers::centred(ui, |ui| {
+                shares_section(
+                    ui,
+                    &report,
+                    None,
+                    "",
+                    &MarketPrices {
+                        tickers: live.clone(),
+                        ..MarketPrices::default()
+                    },
+                    "",
+                );
+            });
+        });
+        let words = Screen::words(&output);
+        assert!(words.iter().any(|word| word == "$6,000.00"), "{words:?}");
+        assert!(!words.iter().any(|word| word == "Stale"), "{words:?}");
+
+        let output = screen.run(Vec::new(), |ui| {
+            crate::ui::brokers::centred(ui, |ui| {
+                shares_section(ui, &report, None, "", &MarketPrices::default(), "");
+            });
+        });
+        let words = Screen::words(&output);
+        assert!(words.iter().any(|word| word == "Stale"), "{words:?}");
+        assert!(words.iter().any(|word| word == "$4,041.00"), "{words:?}");
     }
 
     /// Without a volatility for the contract the card keeps the row and says why it is empty.
@@ -1555,8 +1678,7 @@ mod tests {
             CashContext::new(Some(&nav()), None),
             at(0),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         let mut sold: Vec<&OptionLeg> = legs.iter().filter(|leg| leg.is_sold()).collect();
         let mut bought: Vec<&OptionLeg> = legs.iter().filter(|leg| !leg.is_sold()).collect();
@@ -1604,10 +1726,10 @@ mod tests {
                     CashContext::default(),
                     at(0),
                     &std::collections::HashMap::new(),
-                    &std::collections::HashMap::new(),
-                    &std::collections::HashMap::new(),
+                    &MarketPrices::default(),
                     "",
                     &mut current,
+                    "",
                 );
             });
             order.set(current);
@@ -1634,10 +1756,10 @@ mod tests {
                     CashContext::default(),
                     at(0),
                     &std::collections::HashMap::new(),
-                    &std::collections::HashMap::new(),
-                    &std::collections::HashMap::new(),
+                    &MarketPrices::default(),
                     "",
                     &mut order,
+                    "",
                 );
             });
         });
@@ -1665,8 +1787,10 @@ mod tests {
             CashContext::default(),
             at(0),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &prices,
+            &MarketPrices {
+                chain_contracts: prices.clone(),
+                ..MarketPrices::default()
+            },
         );
         let mut ordered: Vec<&OptionLeg> = legs.iter().collect();
         OptionOrder::ActionFirst.sort(&mut ordered);
@@ -1690,8 +1814,7 @@ mod tests {
             CashContext::default(),
             at(4),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         assert!((legs[0].expiry_progress(at(4)).expect("a sale date") - 0.4).abs() < 1e-9);
         assert_eq!(legs[0].expiry_progress(at(10)), Some(1.0));
@@ -1708,8 +1831,7 @@ mod tests {
             CashContext::default(),
             at(0),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         assert_eq!(legs[0].expiry_progress(at(0)), None);
         assert_eq!(legs[0].expiry_progress(at(30)), None);
@@ -1786,8 +1908,7 @@ mod tests {
             CashContext::default(),
             at(4),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         let leg = &legs[0];
         let mut start = 0.0;
@@ -1918,7 +2039,7 @@ mod tests {
         assert!(
             words
                 .iter()
-                .any(|word| word.contains("No last price in the statement")),
+                .any(|word| word.contains("No quote or statement mark")),
             "{words:?}"
         );
         assert_eq!(
@@ -1945,7 +2066,7 @@ mod tests {
         };
         let output = screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
-                shares_section(ui, &report, None, "nu");
+                shares_section(ui, &report, None, "nu", &MarketPrices::default(), "");
             });
         });
         let words = Screen::words(&output);
@@ -1954,7 +2075,7 @@ mod tests {
 
         let output = screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
-                shares_section(ui, &report, None, "zzz");
+                shares_section(ui, &report, None, "zzz", &MarketPrices::default(), "");
             });
         });
         let words = Screen::words(&output);
@@ -2016,8 +2137,12 @@ mod tests {
             "the Last price caption sits under the amount: {amount:?}, {caption:?}"
         );
         assert_eq!(
-            last_price_tooltip(),
-            tr!("From the statement, not a live quote.")
+            last_price_tooltip(Some(PriceSource::Statement), "stale"),
+            "stale"
+        );
+        assert_eq!(
+            last_price_tooltip(Some(PriceSource::Live), ""),
+            tr!("From the latest quote.")
         );
     }
 
@@ -2181,10 +2306,10 @@ mod tests {
                     CashContext::new(Some(&account), Some(1.25)),
                     at(0),
                     &std::collections::HashMap::new(),
-                    &std::collections::HashMap::new(),
-                    &std::collections::HashMap::new(),
+                    &MarketPrices::default(),
                     "",
                     &mut OptionOrder::default(),
+                    "",
                 );
             });
         });
@@ -2217,8 +2342,7 @@ mod tests {
             CashContext::new(Some(&nav()), None),
             at(0),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         let (fraction, colour) = assignment_bar(&legs[0], CashContext::new(Some(&nav()), None))
             .expect("a converted need against stated cash");
@@ -2232,8 +2356,7 @@ mod tests {
             CashContext::new(Some(&short), None),
             at(0),
             &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
-            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
         );
         let (fraction, colour) =
             assignment_bar(&short_legs[0], CashContext::new(Some(&short), None))
@@ -2449,10 +2572,10 @@ mod tests {
         assert!(!words.iter().any(|word| word == "· quote"), "{words:?}");
     }
 
-    /// The dashboard says moneyness reads the latest quote first and the statement's mark as the
-    /// fallback.
+    /// The dashboard says live quotes lead, the chain follows and the statement's mark is the last
+    /// resort, marked stale.
     #[test]
-    fn the_dashboard_says_moneyness_may_use_a_quote() {
+    fn the_dashboard_says_live_prices_lead() {
         let report = ParsedPositions {
             options: vec![call("NU", 18.0, 1.0, 1.0, 20, None)],
             ..ParsedPositions::default()
@@ -2461,7 +2584,7 @@ mod tests {
         let words = Screen::words(&draw_options(&mut screen, &report, None));
         assert!(
             words.iter().any(|word| word
-                == "In/out of the money uses the latest quote; the statement's mark is the fallback."),
+                == "Live quotes come first; the option chain follows, and the statement's mark is the last resort, marked stale."),
             "{words:?}"
         );
     }

@@ -141,6 +141,28 @@ impl Chains {
         })
     }
 
+    /// Each chain's underlying price, by [`market_key`] of the underlying. A chain Yahoo prices no
+    /// underlying for is left out.
+    pub(super) fn underlyings(&self) -> HashMap<String, f64> {
+        let mut found = HashMap::new();
+        for answer in self.answers.values() {
+            let Some(chain) = &answer.chain else {
+                continue;
+            };
+            let Some(price) = chain
+                .underlying_price
+                .filter(|price| price.is_finite() && *price > 0.0)
+            else {
+                continue;
+            };
+            let key = market_key(&chain.underlying);
+            if !key.is_empty() {
+                found.entry(key).or_insert(price);
+            }
+        }
+        found
+    }
+
     /// One figure from each held contract's quote in its chain, by the contract's market key.
     fn field(
         &self,
@@ -472,6 +494,20 @@ mod tests {
         assert_eq!(prices.get("NU270115C00018000"), Some(&1.25));
         assert!(!prices.contains_key("NU270115C00020000"));
         assert!(!prices.contains_key("NU270115C00099000"));
+    }
+
+    /// A chain's underlying price is published by the normalized ticker, between the live quote
+    /// and the statement's mark.
+    #[test]
+    fn a_chain_publishes_its_underlying_price() {
+        let mut chains = Chains::default();
+        let key = ChainKey {
+            underlying: "NU".into(),
+            expiry: expiry(),
+        };
+        chains.plant(key, Some(chain(Vec::new(), Vec::new())), 0);
+        let underlyings = chains.underlyings();
+        assert_eq!(underlyings.get("NU"), Some(&14.0));
     }
 
     /// A chain is used for a quarter of an hour, a failed one is tried again after five minutes,

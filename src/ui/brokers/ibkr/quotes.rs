@@ -1,16 +1,18 @@
-//! The app's quote feed on the IBKR page: every USD option underlying, the Alpaca and Yahoo
-//! tickers each is asked under, and the live marks the option cards read.
+//! The app's quote feed on the IBKR page: every stock holding, every USD option underlying and
+//! every open option contract, the Alpaca and Yahoo tickers each is asked under, and the live
+//! prices the cards read.
 //!
-//! A statement is a snapshot, and its own underlying mark can be hours old. Moneyness is the one
-//! figure that may use a live price without turning the page into a live account, so it does: the
-//! latest quote first, the statement's mark as the fallback, and the card says so. Alpaca's price
-//! leads when its keys are saved, and Yahoo fills a gap; without an Alpaca key only Yahoo is asked.
-//! Option last price, P&L, account value, cash, year to date and assignment stay the statement's.
+//! A statement is a snapshot, and its own prices can be hours old. The page divides every market
+//! figure into live, chain and statement: a live quote leads, the option chain's own last trade and
+//! underlying price follow, and the statement's mark is the last resort, marked stale where it is
+//! used. Alpaca's price leads when its keys are saved, and Yahoo fills a gap; without an Alpaca key
+//! only Yahoo is asked.
 //!
-//! The page asks the coordinator for those underlyings on every frame it draws. The demand is
-//! leased (`set_sidebar_demand`), so a tab that stops drawing — a background tab, a hidden or
-//! covered window — stops costing requests by itself.
+//! The page asks the coordinator for those markets on every frame it draws. The demand is leased
+//! (`set_sidebar_demand`), so a tab that stops drawing — a background tab, a hidden or covered
+//! window — stops costing requests by itself.
 
+use crate::model::statement::positions;
 use crate::service::watchlist_quotes::WatchlistQuoteBook;
 use crate::ui::brokers::{BrokerQuotes, QuoteSources};
 use degenview_broker_core::option::parse_occ;
@@ -23,88 +25,108 @@ use std::collections::{HashMap, HashSet};
 /// (`1 << 61` plus a tab). Leased, so it lapses when the page stops drawing.
 const OWNER: u64 = u64::MAX - 3;
 
-/// The ticker both stock feeds know an IBKR underlying by: upper-cased, the space in a share class
-/// written as a dash (`BRK B` is `BRK-B`, `grab` is `GRAB`).
-pub(super) fn feed_symbol(underlying: &str) -> String {
-    underlying.trim().to_ascii_uppercase().replace(' ', "-")
+/// The markets the page asks for, by the key the cards read them under, in the order their prices
+/// are preferred: each ticker (a stock, or the stock under an option) and each open option
+/// contract.
+#[derive(Clone, Debug, Default)]
+pub(super) struct Wanted {
+    pub tickers: Vec<(String, InstrumentId)>,
+    pub contracts: Vec<(String, InstrumentId)>,
 }
 
-/// Every USD option underlying, keyed by [`market_key`] and paired with the instruments to ask, in
-/// the order their prices are preferred. One entry per underlying, however many contracts and legs
-/// sit on it. Only USD options: another currency's price is not a dollar quote.
-pub(super) fn instruments(
-    report: &ParsedPositions,
-    sources: QuoteSources,
-) -> Vec<(String, InstrumentId)> {
-    let mut wanted: Vec<(String, InstrumentId)> = Vec::new();
-    let mut want = |underlying: &str, currency: &str| {
-        if !currency.eq_ignore_ascii_case("USD") {
-            return;
-        }
-        let key = market_key(underlying);
-        if key.is_empty() || wanted.iter().any(|(seen, _)| *seen == key) {
-            return;
-        }
-        let symbol = feed_symbol(underlying);
-        for source in sources.all() {
-            wanted.push((key.clone(), InstrumentId::new(*source, symbol.as_str())));
-        }
-    };
-    for option in report.options.iter().filter(|option| !option.is_closed()) {
-        want(&option.underlying, &option.currency);
-    }
-    for position in &report.long_options {
-        if let Some(contract) = parse_occ(&position.symbol) {
-            want(&contract.underlying, &position.currency);
+/// The latest live price of each market the page asked for, by the same key. A quote with no
+/// price, or a zero, is no price.
+#[derive(Clone, Debug, Default)]
+pub(super) struct Live {
+    pub tickers: HashMap<String, f64>,
+    pub contracts: HashMap<String, f64>,
+}
+
+/// Every stock holding and option underlying the app can quote, and every open option contract,
+/// with the provider tickers to ask, best source first. A stock or contract the provider does not
+/// list is left out; the statement's mark is its fallback.
+pub(super) fn wanted(report: &ParsedPositions, sources: QuoteSources) -> Wanted {
+    let mut tickers = Vec::new();
+    for source in sources.all() {
+        for candidate in positions::candidates(report, *source) {
+            let key = market_key(&candidate.symbol);
+            tickers.push((key, InstrumentId::new(*source, candidate.symbol.as_str())));
         }
     }
+    let mut symbols: Vec<String> = positions::contracts(report)
+        .into_iter()
+        .map(|contract| contract.symbol)
+        .collect();
+    let mut seen: HashSet<String> = symbols.iter().map(|symbol| market_key(symbol)).collect();
     // A long option the typed reader kept among the positions instead of beside them.
     for position in report
         .positions
         .iter()
         .filter(|position| position.category.is_option() && position.quantity > 0.0)
     {
-        if let Some(contract) = parse_occ(&position.symbol) {
-            want(&contract.underlying, &position.currency);
+        if !position.currency.trim().eq_ignore_ascii_case("USD")
+            || parse_occ(&position.symbol).is_none()
+        {
+            continue;
+        }
+        let symbol = market_key(&position.symbol);
+        if seen.insert(symbol.clone()) {
+            symbols.push(symbol);
         }
     }
-    wanted
+    let mut contracts = Vec::new();
+    for symbol in symbols {
+        let key = market_key(&symbol);
+        for source in sources.all() {
+            contracts.push((key.clone(), InstrumentId::new(*source, symbol.as_str())));
+        }
+    }
+    Wanted { tickers, contracts }
 }
 
-/// The live marks to hand the option legs: each underlying's latest price from the preferred
-/// source that has one, by [`market_key`]. A quote with no price, or a zero, is no mark.
-pub(super) fn live_marks(
+/// The latest price of each wanted market from the preferred source that has one, by its key.
+pub(super) fn live(
     report: &ParsedPositions,
     book: &WatchlistQuoteBook,
     sources: QuoteSources,
-) -> HashMap<String, f64> {
-    let mut marks = HashMap::new();
-    for (key, instrument) in instruments(report, sources) {
-        let Some(last) = book
-            .get(&instrument)
-            .and_then(|quote| quote.last)
-            .filter(|last| *last > 0.0)
-        else {
-            continue;
-        };
-        // The instruments are listed best source first, so the first price for a key wins.
-        marks.entry(key).or_insert(last);
+) -> Live {
+    let wanted = wanted(report, sources);
+    let mut live = Live::default();
+    for (key, instrument) in wanted.tickers {
+        if let Some(last) = last(book, &instrument) {
+            live.tickers.entry(key).or_insert(last);
+        }
     }
-    marks
+    for (key, instrument) in wanted.contracts {
+        if let Some(last) = last(book, &instrument) {
+            live.contracts.entry(key).or_insert(last);
+        }
+    }
+    live
 }
 
-/// Asks the coordinator for every USD option underlying while the page draws, in the sources the
-/// page prefers. A page with no statement asks for none, which drops any demand the previous one
-/// held. No coordinator (a test, a gallery) means no quote access: the cards read the statement
-/// alone.
+/// The price a quote carries, when it has one above zero.
+fn last(book: &WatchlistQuoteBook, instrument: &InstrumentId) -> Option<f64> {
+    book.get(instrument)
+        .and_then(|quote| quote.last)
+        .filter(|last| *last > 0.0)
+}
+
+/// Asks the coordinator for every wanted market while the page draws, in the sources the page
+/// prefers. A page with no statement asks for none, which drops any demand the previous one held.
+/// No coordinator (a test, a gallery) means no quote access: the cards read the chain and the
+/// statement.
 pub(super) fn demand(report: Option<&ParsedPositions>, quotes: &BrokerQuotes) {
     let Some(coordinator) = quotes.coordinator() else {
         return;
     };
     let mut seen = HashSet::new();
     let instruments = report.map_or_else(Vec::new, |report| {
-        instruments(report, quotes.sources())
+        let wanted = wanted(report, quotes.sources());
+        wanted
+            .tickers
             .into_iter()
+            .chain(wanted.contracts)
             .map(|(_, instrument)| instrument)
             .filter(|instrument| seen.insert(instrument.key()))
             .collect()
@@ -171,18 +193,10 @@ mod tests {
         }
     }
 
-    /// The ticker both feeds know: upper-cased, with the space of a share class as a dash.
+    /// Every stock holding and option underlying is asked about, each ticker once, and every open
+    /// option contract as a market of its own. Another currency's underlying is not a dollar quote.
     #[test]
-    fn an_ibkr_ticker_is_written_the_way_the_feeds_name_it() {
-        assert_eq!(feed_symbol("grab"), "GRAB");
-        assert_eq!(feed_symbol(" BRK B "), "BRK-B");
-        assert_eq!(feed_symbol("ORCL"), "ORCL");
-    }
-
-    /// Every USD option underlying is asked about, held by the statement or not, and a second
-    /// contract on the same ticker asks once. Another currency's underlying is not a dollar quote.
-    #[test]
-    fn every_usd_option_underlying_is_asked_about() {
+    fn every_stock_and_option_underlying_is_asked_about() {
         let report = ParsedPositions {
             positions: vec![stock("ORCL", 150.0)],
             options: vec![
@@ -193,45 +207,60 @@ mod tests {
             ],
             ..ParsedPositions::default()
         };
-        let wanted = instruments(&report, QuoteSources::Yahoo);
-        assert_eq!(wanted.len(), 1, "{wanted:#?}");
-        assert_eq!(wanted[0].0, "ORCL");
-        assert_eq!(wanted[0].1, InstrumentId::new(DataSource::Yahoo, "ORCL"));
+        let wanted = wanted(&report, QuoteSources::Yahoo);
+        assert_eq!(
+            wanted.tickers,
+            [(
+                "ORCL".to_owned(),
+                InstrumentId::new(DataSource::Yahoo, "ORCL")
+            )],
+            "{wanted:#?}"
+        );
+        assert_eq!(wanted.contracts.len(), 1, "{wanted:#?}");
+        assert_eq!(wanted.contracts[0].0, "ORCL270115P00100000");
     }
 
-    /// An underlying the statement does not hold is asked about as well, and a long option's
-    /// underlying is asked once however it is held.
+    /// A share class is asked under each provider's own spelling, and an underlying the statement
+    /// does not hold is asked about as well.
     #[test]
-    fn an_unheld_underlying_is_asked_about() {
+    fn a_share_class_and_an_unheld_underlying_are_asked_about() {
         let mut long = stock("GRAB  271217C00004500", 2.7);
         long.category = AssetCategory::Other("OPT".to_owned());
         long.quantity = 1.0;
         let report = ParsedPositions {
             long_options: vec![long],
-            options: vec![put("ORCL", "USD")],
+            options: vec![put("BRK B", "USD")],
             ..ParsedPositions::default()
         };
-        let wanted = instruments(&report, QuoteSources::Yahoo);
-        let keys: Vec<&str> = wanted.iter().map(|(key, _)| key.as_str()).collect();
-        assert_eq!(keys, ["ORCL", "GRAB"], "{wanted:#?}");
+        let wanted = wanted(&report, QuoteSources::AlpacaThenYahoo);
+        let keys: Vec<&str> = wanted.tickers.iter().map(|(key, _)| key.as_str()).collect();
+        assert!(keys.contains(&"BRKB"), "{wanted:#?}");
+        assert!(keys.contains(&"GRAB"), "{wanted:#?}");
         assert!(
-            wanted
-                .iter()
-                .all(|(_, instrument)| instrument.source == DataSource::Yahoo)
+            wanted.tickers.iter().any(|(key, instrument)| key == "BRKB"
+                && instrument.source == DataSource::Yahoo
+                && instrument.symbol == "BRK-B"),
+            "{wanted:#?}"
+        );
+        assert!(
+            wanted.tickers.iter().any(|(key, instrument)| key == "BRKB"
+                && instrument.source == DataSource::Alpaca
+                && instrument.symbol == "BRK.B"),
+            "{wanted:#?}"
         );
     }
 
-    /// With Alpaca's keys saved, both feeds are asked for each underlying, Alpaca first so its
-    /// price wins and Yahoo fills a gap.
+    /// With Alpaca's keys saved, both feeds are asked for each ticker, Alpaca first so its price
+    /// wins and Yahoo fills a gap.
     #[test]
     fn an_alpaca_key_asks_both_feeds() {
         let report = ParsedPositions {
             options: vec![put("ORCL", "USD")],
             ..ParsedPositions::default()
         };
-        let wanted = instruments(&report, QuoteSources::AlpacaThenYahoo);
+        let wanted = wanted(&report, QuoteSources::AlpacaThenYahoo);
         assert_eq!(
-            wanted,
+            wanted.tickers,
             [
                 (
                     "ORCL".to_owned(),
@@ -243,6 +272,7 @@ mod tests {
                 ),
             ]
         );
+        assert_eq!(wanted.contracts.len(), 2, "the contract is asked of both");
     }
 
     /// A book of prices without a coordinator — a test, a gallery — asks Yahoo alone, so no test
@@ -254,8 +284,8 @@ mod tests {
         assert_eq!(quotes.sources().all(), [DataSource::Yahoo]);
     }
 
-    /// The Alpaca price leads where the book has one, and Yahoo's fills the underlyings it has
-    /// none for. A quote with no price, or a zero, is no mark.
+    /// The Alpaca price leads where the book has one, and Yahoo's fills the tickers it has none
+    /// for. A quote with no price, or a zero, is no price.
     #[test]
     fn the_alpaca_price_wins_and_yahoo_fills_a_gap() {
         let report = ParsedPositions {
@@ -281,24 +311,24 @@ mod tests {
                 quote(13.0),
             ),
         ]));
-        let marks = live_marks(&report, &book, QuoteSources::AlpacaThenYahoo);
-        assert_eq!(marks.get("ORCL"), Some(&140.0), "{marks:#?}");
-        assert_eq!(marks.get("NU"), Some(&13.0), "{marks:#?}");
+        let prices = live(&report, &book, QuoteSources::AlpacaThenYahoo);
+        assert_eq!(prices.tickers.get("ORCL"), Some(&140.0), "{prices:#?}");
+        assert_eq!(prices.tickers.get("NU"), Some(&13.0), "{prices:#?}");
     }
 
-    /// A quote in the book becomes the underlying's live mark, keyed the way the cards look it up;
-    /// a quote with no price is no mark.
+    /// A stock position with no option is quoted for its card, and a quote in the book becomes the
+    /// live price keyed the way the card looks it up; a quote with no price is no price.
     #[test]
-    fn the_books_quote_becomes_a_live_mark() {
+    fn a_stock_position_is_quoted_for_its_card() {
         let report = ParsedPositions {
-            options: vec![put("BRK B", "USD")],
+            positions: vec![stock("ORCL", 150.0)],
             ..ParsedPositions::default()
         };
         let book = WatchlistQuoteBook::default();
-        let ticker = InstrumentId::new(DataSource::Yahoo, "BRK-B");
-        book.apply(HashMap::from([(ticker.key(), quote(420.0))]));
-        let marks = live_marks(&report, &book, QuoteSources::Yahoo);
-        assert_eq!(marks.get("BRKB"), Some(&420.0), "{marks:#?}");
+        let ticker = InstrumentId::new(DataSource::Yahoo, "ORCL");
+        book.apply(HashMap::from([(ticker.key(), quote(151.0))]));
+        let prices = live(&report, &book, QuoteSources::Yahoo);
+        assert_eq!(prices.tickers.get("ORCL"), Some(&151.0), "{prices:#?}");
 
         book.apply(HashMap::from([(
             ticker.key(),
@@ -308,6 +338,44 @@ mod tests {
                 ..WatchlistQuote::default()
             },
         )]));
-        assert!(live_marks(&report, &book, QuoteSources::Yahoo).is_empty());
+        assert!(live(&report, &book, QuoteSources::Yahoo).tickers.is_empty());
+    }
+
+    /// An option contract is a market of its own: its price is read by the contract's key, and the
+    /// underlying's quote stays a separate entry.
+    #[test]
+    fn an_option_contract_is_quoted_for_its_card() {
+        let report = ParsedPositions {
+            options: vec![put("ORCL", "USD")],
+            ..ParsedPositions::default()
+        };
+        let book = WatchlistQuoteBook::default();
+        let contract = InstrumentId::new(DataSource::Yahoo, "ORCL270115P00100000");
+        book.apply(HashMap::from([(contract.key(), quote(0.75))]));
+        let prices = live(&report, &book, QuoteSources::Yahoo);
+        assert_eq!(
+            prices.contracts.get("ORCL270115P00100000"),
+            Some(&0.75),
+            "{prices:#?}"
+        );
+        assert!(
+            prices.tickers.is_empty(),
+            "the underlying has no quote in this book"
+        );
+    }
+
+    /// A share-class underlying is keyed by its normalized ticker even when the provider spells it
+    /// with a dash or a dot.
+    #[test]
+    fn the_books_quote_becomes_a_live_price() {
+        let report = ParsedPositions {
+            options: vec![put("BRK B", "USD")],
+            ..ParsedPositions::default()
+        };
+        let book = WatchlistQuoteBook::default();
+        let ticker = InstrumentId::new(DataSource::Yahoo, "BRK-B");
+        book.apply(HashMap::from([(ticker.key(), quote(420.0))]));
+        let prices = live(&report, &book, QuoteSources::Yahoo);
+        assert_eq!(prices.tickers.get("BRKB"), Some(&420.0), "{prices:#?}");
     }
 }
