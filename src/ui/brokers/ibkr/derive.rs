@@ -115,7 +115,7 @@ pub fn days_to_expiry(option: &SoldOption, now_ms: i64) -> i64 {
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Moneyness {
     InTheMoney,
-    /// Within 2% of the strike, either side, but not in the money.
+    /// Within 2% of the strike, either side, in the money or out of it.
     Near,
     OutOfTheMoney,
 }
@@ -888,22 +888,24 @@ pub fn moneyness(option: &SoldOption, mark: Option<f64>) -> Option<Moneyness> {
     moneyness_of(option.right, option.strike, mark)
 }
 
-/// [`moneyness`] for a contract's parts, which a long option has without a [`SoldOption`].
+/// [`moneyness`] for a contract's parts, which a long option has without a [`SoldOption`]. The band
+/// around the strike is measured both ways: a contract within 2% of it is [`Moneyness::Near`] on
+/// either side, in the money or not, and only one further out is in or out of the money.
 pub fn moneyness_of(right: OptionRight, strike: f64, mark: Option<f64>) -> Option<Moneyness> {
     let mark = mark?;
     if strike <= 0.0 {
         return None;
     }
+    let distance = (mark - strike).abs() / strike;
+    if distance <= 0.02 + 1e-9 {
+        return Some(Moneyness::Near);
+    }
     let in_the_money = match right {
         OptionRight::Call => mark > strike,
         OptionRight::Put => mark < strike,
     };
-    if in_the_money {
-        return Some(Moneyness::InTheMoney);
-    }
-    let distance = (mark - strike).abs() / strike;
-    Some(if distance <= 0.02 {
-        Moneyness::Near
+    Some(if in_the_money {
+        Moneyness::InTheMoney
     } else {
         Moneyness::OutOfTheMoney
     })
@@ -1392,16 +1394,46 @@ mod tests {
     #[test]
     fn the_moneyness_reads_the_statement_last_price_against_the_strike() {
         let call = option("NU", OptionRight::Call, 15.0, 1.0, 1.0, 20, None);
-        assert_eq!(moneyness(&call, Some(15.2)), Some(Moneyness::InTheMoney));
+        assert_eq!(moneyness(&call, Some(15.2)), Some(Moneyness::Near));
         assert_eq!(moneyness(&call, Some(14.9)), Some(Moneyness::Near));
         assert_eq!(moneyness(&call, Some(15.0)), Some(Moneyness::Near));
         assert_eq!(moneyness(&call, Some(14.0)), Some(Moneyness::OutOfTheMoney));
+        assert_eq!(moneyness(&call, Some(16.0)), Some(Moneyness::InTheMoney));
         assert_eq!(moneyness(&call, None), None);
 
         let put = option("NU", OptionRight::Put, 18.0, 1.0, 1.0, 20, None);
         assert_eq!(moneyness(&put, Some(17.5)), Some(Moneyness::InTheMoney));
+        assert_eq!(moneyness(&put, Some(17.8)), Some(Moneyness::Near));
         assert_eq!(moneyness(&put, Some(18.2)), Some(Moneyness::Near));
         assert_eq!(moneyness(&put, Some(20.0)), Some(Moneyness::OutOfTheMoney));
+    }
+
+    /// The 2% band sits on both sides of the strike, and its edge is exact: a strike of 100 is near
+    /// from 98.00 to 102.00, in the money just outside it on the call's side and out on the other.
+    #[test]
+    fn the_band_around_the_strike_is_the_same_either_side() {
+        let call = option("NU", OptionRight::Call, 100.0, 1.0, 1.0, 30, None);
+        assert_eq!(moneyness(&call, Some(102.0)), Some(Moneyness::Near));
+        assert_eq!(moneyness(&call, Some(101.0)), Some(Moneyness::Near));
+        assert_eq!(moneyness(&call, Some(100.01)), Some(Moneyness::Near));
+        assert_eq!(moneyness(&call, Some(99.0)), Some(Moneyness::Near));
+        assert_eq!(moneyness(&call, Some(98.0)), Some(Moneyness::Near));
+        assert_eq!(moneyness(&call, Some(102.01)), Some(Moneyness::InTheMoney));
+        assert_eq!(
+            moneyness(&call, Some(97.99)),
+            Some(Moneyness::OutOfTheMoney)
+        );
+
+        let put = option("NU", OptionRight::Put, 100.0, 1.0, 1.0, 30, None);
+        assert_eq!(moneyness(&put, Some(99.0)), Some(Moneyness::Near));
+        assert_eq!(moneyness(&put, Some(98.0)), Some(Moneyness::Near));
+        assert_eq!(moneyness(&put, Some(97.99)), Some(Moneyness::InTheMoney));
+        assert_eq!(moneyness(&put, Some(101.0)), Some(Moneyness::Near));
+        assert_eq!(moneyness(&put, Some(102.0)), Some(Moneyness::Near));
+        assert_eq!(
+            moneyness(&put, Some(102.01)),
+            Some(Moneyness::OutOfTheMoney)
+        );
     }
 
     /// The account header's counts: the positions the statement lists, the options still short, and
@@ -1931,6 +1963,31 @@ mod tests {
         assert_eq!(legs[0].moneyness, Some(Moneyness::InTheMoney));
         assert_eq!(legs[0].intrinsic, Some(10_000.0));
         assert_eq!(legs[0].underlying_source, Some(PriceSource::Live));
+    }
+
+    /// A leg in the money inside the band is marked near the strike and still states its ITM amount,
+    /// which is what tells the two apart: a put 13 at 12.90 is near by 10 cents.
+    #[test]
+    fn a_near_the_strike_leg_keeps_its_itm_amount() {
+        let put = option("NU", OptionRight::Put, 13.0, 1.0, 1.0, 20, None);
+        let report = ParsedPositions {
+            options: vec![put],
+            ..ParsedPositions::default()
+        };
+        let live = std::collections::HashMap::from([("NU".to_owned(), 12.9)]);
+        let legs = option_legs(
+            &report,
+            CashContext::default(),
+            at(0),
+            &std::collections::HashMap::new(),
+            &market(&live),
+        );
+        assert_eq!(legs[0].moneyness, Some(Moneyness::Near));
+        let intrinsic = legs[0].intrinsic.expect("an ITM amount");
+        assert!(
+            (intrinsic - 10.0).abs() < 1e-9,
+            "the ITM amount is kept: {intrinsic}"
+        );
     }
 
     /// The app's latest quote leads the statement's own mark, and the card says the price is the

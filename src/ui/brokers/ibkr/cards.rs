@@ -525,13 +525,16 @@ fn share_rank(card: &ShareCard, nav: Option<&Nav>) -> u8 {
 
 /// How urgently an option leg asks to be looked at: one expiring within seven days first, then one
 /// in the money, then one within 2% of its strike, then a sold put whose assignment the cash does
-/// not cover, then the rest. Expiry breaks a tie, then the ticker.
+/// not cover, then the rest. A leg in the money inside the band still counts as in the money here,
+/// where the badge says **Near the strike**. Expiry breaks a tie, then the ticker.
 fn option_rank(leg: &OptionLeg) -> u8 {
     if leg.expires_within_week() {
         return 0;
     }
+    if leg.intrinsic.is_some() {
+        return 1;
+    }
     match leg.moneyness {
-        Some(Moneyness::InTheMoney) => 1,
         Some(Moneyness::Near) => 2,
         _ if leg.coverage.is_some_and(Coverage::is_short) => 3,
         _ => 4,
@@ -883,10 +886,10 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64, sta
     });
 }
 
-/// The moneyness badge, in the tone of the side: a sold contract is red in the money, amber near
-/// the strike and green out of it, while a bought one reads the other way round. No underlying price
-/// at all is a neutral badge rather than nothing, so a card never hides what it cannot read. A
-/// statement mark leaves the badge marked stale beside it.
+/// The moneyness badge, in the tone of the side: a sold contract is amber within 2% of its strike
+/// either side, red in the money and green out of it beyond that band, while a bought one reads the
+/// other way round. No underlying price at all is a neutral badge rather than nothing, so a card
+/// never hides what it cannot read. A statement mark leaves the badge marked stale beside it.
 fn moneyness(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     match leg.moneyness {
         Some(moneyness) => kit::status_badge(
@@ -2195,6 +2198,53 @@ mod tests {
             amount.y <= title.y + 1.0 && caption.y > amount.y,
             "the amount is on the name's line above its caption: {amount:?}, {caption:?}"
         );
+    }
+
+    /// A leg inside the 2% band is near on either side of the strike: a sold put 13 at 12.90 wears
+    /// the amber near badge while still stating how far in the money it is, and keeps the risk-first
+    /// rank of a leg in the money.
+    #[test]
+    fn a_leg_in_the_money_near_the_strike_is_amber_and_still_ranks_first() {
+        let report = ParsedPositions {
+            positions: vec![
+                stock("NU", 100.0, 13.0, Some(12.9)),
+                stock("SOFI", 100.0, 10.0, Some(10.0)),
+            ],
+            options: vec![put("NU", 13.0, 1.0, 20), put("SOFI", 5.0, 1.0, 20)],
+            ..ParsedPositions::default()
+        };
+        let mut screen = Screen::new(vec2(1200.0, 760.0));
+        let output = draw_options(&mut screen, &report, None);
+        let words = Screen::words(&output);
+        for expected in ["Near the strike", "ITM by $10.00", "Out of the money"] {
+            assert!(
+                words.iter().any(|word| word == expected),
+                "{expected} is missing from the cards: {words:?}"
+            );
+        }
+        assert!(
+            !words.iter().any(|word| word == "In the money"),
+            "a contract inside the band is near, not in the money: {words:?}"
+        );
+
+        let legs = derive::option_legs(
+            &report,
+            CashContext::default(),
+            at(0),
+            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
+        );
+        let nu = legs
+            .iter()
+            .find(|leg| leg.underlying == "NU")
+            .expect("the NU leg");
+        assert_eq!(nu.moneyness, Some(Moneyness::Near));
+        let intrinsic = nu.intrinsic.expect("an ITM amount");
+        assert!(
+            (intrinsic - 10.0).abs() < 1e-9,
+            "the ITM amount is kept: {intrinsic}"
+        );
+        assert_eq!(option_rank(nu), 1, "it keeps the in-the-money rank");
     }
 
     /// One summary above the sold cards states every open sold put's assignment against the

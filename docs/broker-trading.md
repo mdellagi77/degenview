@@ -258,13 +258,14 @@ groups (`2 to close · 1 to roll`), and its sort can raise the advised legs firs
 advisory and place no order. The thresholds are constants in `derive.rs`.
 
 A signal sits on the card it belongs to, not in a separate list. A share card says when the statement
-carries no last price for it. An option card states a contract expiring within the week, one in the
-money or within 2% of its strike, a sold put whose assignment the statement's cash does not cover, and
-no price. The moneyness badge follows the side of the trade: a sold contract is red in the money,
-amber near the strike and green out of it, while a bought contract reads the other way round; a
-contract with no underlying price at all wears a neutral **No price** badge. An ITM option also states
-how far in the money it is (`ITM by $126.00`), from the app's latest quote for its underlying or, where
-the feed has none, the statement's own underlying price. The expiry label stands beside a small ring
+carries no last price for it. An option card states a contract expiring within the week, one within 2%
+of its strike (either side, in the money or out of it), a sold put whose assignment the statement's
+cash does not cover, and no price. The moneyness badge follows the side of the trade: a sold contract
+is amber within 2% of its strike, red in the money and green out of it beyond that band, while a
+bought contract reads the other way round; a contract with no underlying price at all wears a neutral
+**No price** badge. An option in the money also states how far in the money it is (`ITM by $126.00`),
+from the app's latest quote for its underlying or, where the feed has none, the statement's own
+underlying price. The expiry label stands beside a small ring
 whose arc is the elapsed share of the contract's life from the sale date the statement carries,
 clockwise from twelve o'clock and a full circle at or after expiry; the ring is green with more than
 45 days left, amber from 22 to 45 and red at 21 or fewer, an expired contract included. A bought leg,
@@ -334,9 +335,9 @@ the page scrolls as one and every row the statement gave is there.
 **Expiries** is a supporting summary of the sold options expiring within 30 days, soonest first: the
 day, the symbol, the right and strike, the contracts, the moneyness, the premium and what covers the
 leg. The day wears the same colour rule as the cards' expiry ring, and the moneyness column keeps the
-sold contract's tones: red in the money, amber near the strike and green out of it, since every row
-here is a contract the account sold. It is not the options dashboard, and a statement with no option
-in the range draws no section.
+sold contract's tones: amber within 2% of the strike, either side, red in the money and green out of
+it beyond that band, since every row here is a contract the account sold. It is not the options
+dashboard, and a statement with no option in the range draws no section.
 **Recent activity** lists the last fills, newest first, with a filter for shares, options and bonds,
 and the closed options under them with what each trade made. A fill's value is what the statement's
 own price and quantity make of it: shares are their quantity times their price, a contract is its
