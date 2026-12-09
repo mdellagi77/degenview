@@ -1,12 +1,14 @@
 //! The statement as the app models it: the per-section column choices for the raw table
-//! (`columns`), the views over a report section (`view`), the neutral marks a statement puts on a
-//! chart (`mark`), and the words for the rows a statement could not turn into a line.
+//! (`columns`), the stock positions as the tickers a watchlist can quote (`positions`), the views
+//! over a report section (`view`), the neutral marks a statement puts on a chart (`mark`), and the
+//! words for the rows a statement could not turn into a line.
 //!
 //! The types are `degenview-broker-core`'s, which says nothing to a person, so the sentence a
 //! reason is shown as is the app's, in the language in use.
 
 pub mod columns;
 pub mod mark;
+pub mod positions;
 pub mod rule;
 
 use crate::i18n::tr;

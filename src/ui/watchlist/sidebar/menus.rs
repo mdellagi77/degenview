@@ -284,7 +284,19 @@ pub(super) fn instrument_menu(
         ui.close();
     }
     kit::menu_separator(ui);
-    if kit::menu_item(ui, Icon::Trash, tr!("Remove from Watchlist"), true, true) {
+    let removable = !list.generated;
+    let remove = kit::menu_row(
+        ui,
+        kit::MenuRow {
+            icon: Some(Icon::Trash),
+            enabled: removable,
+            destructive: true,
+            ..kit::MenuRow::new(tr!("Remove from Watchlist"))
+        },
+    );
+    if !removable {
+        remove.on_hover_text(tr!("This watchlist follows your IBKR positions"));
+    } else if remove.clicked() {
         actions.push(WatchlistAction::RemoveEntry {
             list: list.id,
             entry: item.id,
@@ -314,6 +326,11 @@ pub fn membership_menu(
     let submenu = submenu_width_now(ui);
     let response = kit::menu_submenu(ui, row, submenu, |ui| {
         for list in lists {
+            // The generated list is the account's positions, not a place a market is added by
+            // hand: a row put there would be gone at the next statement.
+            if list.generated {
+                continue;
+            }
             let member = list.contains(&item.instrument);
             let toggle = kit::menu_row(
                 ui,

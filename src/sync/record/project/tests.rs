@@ -109,6 +109,25 @@ fn the_favorites_list_has_a_singleton_sync_id() {
     assert_eq!(other[0].sync_id, "8");
 }
 
+/// The list the app keeps from a broker statement never leaves this Mac: another Mac's account
+/// holds other rows, and its own statement writes its own list.
+#[test]
+fn a_generated_watchlist_is_not_synced() {
+    assert!(
+        project_row(
+            "watchlist",
+            "42",
+            &row(json!({"id": 42, "name": "IBKR Positions", "generated": true})),
+        )
+        .is_empty()
+    );
+    // An ordinary list, which simply omits the field, still travels.
+    assert_eq!(
+        project_row("watchlist", "43", &row(json!({"id": 43, "name": "Tech"})))[0].sync_id,
+        "43"
+    );
+}
+
 fn layout(opened: i64, autosave: bool, drawings: Vec<Value>) -> String {
     row(json!({
         "id": 10, "name": "Main", "last_opened_at_ms": opened, "autosave": autosave,

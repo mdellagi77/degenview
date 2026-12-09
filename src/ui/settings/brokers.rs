@@ -784,7 +784,7 @@ fn value_row(
 }
 
 /// A setting with its switch at the right edge. A long label wraps and the row grows.
-fn switch_row(ui: &mut egui::Ui, label: &str, value: &mut bool) {
+pub(in crate::ui) fn switch_row(ui: &mut egui::Ui, label: &str, value: &mut bool) {
     let width = ui.available_width();
     let words = ui.allocate_ui_with_layout(
         vec2(width - 32.0 - 16.0, ROW_HEIGHT),

@@ -812,3 +812,144 @@ fn a_resolved_company_is_neither_saved_nor_an_edit_of_the_list() {
             .all(|row| row.name != "Anthropic, PBC Class A")
     );
 }
+
+fn stock(symbol: &str) -> WatchlistInstrument {
+    WatchlistInstrument::for_stock(DataSource::Yahoo, symbol, symbol)
+}
+
+fn stored_lists(shared: &SharedStore) -> Vec<Watchlist> {
+    shared
+        .lock()
+        .unwrap()
+        .documents_strict("watchlist")
+        .unwrap()
+}
+
+#[test]
+fn the_generated_list_is_made_once_and_then_kept_in_step() {
+    let shared = SharedStore::new(std::sync::Mutex::new(
+        Store::open_in_memory().expect("store"),
+    ));
+    let mut store = WatchlistStore::new(shared.clone());
+    let id = store
+        .sync_generated("IBKR Positions", vec![stock("AAPL"), stock("MSFT")])
+        .unwrap();
+    let list = store.generated().expect("a generated list");
+    assert_eq!(list.id, id);
+    assert_eq!(list.name, "IBKR Positions");
+    assert!(
+        list.entries
+            .iter()
+            .all(|entry| entry.instrument().is_some())
+    );
+    let rows: Vec<&str> = list
+        .instruments()
+        .map(|item| item.instrument.symbol.as_str())
+        .collect();
+    assert_eq!(rows, ["AAPL", "MSFT"]);
+
+    // The same positions again change nothing at all: no save, no new edit time.
+    let before = stored_lists(&shared);
+    let edited_at = store.generated().unwrap().updated_at_ms;
+    assert_eq!(
+        store
+            .sync_generated("IBKR Positions", vec![stock("AAPL"), stock("MSFT")])
+            .unwrap(),
+        id
+    );
+    assert_eq!(stored_lists(&shared), before);
+    assert_eq!(store.generated().unwrap().updated_at_ms, edited_at);
+
+    // A holding that left and one that joined rewrite the rows; the one still held keeps its id.
+    let apple = store
+        .generated()
+        .unwrap()
+        .entry_for(&stock("AAPL").instrument)
+        .unwrap()
+        .id;
+    store
+        .sync_generated("IBKR Positions", vec![stock("AAPL"), stock("NVDA")])
+        .unwrap();
+    let list = store.generated().unwrap();
+    let symbols: Vec<&str> = list
+        .instruments()
+        .map(|item| item.instrument.symbol.as_str())
+        .collect();
+    assert_eq!(symbols, ["AAPL", "NVDA"]);
+    assert_eq!(
+        list.entry_for(&stock("AAPL").instrument).unwrap().id,
+        apple,
+        "a row the account still holds keeps its id"
+    );
+    assert_eq!(store.lists().len(), 2, "Favorites and the generated list");
+}
+
+#[test]
+fn the_generated_list_is_removed_only_by_the_app_and_never_deleted_by_hand() {
+    let shared = SharedStore::new(std::sync::Mutex::new(
+        Store::open_in_memory().expect("store"),
+    ));
+    let mut store = WatchlistStore::new(shared.clone());
+    let favorites = store.favorites();
+    store.add_to_list(favorites, item("BTCUSDT")).unwrap();
+    let id = store
+        .sync_generated("IBKR Positions", vec![stock("AAPL")])
+        .unwrap();
+    assert_eq!(store.delete_list(id), Ok(false), "not from the sidebar");
+    assert!(store.generated().is_some());
+    assert!(store.remove_generated());
+    assert!(store.generated().is_none());
+    assert!(!store.remove_generated(), "there is nothing left to remove");
+    // Favorites and its row are untouched.
+    let favorites_list = store
+        .lists()
+        .iter()
+        .find(|list| list.id == favorites)
+        .unwrap();
+    assert_eq!(favorites_list.instruments().count(), 1);
+}
+
+#[test]
+fn a_company_the_sidebar_resolved_neither_rewrites_nor_loses_its_row() {
+    let shared = SharedStore::new(std::sync::Mutex::new(
+        Store::open_in_memory().expect("store"),
+    ));
+    let mut store = WatchlistStore::new(shared.clone());
+    store
+        .sync_generated("IBKR Positions", vec![stock("ZZZZ")])
+        .unwrap();
+    store.resolve_companies(&|_| Some("Zed Corporation".to_owned()));
+    let shown = |store: &WatchlistStore| {
+        store
+            .generated()
+            .unwrap()
+            .instruments()
+            .next()
+            .unwrap()
+            .shown_name()
+            .to_owned()
+    };
+    assert_eq!(shown(&store), "Zed Corporation");
+    // The same position again: what the view learned is not a change of the statement's rows, so
+    // the list is left as it is and the row keeps its company.
+    store
+        .sync_generated("IBKR Positions", vec![stock("ZZZZ")])
+        .unwrap();
+    assert_eq!(shown(&store), "Zed Corporation");
+}
+
+#[test]
+fn a_copy_of_the_generated_list_is_an_ordinary_list() {
+    let shared = SharedStore::new(std::sync::Mutex::new(
+        Store::open_in_memory().expect("store"),
+    ));
+    let mut store = WatchlistStore::new(shared.clone());
+    let id = store
+        .sync_generated("IBKR Positions", vec![stock("AAPL")])
+        .unwrap();
+    let copy = store.duplicate_list(id, "Mine").unwrap();
+    let list = store.lists().iter().find(|list| list.id == copy).unwrap();
+    assert!(!list.generated);
+    assert_eq!(list.instruments().count(), 1);
+    assert!(store.delete_list(copy).unwrap(), "a copy can be deleted");
+}

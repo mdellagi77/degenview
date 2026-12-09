@@ -493,6 +493,13 @@ msgstr ""
 msgid "A snapshot is already being made."
 msgstr ""
 
+#: src/ui/settings/ibkr.rs
+msgid ""
+"A stock joins the list while the account holds it, and so does the stock under"
+" any option it holds; each leaves when the position does. Only US listings "
+"have a market in DegenView."
+msgstr ""
+
 #: src/ui/tradingview/choose/symbols.rs
 msgid ""
 "A symbol from an exchange DegenView doesn’t have is matched to the same pair"
@@ -839,6 +846,12 @@ msgstr ""
 
 #: src/ui/settings/brokers.rs
 msgid "Add an API key to trade"
+msgstr ""
+
+#: src/host/ibkr/mod.rs
+msgid ""
+"Add an Alpaca key in Settings ▸ Alpaca, or look the tickers up on Yahoo "
+"Finance."
 msgstr ""
 
 #: src/model/mcp/operation.rs
@@ -8604,6 +8617,10 @@ msgstr ""
 msgid "H{part} '{year}"
 msgstr ""
 
+#: src/host/ibkr/mod.rs
+msgid "IBKR Positions"
+msgstr ""
+
 #: src/ui/chart/card/statement_marks.rs
 msgid "IBKR cost basis"
 msgstr ""
@@ -10214,6 +10231,10 @@ msgstr ""
 
 #: src/ui/trade/tables.rs
 msgid "Look the order up at the venue; sends it again only if it is not there"
+msgstr ""
+
+#: src/ui/settings/ibkr.rs
+msgid "Look tickers up on"
 msgstr ""
 
 #: src/ui/settings/pine_studio/font_picker/mod.rs
@@ -18680,6 +18701,10 @@ msgstr ""
 msgid "The lines that follow the pointer. Color, opacity, thickness and style."
 msgstr ""
 
+#: src/ui/settings/ibkr.rs
+msgid "The list is made after the first statement is read."
+msgstr ""
+
 #: src/model/editor_theme/roles.rs
 msgid "The literals true, false and na."
 msgstr ""
@@ -18837,6 +18862,10 @@ msgstr ""
 
 #: src/model/statement/mod.rs
 msgid "The position is closed."
+msgstr ""
+
+#: src/host/ibkr/mod.rs
+msgid "The positions' tickers could not be checked. Trying again shortly."
 msgstr ""
 
 #: src/pine_studio/drawer/logs/mod.rs
@@ -19737,6 +19766,17 @@ msgstr ""
 msgid "This version does not know the selected host"
 msgstr ""
 
+#: src/ui/watchlist/sidebar/header.rs
+#: src/ui/watchlist/sidebar/menus.rs
+msgid "This watchlist follows your IBKR positions"
+msgstr ""
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid ""
+"This watchlist follows your IBKR positions: turn it off in Settings ▸ "
+"Brokers"
+msgstr ""
+
 #: src/ui/webhook/editor.rs
 msgid "This webhook couldn't be saved"
 msgstr ""
@@ -20024,6 +20064,10 @@ msgstr ""
 
 #: src/ui/portfolio/empty.rs
 msgid "Track everything you hold"
+msgstr ""
+
+#: src/ui/settings/ibkr.rs
+msgid "Track my positions in a watchlist"
 msgstr ""
 
 #: src/ui/portfolio/statistics/mod.rs
@@ -21719,6 +21763,10 @@ msgstr ""
 #: src/ui/brokers/ibkr/mod.rs
 #: src/ui/brokers/mod.rs
 msgid "Your positions"
+msgstr ""
+
+#: src/host/ibkr/mod.rs
+msgid "Your positions could not be saved to a watchlist."
 msgstr ""
 
 #: src/model/indicators/catalog.rs

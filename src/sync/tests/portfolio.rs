@@ -769,6 +769,7 @@ fn a_portfolio_card_in_a_watchlist_follows_the_portfolio_to_the_other_mac() {
         })],
         display: Default::default(),
         is_favorites: false,
+        generated: false,
         created_at_ms: 1,
         updated_at_ms: 2,
     };

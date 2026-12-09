@@ -455,6 +455,17 @@ impl WatchlistInstrument {
         }
     }
 
+    /// A row for a stock a broker's account holds, named by the account's own listing of it (the
+    /// statement's company, or the ticker when it gives none).
+    pub fn for_stock(source: DataSource, symbol: &str, name: &str) -> Self {
+        let name = if name.trim().is_empty() { symbol } else { name };
+        Self::new(
+            InstrumentId::new(source, symbol),
+            stock_name(name, symbol),
+            symbol.to_uppercase(),
+        )
+    }
+
     /// The name to show: the row's own, or the company this run resolved for a stock saved by
     /// its ticker alone.
     pub fn shown_name(&self) -> &str {
@@ -530,6 +541,11 @@ pub struct Watchlist {
     /// renamed but not deleted.
     #[serde(default)]
     pub is_favorites: bool,
+    /// A list the app keeps itself: the IBKR account's positions, written from the statement.
+    /// It can be renamed and its display changed, but its rows are the statement's and it is
+    /// turned on and off in Settings ▸ Brokers, never deleted from the sidebar.
+    #[serde(default)]
+    pub generated: bool,
     #[serde(default)]
     pub created_at_ms: i64,
     #[serde(default)]
@@ -547,6 +563,7 @@ impl Watchlist {
             entries: Vec::new(),
             display: WatchlistDisplaySettings::default(),
             is_favorites: false,
+            generated: false,
             created_at_ms: now,
             updated_at_ms: now,
         }
@@ -938,6 +955,7 @@ impl Watchlist {
                 .collect(),
             display: self.display.clone(),
             is_favorites: false,
+            generated: false,
             created_at_ms: now,
             updated_at_ms: now,
         }

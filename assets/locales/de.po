@@ -26109,3 +26109,43 @@ msgstr "≈ {amount} · USD-Schätzung zum EZB-Kurs vom {date}"
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
 msgstr "Der Auszug ist in {currency}; dieser Dollarbetrag ist eine Schätzung zum angezeigten EZB-Kurs."
+
+#: src/host/ibkr/mod.rs
+msgid "Add an Alpaca key in Settings ▸ Alpaca, or look the tickers up on Yahoo Finance."
+msgstr "Hinterlege unter Einstellungen ▸ Alpaca einen Alpaca-Schlüssel oder suche die Ticker bei Yahoo Finance."
+
+#: src/host/ibkr/mod.rs
+msgid "The positions' tickers could not be checked. Trying again shortly."
+msgstr "Die Ticker der Positionen konnten nicht geprüft werden. Es wird gleich erneut versucht."
+
+#: src/host/ibkr/mod.rs
+msgid "Your positions could not be saved to a watchlist."
+msgstr "Deine Positionen konnten nicht in einer Watchlist gespeichert werden."
+
+#: src/ui/settings/ibkr.rs
+msgid "Track my positions in a watchlist"
+msgstr "Meine Positionen in einer Watchlist verfolgen"
+
+#: src/ui/settings/ibkr.rs
+msgid "A stock joins the list while the account holds it, and so does the stock under any option it holds; each leaves when the position does. Only US listings have a market in DegenView."
+msgstr "Eine Aktie steht in der Liste, solange das Konto sie hält, und ebenso die Aktie unter einer Option, die es hält; beide verlassen sie, wenn die Position es tut. Nur US-Notierungen haben in DegenView einen Markt."
+
+#: src/ui/settings/ibkr.rs
+msgid "Look tickers up on"
+msgstr "Ticker nachschlagen bei"
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "This watchlist follows your IBKR positions"
+msgstr "Diese Watchlist folgt deinen IBKR-Positionen"
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "This watchlist follows your IBKR positions: turn it off in Settings ▸ Brokers"
+msgstr "Diese Watchlist folgt deinen IBKR-Positionen: ausschalten unter Einstellungen ▸ Broker"
+
+#: src/host/ibkr/mod.rs
+msgid "IBKR Positions"
+msgstr "IBKR-Positionen"
+
+#: src/ui/settings/ibkr.rs
+msgid "The list is made after the first statement is read."
+msgstr "Die Liste entsteht, sobald der erste Auszug gelesen wurde."

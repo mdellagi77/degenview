@@ -675,6 +675,9 @@ impl DegenViewApp {
                             crate::ui::settings::ibkr::IbkrSettingsAction::Refresh => {
                                 asked = true;
                             }
+                            crate::ui::settings::ibkr::IbkrSettingsAction::SetWatchlist(prefs) => {
+                                ibkr.set_watchlist(prefs);
+                            }
                         }
                     }
                     // Entering either half of the setup asks IBKR once, as soon as both are there:

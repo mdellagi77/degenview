@@ -194,6 +194,19 @@ state and charts lose the account's cost-basis lines, fill arrows and option ban
 be read again without it. The pages live in `ui/brokers/` (`picker.rs`, and `ibkr/` beneath it),
 which is not `ui/broker/`, the live trading panel.
 
+**The account's positions as a watchlist.** Settings ▸ Brokers' IBKR card also offers **Track my
+positions in a watchlist**: a stock joins the list while the account holds it, and so does the stock
+under any option the account holds (a long option's contract is read for its underlying's ticker);
+each leaves when the position does. The tickers are checked against the provider chosen there —
+Yahoo Finance, which needs no key, or Alpaca, which does — and a share class is written the way that
+provider writes it (`BRK-B` on Yahoo, `BRK.B` on Alpaca). Only US listings have a market in this
+app: bonds, other venues and the option contract itself are left out rather than shown as a
+lookalike. The list is named **IBKR Positions**, can be renamed and copied, and is kept by the app:
+it cannot be deleted by hand, and the switch is how it goes. It is rewritten only when the statement
+says something new, so reading the same statement again writes nothing; its rows are quoted by the
+ordinary watchlist feed, not by IBKR. A list's rows are the statement's, so the list is as fresh as
+the last statement read.
+
 The page opens on a cockpit built from the same statement: the account's value and its year to date,
 then two dashboards — **Shares** and **Options** — then the Expiries and Recent activity summaries
 and the last fills. A share card is one stock holding, added up over its lots; an option card is one

@@ -551,6 +551,35 @@ fn keys_never_reach_a_row_a_filter_hides() {
     ));
 }
 
+/// The list the app keeps from the IBKR statement is not the person's to edit: Delete does not
+/// take a row out of it, since the next statement would put it back.
+#[test]
+fn keys_never_reach_a_row_of_the_generated_list() {
+    let (mut list, [btc, ..], _) = sample_list();
+    list.generated = true;
+    let lists = vec![list];
+    for pressed in [egui::Key::Delete, egui::Key::Backspace] {
+        let ctx = egui::Context::default();
+        let mut state = primed(&ctx, &lists, btc);
+        let actions = show_frame(&ctx, &mut state, &lists, key(pressed));
+        assert!(
+            !actions
+                .iter()
+                .any(|action| matches!(action, WatchlistAction::RemoveEntry { .. })),
+            "{pressed:?} removed a row of the generated list"
+        );
+    }
+    // Opening a row is still the point of the list.
+    let ctx = egui::Context::default();
+    let mut state = primed(&ctx, &lists, btc);
+    let actions = show_frame(&ctx, &mut state, &lists, key(egui::Key::Enter));
+    assert!(
+        actions
+            .iter()
+            .any(|action| matches!(action, WatchlistAction::Open(item) if item.id == btc))
+    );
+}
+
 #[test]
 fn keys_reach_a_selected_row_that_is_drawn() {
     let (list, [btc, ..], _) = sample_list();

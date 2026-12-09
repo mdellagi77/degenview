@@ -38,15 +38,20 @@ pub(super) fn header(
     );
 
     list_selector(ui, state, input, list, selector_rect);
+    let generated = list.is_some_and(|list| list.generated);
     let enabled = !input.load_failed && list.is_some();
     let add = kit::hover_button(
         ui,
         add_rect,
         Id::unique("watchlist-add"),
         Icon::Plus,
-        tr!("Add Symbol"),
+        if generated {
+            tr!("This watchlist follows your IBKR positions")
+        } else {
+            tr!("Add Symbol")
+        },
         true,
-        enabled,
+        enabled && !generated,
     );
     if add.clicked() {
         actions.push(WatchlistAction::AddSymbol {
@@ -190,6 +195,8 @@ pub(super) fn list_selector(
                                 kit::MenuRow {
                                     icon: Some(if candidate.is_favorites {
                                         Icon::StarFill
+                                    } else if candidate.generated {
+                                        Icon::Briefcase
                                     } else {
                                         Icon::List
                                     }),
@@ -227,7 +234,7 @@ pub(super) fn list_selector(
                 ui.close();
             }
             kit::menu_separator(ui);
-            let deletable = !list.is_favorites;
+            let deletable = !list.is_favorites && !list.generated;
             let delete = kit::menu_row(
                 ui,
                 kit::MenuRow {
@@ -237,7 +244,11 @@ pub(super) fn list_selector(
                     ..kit::MenuRow::new(tr!("Delete Watchlist…"))
                 },
             );
-            if !deletable {
+            if list.generated {
+                delete.on_hover_text(tr!(
+                    "This watchlist follows your IBKR positions: turn it off in Settings ▸ Brokers"
+                ));
+            } else if list.is_favorites {
                 delete.on_hover_text(tr!("Favorites can be renamed but not deleted"));
             } else if delete.clicked() {
                 state.confirm_delete = true;
@@ -285,7 +296,7 @@ fn options_menu(
         let Some(list) = list else {
             return;
         };
-        if kit::menu_item(ui, Icon::Plus, tr!("Add Section…"), true, false) {
+        if !list.generated && kit::menu_item(ui, Icon::Plus, tr!("Add Section…"), true, false) {
             state.open_prompt(PromptKind::NewSection(list.id), String::new());
             ui.close();
         }
@@ -434,7 +445,17 @@ fn options_menu(
         }
 
         kit::menu_separator(ui);
-        if kit::menu_item(ui, Icon::Download, tr!("Import Symbols…"), true, false) {
+        let import = kit::menu_row(
+            ui,
+            kit::MenuRow {
+                icon: Some(Icon::Download),
+                enabled: !list.generated,
+                ..kit::MenuRow::new(tr!("Import Symbols…"))
+            },
+        );
+        if list.generated {
+            import.on_hover_text(tr!("This watchlist follows your IBKR positions"));
+        } else if import.clicked() {
             state.import_text = Some(String::new());
             state.import_error = None;
             actions.push(WatchlistAction::BeginImport);

@@ -198,9 +198,13 @@ pub(super) fn content(
         if ui.input(|input| input.key_pressed(egui::Key::Enter)) {
             actions.push(WatchlistAction::Open(item.clone()));
         }
-        if ui.input(|input| {
-            input.key_pressed(egui::Key::Delete) || input.key_pressed(egui::Key::Backspace)
-        }) {
+        // The app-kept list is not the person's to edit: a row taken out would be back at the
+        // next statement.
+        if !list.generated
+            && ui.input(|input| {
+                input.key_pressed(egui::Key::Delete) || input.key_pressed(egui::Key::Backspace)
+            })
+        {
             actions.push(WatchlistAction::RemoveEntry {
                 list: list.id,
                 entry: item.id,

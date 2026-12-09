@@ -19,6 +19,8 @@ use crate::clock::now_ms;
 use crate::i18n::tr;
 use crate::model::portfolio::PortfolioCurrency;
 use crate::model::statement::columns::{DataColumns, SectionColumns};
+use crate::model::statement::positions;
+use crate::model::watchlist::WatchlistInstrument;
 use crate::service::ibkr::{self, FlexError};
 use crate::service::keychain::flex_token::FlexTokenStore;
 use crate::service::notify::Notify;
@@ -26,8 +28,13 @@ use crate::service::portfolio::quotes::PortfolioFxRates;
 use crate::service::webhook::delivery::SecretStoreError;
 use crate::service::work_queue::{self, Pending};
 use crate::store::SharedStore;
+use crate::store::watchlist::WatchlistStore;
 use degenview_broker_core::{Nav, ParsedPositions, Report};
+use degenview_market::error::ProviderError;
+use degenview_market::venue::search::StockListing;
+use degenview_market_core::DataSource;
 use serde::{Deserialize, Serialize};
+use std::collections::HashMap;
 use std::sync::Arc;
 
 /// The setting holding the user's Flex query id.
@@ -42,6 +49,11 @@ const DATA_COLUMNS: &str = "ibkr.dataColumns";
 /// The setting holding the rules that put marks on a market's chart: the built-ins and the levels a
 /// person added. Local-only, like the statement.
 const RULES: &str = "ibkr.rules";
+/// The setting holding whether the account's positions are kept in a watchlist, and where their
+/// tickers are looked up. Local-only, like the statement.
+const WATCHLIST: &str = "ibkr.watchlist";
+/// How long a lookup that failed waits before the statement's tickers are checked again.
+const LOOKUP_RETRY_MS: i64 = 60 * 1_000;
 
 /// The statement last read, as it is written down: the positions, the moment they were read so
 /// the tab can say how old they are, and what the account was worth in dollars when the app's rate
@@ -95,6 +107,25 @@ pub struct NavInUsd {
 /// converts to.
 type Fetched = (Result<ibkr::FetchedStatement, FlexError>, Option<NavInUsd>);
 
+/// Whether the account's positions are kept in a watchlist, and the provider their tickers are
+/// looked up on. Saved under [`WATCHLIST`].
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
+pub struct WatchlistPrefs {
+    pub enabled: bool,
+    pub source: DataSource,
+}
+
+impl Default for WatchlistPrefs {
+    /// Off, and looked up on Yahoo Finance, which needs no key: a keyed provider chosen by default
+    /// would leave a user without one with an empty list and no idea why.
+    fn default() -> Self {
+        Self {
+            enabled: false,
+            source: DataSource::Yahoo,
+        }
+    }
+}
+
 /// What the tab draws, in one value a frame takes without holding the host's work.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct IbkrSnapshot {
@@ -133,6 +164,11 @@ pub struct IbkrSnapshot {
     /// What went wrong saving or removing the token, in the language in use. The Settings card
     /// shows it; a statement's failure is `problem`.
     pub token_problem: Option<String>,
+    /// Whether the account's positions are kept in a watchlist, and where their tickers are looked
+    /// up. Settings ▸ Brokers shows and changes it.
+    pub watchlist: WatchlistPrefs,
+    /// What went wrong keeping that watchlist, in the language in use.
+    pub watchlist_problem: Option<String>,
 }
 
 impl IbkrSnapshot {
@@ -167,6 +203,42 @@ pub struct IbkrHost {
     fx: Arc<dyn PortfolioFxRates>,
     snapshot: IbkrSnapshot,
     pending: Option<Pending<Fetched>>,
+    /// How the statement's tickers become watchlist rows, between frames.
+    lookups: Lookups,
+    /// The provider lookup, a test's own or the app's.
+    lookup: fn(DataSource, &str) -> Lookup,
+}
+
+/// What a provider says of a ticker: the company and exchange it lists it as, or that it lists no
+/// such market.
+type Lookup = Result<Option<StockListing>, ProviderError>;
+
+/// The tickers of the statement the positions watchlist follows, checked against the chosen
+/// provider and kept between frames. A ticker is asked for once per provider: the answer, even "no
+/// such market", is kept, and only a failed lookup is tried again.
+#[derive(Default)]
+struct Lookups {
+    /// The provider the answers below were asked of. A change forgets them all.
+    source: Option<DataSource>,
+    /// Each ticker's answer, by the ticker as the provider writes it.
+    answers: HashMap<String, Option<StockListing>>,
+    /// The lookups running for the tickers not answered yet.
+    pending: Option<Pending<Vec<(String, Lookup)>>>,
+    /// When a failed lookup may be tried again (ms since the epoch): the list keeps what it has
+    /// until then rather than dropping rows the provider did not refuse.
+    retry_at_ms: Option<i64>,
+    /// The statement revision and choices last written to the list: an unchanged statement, a
+    /// frame later, writes nothing.
+    applied: Option<(u64, WatchlistPrefs)>,
+}
+
+impl Lookups {
+    fn of(source: DataSource) -> Self {
+        Self {
+            source: Some(source),
+            ..Self::default()
+        }
+    }
 }
 
 impl IbkrHost {
@@ -254,13 +326,27 @@ impl IbkrHost {
         if let Some(cached) = cached_report.filter(|_| token_saved) {
             snapshot.report = Some(Arc::new(cached.report));
         }
+        snapshot.watchlist = store
+            .lock()
+            .ok()
+            .and_then(|store| store.setting::<WatchlistPrefs>(WATCHLIST))
+            .unwrap_or_default();
         Self {
             store,
             tokens,
             fx,
             snapshot,
             pending: None,
+            lookups: Lookups::default(),
+            lookup: crate::service::stock_listing,
         }
+    }
+
+    /// The lookup a test answers with, without a provider or a network.
+    #[cfg(test)]
+    fn with_lookup(mut self, lookup: fn(DataSource, &str) -> Lookup) -> Self {
+        self.lookup = lookup;
+        self
     }
 
     /// What the tab draws.
@@ -326,6 +412,124 @@ impl IbkrHost {
         self.save_setting(RULES, &rules);
         self.snapshot.rules = Arc::new(rules);
         self.bump();
+    }
+
+    /// Saves whether the account's positions are kept in a watchlist, and on which provider their
+    /// tickers are looked up. The list itself is made and removed by [`Self::sync_watchlist`].
+    pub fn set_watchlist(&mut self, prefs: WatchlistPrefs) {
+        if prefs == self.snapshot.watchlist {
+            return;
+        }
+        self.snapshot.watchlist = prefs;
+        self.snapshot.watchlist_problem = None;
+        self.save_setting(WATCHLIST, &prefs);
+        // The answers, and the statement revision they were written at, belong to the old
+        // choices: the next frame checks the statement again.
+        self.lookups = Lookups::default();
+    }
+
+    /// Keeps the watchlist the account's positions are shown in saying what the statement holds.
+    /// Called once a frame with the store the sidebar draws from: it costs a compare until the
+    /// statement changes, and a lookup is made on the provider's own workers.
+    pub fn sync_watchlist(&mut self, watchlists: &mut WatchlistStore) {
+        let prefs = self.snapshot.watchlist;
+        // Nothing to follow: the token is removed (which forgets the statement) or the feature is
+        // off. The list goes with it, since nothing can keep it in step any more.
+        let Some(positions) = self.snapshot.positions.clone().filter(|_| prefs.enabled) else {
+            self.lookups = Lookups::default();
+            if watchlists.remove_generated() {
+                self.snapshot.watchlist_problem = None;
+            }
+            return;
+        };
+        if self.lookups.source != Some(prefs.source) {
+            self.lookups = Lookups::of(prefs.source);
+        }
+        if let Some(pending) = &mut self.lookups.pending {
+            match pending.poll() {
+                // Still checking. The list keeps what it has.
+                None => return,
+                Some(answers) => {
+                    self.lookups.pending = None;
+                    let mut failed = None;
+                    for (ticker, answer) in answers {
+                        match answer {
+                            Ok(listing) => {
+                                self.lookups.answers.insert(ticker, listing);
+                            }
+                            Err(error) => failed = Some(error),
+                        }
+                    }
+                    // A ticker that could not be checked is not a ticker that does not exist: the
+                    // rows wait for the retry rather than leave the list.
+                    if let Some(error) = failed {
+                        self.lookups.retry_at_ms = Some(now_ms().saturating_add(LOOKUP_RETRY_MS));
+                        self.snapshot.watchlist_problem = Some(lookup_problem(&error));
+                        return;
+                    }
+                    self.lookups.retry_at_ms = None;
+                    self.snapshot.watchlist_problem = None;
+                }
+            }
+        }
+        // The list is written only when the statement or the choices changed — or when it was
+        // taken away from under it (the store replaced by iCloud's copy, say), which is not a
+        // statement's change but still leaves nothing to follow the account.
+        if self.lookups.applied == Some((self.snapshot.revision, prefs))
+            && watchlists.generated().is_some()
+        {
+            return;
+        }
+        let candidates = positions::candidates(&positions, prefs.source);
+        let missing: Vec<String> = candidates
+            .iter()
+            .filter(|candidate| !self.lookups.answers.contains_key(&candidate.symbol))
+            .map(|candidate| candidate.symbol.clone())
+            .collect();
+        if !missing.is_empty() {
+            if self.lookups.retry_at_ms.is_some_and(|at| now_ms() < at) {
+                return;
+            }
+            let lookup = self.lookup;
+            let source = prefs.source;
+            self.lookups.pending = Some(work_queue::start_for(source, None, move || {
+                missing
+                    .into_iter()
+                    .map(|ticker| {
+                        let answer = lookup(source, &ticker);
+                        (ticker, answer)
+                    })
+                    .collect()
+            }));
+            return;
+        }
+        let rows: Vec<WatchlistInstrument> = candidates
+            .iter()
+            .filter_map(|candidate| {
+                let listing = self
+                    .lookups
+                    .answers
+                    .get(&candidate.symbol)
+                    .and_then(Option::as_ref)?;
+                let name = if listing.company.trim().is_empty() {
+                    candidate.name.as_str()
+                } else {
+                    listing.company.as_str()
+                };
+                Some(WatchlistInstrument::for_stock(
+                    prefs.source,
+                    &candidate.symbol,
+                    name,
+                ))
+            })
+            .collect();
+        // Recorded before the write: a store that refuses it says so, and a statement read again
+        // is not a reason to hammer it every frame.
+        self.lookups.applied = Some((self.snapshot.revision, prefs));
+        self.snapshot.watchlist_problem = watchlists
+            .sync_generated(tr!("IBKR Positions"), rows)
+            .err()
+            .map(|_| tr!("Your positions could not be saved to a watchlist.").to_owned());
     }
 
     /// The Flex token, saved to the secret store. An empty one removes it.
@@ -536,6 +740,18 @@ fn nav_in_usd(fx: &dyn PortfolioFxRates, nav: Option<&Nav>) -> Option<NavInUsd> 
     })
 }
 
+/// Why the statement's tickers could not be checked, in the language in use: a provider without
+/// its key says so, since that is the one the person can do something about.
+fn lookup_problem(error: &ProviderError) -> String {
+    match error.missing_key() {
+        Some(DataSource::Alpaca) => {
+            tr!("Add an Alpaca key in Settings ▸ Alpaca, or look the tickers up on Yahoo Finance.")
+                .to_owned()
+        }
+        _ => tr!("The positions' tickers could not be checked. Trying again shortly.").to_owned(),
+    }
+}
+
 /// What went wrong, in the language in use. IBKR's own words are quoted, not translated.
 fn problem_sentence(error: &FlexError) -> String {
     match error {
@@ -565,6 +781,7 @@ mod tests {
     use crate::service::keychain::api_keys::{KeyBackend, MemoryBackend};
     use crate::service::keychain::webhook_secrets::Scope;
     use crate::store::Store;
+    use degenview_broker_core::{AssetCategory, OptionRight, Position, SoldOption};
     use std::collections::HashMap;
     use std::sync::{Arc, Mutex};
 
@@ -1363,5 +1580,225 @@ mod tests {
         host.remove_token();
         assert!(host.snapshot().positions.is_some());
         assert!(host.snapshot().token_problem.is_some());
+    }
+
+    // MARK: The positions watchlist
+
+    fn stock(symbol: &str, exchange: &str, description: &str) -> Position {
+        Position {
+            account: "U1234567".into(),
+            conid: None,
+            symbol: symbol.into(),
+            description: description.into(),
+            category: AssetCategory::Stock,
+            listing_exchange: exchange.into(),
+            currency: "USD".into(),
+            fx_rate_to_base: None,
+            quantity: 10.0,
+            cost_basis_price: 100.0,
+            cost_basis_money: Some(1_000.0),
+            mark_price: None,
+            position_value: None,
+            report_date: None,
+        }
+    }
+
+    fn option(underlying: &str) -> Position {
+        Position {
+            category: AssetCategory::Other("OPT".into()),
+            symbol: format!("{underlying:<6}260116C00200000"),
+            description: format!("{underlying} call"),
+            ..stock("", "NASDAQ", "")
+        }
+    }
+
+    fn sold(underlying: &str) -> SoldOption {
+        SoldOption {
+            underlying: underlying.into(),
+            symbol: format!("{underlying:<6}260116C00200000"),
+            conid: None,
+            right: OptionRight::Call,
+            strike: 200.0,
+            expiry_ms: 1_768_521_600_000,
+            contracts: 1.0,
+            premium: 5.0,
+            currency: "USD".into(),
+            fx_rate_to_base: None,
+            mark_price: None,
+            sold_at_ms: None,
+            closed_at_ms: None,
+            bought_back: None,
+        }
+    }
+
+    /// A provider that lists three US tickers and nothing else; `DOWN` is a ticker it cannot
+    /// answer for at all.
+    fn fake_lookup(_: DataSource, ticker: &str) -> Lookup {
+        let listed = |company: &str| {
+            Ok(Some(StockListing {
+                company: company.to_owned(),
+                exchange: Some("NASDAQ".to_owned()),
+            }))
+        };
+        match ticker {
+            "AAPL" => listed("Apple Inc."),
+            "MSFT" => listed("Microsoft Corporation"),
+            "BRK-B" | "BRK.B" => listed("Berkshire Hathaway Inc."),
+            "DOWN" => Err(ProviderError::refused(DataSource::Yahoo, "no answer")),
+            _ => Ok(None),
+        }
+    }
+
+    fn tracked() -> WatchlistPrefs {
+        WatchlistPrefs {
+            enabled: true,
+            source: DataSource::Yahoo,
+        }
+    }
+
+    /// Runs the sync until the watchlist is there, on the job the first pass starts.
+    fn sync_until_generated(host: &mut IbkrHost, watchlists: &mut WatchlistStore) {
+        work_queue::wait_until("the positions watchlist", || {
+            host.sync_watchlist(watchlists);
+            watchlists.lists().iter().any(|list| list.generated)
+        });
+    }
+
+    fn generated_rows(watchlists: &WatchlistStore) -> Vec<(DataSource, String)> {
+        watchlists
+            .lists()
+            .iter()
+            .find(|list| list.generated)
+            .map(|list| {
+                list.instruments()
+                    .map(|item| (item.instrument.source, item.instrument.symbol.clone()))
+                    .collect()
+            })
+            .unwrap_or_default()
+    }
+
+    /// The account's stock positions become a list named for IBKR, with the ticker the provider
+    /// lists, the company the provider names, and only what it actually lists.
+    #[test]
+    fn the_positions_become_a_watchlist_when_asked_for() {
+        let store = store();
+        let mut watchlists = WatchlistStore::new(store.clone());
+        let mut host =
+            IbkrHost::new(store.clone(), saved_tokens(), no_rates()).with_lookup(fake_lookup);
+        host.plant_statement(ParsedPositions {
+            positions: vec![
+                stock("AAPL", "NASDAQ", "Apple Inc"),
+                stock("BRK B", "NYSE", "Berkshire Hathaway"),
+                // No market this app has, or none the provider lists.
+                stock("SAP", "IBIS", "SAP SE"),
+                stock("ZZZZ", "NASDAQ", "Nobody"),
+            ],
+            // An option is no market of its own: its stock is the row, once (AAPL is held too).
+            long_options: vec![option("AAPL")],
+            options: vec![sold("MSFT"), sold("TSLA")],
+            ..ParsedPositions::default()
+        });
+        host.set_watchlist(tracked());
+        sync_until_generated(&mut host, &mut watchlists);
+        let list = watchlists
+            .lists()
+            .iter()
+            .find(|list| list.generated)
+            .expect("the generated list");
+        assert_eq!(list.name, "IBKR Positions");
+        assert_eq!(
+            generated_rows(&watchlists),
+            [
+                (DataSource::Yahoo, "AAPL".to_owned()),
+                (DataSource::Yahoo, "BRK-B".to_owned()),
+                (DataSource::Yahoo, "MSFT".to_owned()),
+            ]
+        );
+        let names: Vec<&str> = list.instruments().map(|item| item.name.as_str()).collect();
+        assert_eq!(
+            names,
+            [
+                "Apple Inc.",
+                "Berkshire Hathaway Inc.",
+                "Microsoft Corporation"
+            ]
+        );
+        assert_eq!(host.snapshot().watchlist_problem, None);
+    }
+
+    /// The provider is the person's choice, and a share class is written the way that provider
+    /// does. Turning the feature off takes the list away.
+    #[test]
+    fn the_provider_sets_the_ticker_and_turning_it_off_removes_the_list() {
+        let store = store();
+        let mut watchlists = WatchlistStore::new(store.clone());
+        let mut host =
+            IbkrHost::new(store.clone(), saved_tokens(), no_rates()).with_lookup(fake_lookup);
+        host.plant_statement(ParsedPositions {
+            positions: vec![stock("BRK B", "NYSE", "Berkshire Hathaway")],
+            ..ParsedPositions::default()
+        });
+        host.set_watchlist(WatchlistPrefs {
+            enabled: true,
+            source: DataSource::Alpaca,
+        });
+        sync_until_generated(&mut host, &mut watchlists);
+        assert_eq!(
+            generated_rows(&watchlists),
+            [(DataSource::Alpaca, "BRK.B".to_owned())]
+        );
+
+        host.set_watchlist(WatchlistPrefs {
+            enabled: false,
+            source: DataSource::Alpaca,
+        });
+        host.sync_watchlist(&mut watchlists);
+        assert!(watchlists.lists().iter().all(|list| !list.generated));
+    }
+
+    /// A provider that cannot answer is not a ticker it does not list: the list is not made from
+    /// half the positions, and the settings card says why.
+    #[test]
+    fn a_provider_that_cannot_answer_keeps_the_rows_and_says_why() {
+        let store = store();
+        let mut watchlists = WatchlistStore::new(store.clone());
+        let mut host =
+            IbkrHost::new(store.clone(), saved_tokens(), no_rates()).with_lookup(fake_lookup);
+        host.plant_statement(ParsedPositions {
+            positions: vec![
+                stock("AAPL", "NASDAQ", "Apple Inc"),
+                stock("DOWN", "NASDAQ", "Nowhere"),
+            ],
+            ..ParsedPositions::default()
+        });
+        host.set_watchlist(tracked());
+        work_queue::wait_until("the failed lookup", || {
+            host.sync_watchlist(&mut watchlists);
+            host.snapshot().watchlist_problem.is_some()
+        });
+        assert!(watchlists.lists().iter().all(|list| !list.generated));
+    }
+
+    /// The choice is local, and survives a restart like the query id does: the list follows the
+    /// statement again without asking.
+    #[test]
+    fn the_watchlist_choice_survives_a_restart() {
+        let store = store();
+        {
+            let mut host =
+                IbkrHost::new(store.clone(), saved_tokens(), no_rates()).with_lookup(fake_lookup);
+            host.set_watchlist(WatchlistPrefs {
+                enabled: true,
+                source: DataSource::Alpaca,
+            });
+        }
+        let host = IbkrHost::new(store, saved_tokens(), no_rates());
+        assert_eq!(
+            host.snapshot().watchlist,
+            WatchlistPrefs {
+                enabled: true,
+                source: DataSource::Alpaca,
+            }
+        );
     }
 }

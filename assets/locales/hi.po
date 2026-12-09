@@ -25311,3 +25311,43 @@ msgstr "≈ {amount} · {date} की ECB दर पर अनुमानित
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
 msgstr "विवरण {currency} में है; यह डॉलर राशि दिखाई गई ECB दर पर एक अनुमान है।"
+
+#: src/host/ibkr/mod.rs
+msgid "Add an Alpaca key in Settings ▸ Alpaca, or look the tickers up on Yahoo Finance."
+msgstr "सेटिंग ▸ Alpaca में Alpaca कुंजी जोड़ें, या टिकर Yahoo Finance पर खोजें।"
+
+#: src/host/ibkr/mod.rs
+msgid "The positions' tickers could not be checked. Trying again shortly."
+msgstr "पोज़िशन के टिकर जाँचे नहीं जा सके। थोड़ी देर में फिर कोशिश होगी।"
+
+#: src/host/ibkr/mod.rs
+msgid "Your positions could not be saved to a watchlist."
+msgstr "आपकी पोज़िशन को वॉचलिस्ट में सहेजा नहीं जा सका।"
+
+#: src/ui/settings/ibkr.rs
+msgid "Track my positions in a watchlist"
+msgstr "मेरी पोज़िशन को वॉचलिस्ट में ट्रैक करें"
+
+#: src/ui/settings/ibkr.rs
+msgid "A stock joins the list while the account holds it, and so does the stock under any option it holds; each leaves when the position does. Only US listings have a market in DegenView."
+msgstr "कोई शेयर तब तक सूची में रहता है जब तक खाते में होता है, और खाते की किसी भी ऑप्शन के नीचे का शेयर भी; पोज़िशन जाने पर दोनों निकल जाते हैं। DegenView में केवल अमेरिकी लिस्टिंग का बाज़ार है।"
+
+#: src/ui/settings/ibkr.rs
+msgid "Look tickers up on"
+msgstr "टिकर यहाँ खोजें"
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "This watchlist follows your IBKR positions"
+msgstr "यह वॉचलिस्ट आपकी IBKR पोज़िशन का अनुसरण करती है"
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "This watchlist follows your IBKR positions: turn it off in Settings ▸ Brokers"
+msgstr "यह वॉचलिस्ट आपकी IBKR पोज़िशन का अनुसरण करती है: इसे सेटिंग ▸ ब्रोकर में बंद करें"
+
+#: src/host/ibkr/mod.rs
+msgid "IBKR Positions"
+msgstr "IBKR पोज़िशन"
+
+#: src/ui/settings/ibkr.rs
+msgid "The list is made after the first statement is read."
+msgstr "पहला विवरण पढ़े जाने के बाद सूची बनती है।"

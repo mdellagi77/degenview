@@ -6,13 +6,15 @@
 //! The statement, the fetch and the token stay in `host::ibkr`; this view only holds what is being
 //! typed and returns what the host should save.
 
-use crate::host::ibkr::IbkrSnapshot;
+use crate::host::ibkr::{IbkrSnapshot, WatchlistPrefs};
 use crate::i18n::tr;
 use crate::ui::brokers::Broker;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Autosave, Tone, disclosure, field, size};
+use crate::ui::settings::brokers::switch_row;
 use crate::ui::settings::window::status_message;
 use crate::ui::theme;
+use degenview_market_core::DataSource;
 use eframe::egui::{self, Ui};
 
 /// Where IBKR keeps the Flex Web Service token a statement is read with.
@@ -30,6 +32,8 @@ pub enum IbkrSettingsAction {
     RemoveToken,
     /// Ask IBKR for the statement again now.
     Refresh,
+    /// Keep the account's positions in a watchlist, on the provider their tickers are looked up on.
+    SetWatchlist(WatchlistPrefs),
 }
 
 /// What the card keeps between frames: the fields being typed, and whether the steps are unfolded.
@@ -178,6 +182,21 @@ pub fn card(
             inner.add_space(8.0);
             status_message(inner, problem, true);
         }
+        if snapshot.is_connected() {
+            let before = snapshot.watchlist;
+            let mut prefs = before;
+            inner.add_space(12.0);
+            kit::divider(inner);
+            inner.add_space(12.0);
+            tracking(inner, &mut prefs, snapshot.positions.is_some());
+            if let Some(problem) = &snapshot.watchlist_problem {
+                inner.add_space(8.0);
+                status_message(inner, problem, true);
+            }
+            if prefs != before {
+                actions.push(IbkrSettingsAction::SetWatchlist(prefs));
+            }
+        }
         inner.add_space(6.0);
         inner.add(
             egui::Label::new(kit::text(
@@ -226,6 +245,64 @@ pub fn card(
     }
     if refresh {
         actions.push(IbkrSettingsAction::Refresh);
+    }
+}
+
+/// Whether the account's positions are kept in a watchlist, and — while they are — the provider
+/// their tickers are looked up on. The list itself is drawn in the sidebar; this is the switch that
+/// makes it, and the only place it is removed.
+fn tracking(ui: &mut Ui, prefs: &mut WatchlistPrefs, has_statement: bool) {
+    switch_row(
+        ui,
+        tr!("Track my positions in a watchlist"),
+        &mut prefs.enabled,
+    );
+    ui.add_space(6.0);
+    ui.add(
+        egui::Label::new(kit::text(
+            tr!(
+                "A stock joins the list while the account holds it, and so does the stock under any \
+                 option it holds; each leaves when the position does. Only US listings have a \
+                 market in DegenView."
+            ),
+            size::CAPTION + 0.5,
+            kit::REGULAR,
+            theme::text_secondary(),
+        ))
+        .wrap(),
+    );
+    if !prefs.enabled {
+        return;
+    }
+    ui.add_space(12.0);
+    ui.label(kit::text(
+        tr!("Look tickers up on"),
+        size::BODY,
+        kit::REGULAR,
+        theme::text_primary(),
+    ));
+    ui.add_space(6.0);
+    let options = [
+        (DataSource::Yahoo, DataSource::Yahoo.display_name()),
+        (DataSource::Alpaca, DataSource::Alpaca.display_name()),
+    ];
+    kit::segmented(
+        ui,
+        egui::Id::unique("ibkr-watchlist-source"),
+        &options,
+        &mut prefs.source,
+    );
+    if !has_statement {
+        ui.add_space(10.0);
+        ui.add(
+            egui::Label::new(kit::text(
+                tr!("The list is made after the first statement is read."),
+                size::CAPTION + 0.5,
+                kit::REGULAR,
+                theme::text_secondary(),
+            ))
+            .wrap(),
+        );
     }
 }
 
@@ -429,6 +506,47 @@ mod tests {
         assert!(ready_state.is_open(&ready));
     }
 
+    /// The card draws in both states of the positions switch, and asks for nothing until the
+    /// person changes one.
+    #[test]
+    fn the_card_draws_with_the_positions_watchlist_on_and_off() {
+        use crate::ui::render_tests::Screen;
+        use crate::ui::theme::{AppTheme, apply};
+        use eframe::egui::vec2;
+        for enabled in [false, true] {
+            let mut screen = Screen::new(vec2(720.0, 900.0));
+            apply(&screen.ctx, AppTheme::Dark);
+            egui_extras::install_image_loaders(&screen.ctx);
+            let snapshot = IbkrSnapshot {
+                query_id: "123456".to_owned(),
+                token_saved: true,
+                watchlist: WatchlistPrefs {
+                    enabled,
+                    source: degenview_market_core::DataSource::Yahoo,
+                },
+                ..IbkrSnapshot::default()
+            };
+            let mut state = IbkrSettingsState {
+                open: Some(true),
+                ..IbkrSettingsState::default()
+            };
+            let mut actions = Vec::new();
+            let mut frame = |state: &mut IbkrSettingsState,
+                             actions: &mut Vec<IbkrSettingsAction>| {
+                screen.run(Vec::new(), |ui| card(ui, state, &snapshot, actions))
+            };
+            frame(&mut state, &mut actions);
+            frame(&mut state, &mut actions);
+            let output = frame(&mut state, &mut actions);
+            assert!(actions.is_empty(), "a card nobody changed asks for nothing");
+            assert!(
+                Screen::truncated_text(&output).is_empty(),
+                "{:?}",
+                Screen::truncated_text(&output)
+            );
+        }
+    }
+
     /// The card with the steps unfolded, as a person sees it: `DEGENVIEW_GALLERY_DIR=<dir> cargo
     /// test --lib settings_ibkr_gallery -- --ignored`.
     #[test]
@@ -449,6 +567,10 @@ mod tests {
             let snapshot = IbkrSnapshot {
                 query_id: "123456".to_owned(),
                 token_saved: true,
+                watchlist: WatchlistPrefs {
+                    enabled: true,
+                    source: degenview_market_core::DataSource::Alpaca,
+                },
                 ..IbkrSnapshot::default()
             };
             let mut state = IbkrSettingsState {

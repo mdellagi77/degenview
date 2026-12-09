@@ -36,6 +36,7 @@ pub(in crate::sync) fn watchlist(
             .collect(),
         display: Default::default(),
         is_favorites: favorites,
+        generated: false,
         created_at_ms: 1,
         updated_at_ms: 2,
     };

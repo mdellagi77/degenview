@@ -24810,3 +24810,43 @@ msgstr "≈ {amount} · 按 {date} 的欧洲央行汇率估算的美元"
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
 msgstr "报表以 {currency} 计价；此美元金额是按所示欧洲央行汇率估算的。"
+
+#: src/host/ibkr/mod.rs
+msgid "Add an Alpaca key in Settings ▸ Alpaca, or look the tickers up on Yahoo Finance."
+msgstr "在“设置 ▸ Alpaca”中添加密钥，或在 Yahoo Finance 上查找代码。"
+
+#: src/host/ibkr/mod.rs
+msgid "The positions' tickers could not be checked. Trying again shortly."
+msgstr "无法核对持仓代码，稍后将重试。"
+
+#: src/host/ibkr/mod.rs
+msgid "Your positions could not be saved to a watchlist."
+msgstr "无法将持仓保存到自选列表。"
+
+#: src/ui/settings/ibkr.rs
+msgid "Track my positions in a watchlist"
+msgstr "在自选列表中跟踪我的持仓"
+
+#: src/ui/settings/ibkr.rs
+msgid "A stock joins the list while the account holds it, and so does the stock under any option it holds; each leaves when the position does. Only US listings have a market in DegenView."
+msgstr "账户持有期间股票留在列表中，持有的任何期权的标的股票也一样；仓位平掉后两者都会移除。DegenView 只有美国上市股票的市场。"
+
+#: src/ui/settings/ibkr.rs
+msgid "Look tickers up on"
+msgstr "在此查找代码"
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "This watchlist follows your IBKR positions"
+msgstr "此自选列表跟随你的 IBKR 持仓"
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "This watchlist follows your IBKR positions: turn it off in Settings ▸ Brokers"
+msgstr "此自选列表跟随你的 IBKR 持仓：可在“设置 ▸ 券商”中关闭"
+
+#: src/host/ibkr/mod.rs
+msgid "IBKR Positions"
+msgstr "IBKR 持仓"
+
+#: src/ui/settings/ibkr.rs
+msgid "The list is made after the first statement is read."
+msgstr "读取第一份报表后才会生成列表。"

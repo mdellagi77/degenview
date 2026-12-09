@@ -4,12 +4,13 @@
 use crate::model::watchlist::layout::Flags;
 use crate::model::watchlist::text::ImportReport;
 use crate::model::watchlist::{
-    EntryId, MAX_LISTS, Watchlist, WatchlistColumn, WatchlistError, WatchlistFlag,
+    EntryId, MAX_LISTS, Watchlist, WatchlistColumn, WatchlistEntry, WatchlistError, WatchlistFlag,
     WatchlistInstrument, WatchlistSort,
 };
 use crate::store::{Document, SharedStore};
 use degenview_market_core::InstrumentId;
 use degenview_market_core::lock::lock;
+use std::collections::{HashMap, HashSet};
 
 impl Document for Watchlist {
     fn document_id(&self) -> String {
@@ -369,7 +370,7 @@ impl WatchlistStore {
         self.insert(copy)
     }
 
-    /// Deletes a list; Favorites never deletes (`Ok(false)`).
+    /// Deletes a list; Favorites and the generated list never delete (`Ok(false)`).
     pub fn delete_list(&mut self, id: EntryId) -> Result<bool, WatchlistError> {
         if self.load_failed {
             return Err(WatchlistError::PersistenceUnavailable);
@@ -379,7 +380,7 @@ impl WatchlistStore {
             .iter()
             .find(|list| list.id == id)
             .ok_or(WatchlistError::NotFound)?;
-        if list.is_favorites {
+        if list.is_favorites || list.generated {
             return Ok(false);
         }
         self.lists.retain(|list| list.id != id);
@@ -388,6 +389,87 @@ impl WatchlistStore {
         } else {
             Err(WatchlistError::SaveFailed)
         }
+    }
+
+    // MARK: Generated lists
+
+    /// Keeps the app's generated list (`generated`) saying exactly `rows`, under `name` when it is
+    /// first made: the rows are the account's positions, so a statement read again rewrites them.
+    /// A list already saying this is left untouched — no save, no new `updated_at_ms` — so a
+    /// statement read over and over costs no write. A row the account still holds keeps its id,
+    /// and so its selection.
+    pub fn sync_generated(
+        &mut self,
+        name: &str,
+        rows: Vec<WatchlistInstrument>,
+    ) -> Result<EntryId, WatchlistError> {
+        if self.load_failed {
+            return Err(WatchlistError::PersistenceUnavailable);
+        }
+        let mut seen = HashSet::new();
+        let rows: Vec<WatchlistInstrument> = rows
+            .into_iter()
+            .filter(|row| seen.insert(row.instrument.key()))
+            .collect();
+        let Some(index) = self.lists.iter().position(|list| list.generated) else {
+            let mut list = Watchlist::new(name);
+            list.generated = true;
+            list.entries = rows.into_iter().map(WatchlistEntry::Instrument).collect();
+            let id = list.id;
+            return self.insert(list).map(|_| id);
+        };
+        let kept: HashMap<String, (EntryId, Option<String>)> = self.lists[index]
+            .instruments()
+            .map(|item| (item.instrument.key(), (item.id, item.resolved_name.clone())))
+            .collect();
+        let rows: Vec<WatchlistInstrument> = rows
+            .into_iter()
+            .map(|mut row| {
+                if let Some((id, resolved)) = kept.get(&row.instrument.key()) {
+                    row.id = *id;
+                    // What this run learned about a row named by its ticker alone is the view's,
+                    // not the statement's: keeping it is what makes the compare below say
+                    // "unchanged" instead of rewriting the list once a second.
+                    row.resolved_name = resolved.clone();
+                }
+                row
+            })
+            .collect();
+        let current = &self.lists[index];
+        let unchanged = current.entries.len() == rows.len()
+            && current
+                .entries
+                .iter()
+                .zip(&rows)
+                .all(|(entry, row)| entry.instrument() == Some(row));
+        if unchanged {
+            return Ok(current.id);
+        }
+        let list = &mut self.lists[index];
+        let id = list.id;
+        list.entries = rows.into_iter().map(WatchlistEntry::Instrument).collect();
+        list.touch();
+        if self.persist() {
+            Ok(id)
+        } else {
+            Err(WatchlistError::SaveFailed)
+        }
+    }
+
+    /// Removes the app's generated list, if it has one. Returns whether one was there and gone: a
+    /// save that fails leaves the lists as they were stored and says so through
+    /// [`Self::last_error`], as every write does.
+    pub fn remove_generated(&mut self) -> bool {
+        let Some(index) = self.lists.iter().position(|list| list.generated) else {
+            return false;
+        };
+        self.lists.remove(index);
+        self.persist()
+    }
+
+    /// The app's generated list, if it has one.
+    pub fn generated(&self) -> Option<&Watchlist> {
+        self.lists.iter().find(|list| list.generated)
     }
 
     // MARK: Contents

@@ -77,6 +77,12 @@ pub fn project_row_in(ids: IdSpace, table: &str, id: &str, payload: &str) -> Vec
     match kind {
         EntityKind::Layout => project_layout(ids, id, row),
         EntityKind::Watchlist => {
+            // The list the app keeps from a broker statement is local, like the statement it is
+            // written from: each Mac starts its own from the statement it read, so syncing one
+            // would only upload rows another Mac's account may not hold.
+            if row.get("generated").and_then(Value::as_bool) == Some(true) {
+                return Vec::new();
+            }
             let favorites = row.get("is_favorites").and_then(Value::as_bool) == Some(true);
             let mut row = row;
             map_entry_cards(&mut row, ids, Direction::ToGlobal);

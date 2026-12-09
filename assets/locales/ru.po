@@ -26051,3 +26051,43 @@ msgstr "≈ {amount} · оценка в USD по курсу ЕЦБ на {date}"
 #: src/ui/brokers/ibkr/account.rs
 msgid "The statement states {currency}; this dollar figure is an estimate at the ECB rate shown."
 msgstr "Отчёт ведётся в {currency}; эта сумма в долларах — оценка по указанному курсу ЕЦБ."
+
+#: src/host/ibkr/mod.rs
+msgid "Add an Alpaca key in Settings ▸ Alpaca, or look the tickers up on Yahoo Finance."
+msgstr "Добавьте ключ Alpaca в Настройки ▸ Alpaca или ищите тикеры на Yahoo Finance."
+
+#: src/host/ibkr/mod.rs
+msgid "The positions' tickers could not be checked. Trying again shortly."
+msgstr "Не удалось проверить тикеры позиций. Скоро будет повторная попытка."
+
+#: src/host/ibkr/mod.rs
+msgid "Your positions could not be saved to a watchlist."
+msgstr "Не удалось сохранить ваши позиции в список наблюдения."
+
+#: src/ui/settings/ibkr.rs
+msgid "Track my positions in a watchlist"
+msgstr "Отслеживать мои позиции в списке наблюдения"
+
+#: src/ui/settings/ibkr.rs
+msgid "A stock joins the list while the account holds it, and so does the stock under any option it holds; each leaves when the position does. Only US listings have a market in DegenView."
+msgstr "Акция остаётся в списке, пока счёт её держит, и акция под любым опционом счёта тоже; обе уходят вместе с позицией. В DegenView есть рынок только для бумаг, торгуемых в США."
+
+#: src/ui/settings/ibkr.rs
+msgid "Look tickers up on"
+msgstr "Искать тикеры на"
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "This watchlist follows your IBKR positions"
+msgstr "Этот список наблюдения следует за вашими позициями в IBKR"
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "This watchlist follows your IBKR positions: turn it off in Settings ▸ Brokers"
+msgstr "Этот список наблюдения следует за вашими позициями в IBKR: отключите его в Настройки ▸ Брокеры"
+
+#: src/host/ibkr/mod.rs
+msgid "IBKR Positions"
+msgstr "Позиции IBKR"
+
+#: src/ui/settings/ibkr.rs
+msgid "The list is made after the first statement is read."
+msgstr "Список появится после чтения первого отчёта."

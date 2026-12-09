@@ -567,6 +567,11 @@ impl eframe::App for DegenViewApp {
         // The IBKR statement a fetch brought back, published to the tab and the charts after it.
         if let Ok(mut ibkr) = self.ibkr.lock() {
             ibkr.tick();
+            // The watchlist the account's positions are kept in follows the statement, on the
+            // workers that check its tickers: a frame with nothing new costs a compare.
+            if let Ok(mut watchlists) = self.watchlist.lock() {
+                ibkr.sync_watchlist(&mut watchlists);
+            }
         }
         self.tabs.tick_links(ctx);
         self.tabs.windows().restore_frames(
