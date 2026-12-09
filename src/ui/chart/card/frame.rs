@@ -14,6 +14,7 @@ use super::*;
 use crate::i18n::tr;
 use crate::model::BuiltIn;
 use crate::model::chart::canvas::PaneHeights;
+use crate::model::labels;
 use crate::ui::chart::legend as legend_ui;
 use crate::ui::chart::time_tag;
 use crate::ui::pine::chart_render::{hover_targets_in_order, target_at};
@@ -503,9 +504,9 @@ impl ChartCard {
                 Some(timeframe) => tr!(
                     "{timeframe} · {source}",
                     timeframe = timeframe.label(),
-                    source = data.source.chart_feed_label(timeframe, self.session)
+                    source = labels::chart_feed(data.source, data.symbol, timeframe, self.session)
                 ),
-                None => data.source.display_name().to_owned(),
+                None => data.source.name_beside(data.symbol).to_owned(),
             };
             if decor.replay_active {
                 subtitle = tr!("{subtitle} · Replay", subtitle = subtitle);

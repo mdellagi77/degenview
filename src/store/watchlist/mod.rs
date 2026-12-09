@@ -8,8 +8,8 @@ use crate::model::watchlist::{
     WatchlistInstrument, WatchlistSort,
 };
 use crate::store::{Document, SharedStore};
-use degenview_market_core::InstrumentId;
 use degenview_market_core::lock::lock;
+use degenview_market_core::{DataSource, InstrumentId};
 use std::collections::{HashMap, HashSet};
 
 impl Document for Watchlist {
@@ -702,12 +702,14 @@ impl WatchlistStore {
     // MARK: Import / export
 
     /// Imports `text` into a list. The list is replaced only when the whole import worked.
+    /// `us_stocks` serves the lines that name a US exchange.
     pub fn import_into(
         &mut self,
         list: EntryId,
         text: &str,
+        us_stocks: DataSource,
     ) -> Result<ImportReport, WatchlistError> {
-        let parsed = crate::model::watchlist::text::parse(text);
+        let parsed = crate::model::watchlist::text::parse(text, us_stocks);
         let mut report = None;
         self.modify(list, true, |target| {
             report = Some(crate::model::watchlist::text::import_into(target, &parsed)?);

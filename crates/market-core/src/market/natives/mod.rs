@@ -6,9 +6,11 @@
 //! nearby length (`Grid::fold_base` says what nests).
 
 use super::bucket::{FoldPlan, Grid};
+use super::crypto_cap;
 use super::samples;
 use super::source::DataSource;
 use crate::market::index::IndexHours;
+use crate::market::option;
 use crate::market::session::SessionMode;
 use crate::{TimeUnit, Timeframe};
 use std::time::Duration;
@@ -123,6 +125,25 @@ const MEXC: [Timeframe; 10] = [
     hours(8),
     Timeframe::DAY_1,
     Timeframe::WEEK_1,
+    Timeframe::MONTH_1,
+];
+
+/// KuCoin's candle `type`s: 1, 3, 5, 15 and 30 minutes, 1, 2, 4, 6, 8 and 12 hours, `1day` and
+/// `1month`, which is the calendar month. Left out: its `1week` starts on a Thursday (weeks counted
+/// from 1970-01-01), so weeks fold from days.
+const KUCOIN: [Timeframe; 13] = [
+    minutes(1),
+    minutes(3),
+    minutes(5),
+    minutes(15),
+    minutes(30),
+    hours(1),
+    hours(2),
+    hours(4),
+    hours(6),
+    hours(8),
+    hours(12),
+    Timeframe::DAY_1,
     Timeframe::MONTH_1,
 ];
 
@@ -274,6 +295,10 @@ const YAHOO: [Timeframe; 5] = [
     Timeframe::DAY_1,
 ];
 
+/// What Yahoo has of an option contract: it answers its 5 to 60 minute candles with no row at all,
+/// so everything intraday folds from the minute (measured 2026-12-08).
+const YAHOO_OPTION: [Timeframe; 2] = [minutes(1), Timeframe::DAY_1];
+
 /// Oanda's granularities: S5, S10, S15, S30, M1, M2, M4, M5, M10, M15, M30, H1, H2, H4, H6, H8,
 /// H12, D and W. Every request asks Oanda for UTC alignment (`alignmentTimezone=UTC`,
 /// `dailyAlignment=0`, `weeklyAlignment=Monday`), so these bars open on the UTC grid like every
@@ -338,7 +363,7 @@ pub const GECKOTERMINAL_HISTORY_DAYS: i64 = 180;
 
 impl DataSource {
     /// The candle lengths the source serves itself, shortest first. Empty for a source that has no
-    /// candles to ask for (CoinGecko builds them from prices, the line charts are not candles).
+    /// candles to ask for (CoinGecko and the crypto market caps build them from readings, the line charts are not candles).
     pub fn natives(self) -> &'static [Timeframe] {
         match self {
             Self::Binance => &BINANCE,
@@ -347,6 +372,7 @@ impl DataSource {
             Self::Kraken => &KRAKEN,
             Self::Bybit => &BYBIT,
             Self::Bitget => &BITGET,
+            Self::KuCoin => &KUCOIN,
             Self::Gate => &GATE,
             Self::Mexc => &MEXC,
             Self::Bitvavo => &BITVAVO,
@@ -358,8 +384,19 @@ impl DataSource {
             Self::Tiingo => &TIINGO,
             Self::Biquote => &BIQUOTE,
             Self::DexScreener => &GECKOTERMINAL,
-            Self::CoinGecko | Self::Polymarket | Self::Kalshi | Self::CoinMarketCap => &[],
+            Self::CoinGecko
+            | Self::CryptoCap
+            | Self::Polymarket
+            | Self::Kalshi
+            | Self::CoinMarketCap => &[],
         }
+    }
+
+    /// The candle lengths of the market `symbol` names that are fewer than its listing's
+    /// ([`Self::natives`]); `None` where the listing's are the market's.
+    pub(crate) fn own_natives(self, symbol: &str) -> Option<&'static [Timeframe]> {
+        // Alpaca serves a contract every length it serves a share.
+        (self == Self::Yahoo && self.option(symbol).is_some()).then_some(YAHOO_OPTION.as_slice())
     }
 
     /// Where the market `symbol` names cuts its buckets. Hours belong to a market, not to its
@@ -383,6 +420,9 @@ impl DataSource {
     pub fn data_delay(self, symbol: &str) -> Option<Duration> {
         if let Some(contract) = self.contract(symbol) {
             return contract.delay;
+        }
+        if self.option(symbol).is_some() {
+            return Some(option::DELAY);
         }
         match self.index(symbol) {
             Some(index) => index.delay,
@@ -420,6 +460,7 @@ impl DataSource {
             | Self::Kraken
             | Self::Bybit
             | Self::Bitget
+            | Self::KuCoin
             | Self::Gate
             | Self::Mexc
             | Self::Bitvavo
@@ -432,6 +473,7 @@ impl DataSource {
             | Self::Oanda
             | Self::Tiingo
             | Self::Biquote
+            | Self::CryptoCap
             | Self::Polymarket
             | Self::Kalshi
             | Self::CoinMarketCap => None,
@@ -450,9 +492,11 @@ impl DataSource {
     }
 
     /// Whether `symbol` has a pre and post market beside its regular session. An index is only
-    /// calculated in the session.
+    /// calculated in the session, and an option trades in it.
     pub fn has_extended_hours(self, symbol: &str) -> bool {
-        self.market_grid(symbol) == Grid::UsEquities && self.index(symbol).is_none()
+        self.market_grid(symbol) == Grid::UsEquities
+            && self.index(symbol).is_none()
+            && self.option(symbol).is_none()
     }
 
     /// The hours an intraday chart of `symbol` can be switched between, TradingView's order. None
@@ -593,6 +637,7 @@ impl DataSource {
             | Self::Kraken
             | Self::Bybit
             | Self::Bitget
+            | Self::KuCoin
             | Self::Gate
             | Self::Mexc
             | Self::Bitvavo
@@ -605,6 +650,8 @@ impl DataSource {
             | Self::Biquote
             | Self::DexScreener => self.plan(timeframe).is_some(),
             Self::CoinGecko => samples::chart_days(timeframe, 1).is_some(),
+            // Its readings are five minutes apart, or coarser where a longer candle is built.
+            Self::CryptoCap => samples::divides(timeframe, crypto_cap::FINEST_SPACING_MS),
             // Their lines are drawn from points a minute or more apart.
             Self::Polymarket | Self::Kalshi => !timeframe.is_subminute(),
             Self::CoinMarketCap => true,
