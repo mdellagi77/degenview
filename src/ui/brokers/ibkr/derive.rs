@@ -284,6 +284,19 @@ impl ShareCard {
     }
 }
 
+/// What an option card's dials span for the greeks that have no bound of their own: the value each
+/// takes at the contract's own strike, which is where it is largest. Delta needs no span: it runs
+/// from −1 to 1.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct DialSpan {
+    /// The contract's peak gamma, per share.
+    pub gamma: f64,
+    /// The contract's peak theta, per share and calendar day.
+    pub theta: f64,
+    /// The contract's peak vega, per share and point of volatility.
+    pub vega: f64,
+}
+
 /// One option leg the account holds: a contract it sold, or one it holds long.
 #[derive(Clone, Debug, PartialEq)]
 pub struct OptionLeg {
@@ -330,6 +343,9 @@ pub struct OptionLeg {
     /// The contract's delta, gamma, theta and vega, per share and signed by the side held: `None`
     /// without an implied volatility for the contract, an underlying price, or a live expiry.
     pub greeks: Option<Greeks>,
+    /// What the card's dials span for gamma, theta and vega: `None` wherever the greeks are, since
+    /// the model that reads one reads the other.
+    pub span: Option<DialSpan>,
     /// What the playbook suggests for this sold leg, from its chain price, greeks and time left:
     /// `None` for a bought leg, and for a sold one no rule reaches.
     pub advice: Option<Advice>,
@@ -644,6 +660,13 @@ fn sold_leg(
         true,
     );
     let advice = option_advice(option, days, greeks, last_price, now_ms);
+    let span = dial_span(
+        option.right,
+        option.strike,
+        days,
+        &option.symbol,
+        implied_vols,
+    );
     OptionLeg {
         key,
         underlying: option.underlying.clone(),
@@ -675,6 +698,7 @@ fn sold_leg(
         assignment_base: base.map(|(amount, _)| amount),
         pnl,
         greeks,
+        span,
         advice,
     }
 }
@@ -707,6 +731,13 @@ fn long_leg(
         ),
         false,
     );
+    let span = dial_span(
+        contract.right,
+        contract.strike,
+        days,
+        &position.symbol,
+        implied_vols,
+    );
     OptionLeg {
         key,
         underlying: contract.underlying.clone(),
@@ -733,6 +764,7 @@ fn long_leg(
         long: Some(position.clone()),
         pnl,
         greeks,
+        span,
         advice: None,
     }
 }
@@ -762,6 +794,36 @@ fn leg_greeks(
         DIVIDEND_YIELD,
         volatility,
     )
+}
+
+/// The peak gamma, theta and vega of a contract: what its card's dials span. Each is largest at the
+/// strike, so the model is asked for the contract priced there. `None` without a volatility or a
+/// live expiry, as for [`leg_greeks`].
+fn dial_span(
+    right: OptionRight,
+    strike: f64,
+    days: i64,
+    symbol: &str,
+    implied_vols: &HashMap<String, f64>,
+) -> Option<DialSpan> {
+    if days < 1 {
+        return None;
+    }
+    let volatility = *implied_vols.get(&market_key(symbol))?;
+    let peak = greeks::american(
+        right,
+        strike,
+        strike,
+        days as f64 / 365.0,
+        RISK_FREE_RATE,
+        DIVIDEND_YIELD,
+        volatility,
+    )?;
+    Some(DialSpan {
+        gamma: peak.gamma.abs(),
+        theta: peak.theta.abs(),
+        vega: peak.vega.abs(),
+    })
 }
 
 /// A contract's greeks as the position holds them: a sold contract's are the other way round.

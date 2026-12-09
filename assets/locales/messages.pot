@@ -13479,6 +13479,28 @@ msgstr ""
 msgid "Per share"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"Per share for one point of volatility, on the side held. The dial spans this "
+"contract's peak at its strike."
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"Per share per day, on the side held. The dial spans this contract's peak at "
+"its strike."
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"Per share, on the side held. The dial spans this contract's peak at its "
+"strike."
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Per share, on the side held. The dial spans −1 to 1."
+msgstr ""
+
 #: src/model/chart/price_scale.rs
 #: src/ui/chart/settings/compare.rs
 #: src/ui/paper/account_sheet.rs

@@ -774,89 +774,151 @@ fn option_card_frame(sold: bool) -> egui::Frame {
     }
 }
 
+/// The room the level bar keeps at a sold put's right edge, and the gap before it.
+const LEVEL_GAP: f32 = 12.0;
+/// The room a dial's plane keeps above and below its cells, and the plane's corner radius.
+const PLANE_PAD: f32 = 10.0;
+const PLANE_RADIUS: f32 = 8.0;
+/// The lines a dial's reading and its caption stand on, kept level whether the reading is delta's
+/// headline or the others' body size.
+const DIAL_READING_LINE: f32 = 22.0;
+const DIAL_CAPTION_LINE: f32 = 14.0;
+
 /// One option leg: what it is, how it stands against the underlying, the premium or cost, the
-/// latest last price, the gain or loss there, how long it has and what covers it.
+/// latest price with the gain or loss there, the greeks as four dials, how long it has and what
+/// covers it. A sold put's assignment need is a level bar standing up at the card's right edge.
 fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64, stale_tip: &str) {
     option_card_frame(leg.is_sold()).show(ui, |ui| {
         let width = ui.available_width();
         ui.set_width(width);
         ui.spacing_mut().item_spacing.y = 0.0;
-        let title = text::leg_title(
-            leg.contracts,
-            &leg.underlying,
-            leg.contract.right,
-            leg.contract.strike,
-            leg.expiry_day(),
-        );
-        ui.horizontal_top(|ui| {
-            ui.vertical(|ui| {
-                ui.spacing_mut().item_spacing.y = 2.0;
-                ui.horizontal(|ui| {
-                    ui.spacing_mut().item_spacing.x = 8.0;
-                    moneyness(ui, leg);
-                    ui.add(
-                        egui::Label::new(kit::text(
-                            &title,
-                            size::BODY + 1.0,
-                            kit::SEMIBOLD,
-                            theme::text_primary(),
-                        ))
-                        .wrap(),
-                    );
-                });
-                underlying_line(ui, leg, stale_tip);
-            });
-            ui.allocate_ui_with_layout(
-                egui::vec2(ui.available_width(), 0.0),
-                egui::Layout::top_down(egui::Align::Max),
-                |ui| {
-                    ui.spacing_mut().item_spacing.y = 2.0;
-                    last_price_header(
+        let origin = ui.cursor().min;
+        let gutter = LEVEL_GAP + bar::LEVEL_WIDTH;
+        let mut bottom = origin.y;
+        ui.allocate_ui_with_layout(
+            egui::vec2((width - gutter).max(0.0), 0.0),
+            egui::Layout::top_down(egui::Align::Min),
+            |ui| {
+                ui.spacing_mut().item_spacing.y = 0.0;
+                head(ui, leg, stale_tip);
+                signals(ui, leg, stale_tip);
+                option_figures(ui, leg);
+                greeks_plane(ui, leg);
+                expiry(ui, leg, now_ms);
+                assignment(ui, leg, cash);
+                if leg.last_price.is_none() {
+                    note_colour(
                         ui,
-                        leg.last_price,
-                        &leg.currency,
-                        leg.last_price_source,
-                        stale_tip,
+                        tr!("No quote or statement mark, so its P&L is left out.").to_owned(),
+                        kit::ORANGE,
                     );
-                },
+                }
+                if leg.greeks.is_none() && leg.days > 0 && leg.underlying_price.is_some() {
+                    note_colour(
+                        ui,
+                        tr!("No implied volatility for this contract, so its greeks are left out.")
+                            .to_owned(),
+                        kit::ORANGE,
+                    );
+                }
+                if leg.is_sold() {
+                    ui.add_space(2.0);
+                }
+                bottom = ui.min_rect().bottom();
+            },
+        );
+        if let Some((fraction, colour)) = assignment_bar(leg, cash) {
+            let rail = egui::Rect::from_min_max(
+                egui::pos2(origin.x + width - bar::LEVEL_WIDTH, origin.y),
+                egui::pos2(origin.x + width, bottom),
             );
-        });
-        if let Some(amount) = leg.intrinsic {
-            ui.add_space(6.0);
-            ui.label(kit::text(
-                tr!("ITM by {amount}", amount = money(amount, &leg.currency)),
-                size::CAPTION + 0.5,
-                kit::SEMIBOLD,
-                theme::text_primary(),
-            ));
-        }
-        if let Some(advice) = leg.advice {
-            ui.add_space(6.0);
-            advice_line(ui, advice, leg.last_price_source, stale_tip);
-        }
-        option_figures(ui, leg);
-        option_greeks(ui, leg);
-        expiry(ui, leg, now_ms);
-        assignment(ui, leg, cash);
-        if leg.last_price.is_none() {
-            note_colour(
-                ui,
-                tr!("No quote or statement mark, so its P&L is left out.").to_owned(),
-                kit::ORANGE,
-            );
-        }
-        if leg.greeks.is_none() && leg.days > 0 && leg.underlying_price.is_some() {
-            note_colour(
-                ui,
-                tr!("No implied volatility for this contract, so its greeks are left out.")
-                    .to_owned(),
-                kit::ORANGE,
-            );
-        }
-        if leg.is_sold() {
-            ui.add_space(2.0);
+            bar::level(ui.painter(), rail, fraction, colour);
         }
     });
+}
+
+/// The card's head: what the contract is and where its underlying stands on the left; the option's
+/// own price with what the leg has made at it, right-aligned, on the right.
+fn head(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
+    let title = text::leg_title(
+        leg.contracts,
+        &leg.underlying,
+        leg.contract.right,
+        leg.contract.strike,
+        leg.expiry_day(),
+    );
+    ui.horizontal_top(|ui| {
+        ui.vertical(|ui| {
+            ui.spacing_mut().item_spacing.y = 2.0;
+            ui.horizontal(|ui| {
+                ui.spacing_mut().item_spacing.x = 8.0;
+                moneyness(ui, leg);
+                ui.add(
+                    egui::Label::new(kit::text(
+                        &title,
+                        size::BODY + 1.0,
+                        kit::SEMIBOLD,
+                        theme::text_primary(),
+                    ))
+                    .wrap(),
+                );
+            });
+            underlying_line(ui, leg, stale_tip);
+        });
+        ui.allocate_ui_with_layout(
+            egui::vec2(ui.available_width(), 0.0),
+            egui::Layout::top_down(egui::Align::Max),
+            |ui| {
+                ui.spacing_mut().item_spacing.y = 2.0;
+                option_price(ui, leg, stale_tip);
+            },
+        );
+    });
+}
+
+/// The option's own price with the leg's gain or loss under it, right-aligned: the price leads and
+/// the P&L takes the colour of its sign. A price only the statement carries wears a **Stale** badge
+/// beside it; a leg with no price is a dash.
+fn option_price(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
+    let tooltip = last_price_tooltip(leg.last_price_source, stale_tip);
+    ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        let (text, colour) = match leg.last_price {
+            Some(last) => (price(last, &leg.currency), theme::text_primary()),
+            None => ("—".to_owned(), theme::text_tertiary()),
+        };
+        ui.label(kit::text(&text, size::TITLE2, kit::SEMIBOLD, colour))
+            .on_hover_text(tooltip);
+        if leg.last_price_source == Some(PriceSource::Statement) {
+            kit::status_badge(ui, tr!("Stale"), kit::Tone::Warning);
+        }
+    });
+    let (text, colour) = match leg.pnl {
+        Some(value) if value > 0.0 => (money(value, &leg.currency), theme::UP),
+        Some(value) if value < 0.0 => (money(value, &leg.currency), theme::DOWN),
+        Some(value) => (money(value, &leg.currency), theme::text_primary()),
+        None => ("—".to_owned(), theme::text_tertiary()),
+    };
+    ui.label(kit::text(&text, size::BODY, kit::SEMIBOLD, colour))
+        .on_hover_text(tr!("P&L at last price"));
+}
+
+/// What a person has to see before the figures: how far in the money the contract stands and what
+/// the playbook suggests.
+fn signals(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
+    if let Some(amount) = leg.intrinsic {
+        ui.add_space(6.0);
+        ui.label(kit::text(
+            tr!("ITM by {amount}", amount = money(amount, &leg.currency)),
+            size::CAPTION + 0.5,
+            kit::SEMIBOLD,
+            theme::text_primary(),
+        ));
+    }
+    if let Some(advice) = leg.advice {
+        ui.add_space(6.0);
+        advice_line(ui, advice, leg.last_price_source, stale_tip);
+    }
 }
 
 /// The moneyness badge, in the tone of the side: a sold contract is amber within 2% of its strike
@@ -899,9 +961,8 @@ fn underlying_line(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     });
 }
 
-/// The leg's figures: what they were sold for or cost, where they break even and the gain or loss at
-/// the latest last price. The contracts stand before the card's name and the price itself sits in
-/// the card's header.
+/// The leg's figures: what it was sold for or cost, and where it breaks even. The contracts stand
+/// before the card's name, the price and P&L in its head, and the greeks in their own plane.
 fn option_figures(ui: &mut Ui, leg: &OptionLeg) {
     ui.add_space(8.0);
     ui.horizontal_wrapped(|ui| {
@@ -924,53 +985,133 @@ fn option_figures(ui: &mut Ui, leg: &OptionLeg) {
                 theme::text_primary(),
             );
         }
-        let text = leg
-            .pnl
-            .map_or_else(|| "—".to_owned(), |value| money(value, &leg.currency));
-        let colour = match leg.pnl {
-            Some(value) if value > 0.0 => theme::UP,
-            Some(value) if value < 0.0 => theme::DOWN,
-            _ => theme::text_primary(),
-        };
-        stat(ui, tr!("P&L at last price"), &text, colour);
     });
 }
 
-/// The leg's price sensitivities: delta leads at headline size, then gamma, theta and vega at body
-/// size, per share and on the side held. A leg without an implied volatility shows a dash under each
-/// caption, and the note below says why.
-fn option_greeks(ui: &mut Ui, leg: &OptionLeg) {
-    ui.add_space(6.0);
-    // Top-aligned and wrapping, so every caption stays on one line while delta's figure is taller.
-    ui.with_layout(
-        egui::Layout::left_to_right(egui::Align::Min).with_main_wrap(true),
-        |ui| {
-            ui.spacing_mut().item_spacing.x = 22.0;
-            let (delta, gamma, theta, vega) = match leg.greeks {
-                Some(greeks) => (
-                    text::greek(greeks.delta, 2),
-                    text::greek(greeks.gamma, 3),
-                    text::greek(greeks.theta, 3),
-                    text::greek(greeks.vega, 3),
-                ),
-                None => (
-                    "—".to_owned(),
-                    "—".to_owned(),
-                    "—".to_owned(),
-                    "—".to_owned(),
-                ),
-            };
-            let colour = if leg.greeks.is_some() {
-                theme::text_primary()
-            } else {
-                theme::text_tertiary()
-            };
-            stat_sized(ui, tr!("Delta"), &delta, colour, size::TITLE2);
-            stat(ui, tr!("Gamma"), &gamma, colour);
-            stat(ui, tr!("Theta (per day)"), &theta, colour);
-            stat(ui, tr!("Vega (per 1% vol)"), &vega, colour);
-        },
-    );
+/// Where a greek stands on its dial: the value over what the dial spans, kept to −1…1. `None` when
+/// the dial has no span to read against.
+fn dial_reading(value: f64, span: f64) -> Option<f64> {
+    (span > 1e-9).then(|| (value / span).clamp(-1.0, 1.0))
+}
+
+/// The four greeks as dials on one inset plane: delta, gamma, theta and vega, each filled from zero
+/// and read out under its arc. Delta spans −1 to 1; the others span the contract's own peak at its
+/// strike, so a dial also says how close to the strike the contract stands. A leg without a
+/// volatility keeps the plane and shows a dash under each caption.
+fn greeks_plane(ui: &mut Ui, leg: &OptionLeg) {
+    ui.add_space(10.0);
+    let width = ui.available_width();
+    let height = PLANE_PAD
+        + bar::DIAL_RADIUS
+        + 6.0
+        + DIAL_READING_LINE
+        + 2.0
+        + DIAL_CAPTION_LINE
+        + PLANE_PAD;
+    let (plane, _) = ui.allocate_exact_size(egui::vec2(width, height), egui::Sense::hover());
+    kit::paint_well(ui, plane, PLANE_RADIUS);
+    let painter = ui.painter();
+
+    let gamma = leg
+        .greeks
+        .zip(leg.span)
+        .and_then(|(greeks, span)| dial_reading(greeks.gamma, span.gamma));
+    let theta = leg
+        .greeks
+        .zip(leg.span)
+        .and_then(|(greeks, span)| dial_reading(greeks.theta, span.theta));
+    let vega = leg
+        .greeks
+        .zip(leg.span)
+        .and_then(|(greeks, span)| dial_reading(greeks.vega, span.vega));
+    let readings = [leg.greeks.map(|greeks| greeks.delta), gamma, theta, vega];
+    let values = match leg.greeks {
+        Some(greeks) => [
+            text::greek(greeks.delta, 2),
+            text::greek(greeks.gamma, 3),
+            text::greek(greeks.theta, 3),
+            text::greek(greeks.vega, 3),
+        ],
+        None => std::array::from_fn(|_| "—".to_owned()),
+    };
+    let captions = [
+        tr!("Delta"),
+        tr!("Gamma"),
+        tr!("Theta (per day)"),
+        tr!("Vega (per 1% vol)"),
+    ];
+    let sizes = [size::TITLE2, size::BODY, size::BODY, size::BODY];
+    let tips = [
+        tr!("Per share, on the side held. The dial spans −1 to 1."),
+        tr!("Per share, on the side held. The dial spans this contract's peak at its strike."),
+        tr!(
+            "Per share per day, on the side held. The dial spans this contract's peak at its strike."
+        ),
+        tr!(
+            "Per share for one point of volatility, on the side held. The dial spans this \
+             contract's peak at its strike."
+        ),
+    ];
+    let colour = if leg.greeks.is_some() {
+        theme::text_primary()
+    } else {
+        theme::text_tertiary()
+    };
+    let cell_width = width / readings.len() as f32;
+    for index in 0..readings.len() {
+        let left = plane.left() + cell_width * index as f32;
+        let cell = egui::Rect::from_min_size(
+            egui::pos2(left, plane.top()),
+            egui::vec2(cell_width, height),
+        );
+        if index > 0 {
+            kit::outline::paint_divider(painter, left, cell);
+        }
+        let center = egui::pos2(cell.center().x, plane.top() + PLANE_PAD + bar::DIAL_RADIUS);
+        bar::dial(painter, center, readings[index]);
+        let value = kit::galley_fitted(
+            ui,
+            &values[index],
+            sizes[index],
+            kit::SEMIBOLD,
+            colour,
+            cell_width - 12.0,
+        );
+        let reading_line = center.y + 6.0;
+        painter.galley(
+            egui::pos2(
+                center.x - value.size().x / 2.0,
+                reading_line + (DIAL_READING_LINE - value.size().y) / 2.0,
+            ),
+            value,
+            colour,
+        );
+        let caption = kit::galley_fitted(
+            ui,
+            captions[index],
+            size::CAPTION,
+            kit::REGULAR,
+            theme::text_secondary(),
+            cell_width - 12.0,
+        );
+        painter.galley(
+            egui::pos2(
+                center.x - caption.size().x / 2.0,
+                reading_line
+                    + DIAL_READING_LINE
+                    + 2.0
+                    + (DIAL_CAPTION_LINE - caption.size().y) / 2.0,
+            ),
+            caption,
+            theme::text_secondary(),
+        );
+        ui.interact(
+            cell,
+            ui.scope_id().with(("ibkr-greek", leg.key.as_str(), index)),
+            egui::Sense::hover(),
+        )
+        .on_hover_text(tips[index]);
+    }
 }
 
 /// How far through its life the contract is, as a small ring beside the expiry label: green with
@@ -1066,14 +1207,8 @@ fn assignment_colour(coverage: Coverage) -> egui::Color32 {
     }
 }
 
-/// One figure under its caption, at body size.
+/// One figure under its caption.
 fn stat(ui: &mut Ui, label: &str, value: &str, colour: egui::Color32) {
-    stat_sized(ui, label, value, colour, size::BODY);
-}
-
-/// One figure under its caption, its value at `value_size`: delta is the greek a person reads
-/// first, so it stands taller than the others.
-fn stat_sized(ui: &mut Ui, label: &str, value: &str, colour: egui::Color32, value_size: f32) {
     ui.vertical(|ui| {
         ui.spacing_mut().item_spacing.y = 2.0;
         ui.label(kit::text(
@@ -1082,7 +1217,7 @@ fn stat_sized(ui: &mut Ui, label: &str, value: &str, colour: egui::Color32, valu
             kit::REGULAR,
             theme::text_secondary(),
         ));
-        ui.label(kit::text(value, value_size, kit::SEMIBOLD, colour));
+        ui.label(kit::text(value, size::BODY, kit::SEMIBOLD, colour));
     });
 }
 
@@ -1211,7 +1346,7 @@ fn no_rows(report: &ParsedPositions) -> (String, String) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::ui::render_tests::Screen;
+    use crate::ui::render_tests::{Clicker, Screen};
     use degenview_broker_core::{
         AssetCategory, OptionRight, Position, SkipReason, Skipped, SoldOption,
     };
@@ -1447,37 +1582,77 @@ mod tests {
         );
     }
 
-    /// Both dashboards carry the same header block: the statement's amount above one **Last price**
-    /// caption, never a **Mark price**.
+    /// The share card keeps one **Last price** caption under its amount; the option card carries no
+    /// caption and puts the gain or loss under its price instead, both right-aligned.
     #[test]
-    fn both_card_headers_put_the_amount_over_last_price() {
+    fn both_card_headers_lead_with_the_amount() {
         let report = ParsedPositions {
             positions: vec![stock("NU", 300.0, 12.0, Some(19.0))],
             options: vec![call("NU", 18.0, 3.0, 6.5, 20, Some(4.1))],
             ..ParsedPositions::default()
         };
         let mut screen = Screen::new(vec2(1200.0, 900.0));
-        for (output, amount) in [
-            (draw_shares(&mut screen, &report, None), "$19.00"),
-            (draw_options(&mut screen, &report, None), "$4.10"),
-        ] {
-            let words = Screen::words(&output);
-            assert_eq!(
-                words.iter().filter(|word| *word == "Last price").count(),
-                1,
-                "one Last price caption per header: {words:?}"
-            );
-            assert!(
-                !words.iter().any(|word| word == "Mark price"),
-                "no header says Mark price: {words:?}"
-            );
-            let price = Screen::position_of(&output, amount).expect("the header price");
-            let caption = Screen::position_of(&output, "Last price").expect("the caption");
-            assert!(
-                price.y < caption.y,
-                "the amount {amount} sits over its caption: {price:?}, {caption:?}"
-            );
-        }
+        let share = draw_shares(&mut screen, &report, None);
+        let words = Screen::words(&share);
+        assert_eq!(
+            words.iter().filter(|word| *word == "Last price").count(),
+            1,
+            "the share card keeps one Last price caption: {words:?}"
+        );
+        assert!(
+            !words.iter().any(|word| word == "Mark price"),
+            "no header says Mark price: {words:?}"
+        );
+        let amount = Screen::position_of(&share, "$19.00").expect("the share price");
+        let caption = Screen::position_of(&share, "Last price").expect("the caption");
+        assert!(
+            amount.y < caption.y,
+            "the share amount sits over its caption: {amount:?}, {caption:?}"
+        );
+
+        // The option card has no caption: its P&L takes the place under the price.
+        let mut order = OptionOrder::default();
+        let mut screen = Clicker::new(vec2(1200.0, 900.0));
+        let mut body = |ui: &mut Ui| {
+            crate::ui::brokers::centred(ui, |ui| {
+                options_section(
+                    ui,
+                    &report,
+                    CashContext::default(),
+                    at(0),
+                    &std::collections::HashMap::new(),
+                    &MarketPrices::default(),
+                    "",
+                    &mut order,
+                    "",
+                );
+            });
+        };
+        screen.frame(Vec::new(), &mut body);
+        screen.frame(Vec::new(), &mut body);
+        let words = screen.words();
+        assert!(
+            !words.iter().any(|word| word == "Last price"),
+            "an option card carries no Last price caption: {words:?}"
+        );
+        let price = screen
+            .rects_of("$4.10")
+            .first()
+            .copied()
+            .expect("the option price");
+        let pnl = screen
+            .rects_of("$720.00")
+            .first()
+            .copied()
+            .expect("the P&L under it");
+        assert!(
+            price.bottom() < pnl.top() + 1.0,
+            "the P&L sits under the price: {price:?}, {pnl:?}"
+        );
+        assert!(
+            (price.right() - pnl.right()).abs() < 1.5,
+            "the price and the P&L end on the card's right edge: {price:?}, {pnl:?}"
+        );
     }
 
     /// An option card states delta, gamma, theta and vega from the contract's chain volatility,
@@ -2113,9 +2288,9 @@ mod tests {
         );
     }
 
-    /// An option in the money states how far, from the statement's own underlying price, and its
-    /// last price sits top-right on the name's line with the badge at the far left, the amount
-    /// above a **Last price** caption, and the sold/bought label and description under them.
+    /// An option in the money states how far, from the statement's own underlying price; its last
+    /// price sits top-right on the name's line with the badge at the far left, and the gain or loss
+    /// stands under the price.
     #[test]
     fn an_option_in_the_money_states_its_intrinsic_amount() {
         let report = ParsedPositions {
@@ -2126,22 +2301,15 @@ mod tests {
         let mut screen = Screen::new(vec2(1200.0, 760.0));
         let output = draw_options(&mut screen, &report, None);
         let words = Screen::words(&output);
-        for expected in [
-            "In the money",
-            "ITM by $126.00",
-            "Last price",
-            "$2.00",
-            "-$300.00",
-        ] {
+        for expected in ["In the money", "ITM by $126.00", "$2.00", "-$300.00"] {
             assert!(
                 words.iter().any(|word| word == expected),
                 "{expected} is missing from the option card: {words:?}"
             );
         }
-        assert_eq!(
-            words.iter().filter(|word| *word == "Last price").count(),
-            1,
-            "the last price is in the header alone, not also among the stats: {words:?}"
+        assert!(
+            !words.iter().any(|word| word == "Last price"),
+            "an option card carries no Last price caption: {words:?}"
         );
         assert!(
             !words.iter().any(|word| word == "Mark price"),
@@ -2151,7 +2319,7 @@ mod tests {
             .expect("the contract title");
         let moneyness = Screen::position_of(&output, "In the money").expect("the moneyness badge");
         let amount = Screen::position_of(&output, "$2.00").expect("the last price");
-        let caption = Screen::position_of(&output, "Last price").expect("the price caption");
+        let pnl = Screen::position_of(&output, "-$300.00").expect("the P&L");
         assert!(
             moneyness.x < title.x && (moneyness.y - title.y).abs() < 8.0,
             "the badge leads the name on its line: {moneyness:?}, {title:?}"
@@ -2161,8 +2329,8 @@ mod tests {
             "the price is top-aligned on the name's line, not floating lower: {title:?}, {amount:?}"
         );
         assert!(
-            caption.y > amount.y && caption.x > title.x,
-            "the Last price caption sits under the amount: {amount:?}, {caption:?}"
+            pnl.y > amount.y && pnl.x > title.x,
+            "the P&L sits under the price: {amount:?}, {pnl:?}"
         );
         assert_eq!(
             last_price_tooltip(Some(PriceSource::Statement), "stale"),
@@ -2194,8 +2362,8 @@ mod tests {
             "1 × ORCL 200 Put · Jan 21, 2027",
             "ORCL",
             "$250.00",
-            "Last price",
             "$4.00",
+            "-$300.00",
         ] {
             assert!(
                 words.iter().any(|word| word == expected),
@@ -2211,8 +2379,10 @@ mod tests {
             "the statement's description is gone: {words:?}"
         );
         assert!(
-            !words.iter().any(|word| word == "Mark price"),
-            "the header never says Mark price: {words:?}"
+            !words
+                .iter()
+                .any(|word| word == "Mark price" || word == "Last price"),
+            "the header says neither Mark price nor Last price: {words:?}"
         );
         let badge = Screen::position_of(&output, "Out of the money").expect("the badge");
         let title =
@@ -2220,7 +2390,7 @@ mod tests {
         let underlying = Screen::position_of(&output, "ORCL").expect("the underlying");
         let underlying_price = Screen::position_of(&output, "$250.00").expect("its price");
         let amount = Screen::position_of(&output, "$4.00").expect("the price");
-        let caption = Screen::position_of(&output, "Last price").expect("the price caption");
+        let pnl = Screen::position_of(&output, "-$300.00").expect("the P&L");
         assert!(
             badge.x < title.x && (badge.y - title.y).abs() < 8.0,
             "the badge leads the name: {badge:?}, {title:?}"
@@ -2233,8 +2403,8 @@ mod tests {
              {underlying_price:?}"
         );
         assert!(
-            amount.y <= title.y + 1.0 && caption.y > amount.y,
-            "the amount is on the name's line above its caption: {amount:?}, {caption:?}"
+            amount.y <= title.y + 1.0 && pnl.y > amount.y,
+            "the amount is on the name's line with the P&L under it: {amount:?}, {pnl:?}"
         );
     }
 
@@ -2529,13 +2699,13 @@ mod tests {
             ..ParsedPositions::default()
         };
         let mut screen = Screen::new(vec2(1200.0, 760.0));
-        let words = Screen::words(&draw_options(&mut screen, &report, None));
+        let output = draw_options(&mut screen, &report, None);
+        let words = Screen::words(&output);
         for expected in [
             "Bought options",
             "2 × NU 15 Call · Jan 15, 2027",
             "Cost basis",
             "$3.00",
-            "Last price",
             "$4.50",
             "$300.00",
         ] {
@@ -2544,10 +2714,15 @@ mod tests {
                 "{expected} is missing from the long option card: {words:?}"
             );
         }
-        assert_eq!(
-            words.iter().filter(|word| *word == "Last price").count(),
-            1,
-            "the bought card's price is in the header alone: {words:?}"
+        assert!(
+            !words.iter().any(|word| word == "Last price"),
+            "the bought card carries no Last price caption: {words:?}"
+        );
+        let price = Screen::position_of(&output, "$4.50").expect("the price");
+        let pnl = Screen::position_of(&output, "$300.00").expect("the P&L");
+        assert!(
+            pnl.y > price.y,
+            "the P&L sits under the price: {price:?}, {pnl:?}"
         );
         assert!(
             !words.iter().any(|word| word == "Mark price"),
@@ -2677,6 +2852,58 @@ mod tests {
             "{words:?}"
         );
     }
+    #[test]
+    fn a_dial_reads_the_value_over_what_it_spans_and_clamps() {
+        assert_eq!(dial_reading(0.5, 1.0), Some(0.5));
+        assert_eq!(dial_reading(-0.5, 1.0), Some(-0.5));
+        assert_eq!(dial_reading(2.0, 1.0), Some(1.0));
+        assert_eq!(dial_reading(-2.0, 1.0), Some(-1.0));
+        assert_eq!(dial_reading(0.1, 0.0), None, "no span, no reading");
+    }
+
+    /// Gamma, theta and vega's dials span the contract's peak at its strike, read from the chain's
+    /// volatility; a contract without one has no span.
+    #[test]
+    fn a_leg_spans_its_peak_greeks_from_the_chain() {
+        let report = ParsedPositions {
+            positions: vec![stock("NU", 300.0, 12.0, Some(14.0))],
+            options: vec![call("NU", 18.0, 3.0, 6.5, 20, None)],
+            ..ParsedPositions::default()
+        };
+        let vols = std::collections::HashMap::from([("NU270115C00018000".to_owned(), 0.42)]);
+        let legs = derive::option_legs(
+            &report,
+            CashContext::default(),
+            at(0),
+            &vols,
+            &MarketPrices::default(),
+        );
+        let span = legs[0]
+            .span
+            .expect("a span for a contract with a volatility");
+        let greeks = legs[0].greeks.expect("its greeks");
+        for peak in [span.gamma, span.theta, span.vega] {
+            assert!(peak > 0.0, "a dial spans a positive peak: {peak}");
+        }
+        assert!(
+            dial_reading(greeks.vega, span.vega).is_some(),
+            "a reading against the span"
+        );
+
+        let legs = derive::option_legs(
+            &report,
+            CashContext::default(),
+            at(0),
+            &std::collections::HashMap::new(),
+            &MarketPrices::default(),
+        );
+        assert!(
+            legs[0].span.is_none(),
+            "no volatility, no peak to read against"
+        );
+    }
+
+    /// A signed percentage keeps its sign and one decimal.
     #[test]
     fn a_signed_percentage_keeps_its_sign_and_one_decimal() {
         assert_eq!(signed_percent(12.24), "+12.2%");

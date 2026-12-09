@@ -24069,3 +24069,15 @@ msgstr "{contracts} × {contract}"
 msgctxt "broker page tab"
 msgid "Shares"
 msgstr "शेयर"
+
+msgid "Per share, on the side held. The dial spans −1 to 1."
+msgstr "प्रति शेयर, रखी गई तरफ़ के हिसाब से। स्केल −1 से 1 तक है।"
+
+msgid "Per share, on the side held. The dial spans this contract's peak at its strike."
+msgstr "प्रति शेयर, रखी गई तरफ़ के हिसाब से। स्केल इस अनुबंध के स्ट्राइक पर उसके शिखर तक है।"
+
+msgid "Per share per day, on the side held. The dial spans this contract's peak at its strike."
+msgstr "प्रति शेयर प्रति दिन, रखी गई तरफ़ के हिसाब से। स्केल इस अनुबंध के स्ट्राइक पर उसके शिखर तक है।"
+
+msgid "Per share for one point of volatility, on the side held. The dial spans this contract's peak at its strike."
+msgstr "प्रति शेयर प्रति वोलैटिलिटी पॉइंट, रखी गई तरफ़ के हिसाब से। स्केल इस अनुबंध के स्ट्राइक पर उसके शिखर तक है।"

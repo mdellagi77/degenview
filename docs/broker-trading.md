@@ -309,14 +309,17 @@ group's share of the portfolio on the right — **% of portfolio**, amber at 25%
 more. Under them stands the supporting row: the quantity, the average cost and the total cost (the
 quantity times the average cost). An option card leads with the moneyness badge at the far left and
 the contract — the contracts held before its name (`3 × NU 18 Call · Jan 15, 2027`) — beside it, and
-puts the option's own price top-right on that same line, the amount above the same **Last price**
-caption; the amount and the caption say in their tooltip that the price is from the statement, not a
-live quote. The second line carries the underlying and where it stands (`NU $20.50`), marked
-**Stale** when only the statement carries its price and a dash when no source does. Then the premium
-it was sold at (or what the bought contract cost), the break-even, the P&L at that last price, how
-long it has left and, for a sold contract, what covers it. Delta leads the greeks at headline size,
-with gamma, theta and vega beside it. A last price the statement lacks is a dash in the header on
-either card. A sold option's P&L is `(premium − last) × contracts × 100`; a bought option's is
+puts the option's own price top-right on that same line with the leg's gain or loss under it,
+right-aligned, in the colour of its sign; the price's tooltip says where it came from, and a price
+only the statement carries wears a **Stale** badge. The second line carries the underlying and where
+it stands (`NU $20.50`), marked **Stale** when only the statement carries its price and a dash when
+no source does. Then the premium it was sold at (or what the bought contract cost) and the
+break-even, the four greeks as dials on one inset plane — delta spanning −1 to 1; gamma, theta and
+vega spanning the contract's own peak at its strike, each read out under its arc, delta's figure at
+headline size — then how long it has left and, for a sold contract, what covers it. A sold put's
+assignment need is a level bar standing at the card's right edge, filled from the foot up by its
+share of the account's cash, green when the cash covers it and amber when it is short. A last price
+the statement lacks is a dash in the header on either card. A sold option's P&L is `(premium − last) × contracts × 100`; a bought option's is
 `(last − cost) × quantity × 100`. The statement's last price is per contract, and a leg without one
 shows `—` rather than a figure the statement never carried.
 
