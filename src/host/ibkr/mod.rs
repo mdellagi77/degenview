@@ -1,10 +1,11 @@
 //! Stateful bridge between an IBKR Flex statement and the IBKR page of the Broker tab
 //! (`ui::brokers`) and its settings card (Settings ▸ Brokers, `ui::settings::ibkr`).
 //!
-//! The host owns three things: the query id the user typed (a setting, entered in Settings ▸
-//! Brokers), the token (the operating system's secret store, through `keychain::flex_token`) and
-//! the statement last read (a setting, so the tab and the cost-basis lines on charts show what the
-//! account held after a restart without asking IBKR again).
+//! The host owns the query id the user typed (a setting, entered in Settings ▸ Brokers), the token
+//! (the operating system's secret store, through `keychain::flex_token`), the statement last read (a
+//! setting, so the tab and the cost-basis lines on charts show what the account held after a restart
+//! without asking IBKR again), and the option chains the page's cards read their greeks and playbook
+//! from while it draws (`options`).
 //!
 //! A statement is read twice from one delivery: into the typed positions and fills the page draws
 //! today, and into the report that keeps every section and column the query carried. The two are
@@ -37,6 +38,8 @@ use degenview_market_core::market::option;
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
+
+mod options;
 
 /// The setting holding the user's Flex query id.
 const QUERY_ID: &str = "ibkr.flexQueryId";
@@ -137,6 +140,12 @@ pub struct IbkrSnapshot {
     /// The typed statement last read: what the tab lists and charts draw their cost-basis line
     /// from.
     pub positions: Option<Arc<ParsedPositions>>,
+    /// The implied volatility of each held option contract, by [`market_key`] of its OCC symbol:
+    /// the contract's chain answer while the IBKR page draws. Empty while a chain is on its way.
+    pub implied_vols: Arc<HashMap<String, f64>>,
+    /// The last trade of each held option contract, by the same key: what the page's playbook
+    /// reads a captured premium from. Empty for a contract the chain carries no trade for.
+    pub option_prices: Arc<HashMap<String, f64>>,
     /// The statement as its delivery wrote it: every section and column the query carried, which
     /// is what the page's data panel reads. Written beside the typed statement under `ibkr.report`.
     pub report: Option<Arc<Report>>,
@@ -212,6 +221,14 @@ pub struct IbkrHost {
     /// The statement revision at which Alpaca was found to have no key: a statement read after it
     /// gives the choice another try, so a key saved in between moves the list back.
     watchlist_fallback_revision: Option<u64>,
+    /// The chains the IBKR page's option cards read their greeks and the playbook from.
+    chains: options::Chains,
+    /// The statement revision and chain version the published volatilities and prices were built
+    /// from, so a frame with nothing new does not build them again.
+    options_at: Option<(u64, u64)>,
+    /// A test's host that never asks for chains, so the volatilities it planted stay.
+    #[cfg(test)]
+    chains_disabled: bool,
     /// The provider lookup, a test's own or the app's.
     lookup: fn(DataSource, &str) -> Lookup,
 }
@@ -346,6 +363,10 @@ impl IbkrHost {
             pending: None,
             lookups: Lookups::default(),
             watchlist_fallback_revision: None,
+            chains: options::Chains::default(),
+            options_at: None,
+            #[cfg(test)]
+            chains_disabled: false,
             lookup: crate::service::stock_listing,
         }
     }
@@ -355,6 +376,37 @@ impl IbkrHost {
     fn with_lookup(mut self, lookup: fn(DataSource, &str) -> Lookup) -> Self {
         self.lookup = lookup;
         self
+    }
+
+    /// The chain fetcher a test answers with, without a provider or a network.
+    #[cfg(test)]
+    fn with_chain_lookup(mut self, lookup: options::ChainLookup) -> Self {
+        self.chains.set_lookup(lookup);
+        self
+    }
+
+    /// A host whose chain fetches fail at once, for a test that never wants the network.
+    #[cfg(test)]
+    pub(crate) fn without_chains(mut self) -> Self {
+        self.chains_disabled = true;
+        self.chains
+            .set_lookup(|_, _| Err(ProviderError::interrupted(DataSource::Yahoo)));
+        self
+    }
+
+    /// Plants the implied volatilities a chain fetch would have published, so a page or card test
+    /// needs no network.
+    #[cfg(test)]
+    pub fn plant_implied_vols(&mut self, vols: impl IntoIterator<Item = (String, f64)>) {
+        self.snapshot.implied_vols = Arc::new(vols.into_iter().collect());
+        self.options_at = Some((self.snapshot.revision, self.chains.version()));
+    }
+
+    /// Plants the chain's last prices, so a page test draws the playbook without a network.
+    #[cfg(test)]
+    pub fn plant_option_prices(&mut self, prices: impl IntoIterator<Item = (String, f64)>) {
+        self.snapshot.option_prices = Arc::new(prices.into_iter().collect());
+        self.options_at = Some((self.snapshot.revision, self.chains.version()));
     }
 
     /// What the tab draws.
@@ -653,6 +705,9 @@ impl IbkrHost {
         if self.pending.is_some() {
             return;
         }
+        // The page's greeks and playbook are as fresh as the statement's chains: the next frame
+        // that draws asks for them again.
+        self.chains.clear();
         // Recorded before the checks so a failed attempt waits five minutes like an answered one.
         self.snapshot.last_attempt_ms = Some(now_ms());
         if self.snapshot.query_id.trim().is_empty() {
@@ -692,10 +747,53 @@ impl IbkrHost {
         }));
     }
 
+    /// Asks for the option chains the page's cards read their greeks from, while the page draws.
+    /// A page that stops drawing starts nothing new, and a statement with no open contracts asks
+    /// for nothing.
+    pub fn demand_chains(&mut self) {
+        #[cfg(test)]
+        if self.chains_disabled {
+            return;
+        }
+        let contracts = self
+            .snapshot
+            .positions
+            .as_deref()
+            .map(options::held_contracts)
+            .unwrap_or_default();
+        self.chains.demand(&contracts, now_ms());
+        self.publish_options();
+    }
+
     /// Publishes a statement that arrived, and says what went wrong with one that did not. The
     /// statement already read stays on screen after a failure: it is still what the account held,
     /// and its date says how old it is.
     pub fn tick(&mut self) {
+        self.poll_statement();
+        self.chains.poll(now_ms());
+        self.publish_options();
+    }
+
+    /// The chain figures the IBKR page draws, rebuilt only when the statement or a chain answer
+    /// changed: each contract's implied volatility for the greeks, and its last price for the
+    /// playbook.
+    fn publish_options(&mut self) {
+        let at = (self.snapshot.revision, self.chains.version());
+        if self.options_at == Some(at) {
+            return;
+        }
+        let contracts = self
+            .snapshot
+            .positions
+            .as_deref()
+            .map(options::held_contracts)
+            .unwrap_or_default();
+        self.snapshot.implied_vols = Arc::new(self.chains.volatilities(&contracts));
+        self.snapshot.option_prices = Arc::new(self.chains.prices(&contracts));
+        self.options_at = Some(at);
+    }
+
+    fn poll_statement(&mut self) {
         let Some(pending) = &mut self.pending else {
             return;
         };
@@ -1688,6 +1786,58 @@ mod tests {
             closed_at_ms: None,
             bought_back: None,
         }
+    }
+
+    /// The chain a test's fetch answers with: the sold call under `NU` at 42% volatility.
+    fn chain_with_volatility(
+        _: &str,
+        _: i64,
+    ) -> Result<degenview_market::venue::options::OptionChain, ProviderError> {
+        use degenview_market::venue::options::{OptionChain, OptionQuote};
+        Ok(OptionChain {
+            underlying: "NU".into(),
+            underlying_price: Some(14.0),
+            expiries: Vec::new(),
+            expiry: None,
+            calls: vec![OptionQuote {
+                symbol: "NU260116C00200000".into(),
+                strike: 200.0,
+                last: Some(1.0),
+                bid: Some(0.9),
+                ask: Some(1.1),
+                volume: None,
+                open_interest: None,
+                implied_volatility: Some(0.42),
+                in_the_money: false,
+            }],
+            puts: Vec::new(),
+        })
+    }
+
+    /// The chain answer reaches the page's map of implied volatilities, by the normalized symbol
+    /// the cards look it up with.
+    #[test]
+    fn an_option_chain_answer_publishes_its_implied_volatility() {
+        let mut host = host_with_tokens(saved_tokens()).with_chain_lookup(chain_with_volatility);
+        host.plant_statement(ParsedPositions {
+            options: vec![sold("NU")],
+            ..ParsedPositions::default()
+        });
+        host.demand_chains();
+        work_queue::wait_until("the option chain", || {
+            host.tick();
+            host.snapshot()
+                .implied_vols
+                .contains_key("NU260116C00200000")
+        });
+        assert_eq!(
+            host.snapshot().implied_vols.get("NU260116C00200000"),
+            Some(&0.42)
+        );
+        assert_eq!(
+            host.snapshot().option_prices.get("NU260116C00200000"),
+            Some(&1.0)
+        );
     }
 
     /// A provider that lists three US tickers and nothing else; `DOWN` is a ticker it cannot

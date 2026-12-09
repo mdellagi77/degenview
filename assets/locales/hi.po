@@ -24000,3 +24000,55 @@ msgstr "कोई शेयर, किसी ऑप्शन के नीचे
 
 msgid "No Alpaca key is saved, so the list uses Yahoo Finance."
 msgstr "कोई Alpaca कुंजी सहेजी नहीं है, इसलिए सूची Yahoo Finance का उपयोग करती है।"
+
+msgid "Gamma"
+msgstr "गामा"
+
+msgid "Theta (per day)"
+msgstr "थीटा (प्रति दिन)"
+
+msgid "Vega (per 1% vol)"
+msgstr "वेगा (प्रति 1% वोलैटिलिटी)"
+
+msgid "Greeks use the option chain's implied volatility; they are per share, on the side held."
+msgstr "ग्रीक्स ऑप्शन चेन की इम्प्लाइड वोलैटिलिटी से निकाले जाते हैं; ये प्रति शेयर और रखी गई तरफ़ के हिसाब से होते हैं।"
+
+msgid "No implied volatility for this contract, so its greeks are left out."
+msgstr "इस अनुबंध के लिए इम्प्लाइड वोलैटिलिटी नहीं है, इसलिए इसके ग्रीक्स नहीं दिखाए जाते।"
+
+msgid "Action first"
+msgstr "पहले एक्शन"
+
+msgid "Delta {delta} with {count} day left"
+msgid_plural "Delta {delta} with {count} days left"
+msgstr[0] "Delta {delta}, {count} दिन बाकी"
+msgstr[1] "Delta {delta}, {count} दिन बाकी"
+
+msgid "From the option chain's last price."
+msgstr "ऑप्शन चेन के अंतिम मूल्य से।"
+
+msgid "Roll"
+msgstr "रोल करें"
+
+msgid "Close suggestions use the option chain's last price; the playbook is advisory and places no order."
+msgstr "बंद करने के सुझाव ऑप्शन चेन के अंतिम मूल्य का उपयोग करते हैं; प्लेबुक केवल सलाह है और कोई ऑर्डर नहीं लगाता।"
+
+msgid "{count} to close"
+msgid_plural "{count} to close"
+msgstr[0] "{count} बंद करें"
+msgstr[1] "{count} बंद करें"
+
+msgid "{count} to roll"
+msgid_plural "{count} to roll"
+msgstr[0] "{count} रोल करें"
+msgstr[1] "{count} रोल करें"
+
+msgid "{percent} captured in the first {elapsed} of the trade"
+msgstr "ट्रेड के पहले {elapsed} में {percent} हासिल"
+
+msgid "{percent} of the premium captured"
+msgstr "प्रीमियम का {percent} हासिल"
+
+msgctxt "option action"
+msgid "Close"
+msgstr "बंद करें"

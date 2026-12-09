@@ -517,7 +517,10 @@ Price alerts follow the same rule through `model::alert::PriceUnit`
   from 1 minute ones (`VenueSymbol::plan`, measured 2026-12-08), which reach back 30 days; days are
   Yahoo's own. Without a bid or an ask its implied volatility is a leftover and is not shown.
   Chains come through `OptionChains` (`crates/market/src/yahoo/options.rs`), one expiry a request,
-  always with the cookie and crumb (`Auth::Session`).
+  always with the cookie and crumb (`Auth::Session`). The IBKR page reads them too, while it draws:
+  each held contract's `(underlying, expiry)` is asked for once and held for fifteen minutes; its
+  implied volatility feeds the card's greeks and its last price the playbook's captured premium
+  (`host/ibkr/options.rs`).
 - **Alpaca's contracts** need the saved keys. A chain is two requests joined
   (`crates/market/src/alpaca/options.rs`): the trading API's contract list (every date, with open
   interest; held 10 minutes) and the data API's snapshots of one date, `feed=indicative`. That feed

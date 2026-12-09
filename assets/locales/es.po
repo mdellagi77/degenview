@@ -23973,3 +23973,55 @@ msgstr "Una acción, la acción subyacente de una opción y el propio contrato d
 
 msgid "No Alpaca key is saved, so the list uses Yahoo Finance."
 msgstr "No hay ninguna clave de Alpaca guardada, así que la lista usa Yahoo Finance."
+
+msgid "Gamma"
+msgstr "Gamma"
+
+msgid "Theta (per day)"
+msgstr "Theta (por día)"
+
+msgid "Vega (per 1% vol)"
+msgstr "Vega (por 1 % de vol.)"
+
+msgid "Greeks use the option chain's implied volatility; they are per share, on the side held."
+msgstr "Las griegas usan la volatilidad implícita de la cadena de opciones; son por acción y según el lado mantenido."
+
+msgid "No implied volatility for this contract, so its greeks are left out."
+msgstr "No hay volatilidad implícita para este contrato, por lo que se omiten sus griegas."
+
+msgid "Action first"
+msgstr "Acción primero"
+
+msgid "Delta {delta} with {count} day left"
+msgid_plural "Delta {delta} with {count} days left"
+msgstr[0] "Delta {delta} con {count} día restante"
+msgstr[1] "Delta {delta} con {count} días restantes"
+
+msgid "From the option chain's last price."
+msgstr "Del último precio de la cadena de opciones."
+
+msgid "Roll"
+msgstr "Renovar"
+
+msgid "Close suggestions use the option chain's last price; the playbook is advisory and places no order."
+msgstr "Las sugerencias de cierre usan el último precio de la cadena de opciones; el playbook es orientativo y no realiza ningún pedido."
+
+msgid "{count} to close"
+msgid_plural "{count} to close"
+msgstr[0] "{count} por cerrar"
+msgstr[1] "{count} por cerrar"
+
+msgid "{count} to roll"
+msgid_plural "{count} to roll"
+msgstr[0] "{count} por renovar"
+msgstr[1] "{count} por renovar"
+
+msgid "{percent} captured in the first {elapsed} of the trade"
+msgstr "{percent} capturado en el primer {elapsed} de la operación"
+
+msgid "{percent} of the premium captured"
+msgstr "{percent} de la prima capturado"
+
+msgctxt "option action"
+msgid "Close"
+msgstr "Cerrar"

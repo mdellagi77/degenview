@@ -359,7 +359,7 @@ mod tests {
             // service, so the dollars are planted as the worker would have worked them out.
             host.plant_nav_usd(usd());
         }
-        host
+        host.without_chains()
     }
 
     fn host(report: Option<ParsedPositions>) -> IbkrHost {
@@ -924,6 +924,17 @@ mod tests {
                     "EUR",
                 ),
                 orcl,
+                // A sold call far out of the money whose premium the chain has mostly left: the
+                // gallery's Close example.
+                sold(
+                    "GRAB",
+                    OptionRight::Call,
+                    10.0,
+                    1.0,
+                    0.30,
+                    day(2027, 1, 15),
+                    "USD",
+                ),
             ],
             long_options: vec![
                 bought_option(
@@ -1046,8 +1057,24 @@ mod tests {
         use crate::ui::render_tests::gallery_dir;
         use crate::ui::theme::{AppTheme, apply};
         let mut host = host(Some(cockpit_report()));
+        host.plant_implied_vols([
+            ("NU270115C00018000".to_owned(), 0.42),
+            ("SOFI270115P00016000".to_owned(), 0.55),
+            ("ORCL270115P00200000".to_owned(), 0.31),
+            ("GRAB270115C00010000".to_owned(), 0.45),
+            ("GRAB271217C00004500".to_owned(), 0.45),
+            ("GRAB271217C00007000".to_owned(), 0.47),
+        ]);
+        host.plant_option_prices([
+            // NU and SOFI have more than 80% of their premium left, so their deltas roll them;
+            // GRAB's sold call has kept only 20%, so it closes.
+            ("NU270115C00018000".to_owned(), 8.0),
+            ("SOFI270115P00016000".to_owned(), 0.9),
+            ("ORCL270115P00200000".to_owned(), 3.0),
+            ("GRAB270115C00010000".to_owned(), 0.06),
+        ]);
         for (name, app_theme) in [("dark", AppTheme::Dark), ("light", AppTheme::Light)] {
-            let mut screen = Screen::new(vec2(1200.0, 1700.0));
+            let mut screen = Screen::new(vec2(1200.0, 1900.0));
             apply(&screen.ctx, app_theme);
             let mut tab = BrokerTab::new(1);
             tab.view = View::Page(Broker::InteractiveBrokers);
@@ -1131,6 +1158,59 @@ mod tests {
             !words.iter().any(|word| word.contains("converted")),
             "the cards no longer name a conversion: {words:?}"
         );
+    }
+
+    /// The page's option cards read the greeks the statement's chains published, and say a
+    /// contract without a volatility has none.
+    #[test]
+    fn the_page_shows_the_option_greeks_from_the_chain() {
+        let mut host = host(Some(report()));
+        host.plant_implied_vols([("NU270115C00018000".to_owned(), 0.42)]);
+        let mut tab = BrokerTab::new(1);
+        tab.view = View::Page(Broker::InteractiveBrokers);
+        let mut screen = Screen::new(vec2(1100.0, 1600.0));
+        screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let output = screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let words = Screen::words(&output);
+        for expected in ["Delta", "Gamma", "Theta (per day)", "Vega (per 1% vol)"] {
+            assert!(
+                words.iter().any(|word| word == expected),
+                "{expected} is not on the page: {words:?}"
+            );
+        }
+        assert!(
+            !words
+                .iter()
+                .any(|word| word.contains("No implied volatility")),
+            "the contract has a volatility: {words:?}"
+        );
+    }
+
+    /// The page draws the playbook suggestion its chain price gives.
+    #[test]
+    fn the_page_shows_the_playbook_suggestion() {
+        let mut host = host(Some(report()));
+        host.plant_option_prices([("NU270115C00018000".to_owned(), 1.3)]);
+        let mut tab = BrokerTab::new(1);
+        tab.view = View::Page(Broker::InteractiveBrokers);
+        let mut screen = Screen::new(vec2(1100.0, 1600.0));
+        screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let output = screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let words = Screen::words(&output);
+        for expected in ["Close", "80.0% of the premium captured", "1 to close"] {
+            assert!(
+                words.iter().any(|word| word == expected),
+                "{expected} is not on the page: {words:?}"
+            );
+        }
     }
 
     /// The account's value is on the page above the positions: the statement's own figure, and the

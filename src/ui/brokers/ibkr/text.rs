@@ -67,6 +67,25 @@ pub(super) fn whole_percent(fraction: f64) -> String {
     format!("{:.0}%", (fraction * 100.0).round())
 }
 
+/// A captured share as one decimal of a percent: `82.4%`.
+pub(super) fn captured_percent(fraction: f64) -> String {
+    format!("{:.1}%", fraction * 100.0)
+}
+
+/// One option sensitivity to `places` decimals, never a negative zero: `0.42`, `-0.045`, `0.000`.
+pub(super) fn greek(value: f64, places: usize) -> String {
+    let text = format!("{value:.places$}");
+    if text.starts_with('-')
+        && text[1..]
+            .chars()
+            .all(|character| character == '0' || character == '.')
+    {
+        text[1..].to_owned()
+    } else {
+        text
+    }
+}
+
 /// A contract's own words, for a row that has its parts and not the symbol: the underlying's
 /// ticker, the strike, the right and the day it expires — `SOFI 15 Call · Jan 15, 2027`.
 pub(super) fn contract_parts(
@@ -211,4 +230,25 @@ pub(super) fn right_and_strike(right: OptionRight, strike: f64) -> String {
         strike = strike_text(strike),
         right = right
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{captured_percent, greek};
+
+    #[test]
+    fn a_captured_share_is_written_to_a_tenth_of_a_percent() {
+        assert_eq!(captured_percent(0.824), "82.4%");
+        assert_eq!(captured_percent(0.8), "80.0%");
+        assert_eq!(captured_percent(0.0), "0.0%");
+    }
+
+    #[test]
+    fn a_greek_is_written_to_its_places_without_a_negative_zero() {
+        assert_eq!(greek(0.42, 2), "0.42");
+        assert_eq!(greek(-0.0451, 3), "-0.045");
+        assert_eq!(greek(0.375_240_3, 3), "0.375");
+        assert_eq!(greek(-0.000_1, 3), "0.000");
+        assert_eq!(greek(-0.0, 3), "0.000");
+    }
 }

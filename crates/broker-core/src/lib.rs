@@ -11,6 +11,7 @@ pub mod option;
 pub mod report;
 pub mod statement;
 
+pub use option::greeks::Greeks;
 pub use option::{OptionRight, SoldOption, closed_options, sold_by_market};
 pub use report::{Cell, Report, Section};
 pub use statement::{

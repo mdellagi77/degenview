@@ -79,6 +79,8 @@ impl Ibkr {
         // Every USD option underlying is asked for on every frame the page draws; the demand is
         // leased, so a tab left in the background stops costing requests by itself.
         quotes::demand(snapshot.positions.as_deref(), quotes);
+        // The chains behind the option cards' greeks, asked for only while the page draws.
+        host.demand_chains();
         if let Some(problem) = snapshot.problem.clone() {
             egui::Panel::top(egui::Id::unique(("ibkr-problem", self.id)))
                 .frame(
@@ -181,8 +183,20 @@ impl Ibkr {
             account::card(ui, snapshot, now);
             ui.add_space(18.0);
             let live_marks = quotes::live_marks(report, quotes.book(), quotes.sources());
-            self.positions_section(ui, report, cash, &live_marks, now);
+            let implied_vols = snapshot.implied_vols.as_ref();
+            let option_prices = snapshot.option_prices.as_ref();
+            self.positions_section(
+                ui,
+                report,
+                cash,
+                &live_marks,
+                implied_vols,
+                option_prices,
+                now,
+            );
             ui.add_space(18.0);
+            // The Expiries table names no greeks: it reads the legs without a chain's volatility,
+            // so a frame pays for the model once, where the cards show it.
             if expiries::section(ui, report, cash, now, &live_marks, &mut self.expiries) {
                 ui.add_space(18.0);
             }
@@ -228,6 +242,8 @@ impl Ibkr {
         report: &degenview_broker_core::ParsedPositions,
         cash: derive::CashContext,
         live_marks: &std::collections::HashMap<String, f64>,
+        implied_vols: &std::collections::HashMap<String, f64>,
+        option_prices: &std::collections::HashMap<String, f64>,
         now: i64,
     ) {
         ui.label(kit::text(
@@ -248,7 +264,16 @@ impl Ibkr {
         });
         ui.add_space(8.0);
         let has_shares = !derive::share_cards(report).is_empty();
-        let has_options = !derive::option_legs(report, cash, now, live_marks).is_empty();
+        // Whether any leg exists needs no chain: the model runs once, in the cards below.
+        let has_options = !derive::option_legs(
+            report,
+            cash,
+            now,
+            live_marks,
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+        )
+        .is_empty();
         if !has_shares && !has_options {
             cards::empty(ui, report);
             return;
@@ -266,6 +291,8 @@ impl Ibkr {
                 cash,
                 now,
                 live_marks,
+                implied_vols,
+                option_prices,
                 &self.filter,
                 &mut self.options_order,
             );

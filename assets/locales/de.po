@@ -24037,3 +24037,55 @@ msgstr "Eine Aktie, die Aktie unter einer Option und der Optionskontrakt selbst 
 
 msgid "No Alpaca key is saved, so the list uses Yahoo Finance."
 msgstr "Es ist kein Alpaca-Schlüssel gespeichert, daher nutzt die Liste Yahoo Finance."
+
+msgid "Gamma"
+msgstr "Gamma"
+
+msgid "Theta (per day)"
+msgstr "Theta (pro Tag)"
+
+msgid "Vega (per 1% vol)"
+msgstr "Vega (pro 1 % Vol.)"
+
+msgid "Greeks use the option chain's implied volatility; they are per share, on the side held."
+msgstr "Greeks stammen aus der impliziten Volatilität der Optionskette; sie gelten je Aktie und für die gehaltene Seite."
+
+msgid "No implied volatility for this contract, so its greeks are left out."
+msgstr "Keine implizite Volatilität für diesen Kontrakt, daher werden seine Greeks weggelassen."
+
+msgid "Action first"
+msgstr "Aktion zuerst"
+
+msgid "Delta {delta} with {count} day left"
+msgid_plural "Delta {delta} with {count} days left"
+msgstr[0] "Delta {delta} mit noch {count} Tag"
+msgstr[1] "Delta {delta} mit noch {count} Tagen"
+
+msgid "From the option chain's last price."
+msgstr "Vom letzten Preis der Optionskette."
+
+msgid "Roll"
+msgstr "Rollen"
+
+msgid "Close suggestions use the option chain's last price; the playbook is advisory and places no order."
+msgstr "Schließen-Vorschläge nutzen den letzten Preis der Optionskette; das Playbook ist ein Hinweis und löst keine Order aus."
+
+msgid "{count} to close"
+msgid_plural "{count} to close"
+msgstr[0] "{count} schließen"
+msgstr[1] "{count} schließen"
+
+msgid "{count} to roll"
+msgid_plural "{count} to roll"
+msgstr[0] "{count} rollen"
+msgstr[1] "{count} rollen"
+
+msgid "{percent} captured in the first {elapsed} of the trade"
+msgstr "{percent} in den ersten {elapsed} des Handels erzielt"
+
+msgid "{percent} of the premium captured"
+msgstr "{percent} der Prämie erzielt"
+
+msgctxt "option action"
+msgid "Close"
+msgstr "Schließen"

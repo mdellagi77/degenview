@@ -1,7 +1,8 @@
 //! The holdings as two dashboards: the shares, one card per stock holding, and the options, one
 //! card per leg. A card says what the statement carries — quantity, cost, last price, value, the
 //! gain or loss at that price and what covers an option sold — and never a price the statement does
-//! not have. The risk a person has to see first comes first by default: an option about to expire,
+//! not have. An option card also states its delta, gamma, theta and vega when its chain's implied
+//! volatility is known. The risk a person has to see first comes first by default: an option about to expire,
 //! one in the money or near its strike, a sold put whose assignment the cash does not cover; a share
 //! group a quarter of the account or more. The options' sort can instead read the contract's own
 //! date, soonest first.
@@ -10,10 +11,10 @@
 //! once the page is wide enough for a readable card each.
 
 use super::bar;
-use super::derive::{self, CashContext, Coverage, Moneyness, OptionLeg, ShareCard};
+use super::derive::{self, Advice, CashContext, Coverage, Moneyness, OptionLeg, ShareCard};
 use super::text::{self, contract_parts, money, price, shares, signed_percent, whole_percent};
 use crate::format;
-use crate::i18n::{join_list, tr, tr_n};
+use crate::i18n::{join_list, tr, tr_c, tr_n};
 use crate::ui::kit::{self, size};
 use crate::ui::theme;
 use degenview_broker_core::{Nav, OptionRight, ParsedPositions};
@@ -82,6 +83,7 @@ pub(super) enum OptionOrder {
     #[default]
     RiskFirst,
     SoonestExpiry,
+    ActionFirst,
 }
 
 impl OptionOrder {
@@ -89,22 +91,26 @@ impl OptionOrder {
         match self {
             Self::RiskFirst => tr!("Risk first"),
             Self::SoonestExpiry => tr!("Soonest expiry"),
+            Self::ActionFirst => tr!("Action first"),
         }
     }
 
     fn from_index(index: usize) -> Self {
         match index {
             1 => Self::SoonestExpiry,
+            2 => Self::ActionFirst,
             _ => Self::RiskFirst,
         }
     }
 
     /// Orders one group of legs by this choice. Risk-first keeps the rank the page raises first;
-    /// soonest-expiry reads the contract's own date, then the ticker, strike and right.
+    /// soonest-expiry reads the contract's own date, then the ticker, strike and right; action-first
+    /// raises the legs the playbook speaks about.
     fn sort(self, legs: &mut [&OptionLeg]) {
         match self {
             Self::RiskFirst => sort_risk_first(legs),
             Self::SoonestExpiry => sort_soonest_expiry(legs),
+            Self::ActionFirst => sort_action_first(legs),
         }
     }
 }
@@ -118,10 +124,19 @@ pub(super) fn options_section(
     cash: CashContext,
     now_ms: i64,
     live_marks: &std::collections::HashMap<String, f64>,
+    implied_vols: &std::collections::HashMap<String, f64>,
+    option_prices: &std::collections::HashMap<String, f64>,
     filter: &str,
     order: &mut OptionOrder,
 ) {
-    let legs = derive::option_legs(report, cash, now_ms, live_marks);
+    let legs = derive::option_legs(
+        report,
+        cash,
+        now_ms,
+        live_marks,
+        implied_vols,
+        option_prices,
+    );
     if legs.is_empty() {
         return;
     }
@@ -142,6 +157,7 @@ pub(super) fn options_section(
         );
         return;
     }
+    advice_summary(ui, &matching);
     let mut sold: Vec<&OptionLeg> = matching
         .iter()
         .copied()
@@ -173,6 +189,16 @@ pub(super) fn options_section(
         tr!("In/out of the money uses the latest quote; the statement's mark is the fallback.")
             .to_owned(),
     );
+    note(
+        ui,
+        tr!("Greeks use the option chain's implied volatility; they are per share, on the side held.")
+            .to_owned(),
+    );
+    note(
+        ui,
+        tr!("Close suggestions use the option chain's last price; the playbook is advisory and places no order.")
+            .to_owned(),
+    );
 }
 
 /// The dashboard's heading, with the sort picker on its right. The control's words are fixed, so
@@ -199,11 +225,13 @@ fn options_heading(ui: &mut Ui, order: &mut OptionOrder) {
             let labels = [
                 OptionOrder::RiskFirst.label(),
                 OptionOrder::SoonestExpiry.label(),
+                OptionOrder::ActionFirst.label(),
             ];
             let labels: Vec<String> = labels.iter().map(|label| (*label).to_owned()).collect();
             let selected = match *order {
                 OptionOrder::RiskFirst => 0,
                 OptionOrder::SoonestExpiry => 1,
+                OptionOrder::ActionFirst => 2,
             };
             if let Some(index) = kit::menu_picker_fitted(ui, 96.0, &labels, selected, true) {
                 *order = OptionOrder::from_index(index);
@@ -305,6 +333,81 @@ fn group_title(ui: &mut Ui, title: &str) {
     ui.add_space(6.0);
 }
 
+/// How many of the cards drawn say to close or roll, as one line above the groups: `2 to close ·
+/// 1 to roll`, each on its own badge and only when there is one.
+fn advice_summary(ui: &mut Ui, legs: &[&OptionLeg]) {
+    let close = legs
+        .iter()
+        .filter(|leg| matches!(leg.advice, Some(Advice::Close { .. })))
+        .count();
+    let roll = legs
+        .iter()
+        .filter(|leg| matches!(leg.advice, Some(Advice::Roll { .. })))
+        .count();
+    if close == 0 && roll == 0 {
+        return;
+    }
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        if close > 0 {
+            let label = tr_n!(close, "{count} to close", "{count} to close");
+            kit::status_badge(ui, &label, kit::Tone::Good);
+        }
+        if roll > 0 {
+            let label = tr_n!(roll, "{count} to roll", "{count} to roll");
+            kit::status_badge(ui, &label, kit::Tone::Warning);
+        }
+    });
+    ui.add_space(8.0);
+}
+
+/// The playbook's suggestion for one sold leg: a Close or Roll badge and why.
+fn advice_line(ui: &mut Ui, advice: Advice) {
+    let (label, tone) = match advice {
+        Advice::Close { .. } => (tr_c!("option action", "Close"), kit::Tone::Good),
+        Advice::Roll { .. } => (tr!("Roll"), kit::Tone::Warning),
+    };
+    let reason = match advice {
+        Advice::Close {
+            captured,
+            early: Some(elapsed),
+        } => tr!(
+            "{percent} captured in the first {elapsed} of the trade",
+            percent = text::captured_percent(captured),
+            elapsed = text::captured_percent(elapsed)
+        ),
+        Advice::Close {
+            captured,
+            early: None,
+        } => tr!(
+            "{percent} of the premium captured",
+            percent = text::captured_percent(captured)
+        ),
+        Advice::Roll { delta, days } => tr_n!(
+            days,
+            "Delta {delta} with {count} day left",
+            "Delta {delta} with {count} days left",
+            delta = text::greek(delta, 3)
+        ),
+    };
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 8.0;
+        kit::status_badge(ui, label, tone);
+        let response = ui.add(
+            egui::Label::new(kit::text(
+                reason,
+                size::CAPTION + 0.5,
+                kit::REGULAR,
+                theme::text_secondary(),
+            ))
+            .wrap(),
+        );
+        if matches!(advice, Advice::Close { .. }) {
+            response.on_hover_text(tr!("From the option chain's last price."));
+        }
+    });
+}
+
 /// The legs riskiest first: soonest expiry, then moneyness, then a sold put whose cash does not cover
 /// it. Each group is ordered on its own.
 fn sort_risk_first(legs: &mut [&OptionLeg]) {
@@ -342,6 +445,31 @@ fn right_rank(right: OptionRight) -> u8 {
     match right {
         OptionRight::Call => 0,
         OptionRight::Put => 1,
+    }
+}
+
+/// The legs the playbook speaks about first, closes before rolls, then the risk-first order.
+fn sort_action_first(legs: &mut [&OptionLeg]) {
+    legs.sort_by(|a, b| {
+        advice_rank(a)
+            .cmp(&advice_rank(b))
+            .then_with(|| option_rank(a).cmp(&option_rank(b)))
+            .then_with(|| a.expiry_ms().cmp(&b.expiry_ms()))
+            .then_with(|| {
+                a.underlying
+                    .to_uppercase()
+                    .cmp(&b.underlying.to_uppercase())
+            })
+            .then_with(|| a.contract.strike.total_cmp(&b.contract.strike))
+    });
+}
+
+/// Where a leg falls in the action-first order: a close, then a roll, then a leg with no advice.
+fn advice_rank(leg: &OptionLeg) -> u8 {
+    match leg.advice {
+        Some(Advice::Close { .. }) => 0,
+        Some(Advice::Roll { .. }) => 1,
+        None => 2,
     }
 }
 
@@ -687,13 +815,26 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, cash: CashContext, now_ms: i64) {
                 theme::text_primary(),
             ));
         }
+        if let Some(advice) = leg.advice {
+            ui.add_space(6.0);
+            advice_line(ui, advice);
+        }
         option_figures(ui, leg);
+        option_greeks(ui, leg);
         expiry(ui, leg, now_ms);
         assignment(ui, leg, cash);
         if leg.last_price.is_none() {
             note_colour(
                 ui,
                 tr!("No last price in the statement, so its P&L is left out.").to_owned(),
+                kit::ORANGE,
+            );
+        }
+        if leg.greeks.is_none() && leg.days > 0 && leg.underlying_price.is_some() {
+            note_colour(
+                ui,
+                tr!("No implied volatility for this contract, so its greeks are left out.")
+                    .to_owned(),
                 kit::ORANGE,
             );
         }
@@ -756,6 +897,39 @@ fn option_figures(ui: &mut Ui, leg: &OptionLeg) {
             _ => theme::text_primary(),
         };
         stat(ui, tr!("P&L at last price"), &text, colour);
+    });
+}
+
+/// The leg's price sensitivities: delta, gamma, theta and vega, per share and on the side held. A
+/// leg without an implied volatility shows a dash under each caption, and the note below says why.
+fn option_greeks(ui: &mut Ui, leg: &OptionLeg) {
+    ui.add_space(6.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 22.0;
+        let labels = [
+            tr!("Delta"),
+            tr!("Gamma"),
+            tr!("Theta (per day)"),
+            tr!("Vega (per 1% vol)"),
+        ];
+        match leg.greeks {
+            Some(greeks) => {
+                let values = [
+                    text::greek(greeks.delta, 2),
+                    text::greek(greeks.gamma, 3),
+                    text::greek(greeks.theta, 3),
+                    text::greek(greeks.vega, 3),
+                ];
+                for (label, value) in labels.iter().zip(values.iter()) {
+                    stat(ui, label, value, theme::text_primary());
+                }
+            }
+            None => {
+                for label in labels {
+                    stat(ui, label, "—", theme::text_tertiary());
+                }
+            }
+        }
     });
 }
 
@@ -1066,6 +1240,24 @@ mod tests {
         nav: Option<&Nav>,
         live_marks: &std::collections::HashMap<String, f64>,
     ) -> eframe::egui::FullOutput {
+        draw_options_with_vols(
+            screen,
+            report,
+            nav,
+            live_marks,
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+        )
+    }
+
+    fn draw_options_with_vols(
+        screen: &mut Screen,
+        report: &ParsedPositions,
+        nav: Option<&Nav>,
+        live_marks: &std::collections::HashMap<String, f64>,
+        implied_vols: &std::collections::HashMap<String, f64>,
+        option_prices: &std::collections::HashMap<String, f64>,
+    ) -> eframe::egui::FullOutput {
         let mut order = OptionOrder::default();
         screen.run(Vec::new(), |ui| {
             crate::ui::brokers::centred(ui, |ui| {
@@ -1075,6 +1267,8 @@ mod tests {
                     CashContext::new(nav, None),
                     at(0),
                     live_marks,
+                    implied_vols,
+                    option_prices,
                     "",
                     &mut order,
                 );
@@ -1211,6 +1405,109 @@ mod tests {
         }
     }
 
+    /// An option card states delta, gamma, theta and vega from the contract's chain volatility,
+    /// per contract and on the side the account holds.
+    #[test]
+    fn an_option_card_shows_its_greeks_from_the_chain() {
+        use degenview_broker_core::option::greeks::{Greeks, american};
+        let report = ParsedPositions {
+            positions: vec![stock("NU", 300.0, 12.0, Some(14.0))],
+            options: vec![call("NU", 18.0, 3.0, 6.5, 20, Some(4.1))],
+            ..ParsedPositions::default()
+        };
+        let vols = std::collections::HashMap::from([("NU270115C00018000".to_owned(), 0.42)]);
+        let mut screen = Screen::new(vec2(1200.0, 900.0));
+        let output = draw_options_with_vols(
+            &mut screen,
+            &report,
+            None,
+            &std::collections::HashMap::new(),
+            &vols,
+            &std::collections::HashMap::new(),
+        );
+        let words = Screen::words(&output);
+        for expected in ["Delta", "Gamma", "Theta (per day)", "Vega (per 1% vol)"] {
+            assert!(
+                words.iter().any(|word| word == expected),
+                "{expected} is not on the card: {words:?}"
+            );
+        }
+        let contract = american(
+            degenview_broker_core::OptionRight::Call,
+            14.0,
+            18.0,
+            20.0 / 365.0,
+            0.04,
+            0.0,
+            0.42,
+        )
+        .expect("the model");
+        let sold = Greeks {
+            delta: -contract.delta,
+            gamma: -contract.gamma,
+            theta: -contract.theta,
+            vega: -contract.vega,
+        };
+        for expected in [
+            text::greek(sold.delta, 2),
+            text::greek(sold.gamma, 3),
+            text::greek(sold.theta, 3),
+            text::greek(sold.vega, 3),
+        ] {
+            assert!(
+                words.iter().any(|word| word == &expected),
+                "{expected} is not on the card: {words:?}"
+            );
+        }
+    }
+
+    /// The playbook line and the summary above the cards carry a chain price's closed premium.
+    #[test]
+    fn an_option_card_states_the_playbook_advice() {
+        let report = ParsedPositions {
+            positions: vec![stock("NU", 300.0, 12.0, Some(14.0))],
+            options: vec![call("NU", 18.0, 1.0, 5.0, 20, Some(4.1))],
+            ..ParsedPositions::default()
+        };
+        let prices = std::collections::HashMap::from([("NU270115C00018000".to_owned(), 1.0)]);
+        let mut screen = Screen::new(vec2(1200.0, 900.0));
+        let output = draw_options_with_vols(
+            &mut screen,
+            &report,
+            None,
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+            &prices,
+        );
+        let words = Screen::words(&output);
+        for expected in ["Close", "80.0% of the premium captured", "1 to close"] {
+            assert!(
+                words.iter().any(|word| word == expected),
+                "{expected} is not on the page: {words:?}"
+            );
+        }
+    }
+
+    /// Without a volatility for the contract the card keeps the row and says why it is empty.
+    #[test]
+    fn an_option_card_without_a_volatility_says_its_greeks_are_left_out() {
+        let report = ParsedPositions {
+            positions: vec![stock("NU", 300.0, 12.0, Some(14.0))],
+            options: vec![call("NU", 18.0, 3.0, 6.5, 20, Some(4.1))],
+            ..ParsedPositions::default()
+        };
+        let mut screen = Screen::new(vec2(1200.0, 900.0));
+        let output = draw_options(&mut screen, &report, None);
+        let words = Screen::words(&output);
+        assert!(
+            words
+                .iter()
+                .any(|word| word.contains("No implied volatility")),
+            "{words:?}"
+        );
+        assert!(words.iter().any(|word| word == "Delta"), "{words:?}");
+    }
+
     /// The option about to expire comes before the one with weeks left, whatever order the
     /// statement wrote them in.
     #[test]
@@ -1257,6 +1554,8 @@ mod tests {
             &report,
             CashContext::new(Some(&nav()), None),
             at(0),
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
             &std::collections::HashMap::new(),
         );
         let mut sold: Vec<&OptionLeg> = legs.iter().filter(|leg| leg.is_sold()).collect();
@@ -1305,6 +1604,8 @@ mod tests {
                     CashContext::default(),
                     at(0),
                     &std::collections::HashMap::new(),
+                    &std::collections::HashMap::new(),
+                    &std::collections::HashMap::new(),
                     "",
                     &mut current,
                 );
@@ -1333,6 +1634,8 @@ mod tests {
                     CashContext::default(),
                     at(0),
                     &std::collections::HashMap::new(),
+                    &std::collections::HashMap::new(),
+                    &std::collections::HashMap::new(),
                     "",
                     &mut order,
                 );
@@ -1344,6 +1647,32 @@ mod tests {
             (bbb.y, bbb.x) < (aaa.y, aaa.x),
             "the soonest expiry leads after the switch: {bbb:?}, {aaa:?}"
         );
+    }
+
+    /// The action-first order raises a leg the playbook speaks about over one it does not.
+    #[test]
+    fn the_action_first_order_raises_an_advised_leg() {
+        let report = ParsedPositions {
+            options: vec![
+                call("AAA", 100.0, 1.0, 5.0, 100, None),
+                call("BBB", 100.0, 1.0, 5.0, 20, None),
+            ],
+            ..ParsedPositions::default()
+        };
+        let prices = std::collections::HashMap::from([("BBB270115C00100000".to_owned(), 1.0)]);
+        let legs = derive::option_legs(
+            &report,
+            CashContext::default(),
+            at(0),
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+            &prices,
+        );
+        let mut ordered: Vec<&OptionLeg> = legs.iter().collect();
+        OptionOrder::ActionFirst.sort(&mut ordered);
+        assert_eq!(ordered[0].underlying, "BBB", "{ordered:#?}");
+        assert!(ordered[0].advice.is_some());
+        assert!(ordered[1].advice.is_none());
     }
 
     /// The expiry ring's arc is the elapsed share of the contract's life, complete at or after
@@ -1361,6 +1690,8 @@ mod tests {
             CashContext::default(),
             at(4),
             &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
         );
         assert!((legs[0].expiry_progress(at(4)).expect("a sale date") - 0.4).abs() < 1e-9);
         assert_eq!(legs[0].expiry_progress(at(10)), Some(1.0));
@@ -1376,6 +1707,8 @@ mod tests {
             &long,
             CashContext::default(),
             at(0),
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
             &std::collections::HashMap::new(),
         );
         assert_eq!(legs[0].expiry_progress(at(0)), None);
@@ -1452,6 +1785,8 @@ mod tests {
             &report,
             CashContext::default(),
             at(4),
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
             &std::collections::HashMap::new(),
         );
         let leg = &legs[0];
@@ -1846,6 +2181,8 @@ mod tests {
                     CashContext::new(Some(&account), Some(1.25)),
                     at(0),
                     &std::collections::HashMap::new(),
+                    &std::collections::HashMap::new(),
+                    &std::collections::HashMap::new(),
                     "",
                     &mut OptionOrder::default(),
                 );
@@ -1880,6 +2217,8 @@ mod tests {
             CashContext::new(Some(&nav()), None),
             at(0),
             &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
         );
         let (fraction, colour) = assignment_bar(&legs[0], CashContext::new(Some(&nav()), None))
             .expect("a converted need against stated cash");
@@ -1892,6 +2231,8 @@ mod tests {
             &report,
             CashContext::new(Some(&short), None),
             at(0),
+            &std::collections::HashMap::new(),
+            &std::collections::HashMap::new(),
             &std::collections::HashMap::new(),
         );
         let (fraction, colour) =

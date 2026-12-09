@@ -138,7 +138,7 @@ fn is_us_listing(exchange: &str) -> bool {
 
 /// `ticker` as `source` writes it: a share class's space becomes the separator its provider uses,
 /// and a ticker that is no symbol at all (a foreign character, a stray mark) is empty.
-fn symbol_for(ticker: &str, source: DataSource) -> String {
+pub(crate) fn symbol_for(ticker: &str, source: DataSource) -> String {
     let separator = if source == DataSource::Alpaca {
         '.'
     } else {

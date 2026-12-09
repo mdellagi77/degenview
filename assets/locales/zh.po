@@ -23709,3 +23709,52 @@ msgstr "账户持有期间，股票、期权的标的股票以及期权合约本
 
 msgid "No Alpaca key is saved, so the list uses Yahoo Finance."
 msgstr "未保存 Alpaca 密钥，因此列表使用 Yahoo Finance。"
+
+msgid "Gamma"
+msgstr "Gamma"
+
+msgid "Theta (per day)"
+msgstr "Theta（每日）"
+
+msgid "Vega (per 1% vol)"
+msgstr "Vega（每 1% 波动率）"
+
+msgid "Greeks use the option chain's implied volatility; they are per share, on the side held."
+msgstr "希腊字母来自期权链的隐含波动率；按每股计算，并反映持有方向。"
+
+msgid "No implied volatility for this contract, so its greeks are left out."
+msgstr "此合约没有隐含波动率，因此不显示其希腊字母。"
+
+msgid "Action first"
+msgstr "优先显示操作"
+
+msgid "Delta {delta} with {count} day left"
+msgid_plural "Delta {delta} with {count} days left"
+msgstr[0] "Delta {delta}，剩余 {count} 天"
+
+msgid "From the option chain's last price."
+msgstr "来自期权链的最新价格。"
+
+msgid "Roll"
+msgstr "转仓"
+
+msgid "Close suggestions use the option chain's last price; the playbook is advisory and places no order."
+msgstr "平仓建议使用期权链的最新价格；操作建议仅供参考，不会下单。"
+
+msgid "{count} to close"
+msgid_plural "{count} to close"
+msgstr[0] "{count} 个可平仓"
+
+msgid "{count} to roll"
+msgid_plural "{count} to roll"
+msgstr[0] "{count} 个可转仓"
+
+msgid "{percent} captured in the first {elapsed} of the trade"
+msgstr "在交易的前 {elapsed} 内已获取 {percent}"
+
+msgid "{percent} of the premium captured"
+msgstr "已获取 {percent} 的权利金"
+
+msgctxt "option action"
+msgid "Close"
+msgstr "平仓"

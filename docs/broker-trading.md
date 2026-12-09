@@ -219,13 +219,41 @@ leg, sold or bought, and no card mixes the two. The options dashboard keeps one 
 and splits into **Sold options** and **Bought options**, each group drawn only when it has a card and
 each ordered by the options' sort on its own. Both dashboards lay out in two columns once the page is
 wide enough for a readable card each. Every figure in the cockpit is the statement's own, and a last
-price the statement lacks is left as a dash rather than guessed; the one exception is moneyness and
-the ITM amount, which read the app's latest quote first and fall back to the statement's own mark, and
-the options dashboard says so in one note under its cards.
-The cockpit's pieces are `ui/brokers/ibkr/derive.rs` (the pure share groups, option legs, coverage,
-moneyness, conversion and intrinsic rules), `quotes.rs` (every USD option underlying the page asks the
-app's quote feed for, and the live marks), `account.rs`, `cards.rs`, `bar.rs` (the option cards' thin
-cash bar and expiry ring), `expiries.rs`, `activity.rs` and `text.rs`.
+price the statement lacks is left as a dash rather than guessed; the exceptions are moneyness and the
+ITM amount, which read the app's latest quote first and fall back to the statement's own mark, and the
+greeks, which use the chain's implied volatility with that same underlying price. The options
+dashboard says so in notes under its cards.
+
+An option card also states **delta, gamma, theta and vega**, per share and signed by the side held: a
+sold call's delta is negative and its theta positive, a bought call's the other way round. (One
+contract stands for a hundred shares, so the contract's own delta is a hundred times the figure on the
+card; a position's is the contract's times its contracts and side.) The figures come from
+Barone-Adesi and Whaley's American approximation over Black-Scholes-Merton, with the
+contract's implied volatility from the chain of its underlying and expiry. The page asks Yahoo Finance
+for those chains while it draws — that source needs no key and is the symbol picker's own default —
+holds each answer for fifteen minutes, and asks only for the contracts the statement still holds; a
+chain that fails costs the greeks alone. The model assumes no dividend yield and a flat 4% risk-free
+rate, neither of which the statement carries, so the figures are an estimate; theta is per calendar
+day and vega per one percentage point of volatility. A contract without a volatility, an underlying
+price or a live expiry shows a dash under each caption and a note saying why. The greeks are in
+`ui/brokers/ibkr/derive.rs` and the model in `crates/broker-core/src/option/greeks.rs`; the chains are
+`host/ibkr/options.rs`.
+
+The cockpit's pieces are `ui/brokers/ibkr/derive.rs` (the pure share groups, option legs, greeks, the
+playbook's rules, coverage, moneyness, conversion and intrinsic rules), `quotes.rs` (every USD option
+underlying the page asks the app's quote feed for, and the live marks), `account.rs`, `cards.rs`,
+`bar.rs` (the option cards' thin cash bar and expiry ring), `expiries.rs`, `activity.rs` and `text.rs`.
+
+The option cards carry a playbook read from the same statement and chain. A sold leg is marked
+**Close** once 80% of its premium is captured, or once 50% is captured within the first quarter of
+the trade's sale-to-expiry life; it is marked **Roll** when its absolute delta is over 0.42 with
+fewer than 21 days left. A close wins over a roll when both reach, and the 50%-early reason is shown
+when it applies. The first quarter is measured from the statement's sale date, so a leg without one
+can only meet the 80% rule. Captured premium is read from the chain's last price, never the
+statement's mark; the card's own last price and P&L stay the statement's. The options dashboard
+counts the suggestions above its groups (`2 to close · 1 to roll`), and its sort can raise the
+advised legs first. The suggestions are advisory and place no order. The thresholds are constants in
+`derive.rs`.
 
 A signal sits on the card it belongs to, not in a separate list. A share card says when the statement
 carries no last price for it. An option card states a contract expiring within the week, one in the
@@ -432,10 +460,12 @@ first, so the end keeps its date even where a long closed label fills the row. A
 draws no band: it is a Bought options card on the Broker page. An option whose expiry and strike the
 statement leaves out is listed with the rows that have no chart.
 
-Not done: nothing is written to IBKR and its orders are not read. The page is not a live copy of the
-account: a statement is as fresh as the last refresh, and the page says how old it is. Only moneyness
-and the ITM amount may read the app's latest quote, with the statement's own mark as the fallback; the
-option's own price, the P&L, the account value and the assignment stay the statement's.
+Not done: nothing is written to IBKR, its orders are not read and the playbook places no order. The
+page is not a live copy of the account: a statement is as fresh as the last refresh, and the page says
+how old it is. Only moneyness, the ITM amount, the greeks and the playbook's captured premium may read
+the app's latest quote or an option chain, with the statement's own mark as the fallback for the
+underlying price; the option's own price, the P&L, the account value and the assignment stay the
+statement's.
 
 ## Trying it without an account
 

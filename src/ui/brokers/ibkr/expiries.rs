@@ -52,7 +52,15 @@ pub(super) fn section(
     live_marks: &std::collections::HashMap<String, f64>,
     range: &mut Range,
 ) -> bool {
-    let legs = derive::option_legs(report, cash, now_ms, live_marks);
+    // The table shows no greeks, so it reads the legs without any chain's volatility.
+    let legs = derive::option_legs(
+        report,
+        cash,
+        now_ms,
+        live_marks,
+        &std::collections::HashMap::new(),
+        &std::collections::HashMap::new(),
+    );
     let within_month: Vec<&derive::OptionLeg> = legs
         .iter()
         .filter(|leg| leg.is_sold() && (0..=30).contains(&leg.days))

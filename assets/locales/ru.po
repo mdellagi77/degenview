@@ -25715,3 +25715,58 @@ msgstr "Акция, акция под опционом и сам опционн�
 
 msgid "No Alpaca key is saved, so the list uses Yahoo Finance."
 msgstr "Ключ Alpaca не сохранён, поэтому список использует Yahoo Finance."
+
+msgid "Gamma"
+msgstr "Гамма"
+
+msgid "Theta (per day)"
+msgstr "Тета (за день)"
+
+msgid "Vega (per 1% vol)"
+msgstr "Вега (на 1 % волатильности)"
+
+msgid "Greeks use the option chain's implied volatility; they are per share, on the side held."
+msgstr "Греки считаются по подразумеваемой волатильности цепочки опционов; они приведены на акцию и на удерживаемую сторону."
+
+msgid "No implied volatility for this contract, so its greeks are left out."
+msgstr "Для этого контракта нет подразумеваемой волатильности, поэтому его греки не показаны."
+
+msgid "Action first"
+msgstr "Сначала действия"
+
+msgid "Delta {delta} with {count} day left"
+msgid_plural "Delta {delta} with {count} days left"
+msgstr[0] "Дельта {delta}, остался {count} день"
+msgstr[1] "Дельта {delta}, осталось {count} дня"
+msgstr[2] "Дельта {delta}, осталось {count} дней"
+
+msgid "From the option chain's last price."
+msgstr "По последней цене цепочки опционов."
+
+msgid "Roll"
+msgstr "Переложить"
+
+msgid "Close suggestions use the option chain's last price; the playbook is advisory and places no order."
+msgstr "Предложения о закрытии используют последнюю цену цепочки опционов; playbook носит рекомендательный характер и не размещает ордер."
+
+msgid "{count} to close"
+msgid_plural "{count} to close"
+msgstr[0] "{count} закрыть"
+msgstr[1] "{count} закрыть"
+msgstr[2] "{count} закрыть"
+
+msgid "{count} to roll"
+msgid_plural "{count} to roll"
+msgstr[0] "{count} переложить"
+msgstr[1] "{count} переложить"
+msgstr[2] "{count} переложить"
+
+msgid "{percent} captured in the first {elapsed} of the trade"
+msgstr "{percent} получено за первые {elapsed} сделки"
+
+msgid "{percent} of the premium captured"
+msgstr "Получено {percent} премии"
+
+msgctxt "option action"
+msgid "Close"
+msgstr "Закрыть"

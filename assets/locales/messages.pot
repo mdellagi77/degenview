@@ -712,6 +712,10 @@ msgstr ""
 msgid "Action"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Action first"
+msgstr ""
+
 #: src/ui/portfolio/asset_detail.rs
 msgid "Actions for {kind}"
 msgstr ""
@@ -3916,6 +3920,12 @@ msgstr ""
 msgid "Close session statistics"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"Close suggestions use the option chain's last price; the playbook is advisory "
+"and places no order."
+msgstr ""
+
 #: src/ui/chart/table_view.rs
 msgid "Close table view"
 msgstr ""
@@ -5727,8 +5737,15 @@ msgid "Delivery"
 msgstr ""
 
 #: src/model/forecast/style.rs
+#: src/ui/brokers/ibkr/cards.rs
 msgid "Delta"
 msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Delta {delta} with {count} day left"
+msgid_plural "Delta {delta} with {count} days left"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/model/cursor/mod.rs
 msgid "Demonstration"
@@ -7868,6 +7885,10 @@ msgid "From the loaded bars only"
 msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs
+msgid "From the option chain's last price."
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
 msgid "From the statement, not a live quote."
 msgstr ""
 
@@ -7906,6 +7927,10 @@ msgstr ""
 
 #: src/ui/settings/graphics.rs
 msgid "GPU"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Gamma"
 msgstr ""
 
 #: src/model/drawings/tool.rs
@@ -8079,6 +8104,12 @@ msgstr ""
 
 #: src/ui/chart/cmc_gauge.rs
 msgid "Greed"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid ""
+"Greeks use the option chain's implied volatility; they are per share, on the "
+"side held."
 msgstr ""
 
 #: src/model/tab/link/mod.rs
@@ -11600,6 +11631,10 @@ msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "No holdings in the statement"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "No implied volatility for this contract, so its greeks are left out."
 msgstr ""
 
 #: src/ui/chart/symbol_picker/results.rs
@@ -15600,6 +15635,10 @@ msgstr ""
 msgid "Risk/Reward Ratio: {ratio}"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Roll"
+msgstr ""
+
 #: src/model/drawings/tool.rs
 msgid "Rotated rectangle"
 msgstr ""
@@ -19501,6 +19540,10 @@ msgid ""
 "until the missing transactions arrive."
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Theta (per day)"
+msgstr ""
+
 #: src/ui/market_flow/book/tape.rs
 msgid "They are listed here as they happen."
 msgstr ""
@@ -21008,6 +21051,10 @@ msgstr ""
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Variance"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Vega (per 1% vol)"
 msgstr ""
 
 #: src/ui/chart/symbol_picker/results.rs
@@ -23450,11 +23497,23 @@ msgid_plural "{count} templates"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "{count} to close"
+msgid_plural "{count} to close"
+msgstr[0] ""
+msgstr[1] ""
+
 #: src/ui/kit/matching.rs
 #: src/ui/tradingview/choose/mod.rs
 #: src/ui/tradingview/choose/symbols.rs
 msgid "{count} to match"
 msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "{count} to roll"
+msgid_plural "{count} to roll"
+msgstr[0] ""
+msgstr[1] ""
 
 #: src/ui/paper/tables.rs
 msgid "{count} trade · Win rate {rate}% · Net {net}"
@@ -24128,6 +24187,14 @@ msgstr ""
 msgid ""
 "{path} is {size} KB, which is too large to be what was asked for (the limit is"
 " {limit} KB)."
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "{percent} captured in the first {elapsed} of the trade"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "{percent} of the premium captured"
 msgstr ""
 
 #: src/ui/portfolio/statistics/range.rs
@@ -25127,6 +25194,11 @@ msgstr ""
 #: src/ui/replay/bar.rs
 msgctxt "number of bars"
 msgid "Bars"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgctxt "option action"
+msgid "Close"
 msgstr ""
 
 #: src/ui/chart/symbol_picker/options/rows.rs
