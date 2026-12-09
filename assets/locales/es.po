@@ -23761,10 +23761,6 @@ msgid_plural "{count} not converted"
 msgstr[0] "{count} sin convertir"
 msgstr[1] "{count} sin convertir"
 
-#: src/ui/settings/ibkr.rs
-msgid "A stock joins the list while the account holds it, and so does the stock under any option it holds; each leaves when the position does. Only US listings have a market in DegenView."
-msgstr "Una acción entra en la lista mientras la cuenta la mantiene, y también la acción subyacente de cualquier opción que tenga; ambas salen cuando la posición sale. Solo las cotizaciones de EE. UU. tienen mercado en DegenView."
-
 #: src/host/ibkr/mod.rs
 msgid "Add an Alpaca key in Settings ▸ Alpaca, or look the tickers up on Yahoo Finance."
 msgstr "Añade una clave de Alpaca en Ajustes ▸ Alpaca o busca los tickers en Yahoo Finance."
@@ -23971,3 +23967,9 @@ msgstr "Comprada"
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Symbol column"
 msgstr "Columna de símbolo"
+
+msgid "A stock, the stock under an option and the option contract itself join the list while the account holds them; each leaves when the position does. Only US listings have a market in DegenView."
+msgstr "Una acción, la acción subyacente de una opción y el propio contrato de opción entran en la lista mientras la cuenta los mantiene; salen cuando la posición sale. Solo las cotizaciones de EE. UU. tienen mercado en DegenView."
+
+msgid "No Alpaca key is saved, so the list uses Yahoo Finance."
+msgstr "No hay ninguna clave de Alpaca guardada, así que la lista usa Yahoo Finance."

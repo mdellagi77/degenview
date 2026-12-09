@@ -188,7 +188,12 @@ pub fn card(
             inner.add_space(12.0);
             kit::divider(inner);
             inner.add_space(12.0);
-            tracking(inner, &mut prefs, snapshot.positions.is_some());
+            tracking(
+                inner,
+                &mut prefs,
+                snapshot.positions.is_some(),
+                snapshot.watchlist_fallback,
+            );
             if let Some(problem) = &snapshot.watchlist_problem {
                 inner.add_space(8.0);
                 status_message(inner, problem, true);
@@ -251,7 +256,7 @@ pub fn card(
 /// Whether the account's positions are kept in a watchlist, and — while they are — the provider
 /// their tickers are looked up on. The list itself is drawn in the sidebar; this is the switch that
 /// makes it, and the only place it is removed.
-fn tracking(ui: &mut Ui, prefs: &mut WatchlistPrefs, has_statement: bool) {
+fn tracking(ui: &mut Ui, prefs: &mut WatchlistPrefs, has_statement: bool, fallback: bool) {
     switch_row(
         ui,
         tr!("Track my positions in a watchlist"),
@@ -261,9 +266,9 @@ fn tracking(ui: &mut Ui, prefs: &mut WatchlistPrefs, has_statement: bool) {
     ui.add(
         egui::Label::new(kit::text(
             tr!(
-                "A stock joins the list while the account holds it, and so does the stock under any \
-                 option it holds; each leaves when the position does. Only US listings have a \
-                 market in DegenView."
+                "A stock, the stock under an option and the option contract itself join the list \
+                 while the account holds them; each leaves when the position does. Only US \
+                 listings have a market in DegenView."
             ),
             size::CAPTION + 0.5,
             kit::REGULAR,
@@ -292,6 +297,18 @@ fn tracking(ui: &mut Ui, prefs: &mut WatchlistPrefs, has_statement: bool) {
         &options,
         &mut prefs.source,
     );
+    if fallback {
+        ui.add_space(8.0);
+        ui.add(
+            egui::Label::new(kit::text(
+                tr!("No Alpaca key is saved, so the list uses Yahoo Finance."),
+                size::CAPTION + 0.5,
+                kit::REGULAR,
+                theme::text_secondary(),
+            ))
+            .wrap(),
+        );
+    }
     if !has_statement {
         ui.add_space(10.0);
         ui.add(
@@ -513,7 +530,7 @@ mod tests {
         use crate::ui::render_tests::Screen;
         use crate::ui::theme::{AppTheme, apply};
         use eframe::egui::vec2;
-        for enabled in [false, true] {
+        for (enabled, fallback) in [(false, false), (true, false), (true, true)] {
             let mut screen = Screen::new(vec2(720.0, 900.0));
             apply(&screen.ctx, AppTheme::Dark);
             egui_extras::install_image_loaders(&screen.ctx);
@@ -522,8 +539,9 @@ mod tests {
                 token_saved: true,
                 watchlist: WatchlistPrefs {
                     enabled,
-                    source: degenview_market_core::DataSource::Yahoo,
+                    source: degenview_market_core::DataSource::Alpaca,
                 },
+                watchlist_fallback: fallback,
                 ..IbkrSnapshot::default()
             };
             let mut state = IbkrSettingsState {

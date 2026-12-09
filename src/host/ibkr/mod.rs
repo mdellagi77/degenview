@@ -29,12 +29,13 @@ use crate::service::webhook::delivery::SecretStoreError;
 use crate::service::work_queue::{self, Pending};
 use crate::store::SharedStore;
 use crate::store::watchlist::WatchlistStore;
-use degenview_broker_core::{Nav, ParsedPositions, Report};
+use degenview_broker_core::{Nav, ParsedPositions, Report, market_key};
 use degenview_market::error::ProviderError;
 use degenview_market::venue::search::StockListing;
 use degenview_market_core::DataSource;
+use degenview_market_core::market::option;
 use serde::{Deserialize, Serialize};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::sync::Arc;
 
 /// The setting holding the user's Flex query id.
@@ -167,6 +168,9 @@ pub struct IbkrSnapshot {
     /// Whether the account's positions are kept in a watchlist, and where their tickers are looked
     /// up. Settings ▸ Brokers shows and changes it.
     pub watchlist: WatchlistPrefs,
+    /// Whether Alpaca was chosen but has no saved key, so the list is kept on Yahoo Finance, which
+    /// needs none. The Settings card says so.
+    pub watchlist_fallback: bool,
     /// What went wrong keeping that watchlist, in the language in use.
     pub watchlist_problem: Option<String>,
 }
@@ -205,6 +209,9 @@ pub struct IbkrHost {
     pending: Option<Pending<Fetched>>,
     /// How the statement's tickers become watchlist rows, between frames.
     lookups: Lookups,
+    /// The statement revision at which Alpaca was found to have no key: a statement read after it
+    /// gives the choice another try, so a key saved in between moves the list back.
+    watchlist_fallback_revision: Option<u64>,
     /// The provider lookup, a test's own or the app's.
     lookup: fn(DataSource, &str) -> Lookup,
 }
@@ -338,6 +345,7 @@ impl IbkrHost {
             snapshot,
             pending: None,
             lookups: Lookups::default(),
+            watchlist_fallback_revision: None,
             lookup: crate::service::stock_listing,
         }
     }
@@ -421,6 +429,8 @@ impl IbkrHost {
             return;
         }
         self.snapshot.watchlist = prefs;
+        self.snapshot.watchlist_fallback = false;
+        self.watchlist_fallback_revision = None;
         self.snapshot.watchlist_problem = None;
         self.save_setting(WATCHLIST, &prefs);
         // The answers, and the statement revision they were written at, belong to the old
@@ -442,7 +452,19 @@ impl IbkrHost {
             }
             return;
         };
-        if self.lookups.source != Some(prefs.source) {
+        // A statement read after the fallback is a new chance for the chosen provider: a key
+        // saved since then moves the list back to it.
+        if self
+            .watchlist_fallback_revision
+            .is_some_and(|at| at != self.snapshot.revision)
+            && self.lookups.pending.is_none()
+        {
+            self.watchlist_fallback_revision = None;
+            self.lookups = Lookups::default();
+        }
+        // The provider the list is kept on: the choice, or Yahoo when Alpaca has no key (the
+        // fallback below). A choice the person changes starts this over in `set_watchlist`.
+        if self.lookups.source.is_none() {
             self.lookups = Lookups::of(prefs.source);
         }
         if let Some(pending) = &mut self.lookups.pending {
@@ -463,12 +485,28 @@ impl IbkrHost {
                     // A ticker that could not be checked is not a ticker that does not exist: the
                     // rows wait for the retry rather than leave the list.
                     if let Some(error) = failed {
+                        // Alpaca without a key: fall back to Yahoo Finance, which needs none, so
+                        // the list is still made. The person picked Alpaca and has to save a key
+                        // before the list is kept there.
+                        if error.missing_key() == Some(DataSource::Alpaca)
+                            && self.lookups.source == Some(DataSource::Alpaca)
+                        {
+                            self.lookups = Lookups::of(DataSource::Yahoo);
+                            self.snapshot.watchlist_fallback = true;
+                            self.watchlist_fallback_revision = Some(self.snapshot.revision);
+                            self.snapshot.watchlist_problem = None;
+                            return;
+                        }
                         self.lookups.retry_at_ms = Some(now_ms().saturating_add(LOOKUP_RETRY_MS));
                         self.snapshot.watchlist_problem = Some(lookup_problem(&error));
                         return;
                     }
                     self.lookups.retry_at_ms = None;
                     self.snapshot.watchlist_problem = None;
+                    // The chosen provider answered: a key was saved since the fallback.
+                    if self.lookups.source == Some(prefs.source) {
+                        self.snapshot.watchlist_fallback = false;
+                    }
                 }
             }
         }
@@ -480,7 +518,8 @@ impl IbkrHost {
         {
             return;
         }
-        let candidates = positions::candidates(&positions, prefs.source);
+        let source = self.lookups.source.unwrap_or(prefs.source);
+        let candidates = positions::candidates(&positions, source);
         let missing: Vec<String> = candidates
             .iter()
             .filter(|candidate| !self.lookups.answers.contains_key(&candidate.symbol))
@@ -491,7 +530,6 @@ impl IbkrHost {
                 return;
             }
             let lookup = self.lookup;
-            let source = prefs.source;
             self.lookups.pending = Some(work_queue::start_for(source, None, move || {
                 missing
                     .into_iter()
@@ -517,12 +555,33 @@ impl IbkrHost {
                     listing.company.as_str()
                 };
                 Some(WatchlistInstrument::for_stock(
-                    prefs.source,
+                    source,
                     &candidate.symbol,
                     name,
                 ))
             })
             .collect();
+        // The contracts held go after the shares and their underlyings. A contract is added only
+        // for an underlying the app charts, since that is the market its prices come from: an
+        // index option (SPX) has no stock row here, so its contract has none either.
+        let resolved: HashSet<String> = candidates
+            .iter()
+            .filter(|candidate| {
+                self.lookups
+                    .answers
+                    .get(&candidate.symbol)
+                    .is_some_and(Option::is_some)
+            })
+            .map(|candidate| market_key(&candidate.symbol))
+            .collect();
+        let mut rows = rows;
+        for contract in positions::contracts(&positions) {
+            let charted = option::parse(&contract.symbol)
+                .is_some_and(|contract| resolved.contains(&market_key(&contract.root)));
+            if charted {
+                rows.push(WatchlistInstrument::for_contract(source, &contract.symbol));
+            }
+        }
         // Recorded before the write: a store that refuses it says so, and a statement read again
         // is not a reason to hammer it every frame.
         self.lookups.applied = Some((self.snapshot.revision, prefs));
@@ -1656,6 +1715,33 @@ mod tests {
         }
     }
 
+    /// A provider with no key saved: Alpaca says so, and Yahoo, which needs none, answers.
+    fn alpaca_without_a_key(source: DataSource, ticker: &str) -> Lookup {
+        if source == DataSource::Alpaca {
+            return Err(ProviderError::new(
+                DataSource::Alpaca,
+                degenview_market::error::ErrorKind::MissingKey,
+            ));
+        }
+        fake_lookup(source, ticker)
+    }
+
+    /// Whether the Alpaca key of `alpaca_key_once_saved` is saved: one test turns it on.
+    static ALPACA_HAS_KEY: std::sync::atomic::AtomicBool =
+        std::sync::atomic::AtomicBool::new(false);
+
+    fn alpaca_key_once_saved(source: DataSource, ticker: &str) -> Lookup {
+        if source == DataSource::Alpaca
+            && !ALPACA_HAS_KEY.load(std::sync::atomic::Ordering::Relaxed)
+        {
+            return Err(ProviderError::new(
+                DataSource::Alpaca,
+                degenview_market::error::ErrorKind::MissingKey,
+            ));
+        }
+        fake_lookup(source, ticker)
+    }
+
     /// Runs the sync until the watchlist is there, on the job the first pass starts.
     fn sync_until_generated(host: &mut IbkrHost, watchlists: &mut WatchlistStore) {
         work_queue::wait_until("the positions watchlist", || {
@@ -1693,9 +1779,11 @@ mod tests {
                 stock("SAP", "IBIS", "SAP SE"),
                 stock("ZZZZ", "NASDAQ", "Nobody"),
             ],
-            // An option is no market of its own: its stock is the row, once (AAPL is held too).
+            // An option adds its stock once (AAPL is held too), and the contract after the shares.
             long_options: vec![option("AAPL")],
-            options: vec![sold("MSFT"), sold("TSLA")],
+            // TSLA is no ticker the provider lists, so neither its stock nor its contract joins;
+            // SPX has no stock here at all, so its contract is no chart the app can draw.
+            options: vec![sold("MSFT"), sold("TSLA"), sold("SPX")],
             ..ParsedPositions::default()
         });
         host.set_watchlist(tracked());
@@ -1712,7 +1800,10 @@ mod tests {
                 (DataSource::Yahoo, "AAPL".to_owned()),
                 (DataSource::Yahoo, "BRK-B".to_owned()),
                 (DataSource::Yahoo, "MSFT".to_owned()),
-            ]
+                (DataSource::Yahoo, "AAPL260116C00200000".to_owned()),
+                (DataSource::Yahoo, "MSFT260116C00200000".to_owned()),
+            ],
+            "shares and their underlyings first, then the contracts the app can chart"
         );
         let names: Vec<&str> = list.instruments().map(|item| item.name.as_str()).collect();
         assert_eq!(
@@ -1720,7 +1811,9 @@ mod tests {
             [
                 "Apple Inc.",
                 "Berkshire Hathaway Inc.",
-                "Microsoft Corporation"
+                "Microsoft Corporation",
+                "AAPL Jan 16 2026 200 Call",
+                "MSFT Jan 16 2026 200 Call",
             ]
         );
         assert_eq!(host.snapshot().watchlist_problem, None);
@@ -1754,6 +1847,76 @@ mod tests {
         });
         host.sync_watchlist(&mut watchlists);
         assert!(watchlists.lists().iter().all(|list| !list.generated));
+    }
+
+    /// Alpaca chosen with no key saved keeps the list on Yahoo Finance, which needs none, and the
+    /// settings card says so; the rows are Yahoo's, since that is where they are read.
+    #[test]
+    fn a_missing_alpaca_key_keeps_the_list_on_yahoo() {
+        let store = store();
+        let mut watchlists = WatchlistStore::new(store.clone());
+        let mut host = IbkrHost::new(store.clone(), saved_tokens(), no_rates())
+            .with_lookup(alpaca_without_a_key);
+        host.plant_statement(ParsedPositions {
+            positions: vec![stock("AAPL", "NASDAQ", "Apple Inc")],
+            ..ParsedPositions::default()
+        });
+        host.set_watchlist(WatchlistPrefs {
+            enabled: true,
+            source: DataSource::Alpaca,
+        });
+        sync_until_generated(&mut host, &mut watchlists);
+        assert!(host.snapshot().watchlist_fallback);
+        assert_eq!(host.snapshot().watchlist_problem, None);
+        assert_eq!(
+            generated_rows(&watchlists),
+            [(DataSource::Yahoo, "AAPL".to_owned())]
+        );
+        // Choosing again starts the check over: with Alpaca's key still missing it falls back
+        // again, rather than staying on a provider the person can no longer pick back into.
+        host.set_watchlist(WatchlistPrefs {
+            enabled: true,
+            source: DataSource::Yahoo,
+        });
+        assert!(!host.snapshot().watchlist_fallback);
+    }
+
+    /// A key saved after the fallback is used by the next statement read: the list moves back to
+    /// Alpaca without the person picking it again.
+    #[test]
+    fn a_key_saved_after_the_fallback_moves_the_list_back() {
+        ALPACA_HAS_KEY.store(false, std::sync::atomic::Ordering::Relaxed);
+        let store = store();
+        let mut watchlists = WatchlistStore::new(store.clone());
+        let mut host = IbkrHost::new(store.clone(), saved_tokens(), no_rates())
+            .with_lookup(alpaca_key_once_saved);
+        let statement = |host: &mut IbkrHost| {
+            host.plant_statement(ParsedPositions {
+                positions: vec![stock("AAPL", "NASDAQ", "Apple Inc")],
+                ..ParsedPositions::default()
+            })
+        };
+        statement(&mut host);
+        host.set_watchlist(WatchlistPrefs {
+            enabled: true,
+            source: DataSource::Alpaca,
+        });
+        sync_until_generated(&mut host, &mut watchlists);
+        assert!(host.snapshot().watchlist_fallback);
+        assert_eq!(
+            generated_rows(&watchlists),
+            [(DataSource::Yahoo, "AAPL".to_owned())]
+        );
+
+        // The key is saved; a statement read asks the chosen provider again.
+        ALPACA_HAS_KEY.store(true, std::sync::atomic::Ordering::Relaxed);
+        statement(&mut host);
+        work_queue::wait_until("the list back on Alpaca", || {
+            host.sync_watchlist(&mut watchlists);
+            generated_rows(&watchlists) == [(DataSource::Alpaca, "AAPL".to_owned())]
+        });
+        assert!(!host.snapshot().watchlist_fallback);
+        ALPACA_HAS_KEY.store(false, std::sync::atomic::Ordering::Relaxed);
     }
 
     /// A provider that cannot answer is not a ticker it does not list: the list is not made from

@@ -1,16 +1,21 @@
-//! The account's stock positions, as the tickers a watchlist can quote.
+//! The account's stock positions, as the markets a watchlist can quote.
 //!
 //! A statement names each holding the way IBKR writes it (`BRK B` for a share class), while a
 //! watchlist row is a market of one provider, whose ticker is written that provider's own way
 //! (`BRK-B` on Yahoo Finance, `BRK.B` on Alpaca). Only US listings have a market in this app, so a
 //! holding on any other exchange is left out rather than shown as a lookalike somewhere else.
 //!
-//! An option is no market of its own here: the row is the stock under it, which the provider then
-//! confirms it lists.
+//! An option is two rows: the stock under it, which the provider then confirms it lists, and the
+//! contract itself, which is a market of its own (`AAPL261218C00200000`). A contract is added only
+//! when its underlying is one the app charts, since that is where its prices come from.
+//!
+//! An option's premium is in dollars for every contract OPRA lists, so a position in another
+//! currency is on a venue this app has no market for and is left out (its underlying too, which a
+//! provider might otherwise find as a lookalike share).
 
-use degenview_broker_core::{ParsedPositions, option};
+use degenview_broker_core::{ParsedPositions, option as statement_option};
 use degenview_market_core::DataSource;
-use degenview_market_core::market::venue;
+use degenview_market_core::market::{option, venue};
 use std::collections::HashSet;
 
 /// One stock position, as the ticker the chosen provider lists it under.
@@ -19,6 +24,15 @@ pub struct Candidate {
     /// The ticker as the provider writes it.
     pub symbol: String,
     /// The company, as the statement names it; empty when it names none.
+    pub name: String,
+}
+
+/// One option contract the account holds, as the market it is.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct ContractCandidate {
+    /// The contract's OCC symbol, unpadded: `AAPL261218C00200000`.
+    pub symbol: String,
+    /// What it reads as: `AAPL Dec 18 2026 200 Call`.
     pub name: String,
 }
 
@@ -44,7 +58,10 @@ pub fn candidates(positions: &ParsedPositions, source: DataSource) -> Vec<Candid
     // A long option's row says what the contract is, not what it is on: its underlying is in the
     // symbol. A short one names it, and only while it is still open.
     for position in &positions.long_options {
-        if let Some(contract) = option::parse_occ(&position.symbol) {
+        if !is_opra(&position.currency) {
+            continue;
+        }
+        if let Some(contract) = statement_option::parse_occ(&position.symbol) {
             keep(&contract.underlying, "");
         }
     }
@@ -53,9 +70,59 @@ pub fn candidates(positions: &ParsedPositions, source: DataSource) -> Vec<Candid
         .iter()
         .filter(|option| !option.is_closed())
     {
-        keep(&sold.underlying, "");
+        if is_opra(&sold.currency) {
+            keep(&sold.underlying, "");
+        }
     }
     found
+}
+
+/// The option contracts of `positions` that are still held, in the order the statement lists them,
+/// each once. A closed trade is no position, and only a dollar contract is a market here.
+pub fn contracts(positions: &ParsedPositions) -> Vec<ContractCandidate> {
+    let mut seen = HashSet::new();
+    let mut found = Vec::new();
+    let mut keep = |occ: &str, currency: &str| {
+        if !is_opra(currency) {
+            return;
+        }
+        let symbol = contract_symbol(occ);
+        let Some(contract) = option::parse(&symbol) else {
+            return;
+        };
+        if seen.insert(symbol.clone()) {
+            found.push(ContractCandidate {
+                name: contract.name(),
+                symbol,
+            });
+        }
+    };
+    for position in &positions.long_options {
+        keep(&position.symbol, &position.currency);
+    }
+    for sold in positions
+        .options
+        .iter()
+        .filter(|option| !option.is_closed())
+    {
+        keep(&sold.symbol, &sold.currency);
+    }
+    found
+}
+
+/// Whether an option's premium is in dollars, which every contract OPRA lists is: this app charts
+/// the US contracts and no other venue's.
+fn is_opra(currency: &str) -> bool {
+    currency.trim().eq_ignore_ascii_case("USD")
+}
+
+/// IBKR's padded contract symbol as the app names one: `AAPL  260116C00200000` is
+/// `AAPL260116C00200000` (and a share class loses its space, `BRK B` is `BRKB`).
+fn contract_symbol(occ: &str) -> String {
+    occ.chars()
+        .filter(|character| !character.is_whitespace())
+        .map(|character| character.to_ascii_uppercase())
+        .collect()
 }
 
 /// Whether a stock on the exchange IBKR names is one the app has a market for: a US listing, which
@@ -221,6 +288,28 @@ mod tests {
     }
 
     #[test]
+    fn a_long_option_is_also_the_contract_it_is() {
+        let parsed = ParsedPositions {
+            long_options: vec![option("AAPL")],
+            ..ParsedPositions::default()
+        };
+        assert_eq!(
+            contracts(&parsed),
+            vec![ContractCandidate {
+                symbol: "AAPL260116C00200000".into(),
+                name: "AAPL Jan 16 2026 200 Call".into(),
+            }]
+        );
+        // A share class loses its space in the root, as the OCC symbol has it.
+        let class = ParsedPositions {
+            long_options: vec![option("BRK B")],
+            ..ParsedPositions::default()
+        };
+        assert_eq!(contracts(&class)[0].symbol, "BRKB260116C00200000");
+        assert_eq!(contracts(&class)[0].name, "BRKB Jan 16 2026 200 Call");
+    }
+
+    #[test]
     fn a_sold_option_adds_its_underlying_only_while_it_is_open() {
         let open = ParsedPositions {
             options: vec![sold("TSLA", false)],
@@ -235,6 +324,48 @@ mod tests {
             candidates(&closed, DataSource::Yahoo).is_empty(),
             "a closed trade is no holding"
         );
+    }
+
+    #[test]
+    fn a_sold_option_is_a_contract_only_while_it_is_open() {
+        let open = ParsedPositions {
+            options: vec![sold("TSLA", false)],
+            ..ParsedPositions::default()
+        };
+        assert_eq!(contracts(&open)[0].symbol, "TSLA260116C00200000");
+        let closed = ParsedPositions {
+            options: vec![sold("TSLA", true)],
+            ..ParsedPositions::default()
+        };
+        assert!(
+            contracts(&closed).is_empty(),
+            "a closed trade is no position"
+        );
+    }
+
+    #[test]
+    fn a_contract_the_account_holds_twice_is_one_row() {
+        let parsed = ParsedPositions {
+            long_options: vec![option("AAPL")],
+            options: vec![sold("AAPL", false)],
+            ..ParsedPositions::default()
+        };
+        assert_eq!(contracts(&parsed).len(), 1);
+    }
+
+    #[test]
+    fn a_position_in_another_currency_is_no_market_here() {
+        let mut euro_call = option("SAP");
+        euro_call.currency = "EUR".into();
+        let mut euro_put = sold("SAP", false);
+        euro_put.currency = "EUR".into();
+        let parsed = ParsedPositions {
+            long_options: vec![euro_call],
+            options: vec![euro_put],
+            ..ParsedPositions::default()
+        };
+        assert!(candidates(&parsed, DataSource::Yahoo).is_empty());
+        assert!(contracts(&parsed).is_empty());
     }
 
     #[test]

@@ -9,7 +9,7 @@ pub mod text;
 use crate::clock::now_ms;
 use crate::i18n::{tr, tr_c};
 use degenview_market_core::market::asset_name::company_name;
-use degenview_market_core::market::{contract, crypto_cap, index, well_known};
+use degenview_market_core::market::{contract, crypto_cap, index, option, well_known};
 use degenview_market_core::{DataSource, InstrumentId};
 use serde::{Deserialize, Serialize};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -469,6 +469,16 @@ impl WatchlistInstrument {
             stock_name(name, symbol),
             symbol.to_uppercase(),
         )
+    }
+
+    /// A row for an option contract the account holds, named as the contract reads (`AAPL Dec 18
+    /// 2026 200 Call`). A contract is no share: the row shows strike and right over the stock and
+    /// date (`ui::watchlist::rows`), and the icon is its underlying's.
+    pub fn for_contract(source: DataSource, symbol: &str) -> Self {
+        let symbol = symbol.trim().to_uppercase();
+        let name =
+            option::parse(&symbol).map_or_else(|| symbol.clone(), |contract| contract.name());
+        Self::new(InstrumentId::new(source, &symbol), name, symbol)
     }
 
     /// The name to show: the row's own, or the company this run resolved for a stock saved by

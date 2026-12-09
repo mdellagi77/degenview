@@ -511,9 +511,9 @@ msgstr ""
 
 #: src/ui/settings/ibkr.rs
 msgid ""
-"A stock joins the list while the account holds it, and so does the stock under"
-" any option it holds; each leaves when the position does. Only US listings "
-"have a market in DegenView."
+"A stock, the stock under an option and the option contract itself join the "
+"list while the account holds them; each leaves when the position does. Only US"
+" listings have a market in DegenView."
 msgstr ""
 
 #: src/ui/tradingview/choose/symbols.rs
@@ -11361,6 +11361,10 @@ msgstr ""
 #: src/ui/portfolio/cards/allocation.rs
 #: src/ui/portfolio/charts.rs
 msgid "No Allocations"
+msgstr ""
+
+#: src/ui/settings/ibkr.rs
+msgid "No Alpaca key is saved, so the list uses Yahoo Finance."
 msgstr ""
 
 #: src/ui/portfolio/cards/value_chart.rs

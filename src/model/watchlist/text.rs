@@ -21,7 +21,7 @@ use crate::model::watchlist::{
 };
 use degenview_market_core::market::grammar::perpetual::split_market;
 use degenview_market_core::market::venue::{self, VenueQuery};
-use degenview_market_core::market::{contract, crypto_cap, index};
+use degenview_market_core::market::{contract, crypto_cap, index, option};
 use degenview_market_core::{DataSource, InstrumentId};
 
 #[derive(Clone, Debug, Eq, PartialEq)]
@@ -374,6 +374,10 @@ fn instrument_from(token: &str, us_stocks: DataSource) -> Result<WatchlistInstru
         }
         DataSource::Yahoo if rest.starts_with('^') => stock_index(&rest),
         DataSource::Yahoo if rest.contains('=') => yahoo_contract(&rest),
+        // A contract is a market of its own, named by its OCC symbol: AAPL261218C00200000.
+        DataSource::Alpaca | DataSource::Yahoo if option::parse(&rest).is_some() => {
+            Ok(WatchlistInstrument::for_contract(source, &rest))
+        }
         DataSource::Alpaca | DataSource::Yahoo => stock(source, &rest),
         DataSource::CoinGecko => {
             let id = rest.to_lowercase();
@@ -953,6 +957,41 @@ mod tests {
         assert!(validate_market(DataSource::Binance, "BTC-USD").is_err());
         assert!(validate_market(DataSource::Coinbase, "BTCUSD").is_err());
         assert!(validate_market(DataSource::Binance, "").is_err());
+    }
+
+    /// An option contract is a market of Yahoo's and Alpaca's, named by its OCC symbol, so a
+    /// generated list can be exported and read back.
+    #[test]
+    fn an_option_contract_is_a_row_that_round_trips() {
+        let parsed = parse("YAHOO:AAPL261218C00200000\nALPACA:spy270115p00452500");
+        let rows: Vec<(String, String)> = parsed
+            .rows
+            .iter()
+            .filter_map(|row| match row {
+                Row::Instrument(item) => Some((item.instrument.key(), item.name.clone())),
+                Row::Section(_) => None,
+            })
+            .collect();
+        assert_eq!(
+            rows,
+            [
+                (
+                    "YAHOO:AAPL261218C00200000".to_owned(),
+                    "AAPL Dec 18 2026 200 Call".to_owned()
+                ),
+                (
+                    "ALPACA:SPY270115P00452500".to_owned(),
+                    "SPY Jan 15 2027 452.5 Put".to_owned()
+                ),
+            ]
+        );
+        assert!(parsed.skipped.is_empty(), "{:?}", parsed.skipped);
+        let mut list = Watchlist::new("L");
+        import_into(&mut list, &parsed).unwrap();
+        assert_eq!(
+            export(&list),
+            "YAHOO:AAPL261218C00200000\nALPACA:SPY270115P00452500"
+        );
     }
 
     #[test]
