@@ -361,6 +361,7 @@ mod tests {
             line: false,
             chart_type: ChartType::Candles,
             scale_mode: PriceScaleMode::Regular,
+            scale_inverted: false,
             candles: &candles,
             bars: &candles,
             constructed: None,

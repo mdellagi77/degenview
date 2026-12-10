@@ -18,6 +18,9 @@ pub struct ChartConfig {
     pub timeframe: Option<Timeframe>,
     #[serde(default)]
     pub scale_mode: crate::model::chart::price_scale::PriceScaleMode,
+    /// Whether the price scale grows downward: a change is a change to the layout.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub scale_inverted: bool,
     /// The hours the chart shows: a change is a change to the layout.
     #[serde(default, skip_serializing_if = "SessionMode::is_regular")]
     pub session: SessionMode,
@@ -114,6 +117,7 @@ mod tests {
                     source: DataSource::Binance,
                     timeframe: None,
                     scale_mode: Default::default(),
+                    scale_inverted: false,
                     appearance: crate::model::ChartAppearance::default(),
                     hidden_rules: Default::default(),
                     broker_marks: Default::default(),
@@ -128,6 +132,7 @@ mod tests {
                     source: DataSource::Binance,
                     timeframe: None,
                     scale_mode: crate::model::chart::price_scale::PriceScaleMode::Logarithmic,
+                    scale_inverted: false,
                     appearance: crate::model::ChartAppearance::default(),
                     hidden_rules: Default::default(),
                     broker_marks: Default::default(),
@@ -162,6 +167,7 @@ mod tests {
                 source: DataSource::Binance,
                 timeframe: None,
                 scale_mode: Default::default(),
+                scale_inverted: false,
                 appearance: crate::model::ChartAppearance::default(),
                 hidden_rules: Default::default(),
                 broker_marks: Default::default(),
