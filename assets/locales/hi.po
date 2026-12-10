@@ -24049,9 +24049,6 @@ msgstr "थीटा (प्रति दिन)"
 msgid "Vega (per 1% vol)"
 msgstr "वेगा (प्रति 1% वोलैटिलिटी)"
 
-msgid "Greeks use the option chain's implied volatility; they are per share, on the side held."
-msgstr "ग्रीक्स ऑप्शन चेन की इम्प्लाइड वोलैटिलिटी से निकाले जाते हैं; ये प्रति शेयर और रखी गई तरफ़ के हिसाब से होते हैं।"
-
 msgid "Action first"
 msgstr "पहले एक्शन"
 
@@ -24176,9 +24173,6 @@ msgstr "लॉन्ग {strike} कॉल"
 msgid "Long {strike} put"
 msgstr "लॉन्ग {strike} पुट"
 
-msgid "Cost basis {price}"
-msgstr "लागत आधार {price}"
-
 msgid "{amount} per contract"
 msgstr "{amount} प्रति अनुबंध"
 
@@ -24204,3 +24198,9 @@ msgid "{count} contract"
 msgid_plural "{count} contracts"
 msgstr[0] "{count} अनुबंध"
 msgstr[1] "{count} अनुबंध"
+
+msgid "Greeks use the option chain's implied volatility; delta, gamma and vega are per share, theta per contract, on the side held."
+msgstr "ग्रीक्स ऑप्शन चेन की इम्प्लाइड वोलैटिलिटी से निकाले जाते हैं; डेल्टा, गामा और वेगा प्रति शेयर हैं और थीटा प्रति अनुबंध, रखी गई तरफ़ के हिसाब से।"
+
+msgid "P&L {amount}"
+msgstr "P&L {amount}"

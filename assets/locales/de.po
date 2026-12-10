@@ -24086,9 +24086,6 @@ msgstr "Theta (pro Tag)"
 msgid "Vega (per 1% vol)"
 msgstr "Vega (pro 1 % Vol.)"
 
-msgid "Greeks use the option chain's implied volatility; they are per share, on the side held."
-msgstr "Greeks stammen aus der impliziten Volatilität der Optionskette; sie gelten je Aktie und für die gehaltene Seite."
-
 msgid "Action first"
 msgstr "Aktion zuerst"
 
@@ -24213,9 +24210,6 @@ msgstr "Long {strike} Call"
 msgid "Long {strike} put"
 msgstr "Long {strike} Put"
 
-msgid "Cost basis {price}"
-msgstr "Einstand {price}"
-
 msgid "{amount} per contract"
 msgstr "{amount} je Kontrakt"
 
@@ -24241,3 +24235,9 @@ msgid "{count} contract"
 msgid_plural "{count} contracts"
 msgstr[0] "{count} Kontrakt"
 msgstr[1] "{count} Kontrakte"
+
+msgid "Greeks use the option chain's implied volatility; delta, gamma and vega are per share, theta per contract, on the side held."
+msgstr "Greeks stammen aus der impliziten Volatilität der Optionskette; Delta, Gamma und Vega gelten je Aktie, Theta je Kontrakt, für die gehaltene Seite."
+
+msgid "P&L {amount}"
+msgstr "G&V {amount}"

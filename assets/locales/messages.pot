@@ -4626,11 +4626,8 @@ msgid "Cost Basis"
 msgstr ""
 
 #: src/model/statement/rule.rs
-msgid "Cost basis"
-msgstr ""
-
 #: src/ui/brokers/ibkr/cards.rs
-msgid "Cost basis {price}"
+msgid "Cost basis"
 msgstr ""
 
 #: src/ui/portfolio/empty.rs
@@ -8171,8 +8168,8 @@ msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid ""
-"Greeks use the option chain's implied volatility; they are per share, on the "
-"side held."
+"Greeks use the option chain's implied volatility; delta, gamma and vega are "
+"per share, theta per contract, on the side held."
 msgstr ""
 
 #: src/model/tab/link/mod.rs
@@ -13202,7 +13199,6 @@ msgstr ""
 msgid "Own pane"
 msgstr ""
 
-#: src/ui/brokers/ibkr/cards.rs
 #: src/ui/portfolio/holdings.rs
 msgid "P&L"
 msgstr ""
@@ -13213,6 +13209,10 @@ msgstr ""
 
 #: src/ui/portfolio/statistics/pnl.rs
 msgid "P&L by Asset"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "P&L {amount}"
 msgstr ""
 
 #: src/ui/portfolio/overview/hero.rs

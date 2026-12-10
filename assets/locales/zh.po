@@ -23759,9 +23759,6 @@ msgstr "Theta（每日）"
 msgid "Vega (per 1% vol)"
 msgstr "Vega（每 1% 波动率）"
 
-msgid "Greeks use the option chain's implied volatility; they are per share, on the side held."
-msgstr "希腊字母来自期权链的隐含波动率；按每股计算，并反映持有方向。"
-
 msgid "Action first"
 msgstr "优先显示操作"
 
@@ -23883,9 +23880,6 @@ msgstr "做多 {strike} 认购"
 msgid "Long {strike} put"
 msgstr "做多 {strike} 认沽"
 
-msgid "Cost basis {price}"
-msgstr "成本 {price}"
-
 msgid "{amount} per contract"
 msgstr "每张合约 {amount}"
 
@@ -23910,3 +23904,9 @@ msgstr "希腊字母"
 msgid "{count} contract"
 msgid_plural "{count} contracts"
 msgstr[0] "{count} 张合约"
+
+msgid "Greeks use the option chain's implied volatility; delta, gamma and vega are per share, theta per contract, on the side held."
+msgstr "希腊字母来自期权链的隐含波动率；Delta、Gamma 和 Vega 按每股计算，Theta 按每张合约计算，并反映持有方向。"
+
+msgid "P&L {amount}"
+msgstr "盈亏 {amount}"
