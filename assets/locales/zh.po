@@ -23880,14 +23880,8 @@ msgstr "做多 {strike} 认购"
 msgid "Long {strike} put"
 msgstr "做多 {strike} 认沽"
 
-msgid "Cash due if assigned"
-msgstr "被行权所需现金"
-
 msgid "Shares if assigned"
 msgstr "被行权所需股票"
-
-msgid "Buy {shares} shares at {price}"
-msgstr "以 {price} 买入 {shares} 股"
 
 msgid "{count} shares"
 msgstr "{count} 股"
@@ -23906,3 +23900,6 @@ msgstr "内在价值"
 
 msgid "{count} × {contract}"
 msgstr "{count} × {contract}"
+
+msgid "Liability"
+msgstr "负债"

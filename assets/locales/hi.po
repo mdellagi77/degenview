@@ -24173,14 +24173,8 @@ msgstr "लॉन्ग {strike} कॉल"
 msgid "Long {strike} put"
 msgstr "लॉन्ग {strike} पुट"
 
-msgid "Cash due if assigned"
-msgstr "असाइनमेंट पर देय नकद"
-
 msgid "Shares if assigned"
 msgstr "असाइनमेंट पर शेयर"
-
-msgid "Buy {shares} shares at {price}"
-msgstr "{price} पर {shares} शेयर खरीदें"
 
 msgid "{count} shares"
 msgstr "{count} शेयर"
@@ -24199,3 +24193,6 @@ msgstr "इंट्रिन्सिक मूल्य"
 
 msgid "{count} × {contract}"
 msgstr "{count} × {contract}"
+
+msgid "Liability"
+msgstr "दायित्व"

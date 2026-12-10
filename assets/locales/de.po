@@ -24210,14 +24210,8 @@ msgstr "Long {strike} Call"
 msgid "Long {strike} put"
 msgstr "Long {strike} Put"
 
-msgid "Cash due if assigned"
-msgstr "Cash bei Zuteilung"
-
 msgid "Shares if assigned"
 msgstr "Aktien bei Zuteilung"
-
-msgid "Buy {shares} shares at {price}"
-msgstr "{shares} Aktien zu {price} kaufen"
 
 msgid "{count} shares"
 msgstr "{count} Aktien"
@@ -24236,3 +24230,6 @@ msgstr "Innerer Wert"
 
 msgid "{count} × {contract}"
 msgstr "{count} × {contract}"
+
+msgid "Liability"
+msgstr "Verpflichtung"

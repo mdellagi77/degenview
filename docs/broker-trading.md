@@ -271,10 +271,9 @@ from the app's latest quote for its underlying or, where the feed has none, the 
 underlying price; the figure is green for a bought contract and amber for a sold one, and a contract
 out of the money has no such cell. The expiry tile's day count is green with
 more than 45 days left, amber from 22 to 45 and red at 21 or fewer, an expired contract included. A
-sold leg's cell in the money band states the cash its assignment would need (`strike × contracts ×
-100`) in amber, in the option's own currency, and the shares it would buy with their price (`Buy 100
-shares at $100.00`); a sold call's states the shares it would deliver and what covers them. The cell
-holds no
+sold put's cell in the money band is its **Liability**: the cash its assignment would need (`strike ×
+contracts × 100`) in amber, in the option's own currency; a sold call's states the shares it would
+deliver and what covers them. The cell holds no
 cash figure, percentage or shortfall of its own. The assignment is converted into the account's
 currency with the statement's `fxRateToBase` when the row carries one; a USD option in a non-USD
 account may fall back to the app's own rate (`nav_usd`); when neither converts it, or the statement
@@ -312,16 +311,16 @@ puts the ticker large with the stock's price under it, the contract as an option
 badge under it, and the expiry as a tile on the right, the day across the tile's top and the days it
 has left under the number. The next band is one tinted well of money: the option's own price with
 what it was sold at and the leg's P&L in the colour of its sign under it, the cash an assigned put
-would need (or the shares an assigned call would deliver) with what buying those shares would be, the
-break-even, and — while the option is in the money — its intrinsic value per contract; each its own
-cell divided by a hairline, and a bought leg shows its price with the P&L under it, its cost basis
-and the intrinsic beside them. The row under that carries what the playbook suggests. The last band
-is the greeks: delta, gamma and vega per share and theta per contract, in four columns divided by
-hairlines, with `Implied volatility unavailable` in place of them when the chain gives no volatility;
-a sold leg's delta is coloured by its absolute value — green under 0.1, amber under 0.25, orange-red
-under 0.4 and red above that — and a bought leg's reads the other way round. A price only the
-statement carries wears a **Stale** badge beside it, on the option's price and on the stock. A last price the statement lacks is a dash in the header
-on either card. A sold option's P&L is `(premium − last) × contracts × 100`; a bought option's is
+would owe (or the shares an assigned call would deliver), the break-even, and — while the option is
+in the money — its intrinsic value per contract; each its own cell divided by a hairline, and a
+bought leg shows its price with the P&L under it, its cost basis and the intrinsic beside them. The
+row under that carries what the playbook suggests. The last band is the greeks: delta, gamma and vega
+per share and theta per contract, in four columns divided by hairlines, with `Implied volatility
+unavailable` in place of them when the chain gives no volatility; a sold leg's delta is coloured by
+its absolute value — green under 0.1, amber under 0.25, orange-red under 0.4 and red above that —
+and a bought leg's reads the other way round. A price only the statement carries wears a **Stale**
+badge beside it, on the option's price and on the stock. A last price the statement lacks is a dash
+in the header on either card. A sold option's P&L is `(premium − last) × contracts × 100`; a bought option's is
 `(last − cost) × quantity × 100`. The statement's last price is per contract, and a leg without one
 shows `—` rather than a figure the statement never carried.
 

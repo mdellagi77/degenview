@@ -25890,14 +25890,8 @@ msgstr "Лонг {strike} колл"
 msgid "Long {strike} put"
 msgstr "Лонг {strike} пут"
 
-msgid "Cash due if assigned"
-msgstr "Деньги при исполнении"
-
 msgid "Shares if assigned"
 msgstr "Акции при исполнении"
-
-msgid "Buy {shares} shares at {price}"
-msgstr "Купить {shares} акций по {price}"
 
 msgid "{count} shares"
 msgstr "{count} акций"
@@ -25916,3 +25910,6 @@ msgstr "Внутренняя стоимость"
 
 msgid "{count} × {contract}"
 msgstr "{count} × {contract}"
+
+msgid "Liability"
+msgstr "Обязательство"

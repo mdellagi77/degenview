@@ -820,7 +820,7 @@ fn option_head(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
                         Some(last) => (price(last, &leg.currency), theme::text_primary()),
                         None => ("—".to_owned(), theme::text_tertiary()),
                     };
-                    ui.label(kit::text(&text, size::BODY + 2.0, kit::SEMIBOLD, colour))
+                    ui.label(kit::text(&text, size::BODY + 4.0, kit::SEMIBOLD, colour))
                         .on_hover_text(last_price_tooltip(leg.underlying_source, stale_tip));
                     if leg.underlying_source == Some(PriceSource::Statement) {
                         kit::status_badge(ui, tr!("Stale"), kit::Tone::Warning);
@@ -1045,6 +1045,7 @@ fn price_block(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
         ));
         ui.add_space(2.0);
     }
+    ui.add_space(2.0);
     let (text, colour) = match leg.pnl {
         Some(value) if value > 0.0 => (money(value, &leg.currency), theme::UP),
         Some(value) if value < 0.0 => (money(value, &leg.currency), theme::DOWN),
@@ -1099,19 +1100,11 @@ fn assignment_block(ui: &mut Ui, leg: &OptionLeg) {
     let delivered = leg.contracts * derive::SHARES_PER_CONTRACT;
     match leg.contract.right {
         OptionRight::Put => {
-            block_caption(ui, tr!("Cash due if assigned"));
+            block_caption(ui, tr!("Liability"));
             block_value(
                 ui,
                 &money(leg.assignment.unwrap_or_default(), &leg.currency),
                 kit::ORANGE,
-            );
-            block_detail(
-                ui,
-                &tr!(
-                    "Buy {shares} shares at {price}",
-                    shares = shares(delivered),
-                    price = price(leg.contract.strike, &leg.currency)
-                ),
             );
         }
         OptionRight::Call => {
@@ -2533,12 +2526,9 @@ mod tests {
             "one summary, not one per put: {words:?}"
         );
         assert_eq!(
-            words
-                .iter()
-                .filter(|word| *word == "Cash due if assigned")
-                .count(),
+            words.iter().filter(|word| *word == "Liability").count(),
             2,
-            "one assignment panel per put: {words:?}"
+            "one liability panel per put: {words:?}"
         );
         for expected in ["$3,600.00", "$1,600.00"] {
             assert!(
@@ -2743,7 +2733,7 @@ mod tests {
             "the bought card never says Mark price: {words:?}"
         );
         assert!(
-            !words.iter().any(|word| word == "Cash due if assigned"),
+            !words.iter().any(|word| word == "Liability"),
             "a bought leg assigns nothing: {words:?}"
         );
     }

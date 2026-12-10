@@ -2836,10 +2836,6 @@ msgstr ""
 msgid "Buy {quantity}{symbol} @ {price} stop limit"
 msgstr ""
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Buy {shares} shares at {price}"
-msgstr ""
-
 #: src/model/chart/context/mod.rs
 msgid "Buy {symbol} stop"
 msgstr ""
@@ -3159,10 +3155,6 @@ msgstr ""
 
 #: src/ui/fundamentals/labels.rs
 msgid "Cash dividend"
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Cash due if assigned"
 msgstr ""
 
 #: src/ui/fundamentals/labels.rs
@@ -9863,6 +9855,10 @@ msgstr ""
 
 #: src/ui/fundamentals/labels.rs
 msgid "Liabilities to assets"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Liability"
 msgstr ""
 
 #: src/ui/indicator_picker/sections.rs
