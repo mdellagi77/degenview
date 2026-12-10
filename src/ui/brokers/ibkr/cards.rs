@@ -810,7 +810,7 @@ fn option_head(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
                 ui.spacing_mut().item_spacing.y = 1.0;
                 ui.label(kit::text(
                     &leg.underlying,
-                    size::TITLE2 + 16.0,
+                    size::TITLE2 + 7.0,
                     kit::BOLD,
                     theme::text_primary(),
                 ));
@@ -836,7 +836,7 @@ fn option_head(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
             ui.spacing_mut().item_spacing.y = 2.0;
             ui.label(kit::text(
                 contract_heading(leg),
-                size::TITLE2 + 3.0,
+                size::TITLE2,
                 kit::SEMIBOLD,
                 theme::text_primary(),
             ));
@@ -896,7 +896,7 @@ fn expiry_tile(ui: &mut Ui, leg: &OptionLeg) {
     let number = kit::galley(
         ui,
         &leg.days.max(0).to_string(),
-        size::TITLE2 + 10.0,
+        size::TITLE2 + 5.0,
         kit::BOLD,
         text::expiry_colour(leg.days),
         f32::INFINITY,
