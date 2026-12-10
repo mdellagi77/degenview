@@ -8,7 +8,6 @@
 //! from the app's live quote, then the option chain's own last trade or underlying price, and only
 //! then the statement's mark — the last resort, which the card marks stale.
 
-use crate::i18n::{tr, tr_n};
 use degenview_broker_core::option::greeks::{self, Greeks};
 use degenview_broker_core::option::{Contract, parse_occ};
 use degenview_broker_core::{
@@ -284,19 +283,6 @@ impl ShareCard {
     }
 }
 
-/// What an option card's dials span for the greeks that have no bound of their own: the value each
-/// takes at the contract's own strike, which is where it is largest. Delta needs no span: it runs
-/// from −1 to 1.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct DialSpan {
-    /// The contract's peak gamma, per share.
-    pub gamma: f64,
-    /// The contract's peak theta, per share and calendar day.
-    pub theta: f64,
-    /// The contract's peak vega, per share and point of volatility.
-    pub vega: f64,
-}
-
 /// One option leg the account holds: a contract it sold, or one it holds long.
 #[derive(Clone, Debug, PartialEq)]
 pub struct OptionLeg {
@@ -343,9 +329,6 @@ pub struct OptionLeg {
     /// The contract's delta, gamma, theta and vega, per share and signed by the side held: `None`
     /// without an implied volatility for the contract, an underlying price, or a live expiry.
     pub greeks: Option<Greeks>,
-    /// What the card's dials span for gamma, theta and vega: `None` wherever the greeks are, since
-    /// the model that reads one reads the other.
-    pub span: Option<DialSpan>,
     /// What the playbook suggests for this sold leg, from its chain price, greeks and time left:
     /// `None` for a bought leg, and for a sold one no rule reaches.
     pub advice: Option<Advice>,
@@ -373,29 +356,6 @@ impl OptionLeg {
     /// Whether the contract expires within the week, which is the first thing the page raises.
     pub fn expires_within_week(&self) -> bool {
         (0..=7).contains(&self.days)
-    }
-
-    /// How long the contract has left, as the expiry label reads it.
-    pub fn expiry_label(&self) -> String {
-        if self.days < 0 {
-            return tr!("Expired").to_owned();
-        }
-        if self.days == 0 {
-            return tr!("Expires today").to_owned();
-        }
-        tr_n!(
-            self.days,
-            "Expires in {count} day",
-            "Expires in {count} days"
-        )
-    }
-
-    /// How far through its life the contract is, as the share of the time since it was sold: `Some`
-    /// from a sold leg that carries its sale date, and `None` for one held long or one whose
-    /// statement has no sale date. A card draws its ring only from the fraction it gets.
-    pub fn expiry_progress(&self, now_ms: i64) -> Option<f64> {
-        let option = self.sold.as_ref()?;
-        sale_progress(option.sold_at_ms, option.expiry_ms, now_ms)
     }
 }
 
@@ -660,13 +620,6 @@ fn sold_leg(
         true,
     );
     let advice = option_advice(option, days, greeks, last_price, now_ms);
-    let span = dial_span(
-        option.right,
-        option.strike,
-        days,
-        &option.symbol,
-        implied_vols,
-    );
     OptionLeg {
         key,
         underlying: option.underlying.clone(),
@@ -698,7 +651,6 @@ fn sold_leg(
         assignment_base: base.map(|(amount, _)| amount),
         pnl,
         greeks,
-        span,
         advice,
     }
 }
@@ -731,13 +683,6 @@ fn long_leg(
         ),
         false,
     );
-    let span = dial_span(
-        contract.right,
-        contract.strike,
-        days,
-        &position.symbol,
-        implied_vols,
-    );
     OptionLeg {
         key,
         underlying: contract.underlying.clone(),
@@ -764,7 +709,6 @@ fn long_leg(
         long: Some(position.clone()),
         pnl,
         greeks,
-        span,
         advice: None,
     }
 }
@@ -794,36 +738,6 @@ fn leg_greeks(
         DIVIDEND_YIELD,
         volatility,
     )
-}
-
-/// The peak gamma, theta and vega of a contract: what its card's dials span. Each is largest at the
-/// strike, so the model is asked for the contract priced there. `None` without a volatility or a
-/// live expiry, as for [`leg_greeks`].
-fn dial_span(
-    right: OptionRight,
-    strike: f64,
-    days: i64,
-    symbol: &str,
-    implied_vols: &HashMap<String, f64>,
-) -> Option<DialSpan> {
-    if days < 1 {
-        return None;
-    }
-    let volatility = *implied_vols.get(&market_key(symbol))?;
-    let peak = greeks::american(
-        right,
-        strike,
-        strike,
-        days as f64 / 365.0,
-        RISK_FREE_RATE,
-        DIVIDEND_YIELD,
-        volatility,
-    )?;
-    Some(DialSpan {
-        gamma: peak.gamma.abs(),
-        theta: peak.theta.abs(),
-        vega: peak.vega.abs(),
-    })
 }
 
 /// A contract's greeks as the position holds them: a sold contract's are the other way round.
@@ -1234,53 +1148,16 @@ mod tests {
         assert_eq!(long.pnl, Some((4.5 - 3.0) * 2.0 * 100.0));
     }
 
-    /// The expiry ring follows the sale when the statement has one: the sold leg with a sale date
-    /// gives the elapsed share at its midpoint, while one held long or one whose statement carries
-    /// no sale date has no fraction to draw.
+    /// The share of a sold trade's sale-to-expiry life that had passed: a half at the midpoint, and
+    /// nothing without a sale date that precedes the expiry.
     #[test]
-    fn the_expiry_progress_follows_the_sale() {
-        let mut sold = option("NU", OptionRight::Call, 18.0, 1.0, 1.0, 30, None);
-        sold.sold_at_ms = Some(at(0));
-        let report = ParsedPositions {
-            options: vec![sold],
-            ..ParsedPositions::default()
-        };
-        let legs = option_legs(
-            &report,
-            CashContext::default(),
-            at(15),
-            &std::collections::HashMap::new(),
-            &MarketPrices::default(),
+    fn the_sale_progress_reads_the_life_spent() {
+        let expiry = at(30);
+        assert!(
+            (sale_progress(Some(at(0)), expiry, at(15)).expect("a sale date") - 0.5).abs() < 1e-9
         );
-        assert!((legs[0].expiry_progress(at(15)).expect("a sale date") - 0.5).abs() < 1e-9);
-        assert_eq!(legs[0].expiry_label(), "Expires in 15 days");
-
-        let undated = ParsedPositions {
-            options: vec![option("NU", OptionRight::Call, 18.0, 1.0, 1.0, 30, None)],
-            ..ParsedPositions::default()
-        };
-        let legs = option_legs(
-            &undated,
-            CashContext::default(),
-            at(15),
-            &std::collections::HashMap::new(),
-            &MarketPrices::default(),
-        );
-        assert_eq!(legs[0].expiry_progress(at(15)), None);
-
-        let long = ParsedPositions {
-            long_options: vec![long_option("NU    270115C00015000", 1.0, 3.0, Some(4.0))],
-            ..ParsedPositions::default()
-        };
-        let legs = option_legs(
-            &long,
-            CashContext::default(),
-            at(0),
-            &std::collections::HashMap::new(),
-            &MarketPrices::default(),
-        );
-        assert_eq!(legs[0].expiry_progress(at(0)), None);
-        assert_eq!(legs[0].expiry_progress(at(30)), None);
+        assert_eq!(sale_progress(None, expiry, at(15)), None);
+        assert_eq!(sale_progress(Some(at(30)), expiry, at(15)), None);
     }
 
     /// A sold option's last price is the mark of the position row it came from, or the mark kept

@@ -2049,10 +2049,6 @@ msgstr ""
 msgid "Assignment cash {need} of {available} cash · {percent} · {unconverted}"
 msgstr ""
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {amount}"
-msgstr ""
-
 #: src/pine_studio/ai/panel.rs
 #: src/pine_studio/menu_bar/view.rs
 msgid "Assistant"
@@ -2840,6 +2836,10 @@ msgstr ""
 msgid "Buy {quantity}{symbol} @ {price} stop limit"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Buy {shares} shares at {price}"
+msgstr ""
+
 #: src/model/chart/context/mod.rs
 msgid "Buy {symbol} stop"
 msgstr ""
@@ -3159,6 +3159,10 @@ msgstr ""
 
 #: src/ui/fundamentals/labels.rs
 msgid "Cash dividend"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Cash due if assigned"
 msgstr ""
 
 #: src/ui/fundamentals/labels.rs
@@ -4622,8 +4626,11 @@ msgid "Cost Basis"
 msgstr ""
 
 #: src/model/statement/rule.rs
-#: src/ui/brokers/ibkr/cards.rs
 msgid "Cost basis"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Cost basis {price}"
 msgstr ""
 
 #: src/ui/portfolio/empty.rs
@@ -7094,7 +7101,6 @@ msgstr ""
 #: src/model/mcp/activity.rs
 #: src/model/paper/format.rs
 #: src/ui/broker/panel.rs
-#: src/ui/brokers/ibkr/derive.rs
 msgid "Expired"
 msgstr ""
 
@@ -7102,18 +7108,8 @@ msgstr ""
 msgid "Expires"
 msgstr ""
 
-#: src/ui/brokers/ibkr/derive.rs
-msgid "Expires in {count} day"
-msgid_plural "Expires in {count} days"
-msgstr[0] ""
-msgstr[1] ""
-
 #: src/ui/mcp/confirmation.rs
 msgid "Expires in {time}."
-msgstr ""
-
-#: src/ui/brokers/ibkr/derive.rs
-msgid "Expires today"
 msgstr ""
 
 #: src/ui/brokers/ibkr/expiries.rs
@@ -8170,6 +8166,10 @@ msgid "Greed"
 msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs
+msgid "Greeks"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Greeks use the option chain's implied volatility; they are per share, on the "
 "side held."
@@ -8831,10 +8831,6 @@ msgstr ""
 msgid "INDICATORS"
 msgstr ""
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "ITM by {amount}"
-msgstr ""
-
 #: src/model/pine/bundled/mod.rs
 msgid "Ichimoku Cloud"
 msgstr ""
@@ -8918,6 +8914,10 @@ msgstr ""
 
 #: src/ui/chart/symbol_picker/detail/mod.rs
 msgid "Implied volatility"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Implied volatility unavailable"
 msgstr ""
 
 #: src/ui/tradingview/preview/mod.rs
@@ -10402,6 +10402,14 @@ msgstr ""
 msgid "Long position"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Long {strike} call"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Long {strike} put"
+msgstr ""
+
 #: src/ui/fundamentals/labels.rs
 msgid "Long-term debt"
 msgstr ""
@@ -11717,10 +11725,6 @@ msgstr ""
 msgid "No holdings in the statement"
 msgstr ""
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "No implied volatility for this contract, so its greeks are left out."
-msgstr ""
-
 #: src/ui/chart/symbol_picker/results.rs
 msgid "No index or portfolio view matches “{query}”."
 msgstr ""
@@ -12815,6 +12819,7 @@ msgid "Open Layout"
 msgstr ""
 
 #: src/pine_studio/drawer/figures.rs
+#: src/ui/brokers/ibkr/cards.rs
 #: src/ui/pine/report.rs
 msgid "Open P&L"
 msgstr ""
@@ -12999,6 +13004,10 @@ msgstr ""
 
 #: src/model/editor_theme/roles.rs
 msgid "Operators"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Option price"
 msgstr ""
 
 #: src/ui/portfolio/transaction_editor.rs
@@ -13548,28 +13557,6 @@ msgstr ""
 
 #: src/ui/fundamentals/financials/overview.rs
 msgid "Per share"
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid ""
-"Per share for one point of volatility, on the side held. The dial spans this "
-"contract's peak at its strike."
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid ""
-"Per share per day, on the side held. The dial spans this contract's peak at "
-"its strike."
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid ""
-"Per share, on the side held. The dial spans this contract's peak at its "
-"strike."
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Per share, on the side held. The dial spans −1 to 1."
 msgstr ""
 
 #: src/model/chart/price_scale.rs
@@ -16836,6 +16823,10 @@ msgstr ""
 msgid "Shares"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Shares if assigned"
+msgstr ""
+
 #: src/ui/fundamentals/labels.rs
 #: src/ui/fundamentals/summary/model.rs
 msgid "Shares outstanding"
@@ -16858,6 +16849,14 @@ msgstr ""
 
 #: src/model/drawings/tool.rs
 msgid "Short position"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Short {strike} call"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Short {strike} put"
 msgstr ""
 
 #: src/ui/fundamentals/labels.rs
@@ -17316,10 +17315,10 @@ msgid "Snowman"
 msgstr ""
 
 #: src/ui/brokers/ibkr/activity.rs
-#: src/ui/brokers/ibkr/cards.rs
 msgid "Sold at"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
 #: src/ui/chart/card/sold_options.rs
 msgid "Sold at {price}"
 msgstr ""
@@ -17674,6 +17673,7 @@ msgstr ""
 msgid "Stochastic RSI"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
 #: src/ui/chart/symbol_picker/search.rs
 msgid "Stock"
 msgstr ""
@@ -17857,6 +17857,10 @@ msgstr ""
 
 #: src/ui/chart/settings/appearance.rs
 msgid "Stretches where the price rises."
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Strike"
 msgstr ""
 
 #: src/model/editor_theme/roles.rs
@@ -22312,6 +22316,10 @@ msgstr ""
 msgid "covered {covered}/{contracts}"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "days left"
+msgstr ""
+
 #: src/ui/portfolio/sheets.rs
 msgid "e.g. Long-term holds"
 msgstr ""
@@ -22770,6 +22778,14 @@ msgid_plural "{amount} days"
 msgstr[0] ""
 msgstr[1] ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "{amount} per contract"
+msgstr ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "{amount} per share"
+msgstr ""
+
 #: src/ui/portfolio/cards/value_chart.rs
 msgid "{amount} vs invested"
 msgstr ""
@@ -22863,10 +22879,6 @@ msgstr ""
 
 #: src/ui/chart/table_view.rs
 msgid "{column} {value}"
-msgstr ""
-
-#: src/ui/brokers/ibkr/text.rs
-msgid "{contracts} × {contract}"
 msgstr ""
 
 #: src/ui/portfolio/cmc_import.rs
@@ -23024,6 +23036,12 @@ msgstr[1] ""
 #: src/pine_studio/ai/review_view.rs
 msgid "{count} compile error with this selection"
 msgid_plural "{count} compile errors with this selection"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "{count} contract"
+msgid_plural "{count} contracts"
 msgstr[0] ""
 msgstr[1] ""
 
@@ -23628,6 +23646,10 @@ msgid "{count} set up"
 msgid_plural "{count} set up"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "{count} shares"
+msgstr ""
 
 #: src/ui/brokers/ibkr/account.rs
 msgid "{count} short option"

@@ -23277,10 +23277,6 @@ msgid ""
 "Choose which columns the table shows, in what order, and what each is called."
 msgstr "चुनें कि तालिका कौन-से कॉलम दिखाए, किस क्रम में, और हर एक का नाम क्या हो।"
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {amount}"
-msgstr "असाइनमेंट {amount}"
-
 #: src/ui/brokers/ibkr/not_charted.rs
 msgid "{count} row could not be read"
 msgid_plural "{count} rows could not be read"
@@ -23728,10 +23724,6 @@ msgstr "मौजूदा स्थितियाँ"
 msgid "The positions' tickers could not be checked. Trying again shortly."
 msgstr "पोज़िशन के टिकर जाँचे नहीं जा सके। थोड़ी देर में फिर कोशिश होगी।"
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "ITM by {amount}"
-msgstr "ITM {amount} तक"
-
 #: src/ui/brokers/ibkr/text.rs
 msgid "In the money"
 msgstr "लाभ में"
@@ -23769,12 +23761,6 @@ msgstr "IBKR ने विवरण XML प्रारूप में भे�
 #: src/host/ibkr/mod.rs
 msgid "IBKR Positions"
 msgstr "IBKR पोज़िशन"
-
-#: src/ui/brokers/ibkr/derive.rs
-msgid "Expires in {count} day"
-msgid_plural "Expires in {count} days"
-msgstr[0] "समाप्ति {count} दिन में"
-msgstr[1] "समाप्ति {count} दिनों में"
 
 #: src/ui/brokers/ibkr/mod.rs
 msgid ""
@@ -23886,10 +23872,6 @@ msgstr "इसमें मौजूद पंक्तियाँ नीचे
 #: src/ui/brokers/ibkr/cards.rs src/ui/brokers/mod.rs
 msgid "The statement has no Open Positions section"
 msgstr "विवरण में Open Positions अनुभाग नहीं है"
-
-#: src/ui/brokers/ibkr/derive.rs
-msgid "Expires today"
-msgstr "आज समाप्त होता है"
 
 #: src/ui/chart/object_tree/mod.rs
 msgid "BROKER"
@@ -24070,9 +24052,6 @@ msgstr "वेगा (प्रति 1% वोलैटिलिटी)"
 msgid "Greeks use the option chain's implied volatility; they are per share, on the side held."
 msgstr "ग्रीक्स ऑप्शन चेन की इम्प्लाइड वोलैटिलिटी से निकाले जाते हैं; ये प्रति शेयर और रखी गई तरफ़ के हिसाब से होते हैं।"
 
-msgid "No implied volatility for this contract, so its greeks are left out."
-msgstr "इस अनुबंध के लिए इम्प्लाइड वोलैटिलिटी नहीं है, इसलिए इसके ग्रीक्स नहीं दिखाए जाते।"
-
 msgid "Action first"
 msgstr "पहले एक्शन"
 
@@ -24140,24 +24119,9 @@ msgstr "विवरण में कोई शेयर नहीं है"
 msgid "The statement holds no options."
 msgstr "विवरण में कोई विकल्प नहीं है"
 
-msgid "{contracts} × {contract}"
-msgstr "{contracts} × {contract}"
-
 msgctxt "broker page tab"
 msgid "Shares"
 msgstr "शेयर"
-
-msgid "Per share, on the side held. The dial spans −1 to 1."
-msgstr "प्रति शेयर, रखी गई तरफ़ के हिसाब से। स्केल −1 से 1 तक है।"
-
-msgid "Per share, on the side held. The dial spans this contract's peak at its strike."
-msgstr "प्रति शेयर, रखी गई तरफ़ के हिसाब से। स्केल इस अनुबंध के स्ट्राइक पर उसके शिखर तक है।"
-
-msgid "Per share per day, on the side held. The dial spans this contract's peak at its strike."
-msgstr "प्रति शेयर प्रति दिन, रखी गई तरफ़ के हिसाब से। स्केल इस अनुबंध के स्ट्राइक पर उसके शिखर तक है।"
-
-msgid "Per share for one point of volatility, on the side held. The dial spans this contract's peak at its strike."
-msgstr "प्रति शेयर प्रति वोलैटिलिटी पॉइंट, रखी गई तरफ़ के हिसाब से। स्केल इस अनुबंध के स्ट्राइक पर उसके शिखर तक है।"
 
 msgid "Rising volume"
 msgstr "बढ़ता वॉल्यूम"
@@ -24193,3 +24157,56 @@ msgstr "मार्केट खोजें, कोट और कंपनी 
 #: src/model/mcp/mod.rs
 msgid "Search the data providers for symbols, read the last price, 24-hour change and volume of a market, and read a US stock's company data: financial statements, earnings, dividends and SEC filings."
 msgstr "डेटा प्रदाताओं में सिंबल खोजें, किसी मार्केट का आख़िरी भाव, 24 घंटे का बदलाव और वॉल्यूम पढ़ें, और किसी अमेरिकी स्टॉक की कंपनी का डेटा पढ़ें: वित्तीय विवरण, अर्निंग, डिविडेंड और SEC फ़ाइलिंग।"
+
+msgid "Option price"
+msgstr "ऑप्शन मूल्य"
+
+msgid "Strike"
+msgstr "स्ट्राइक"
+
+msgid "days left"
+msgstr "दिन शेष"
+
+msgid "Short {strike} call"
+msgstr "शॉर्ट {strike} कॉल"
+
+msgid "Short {strike} put"
+msgstr "शॉर्ट {strike} पुट"
+
+msgid "Long {strike} call"
+msgstr "लॉन्ग {strike} कॉल"
+
+msgid "Long {strike} put"
+msgstr "लॉन्ग {strike} पुट"
+
+msgid "Cost basis {price}"
+msgstr "लागत आधार {price}"
+
+msgid "{amount} per share"
+msgstr "{amount} प्रति शेयर"
+
+msgid "{amount} per contract"
+msgstr "{amount} प्रति अनुबंध"
+
+msgid "Cash due if assigned"
+msgstr "असाइनमेंट पर देय नकद"
+
+msgid "Shares if assigned"
+msgstr "असाइनमेंट पर शेयर"
+
+msgid "Buy {shares} shares at {price}"
+msgstr "{price} पर {shares} शेयर खरीदें"
+
+msgid "{count} shares"
+msgstr "{count} शेयर"
+
+msgid "Implied volatility unavailable"
+msgstr "इम्प्लाइड वोलैटिलिटी उपलब्ध नहीं"
+
+msgid "Greeks"
+msgstr "ग्रीक्स"
+
+msgid "{count} contract"
+msgid_plural "{count} contracts"
+msgstr[0] "{count} अनुबंध"
+msgstr[1] "{count} अनुबंध"

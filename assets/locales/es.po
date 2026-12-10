@@ -23198,10 +23198,6 @@ msgid ""
 msgstr ""
 "Elige qué columnas muestra la tabla, en qué orden y cómo se llama cada una."
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {amount}"
-msgstr "Asignación {amount}"
-
 #: src/ui/brokers/ibkr/not_charted.rs
 msgid "{count} row could not be read"
 msgid_plural "{count} rows could not be read"
@@ -23672,10 +23668,6 @@ msgstr "Posiciones actuales"
 msgid "The positions' tickers could not be checked. Trying again shortly."
 msgstr "No se pudieron comprobar los tickers de las posiciones. Se volverá a intentar en breve."
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "ITM by {amount}"
-msgstr "En dinero por {amount}"
-
 #: src/ui/brokers/ibkr/text.rs
 msgid "In the money"
 msgstr "En dinero"
@@ -23715,12 +23707,6 @@ msgstr ""
 #: src/host/ibkr/mod.rs
 msgid "IBKR Positions"
 msgstr "Posiciones de IBKR"
-
-#: src/ui/brokers/ibkr/derive.rs
-msgid "Expires in {count} day"
-msgid_plural "Expires in {count} days"
-msgstr[0] "Vence en {count} día"
-msgstr[1] "Vence en {count} días"
 
 #: src/ui/brokers/ibkr/mod.rs
 msgid ""
@@ -23848,10 +23834,6 @@ msgstr ""
 #: src/ui/brokers/ibkr/cards.rs src/ui/brokers/mod.rs
 msgid "The statement has no Open Positions section"
 msgstr "El extracto no tiene sección de posiciones abiertas"
-
-#: src/ui/brokers/ibkr/derive.rs
-msgid "Expires today"
-msgstr "Vence hoy"
 
 #: src/ui/chart/object_tree/mod.rs
 msgid "BROKER"
@@ -24043,9 +24025,6 @@ msgstr "Vega (por 1 % de vol.)"
 msgid "Greeks use the option chain's implied volatility; they are per share, on the side held."
 msgstr "Las griegas usan la volatilidad implícita de la cadena de opciones; son por acción y según el lado mantenido."
 
-msgid "No implied volatility for this contract, so its greeks are left out."
-msgstr "No hay volatilidad implícita para este contrato, por lo que se omiten sus griegas."
-
 msgid "Action first"
 msgstr "Acción primero"
 
@@ -24113,24 +24092,9 @@ msgstr "El extracto no contiene acciones."
 msgid "The statement holds no options."
 msgstr "El extracto no contiene opciones."
 
-msgid "{contracts} × {contract}"
-msgstr "{contracts} × {contract}"
-
 msgctxt "broker page tab"
 msgid "Shares"
 msgstr "Acciones"
-
-msgid "Per share, on the side held. The dial spans −1 to 1."
-msgstr "Por acción, en el lado mantenido. La escala va de −1 a 1."
-
-msgid "Per share, on the side held. The dial spans this contract's peak at its strike."
-msgstr "Por acción, en el lado mantenido. La escala llega al máximo de este contrato en su precio de ejercicio."
-
-msgid "Per share per day, on the side held. The dial spans this contract's peak at its strike."
-msgstr "Por acción y día, en el lado mantenido. La escala llega al máximo de este contrato en su precio de ejercicio."
-
-msgid "Per share for one point of volatility, on the side held. The dial spans this contract's peak at its strike."
-msgstr "Por acción y punto de volatilidad, en el lado mantenido. La escala llega al máximo de este contrato en su precio de ejercicio."
 
 msgid "Rising volume"
 msgstr "Volumen alcista"
@@ -24166,3 +24130,56 @@ msgstr "Buscar mercados, leer cotizaciones y datos de empresas"
 #: src/model/mcp/mod.rs
 msgid "Search the data providers for symbols, read the last price, 24-hour change and volume of a market, and read a US stock's company data: financial statements, earnings, dividends and SEC filings."
 msgstr "Buscar símbolos en los proveedores de datos, leer el último precio, la variación en 24 horas y el volumen de un mercado, y leer los datos de una empresa de EE. UU.: estados financieros, resultados, dividendos y documentos presentados a la SEC."
+
+msgid "Option price"
+msgstr "Precio de la opción"
+
+msgid "Strike"
+msgstr "Precio de ejercicio"
+
+msgid "days left"
+msgstr "días restantes"
+
+msgid "Short {strike} call"
+msgstr "Short {strike} call"
+
+msgid "Short {strike} put"
+msgstr "Short {strike} put"
+
+msgid "Long {strike} call"
+msgstr "Long {strike} call"
+
+msgid "Long {strike} put"
+msgstr "Long {strike} put"
+
+msgid "Cost basis {price}"
+msgstr "Coste {price}"
+
+msgid "{amount} per share"
+msgstr "{amount} por acción"
+
+msgid "{amount} per contract"
+msgstr "{amount} por contrato"
+
+msgid "Cash due if assigned"
+msgstr "Efectivo si se asigna"
+
+msgid "Shares if assigned"
+msgstr "Acciones si se asigna"
+
+msgid "Buy {shares} shares at {price}"
+msgstr "Comprar {shares} acciones a {price}"
+
+msgid "{count} shares"
+msgstr "{count} acciones"
+
+msgid "Implied volatility unavailable"
+msgstr "Volatilidad implícita no disponible"
+
+msgid "Greeks"
+msgstr "Griegas"
+
+msgid "{count} contract"
+msgid_plural "{count} contracts"
+msgstr[0] "{count} contrato"
+msgstr[1] "{count} contratos"

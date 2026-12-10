@@ -133,6 +133,16 @@ pub(super) fn strike_text(strike: f64) -> String {
     group_thousands(text.trim_end_matches('0').trim_end_matches('.'))
 }
 
+/// A strike with its currency on a card's contract name: `$100`, `$202.50` — no cents on a whole
+/// strike, the way an option chain writes it.
+pub(super) fn strike_money(strike: f64, currency: &str) -> String {
+    if (strike - strike.round()).abs() < 1e-9 {
+        format::in_currency(&group_thousands(&format!("{:.0}", strike)), Some(currency))
+    } else {
+        price(strike, currency)
+    }
+}
+
 /// The side a fill was on, in the language in use.
 pub(super) fn side_label(side: TradeSide) -> &'static str {
     match side {
@@ -155,22 +165,6 @@ pub(super) fn bond_percent(price: f64) -> String {
     let text = format!("{price:.4}");
     let text = text.trim_end_matches('0').trim_end_matches('.');
     format!("{}%", group_thousands(text))
-}
-
-/// A contract's own words with the contracts held before them, for the option cards:
-/// `3 × SOFI 15 Call · Jan 15, 2027`.
-pub(super) fn leg_title(
-    contracts: f64,
-    underlying: &str,
-    right: OptionRight,
-    strike: f64,
-    expiry_day: i64,
-) -> String {
-    tr!(
-        "{contracts} × {contract}",
-        contracts = shares(contracts),
-        contract = contract_parts(underlying, right, strike, expiry_day)
-    )
 }
 
 /// The colour of an expiry: more than 45 days left is the theme's gain green, more than 21 amber,

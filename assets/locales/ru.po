@@ -24931,10 +24931,6 @@ msgstr ""
 "Выберите, какие столбцы показывает таблица, в каком порядке и как называется "
 "каждый."
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Assignment {amount}"
-msgstr "Исполнение {amount}"
-
 #: src/ui/brokers/ibkr/not_charted.rs
 msgid "{count} row could not be read"
 msgid_plural "{count} rows could not be read"
@@ -25408,10 +25404,6 @@ msgstr "Текущие позиции"
 msgid "The positions' tickers could not be checked. Trying again shortly."
 msgstr "Не удалось проверить тикеры позиций. Скоро будет повторная попытка."
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "ITM by {amount}"
-msgstr "В деньгах на {amount}"
-
 #: src/ui/brokers/ibkr/text.rs
 msgid "In the money"
 msgstr "В деньгах"
@@ -25451,13 +25443,6 @@ msgstr ""
 #: src/host/ibkr/mod.rs
 msgid "IBKR Positions"
 msgstr "Позиции IBKR"
-
-#: src/ui/brokers/ibkr/derive.rs
-msgid "Expires in {count} day"
-msgid_plural "Expires in {count} days"
-msgstr[0] "Истекает через {count} день"
-msgstr[1] "Истекает через {count} дня"
-msgstr[2] "Истекает через {count} дней"
 
 #: src/ui/brokers/ibkr/mod.rs
 msgid ""
@@ -25589,10 +25574,6 @@ msgstr ""
 #: src/ui/brokers/ibkr/cards.rs src/ui/brokers/mod.rs
 msgid "The statement has no Open Positions section"
 msgstr "В отчёте нет раздела открытых позиций"
-
-#: src/ui/brokers/ibkr/derive.rs
-msgid "Expires today"
-msgstr "Истекает сегодня"
 
 #: src/ui/chart/object_tree/mod.rs
 msgid "BROKER"
@@ -25785,9 +25766,6 @@ msgstr "Вега (на 1 % волатильности)"
 msgid "Greeks use the option chain's implied volatility; they are per share, on the side held."
 msgstr "Греки считаются по подразумеваемой волатильности цепочки опционов; они приведены на акцию и на удерживаемую сторону."
 
-msgid "No implied volatility for this contract, so its greeks are left out."
-msgstr "Для этого контракта нет подразумеваемой волатильности, поэтому его греки не показаны."
-
 msgid "Action first"
 msgstr "Сначала действия"
 
@@ -25858,24 +25836,9 @@ msgstr "В отчёте нет акций."
 msgid "The statement holds no options."
 msgstr "В отчёте нет опционов."
 
-msgid "{contracts} × {contract}"
-msgstr "{contracts} × {contract}"
-
 msgctxt "broker page tab"
 msgid "Shares"
 msgstr "Акции"
-
-msgid "Per share, on the side held. The dial spans −1 to 1."
-msgstr "На акцию, на удерживаемую сторону. Шкала от −1 до 1."
-
-msgid "Per share, on the side held. The dial spans this contract's peak at its strike."
-msgstr "На акцию, на удерживаемую сторону. Шкала доходит до пика этого контракта на его страйке."
-
-msgid "Per share per day, on the side held. The dial spans this contract's peak at its strike."
-msgstr "На акцию за день, на удерживаемую сторону. Шкала доходит до пика этого контракта на его страйке."
-
-msgid "Per share for one point of volatility, on the side held. The dial spans this contract's peak at its strike."
-msgstr "На акцию за пункт волатильности, на удерживаемую сторону. Шкала доходит до пика этого контракта на его страйке."
 
 msgid "Rising volume"
 msgstr "Растущий объём"
@@ -25911,3 +25874,57 @@ msgstr "Поиск рынков, чтение котировок и данных
 #: src/model/mcp/mod.rs
 msgid "Search the data providers for symbols, read the last price, 24-hour change and volume of a market, and read a US stock's company data: financial statements, earnings, dividends and SEC filings."
 msgstr "Искать символы у поставщиков данных, читать последнюю цену, изменение за 24 часа и объём рынка, а также данные компании американской акции: отчётность, финансовые результаты, дивиденды и документы SEC."
+
+msgid "Option price"
+msgstr "Цена опциона"
+
+msgid "Strike"
+msgstr "Страйк"
+
+msgid "days left"
+msgstr "дней осталось"
+
+msgid "Short {strike} call"
+msgstr "Шорт {strike} колл"
+
+msgid "Short {strike} put"
+msgstr "Шорт {strike} пут"
+
+msgid "Long {strike} call"
+msgstr "Лонг {strike} колл"
+
+msgid "Long {strike} put"
+msgstr "Лонг {strike} пут"
+
+msgid "Cost basis {price}"
+msgstr "Себестоимость {price}"
+
+msgid "{amount} per share"
+msgstr "{amount} на акцию"
+
+msgid "{amount} per contract"
+msgstr "{amount} на контракт"
+
+msgid "Cash due if assigned"
+msgstr "Деньги при исполнении"
+
+msgid "Shares if assigned"
+msgstr "Акции при исполнении"
+
+msgid "Buy {shares} shares at {price}"
+msgstr "Купить {shares} акций по {price}"
+
+msgid "{count} shares"
+msgstr "{count} акций"
+
+msgid "Implied volatility unavailable"
+msgstr "Подразумеваемая волатильность недоступна"
+
+msgid "Greeks"
+msgstr "Греки"
+
+msgid "{count} contract"
+msgid_plural "{count} contracts"
+msgstr[0] "{count} контракт"
+msgstr[1] "{count} контракта"
+msgstr[2] "{count} контрактов"
