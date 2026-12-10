@@ -22,7 +22,9 @@ mod rule_editor;
 mod table_cache;
 mod text;
 
-use super::{Broker, BrokerQuotes, PAGE_MARGIN, centred};
+use super::{
+    Broker, BrokerQuotes, CARDS_CONTENT_MAX_WIDTH, CONTENT_MAX_WIDTH, PAGE_MARGIN, centred_at,
+};
 use crate::clock::now_ms;
 use crate::host::ibkr::{IbkrHost, IbkrSnapshot};
 use crate::i18n::{tr, tr_c};
@@ -125,6 +127,12 @@ impl Ibkr {
         quotes::demand(snapshot.positions.as_deref(), quotes);
         // The chains behind the option cards' greeks, asked for only while the page draws.
         host.demand_chains();
+        // The cards pages use the wider column that fits three cards on a wide window; the account
+        // keeps the readable one.
+        let page_width = match self.tab {
+            Tab::Account => CONTENT_MAX_WIDTH,
+            Tab::Shares | Tab::Options => CARDS_CONTENT_MAX_WIDTH,
+        };
         if let Some(problem) = snapshot.problem.clone() {
             egui::Panel::top(egui::Id::unique(("ibkr-problem", self.id)))
                 .frame(
@@ -138,7 +146,7 @@ impl Ibkr {
                         }),
                 )
                 .show(ui, |ui| {
-                    centred(ui, |ui| {
+                    centred_at(ui, page_width, |ui| {
                         kit::notice_card(
                             ui,
                             Icon::TriangleFill,
@@ -162,12 +170,12 @@ impl Ibkr {
             .show(ui, |ui| {
                 // The heading and the tabs stay above the scroll area, so changing tab never means
                 // scrolling back up; each tab keeps its own scroll position.
-                centred(ui, |ui| self.header(ui, snapshot, broker));
+                centred_at(ui, page_width, |ui| self.header(ui, snapshot, broker));
                 ScrollArea::vertical()
                     .id_salt(("ibkr-page", self.id, self.tab))
                     .auto_shrink([false, false])
                     .show(ui, |ui| {
-                        centred(ui, |ui| {
+                        centred_at(ui, page_width, |ui| {
                             let (opened, change) = self.body(ui, snapshot, quotes);
                             open_settings = opened;
                             data_change = change;

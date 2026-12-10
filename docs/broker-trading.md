@@ -219,7 +219,8 @@ added up over its lots; an option card is one leg, sold or bought, and no card m
 options tab carries the options dashboard, the Expiries summary and the contracts the statement
 closed under them. The dashboard splits into **Sold options** and **Bought options**, each group drawn
 only when it has a card and each ordered by the options' sort on its own. Both dashboards lay out in
-two columns once the page is wide enough for a readable card each. The Shares and Options tabs each
+two columns once the page is wide enough for a readable card each, and three on a window wide enough
+for a third. The Shares and Options tabs each
 carry their own filter for a ticker or name. The page prices every market figure from three sources:
 the app's live quote first, the option chain's last trade or underlying price next, and the
 statement's own mark only as the last resort. A figure taken from the statement is drawn with a
@@ -271,8 +272,9 @@ underlying price; the figure is green for a bought contract and amber for a sold
 out of the money has no such cell. The expiry tile's day count is green with
 more than 45 days left, amber from 22 to 45 and red at 21 or fewer, an expired contract included. A
 sold leg's cell in the money band states the cash its assignment would need (`strike × contracts ×
-100`) in the option's own currency, and the shares it would buy with their price (`Buy 100 shares at
-$100.00`); a sold call's states the shares it would deliver and what covers them. The cell holds no
+100`) in amber, in the option's own currency, and the shares it would buy with their price (`Buy 100
+shares at $100.00`); a sold call's states the shares it would deliver and what covers them. The cell
+holds no
 cash figure, percentage or shortfall of its own. The assignment is converted into the account's
 currency with the statement's `fxRateToBase` when the row carries one; a USD option in a non-USD
 account may fall back to the app's own rate (`nav_usd`); when neither converts it, or the statement
@@ -314,11 +316,11 @@ would need (or the shares an assigned call would deliver) with what buying those
 break-even, and — while the option is in the money — its intrinsic value per contract; each its own
 cell divided by a hairline, and a bought leg shows its price with the P&L under it, its cost basis
 and the intrinsic beside them. The row under that carries what the playbook suggests. The last band
-is the greeks: delta, gamma and vega per share and theta per contract, in four columns under one
-**Greeks** heading, with `Implied volatility unavailable` in place of them when the chain gives no
-volatility; delta is coloured by its absolute value — green under 0.1, amber under 0.25, orange-red
-under 0.4 and red above that. A price only the statement carries wears a **Stale** badge beside it,
-on the option's price and on the stock. A last price the statement lacks is a dash in the header
+is the greeks: delta, gamma and vega per share and theta per contract, in four columns divided by
+hairlines, with `Implied volatility unavailable` in place of them when the chain gives no volatility;
+a sold leg's delta is coloured by its absolute value — green under 0.1, amber under 0.25, orange-red
+under 0.4 and red above that — and a bought leg's reads the other way round. A price only the
+statement carries wears a **Stale** badge beside it, on the option's price and on the stock. A last price the statement lacks is a dash in the header
 on either card. A sold option's P&L is `(premium − last) × contracts × 100`; a bought option's is
 `(last − cost) × quantity × 100`. The statement's last price is per contract, and a leg without one
 shows `—` rather than a figure the statement never carried.

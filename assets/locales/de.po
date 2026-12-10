@@ -24210,9 +24210,6 @@ msgstr "Long {strike} Call"
 msgid "Long {strike} put"
 msgstr "Long {strike} Put"
 
-msgid "{amount} per contract"
-msgstr "{amount} je Kontrakt"
-
 msgid "Cash due if assigned"
 msgstr "Cash bei Zuteilung"
 
@@ -24227,9 +24224,6 @@ msgstr "{count} Aktien"
 
 msgid "Implied volatility unavailable"
 msgstr "Implizite Volatilität nicht verfügbar"
-
-msgid "Greeks"
-msgstr "Greeks"
 
 msgid "Greeks use the option chain's implied volatility; delta, gamma and vega are per share, theta per contract, on the side held."
 msgstr "Greeks stammen aus der impliziten Volatilität der Optionskette; Delta, Gamma und Vega gelten je Aktie, Theta je Kontrakt, für die gehaltene Seite."

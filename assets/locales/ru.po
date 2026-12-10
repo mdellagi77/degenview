@@ -25890,9 +25890,6 @@ msgstr "Лонг {strike} колл"
 msgid "Long {strike} put"
 msgstr "Лонг {strike} пут"
 
-msgid "{amount} per contract"
-msgstr "{amount} на контракт"
-
 msgid "Cash due if assigned"
 msgstr "Деньги при исполнении"
 
@@ -25907,9 +25904,6 @@ msgstr "{count} акций"
 
 msgid "Implied volatility unavailable"
 msgstr "Подразумеваемая волатильность недоступна"
-
-msgid "Greeks"
-msgstr "Греки"
 
 msgid "Greeks use the option chain's implied volatility; delta, gamma and vega are per share, theta per contract, on the side held."
 msgstr "Греки считаются по подразумеваемой волатильности цепочки опционов; дельта, гамма и вега приведены на акцию, тета — на контракт, на удерживаемую сторону."

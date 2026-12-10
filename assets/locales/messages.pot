@@ -8163,10 +8163,6 @@ msgid "Greed"
 msgstr ""
 
 #: src/ui/brokers/ibkr/cards.rs
-msgid "Greeks"
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
 msgid ""
 "Greeks use the option chain's implied volatility; delta, gamma and vega are "
 "per share, theta per contract, on the side held."
@@ -22776,10 +22772,6 @@ msgid "{amount} day"
 msgid_plural "{amount} days"
 msgstr[0] ""
 msgstr[1] ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "{amount} per contract"
-msgstr ""
 
 #: src/ui/portfolio/cards/value_chart.rs
 msgid "{amount} vs invested"

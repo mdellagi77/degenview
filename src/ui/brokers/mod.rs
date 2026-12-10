@@ -25,7 +25,9 @@ use degenview_market_core::DataSource;
 use eframe::egui::{self, Ui, UiBuilder};
 
 /// The width a page keeps its content in, so a wide window keeps a readable line length.
-const CONTENT_MAX_WIDTH: f32 = 1120.0;
+pub(crate) const CONTENT_MAX_WIDTH: f32 = 1120.0;
+/// The width the cards pages keep their content in: enough for three cards across on a wide window.
+pub(crate) const CARDS_CONTENT_MAX_WIDTH: f32 = 1600.0;
 /// The room a page keeps beside its content.
 const PAGE_MARGIN: f32 = 16.0;
 
@@ -311,8 +313,13 @@ fn refresh_tip(broker: Broker, snapshot: &IbkrSnapshot) -> String {
 
 /// Runs `content` in the page's centred column, inset from the window's edges.
 pub(crate) fn centred<R>(ui: &mut Ui, content: impl FnOnce(&mut Ui) -> R) -> R {
+    centred_at(ui, CONTENT_MAX_WIDTH, content)
+}
+
+/// Runs `content` in a centred column no wider than `max_width`.
+pub(crate) fn centred_at<R>(ui: &mut Ui, max_width: f32, content: impl FnOnce(&mut Ui) -> R) -> R {
     let full = ui.max_rect();
-    let width = full.width().min(CONTENT_MAX_WIDTH) - 2.0 * PAGE_MARGIN;
+    let width = full.width().min(max_width) - 2.0 * PAGE_MARGIN;
     let left = full.center().x - width / 2.0;
     let column = egui::Rect::from_min_max(
         egui::pos2(left, full.top()),
@@ -802,6 +809,43 @@ mod tests {
         }
     }
 
+    /// On a wide window the cards spread three across rather than two.
+    #[test]
+    fn a_wide_page_draws_three_option_cards_across() {
+        let mut host = host(Some(cockpit_report()));
+        let mut tab = BrokerTab::new(1);
+        tab.view = View::Page(Broker::InteractiveBrokers);
+        tab.ibkr.select(ibkr::Tab::Options);
+        let mut screen = Screen::new(vec2(1600.0, 1400.0));
+        screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let output = screen.run(Vec::new(), |ui| {
+            let _ = tab.ui(ui, &mut host);
+        });
+        let cards: Vec<_> = [
+            "3 × Short $18 call",
+            "1 × Short €16 put",
+            "1 × Short $200 put",
+            "1 × Short $10 call",
+        ]
+        .into_iter()
+        .map(|title| (title, Screen::position_of(&output, title).expect(title)))
+        .collect();
+        let top = cards
+            .iter()
+            .map(|(_, at)| at.y)
+            .fold(f32::INFINITY, f32::min);
+        let row: Vec<_> = cards
+            .iter()
+            .filter(|(_, at)| (at.y - top).abs() < 8.0)
+            .collect();
+        assert_eq!(row.len(), 3, "three cards share the top row: {cards:?}");
+        for pair in row.windows(2) {
+            assert!(pair[0].1.x < pair[1].1.x, "the cards read across: {pair:?}");
+        }
+    }
+
     /// The page is drawn in the pseudo-locale, on every tab, without a cut label and without a
     /// literal that slipped past `tr!`.
     #[test]
@@ -1134,6 +1178,24 @@ mod tests {
             });
             if gallery_dir().is_some() {
                 screen.save(&format!("broker-cockpit-narrow-{tab_name}"), page);
+            }
+        }
+        // The card tab at a wide window: three cards across.
+        for (name, app_theme) in [("dark", AppTheme::Dark), ("light", AppTheme::Light)] {
+            let mut screen = Screen::new(vec2(1600.0, 1900.0));
+            apply(&screen.ctx, app_theme);
+            let mut tab = BrokerTab::new(1);
+            tab.view = View::Page(Broker::InteractiveBrokers);
+            tab.ibkr.select(ibkr::Tab::Options);
+            tab.set_quotes(gallery_quotes());
+            screen.run(Vec::new(), |ui| {
+                let _ = tab.ui(ui, &mut host);
+            });
+            let page = screen.run(Vec::new(), |ui| {
+                let _ = tab.ui(ui, &mut host);
+            });
+            if gallery_dir().is_some() {
+                screen.save(&format!("broker-cockpit-wide-{name}-options"), page);
             }
         }
     }

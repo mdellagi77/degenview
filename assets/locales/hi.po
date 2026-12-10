@@ -24173,9 +24173,6 @@ msgstr "लॉन्ग {strike} कॉल"
 msgid "Long {strike} put"
 msgstr "लॉन्ग {strike} पुट"
 
-msgid "{amount} per contract"
-msgstr "{amount} प्रति अनुबंध"
-
 msgid "Cash due if assigned"
 msgstr "असाइनमेंट पर देय नकद"
 
@@ -24190,9 +24187,6 @@ msgstr "{count} शेयर"
 
 msgid "Implied volatility unavailable"
 msgstr "इम्प्लाइड वोलैटिलिटी उपलब्ध नहीं"
-
-msgid "Greeks"
-msgstr "ग्रीक्स"
 
 msgid "Greeks use the option chain's implied volatility; delta, gamma and vega are per share, theta per contract, on the side held."
 msgstr "ग्रीक्स ऑप्शन चेन की इम्प्लाइड वोलैटिलिटी से निकाले जाते हैं; डेल्टा, गामा और वेगा प्रति शेयर हैं और थीटा प्रति अनुबंध, रखी गई तरफ़ के हिसाब से।"

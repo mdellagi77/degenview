@@ -24,9 +24,11 @@ use degenview_broker_core::{Nav, OptionRight, ParsedPositions};
 use degenview_market_core::calendar::civil_from_days;
 use eframe::egui::{self, Ui};
 
+/// The usable width at which the cards get three columns.
+const THREE_COLUMN_MIN_WIDTH: f32 = 1450.0;
 /// The usable width at which the cards get two columns.
 const TWO_COLUMN_MIN_WIDTH: f32 = 900.0;
-/// The gap between the two columns and between two cards above each other.
+/// The gap between the columns and between two cards above each other.
 const CARD_GAP: f32 = 10.0;
 
 /// The shares dashboard: one card per stock holding, risk-first.
@@ -467,13 +469,15 @@ fn advice_rank(leg: &OptionLeg) -> u8 {
     }
 }
 
-/// Draws `items` in two columns once the page is wide enough, one otherwise, keeping their order.
+/// Draws `items` in three columns on a wide page, two on a middling one and one on a narrow one,
+/// keeping their order.
 fn layout<T>(ui: &mut Ui, items: &[T], mut card: impl FnMut(&mut Ui, &T)) {
-    if columns_for(ui.available_width()) == 2 {
-        ui.columns(2, |columns| {
+    let columns = columns_for(ui.available_width());
+    if columns > 1 {
+        ui.columns(columns, |strips| {
             for (index, item) in items.iter().enumerate() {
-                let column = &mut columns[index % 2];
-                if index >= 2 {
+                let column = &mut strips[index % columns];
+                if index >= columns {
                     column.add_space(CARD_GAP);
                 }
                 card(column, item);
@@ -489,10 +493,16 @@ fn layout<T>(ui: &mut Ui, items: &[T], mut card: impl FnMut(&mut Ui, &T)) {
     }
 }
 
-/// The columns a page of `width` holds: two when there is room for a readable card each, one when
-/// there is not.
+/// The columns a page of `width` holds: three when there is room for a readable card each, two
+/// when there is room for two, one when there is not.
 fn columns_for(width: f32) -> usize {
-    if width >= TWO_COLUMN_MIN_WIDTH { 2 } else { 1 }
+    if width >= THREE_COLUMN_MIN_WIDTH {
+        3
+    } else if width >= TWO_COLUMN_MIN_WIDTH {
+        2
+    } else {
+        1
+    }
 }
 
 /// How urgently a share group asks to be looked at: a group a quarter of the account or more first,
@@ -1070,16 +1080,7 @@ fn advice_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
 fn intrinsic_block(ui: &mut Ui, leg: &OptionLeg) {
     block_caption(ui, tr!("Intrinsic"));
     let value = leg.intrinsic.unwrap_or_default() / leg.contracts;
-    ui.add_space(2.0);
-    ui.label(kit::text(
-        tr!(
-            "{amount} per contract",
-            amount = money(value, &leg.currency)
-        ),
-        size::BODY,
-        kit::SEMIBOLD,
-        intrinsic_colour(leg),
-    ));
+    block_value(ui, &money(value, &leg.currency), intrinsic_colour(leg));
 }
 
 /// The colour of the intrinsic value: a bought option in the money is a gain and a sold one a
@@ -1099,15 +1100,10 @@ fn assignment_block(ui: &mut Ui, leg: &OptionLeg) {
     match leg.contract.right {
         OptionRight::Put => {
             block_caption(ui, tr!("Cash due if assigned"));
-            let colour = if leg.coverage.is_some_and(Coverage::is_full) {
-                theme::UP
-            } else {
-                kit::ORANGE
-            };
             block_value(
                 ui,
                 &money(leg.assignment.unwrap_or_default(), &leg.currency),
-                colour,
+                kit::ORANGE,
             );
             block_detail(
                 ui,
@@ -1175,31 +1171,20 @@ fn block_detail(ui: &mut Ui, text: &str) {
     ));
 }
 
-/// The last band: the greeks as four columns under one heading, divided by hairlines, with what
-/// stands in for them when the chain gives no volatility. Delta wears a colour of its own, hotter
-/// the larger its absolute value.
+/// The last band: the greeks as four columns divided by hairlines, with what stands in for them
+/// when the chain gives no volatility. Delta wears a colour of its own — a sold leg hotter the
+/// larger its absolute value, a bought leg hotter the smaller.
 fn greeks_band(ui: &mut Ui, leg: &OptionLeg) {
     ui.add_space(BAND_PAD);
-    ui.horizontal(|ui| {
+    if leg.greeks.is_none() {
         ui.label(kit::text(
-            tr!("Greeks"),
-            size::BODY + 2.0,
-            kit::SEMIBOLD,
-            theme::text_primary(),
+            tr!("Implied volatility unavailable"),
+            size::BODY,
+            kit::REGULAR,
+            kit::ORANGE,
         ));
-        if leg.greeks.is_none() {
-            ui.add_space(12.0);
-            vertical_rule(ui, 14.0);
-            ui.add_space(12.0);
-            ui.label(kit::text(
-                tr!("Implied volatility unavailable"),
-                size::BODY,
-                kit::REGULAR,
-                kit::ORANGE,
-            ));
-        }
-    });
-    ui.add_space(10.0);
+        ui.add_space(10.0);
+    }
     let (values, colours) = match leg.greeks {
         Some(greeks) => (
             [
@@ -1210,7 +1195,7 @@ fn greeks_band(ui: &mut Ui, leg: &OptionLeg) {
                 text::greek(greeks.vega, 3),
             ],
             [
-                delta_colour(greeks.delta),
+                delta_colour(greeks.delta, leg.is_sold()),
                 theme::text_primary(),
                 theme::text_primary(),
                 theme::text_primary(),
@@ -1264,17 +1249,19 @@ fn greeks_band(ui: &mut Ui, leg: &OptionLeg) {
 
 /// The colour a delta wears on the card, from its absolute value: under 0.1 the gain green, under
 /// 0.25 amber, under 0.4 a warm orange-red, and red above that.
-fn delta_colour(delta: f64) -> egui::Color32 {
+fn delta_colour(delta: f64, sold: bool) -> egui::Color32 {
     let delta = delta.abs();
-    if delta < 0.1 {
-        theme::UP
+    let step = if delta < 0.1 {
+        0
     } else if delta < 0.25 {
-        kit::ORANGE
+        1
     } else if delta < 0.4 {
-        ORANGE_RED
+        2
     } else {
-        theme::DOWN
-    }
+        3
+    };
+    let steps = [theme::UP, kit::ORANGE, ORANGE_RED, theme::DOWN];
+    steps[if sold { step } else { 3 - step }]
 }
 
 /// One cell of a band: `width` wide, laid out top-down, returning the room it used.
@@ -1832,18 +1819,27 @@ mod tests {
         }
     }
 
-    /// Delta's colour follows its absolute value: green under 0.1, amber under 0.25, orange-red
-    /// under 0.4 and red above that, whichever side the leg is held on.
+    /// Delta's colour follows its absolute value: a sold leg is green under 0.1, amber under 0.25,
+    /// orange-red under 0.4 and red above that; a bought leg reads the scale the other way round.
     #[test]
     fn delta_wears_a_colour_by_its_absolute_value() {
-        assert_eq!(delta_colour(0.05), theme::UP);
-        assert_eq!(delta_colour(-0.09), theme::UP);
-        assert_eq!(delta_colour(0.1), kit::ORANGE);
-        assert_eq!(delta_colour(-0.24), kit::ORANGE);
-        assert_eq!(delta_colour(0.25), ORANGE_RED);
-        assert_eq!(delta_colour(-0.39), ORANGE_RED);
-        assert_eq!(delta_colour(0.4), theme::DOWN);
-        assert_eq!(delta_colour(-1.0), theme::DOWN);
+        assert_eq!(delta_colour(0.05, true), theme::UP);
+        assert_eq!(delta_colour(-0.09, true), theme::UP);
+        assert_eq!(delta_colour(0.1, true), kit::ORANGE);
+        assert_eq!(delta_colour(-0.24, true), kit::ORANGE);
+        assert_eq!(delta_colour(0.25, true), ORANGE_RED);
+        assert_eq!(delta_colour(-0.39, true), ORANGE_RED);
+        assert_eq!(delta_colour(0.4, true), theme::DOWN);
+        assert_eq!(delta_colour(-1.0, true), theme::DOWN);
+
+        assert_eq!(delta_colour(0.05, false), theme::DOWN);
+        assert_eq!(delta_colour(-0.09, false), theme::DOWN);
+        assert_eq!(delta_colour(0.1, false), ORANGE_RED);
+        assert_eq!(delta_colour(-0.24, false), ORANGE_RED);
+        assert_eq!(delta_colour(0.25, false), kit::ORANGE);
+        assert_eq!(delta_colour(-0.39, false), kit::ORANGE);
+        assert_eq!(delta_colour(0.4, false), theme::UP);
+        assert_eq!(delta_colour(-1.0, false), theme::UP);
     }
 
     /// The intrinsic value's colour follows the side: a bought option in the money is green and a
@@ -2226,11 +2222,14 @@ mod tests {
     }
 
     #[test]
-    fn the_cards_use_two_columns_only_when_the_page_is_wide() {
+    fn the_cards_use_more_columns_only_when_the_page_is_wide() {
         assert_eq!(columns_for(320.0), 1);
         assert_eq!(columns_for(899.0), 1);
         assert_eq!(columns_for(900.0), 2);
         assert_eq!(columns_for(1088.0), 2);
+        assert_eq!(columns_for(1449.0), 2);
+        assert_eq!(columns_for(1450.0), 3);
+        assert_eq!(columns_for(1568.0), 3);
     }
 
     /// A wide page puts the filtered cards in two columns, in the same order.
@@ -2337,7 +2336,7 @@ mod tests {
             "P&L -$300.00",
             "In the money",
             "Intrinsic",
-            "$42.00 per contract",
+            "$42.00",
             "$15.42",
             "Shares if assigned",
             "300 shares",
@@ -2364,7 +2363,7 @@ mod tests {
             Screen::position_of(&output, "Option price").expect("the price caption");
         let price = Screen::position_of(&output, "$2.00").expect("the price");
         let pnl = Screen::position_of(&output, "P&L -$300.00").expect("the P&L");
-        let intrinsic = Screen::position_of(&output, "$42.00 per contract").expect("the intrinsic");
+        let intrinsic = Screen::position_of(&output, "$42.00").expect("the intrinsic");
         let break_even = Screen::position_of(&output, "$16.00").expect("the break-even");
         assert!(
             title.y < price_caption.y && price_caption.y < price.y && price.y < pnl.y,
@@ -2484,7 +2483,7 @@ mod tests {
         let mut screen = Screen::new(vec2(1200.0, 760.0));
         let output = draw_options(&mut screen, &report, None);
         let words = Screen::words(&output);
-        for expected in ["Near the strike", "$10.00 per contract", "Out of the money"] {
+        for expected in ["Near the strike", "$10.00", "Out of the money"] {
             assert!(
                 words.iter().any(|word| word == expected),
                 "{expected} is missing from the cards: {words:?}"
@@ -2817,7 +2816,7 @@ mod tests {
         let live = std::collections::HashMap::from([("ORCL".to_owned(), 150.0)]);
         let mut screen = Screen::new(vec2(1200.0, 760.0));
         let words = Screen::words(&draw_options_with_marks(&mut screen, &report, None, &live));
-        for expected in ["$5,000.00 per contract"] {
+        for expected in ["$5,000.00"] {
             assert!(
                 words.iter().any(|word| word == expected),
                 "{expected} is missing: {words:?}"
@@ -2831,10 +2830,7 @@ mod tests {
             ..ParsedPositions::default()
         };
         let words = Screen::words(&draw_options_with_marks(&mut screen, &held, None, &live));
-        assert!(
-            words.iter().any(|word| word == "$5,000.00 per contract"),
-            "{words:?}"
-        );
+        assert!(words.iter().any(|word| word == "$5,000.00"), "{words:?}");
         assert!(!words.iter().any(|word| word == "· quote"), "{words:?}");
 
         let stated = ParsedPositions {
@@ -2849,10 +2845,7 @@ mod tests {
             None,
             &no_quote,
         ));
-        assert!(
-            words.iter().any(|word| word == "$4,000.00 per contract"),
-            "{words:?}"
-        );
+        assert!(words.iter().any(|word| word == "$4,000.00"), "{words:?}");
         assert!(!words.iter().any(|word| word == "· quote"), "{words:?}");
     }
 
