@@ -310,10 +310,11 @@ puts the ticker large with the stock's price under it, the contract as an option
 `3 × Short $15 call`, the contracts held leading the name and the strike in it — with the moneyness
 badge under it, and the expiry as a tile on the right, the day across the tile's top and the days it
 has left under the number. The next band is one tinted well of money: the option's own price with
-what it was sold at and the leg's P&L in the colour of its sign under it, the cash an assigned put
-would owe (or the shares an assigned call would deliver), the break-even, and — while the option is
-in the money — its intrinsic value per contract; each its own cell divided by a hairline, and a
-bought leg shows its price with the P&L under it, its cost basis and the intrinsic beside them. The
+the leg's P&L beside it in the colour of its sign and what it was sold at under them, the cash an
+assigned put would owe (or the shares an assigned call would deliver), the break-even, and — while
+the option is in the money — its intrinsic value per contract; each its own cell divided by a
+hairline, and a bought leg shows its price with the P&L beside it, its cost basis and the intrinsic
+as further cells. The
 row under that carries what the playbook suggests. The last band is the greeks: delta, gamma and vega
 per share and theta per contract, in four columns divided by hairlines, with `Implied volatility
 unavailable` in place of them when the chain gives no volatility; a sold leg's delta is coloured by

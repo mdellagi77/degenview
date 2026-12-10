@@ -25,7 +25,7 @@ use degenview_market_core::calendar::civil_from_days;
 use eframe::egui::{self, Ui};
 
 /// The usable width at which the cards get three columns.
-const THREE_COLUMN_MIN_WIDTH: f32 = 1450.0;
+const THREE_COLUMN_MIN_WIDTH: f32 = 1620.0;
 /// The usable width at which the cards get two columns.
 const TWO_COLUMN_MIN_WIDTH: f32 = 900.0;
 /// The gap between the columns and between two cards above each other.
@@ -965,7 +965,7 @@ fn figures_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
         let sold = leg.is_sold();
         let has_intrinsic = leg.intrinsic.is_some();
         let shares: &[f32] = match (sold, has_intrinsic) {
-            (true, true) => &[1.0, 1.1, 0.75, 1.1],
+            (true, true) => &[1.2, 1.12, 0.75, 0.93],
             (true, false) => &[1.5, 1.35, 0.85],
             (false, true) => &[1.2, 1.0, 1.1],
             (false, false) => &[1.2, 1.0],
@@ -1022,13 +1022,12 @@ fn figures_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     ui.add_space(BAND_PAD);
 }
 
-/// The option's own price with what it was sold at (or what a bought contract cost) and the leg's
-/// P&L under it.
+/// The option's own price with the leg's P&L beside it and what it was sold at under them.
 fn price_block(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     let tooltip = last_price_tooltip(leg.last_price_source, stale_tip);
     block_caption(ui, tr!("Option price"));
     ui.add_space(2.0);
-    ui.horizontal_wrapped(|ui| {
+    ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 6.0;
         let (text, colour) = match leg.last_price {
             Some(last) => (price(last, &leg.currency), theme::text_primary()),
@@ -1039,6 +1038,15 @@ fn price_block(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
         if leg.last_price_source == Some(PriceSource::Statement) {
             kit::status_badge(ui, tr!("Stale"), kit::Tone::Warning);
         }
+        ui.spacing_mut().item_spacing.x = 8.0;
+        let (text, colour) = match leg.pnl {
+            Some(value) if value > 0.0 => (money(value, &leg.currency), theme::UP),
+            Some(value) if value < 0.0 => (money(value, &leg.currency), theme::DOWN),
+            Some(value) => (money(value, &leg.currency), theme::text_primary()),
+            None => ("—".to_owned(), theme::text_tertiary()),
+        };
+        ui.label(kit::text(text, FIGURE_SIZE, kit::BOLD, colour))
+            .on_hover_text(tr!("P&L at last price"));
     });
     ui.add_space(2.0);
     if leg.is_sold() {
@@ -1048,17 +1056,7 @@ fn price_block(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
             kit::REGULAR,
             theme::text_secondary(),
         ));
-        ui.add_space(2.0);
     }
-    ui.add_space(2.0);
-    let (text, colour) = match leg.pnl {
-        Some(value) if value > 0.0 => (money(value, &leg.currency), theme::UP),
-        Some(value) if value < 0.0 => (money(value, &leg.currency), theme::DOWN),
-        Some(value) => (money(value, &leg.currency), theme::text_primary()),
-        None => ("—".to_owned(), theme::text_tertiary()),
-    };
-    ui.label(kit::text(text, FIGURE_SIZE, kit::BOLD, colour))
-        .on_hover_text(tr!("P&L at last price"));
     if leg.last_price.is_none() {
         note_colour(
             ui,
@@ -1237,7 +1235,7 @@ fn greeks_band(ui: &mut Ui, leg: &OptionLeg) {
             );
         }
     });
-    ui.add_space(BAND_PAD);
+    ui.add_space(4.0);
 }
 
 /// The colour a delta wears on the card, from its absolute value: under 0.1 the gain green, under
@@ -1770,12 +1768,8 @@ mod tests {
             .copied()
             .expect("the P&L under it");
         assert!(
-            pnl.top() > price.bottom() - 1.0,
-            "the P&L sits under the price: {price:?}, {pnl:?}"
-        );
-        assert!(
-            (pnl.left() - price.left()).abs() < 1.5,
-            "the P&L starts where the price does: {price:?}, {pnl:?}"
+            pnl.left() > price.right() && (pnl.top() - price.top()).abs() < 1.0,
+            "the P&L stands behind the price: {price:?}, {pnl:?}"
         );
     }
 
@@ -2238,8 +2232,11 @@ mod tests {
         assert_eq!(columns_for(900.0), 2);
         assert_eq!(columns_for(1088.0), 2);
         assert_eq!(columns_for(1449.0), 2);
-        assert_eq!(columns_for(1450.0), 3);
-        assert_eq!(columns_for(1568.0), 3);
+        assert_eq!(columns_for(1499.0), 2);
+        assert_eq!(columns_for(1619.0), 2);
+        assert_eq!(columns_for(1620.0), 3);
+        assert_eq!(columns_for(1568.0), 2);
+        assert_eq!(columns_for(1648.0), 3);
     }
 
     /// A wide page puts the filtered cards in two columns, in the same order.
@@ -2376,12 +2373,12 @@ mod tests {
         let intrinsic = Screen::position_of(&output, "$42.00").expect("the intrinsic");
         let break_even = Screen::position_of(&output, "$16.00").expect("the break-even");
         assert!(
-            title.y < price_caption.y && price_caption.y < price.y && price.y < pnl.y,
-            "the P&L sits under the price: {title:?}, {price_caption:?}, {price:?}, {pnl:?}"
+            title.y < price_caption.y && price_caption.y < price.y && (price.y - pnl.y).abs() < 1.5,
+            "the P&L stands beside the price: {title:?}, {price_caption:?}, {price:?}, {pnl:?}"
         );
         assert!(
-            (pnl.x - price.x).abs() < 1.5,
-            "the P&L starts where the price does: {price:?}, {pnl:?}"
+            pnl.x > price.x,
+            "the P&L stands behind the price: {price:?}, {pnl:?}"
         );
         assert!(
             badge.y > title.y && badge.x > title.x && badge.x - title.x < 40.0,
@@ -2742,8 +2739,8 @@ mod tests {
         let price = Screen::position_of(&output, "$4.50").expect("the price");
         let pnl = Screen::position_of(&output, "$300.00").expect("the P&L");
         assert!(
-            pnl.y > price.y,
-            "the P&L sits under the price: {price:?}, {pnl:?}"
+            pnl.x > price.x && (pnl.y - price.y).abs() < 1.5,
+            "the P&L stands beside the price: {price:?}, {pnl:?}"
         );
         assert!(
             !words.iter().any(|word| word == "Mark price"),

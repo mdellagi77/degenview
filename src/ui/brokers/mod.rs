@@ -27,7 +27,7 @@ use eframe::egui::{self, Ui, UiBuilder};
 /// The width a page keeps its content in, so a wide window keeps a readable line length.
 pub(crate) const CONTENT_MAX_WIDTH: f32 = 1120.0;
 /// The width the cards pages keep their content in: enough for three cards across on a wide window.
-pub(crate) const CARDS_CONTENT_MAX_WIDTH: f32 = 1600.0;
+pub(crate) const CARDS_CONTENT_MAX_WIDTH: f32 = 1680.0;
 /// The room a page keeps beside its content.
 const PAGE_MARGIN: f32 = 16.0;
 
@@ -816,7 +816,7 @@ mod tests {
         let mut tab = BrokerTab::new(1);
         tab.view = View::Page(Broker::InteractiveBrokers);
         tab.ibkr.select(ibkr::Tab::Options);
-        let mut screen = Screen::new(vec2(1600.0, 1400.0));
+        let mut screen = Screen::new(vec2(1700.0, 1400.0));
         screen.run(Vec::new(), |ui| {
             let _ = tab.ui(ui, &mut host);
         });
@@ -1182,7 +1182,7 @@ mod tests {
         }
         // The card tab at a wide window: three cards across.
         for (name, app_theme) in [("dark", AppTheme::Dark), ("light", AppTheme::Light)] {
-            let mut screen = Screen::new(vec2(1600.0, 1900.0));
+            let mut screen = Screen::new(vec2(1700.0, 1900.0));
             apply(&screen.ctx, app_theme);
             let mut tab = BrokerTab::new(1);
             tab.view = View::Page(Broker::InteractiveBrokers);
