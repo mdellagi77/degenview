@@ -474,6 +474,7 @@ fn advice_rank(leg: &OptionLeg) -> u8 {
 fn layout<T>(ui: &mut Ui, items: &[T], mut card: impl FnMut(&mut Ui, &T)) {
     let columns = columns_for(ui.available_width());
     if columns > 1 {
+        ui.spacing_mut().item_spacing.x = CARD_GAP;
         ui.columns(columns, |strips| {
             for (index, item) in items.iter().enumerate() {
                 let column = &mut strips[index % columns];
@@ -1027,27 +1028,45 @@ fn price_block(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     let tooltip = last_price_tooltip(leg.last_price_source, stale_tip);
     block_caption(ui, tr!("Option price"));
     ui.add_space(2.0);
+    let (price_text, price_colour) = match leg.last_price {
+        Some(last) => (price(last, &leg.currency), theme::text_primary()),
+        None => ("—".to_owned(), theme::text_tertiary()),
+    };
+    let (pnl_text, pnl_colour) = match leg.pnl {
+        Some(value) if value > 0.0 => (money(value, &leg.currency), theme::UP),
+        Some(value) if value < 0.0 => (money(value, &leg.currency), theme::DOWN),
+        Some(value) => (money(value, &leg.currency), theme::text_primary()),
+        None => ("—".to_owned(), theme::text_tertiary()),
+    };
+    let pnl = kit::galley(
+        ui,
+        &pnl_text,
+        FIGURE_SIZE - 2.0,
+        kit::BOLD,
+        pnl_colour,
+        f32::INFINITY,
+    );
+    let gap = 8.0;
+    let mut inline = false;
     ui.horizontal(|ui| {
         ui.spacing_mut().item_spacing.x = 6.0;
-        let (text, colour) = match leg.last_price {
-            Some(last) => (price(last, &leg.currency), theme::text_primary()),
-            None => ("—".to_owned(), theme::text_tertiary()),
-        };
-        ui.label(kit::text(&text, FIGURE_SIZE, kit::BOLD, colour))
+        ui.label(kit::text(&price_text, FIGURE_SIZE, kit::BOLD, price_colour))
             .on_hover_text(tooltip);
         if leg.last_price_source == Some(PriceSource::Statement) {
             kit::status_badge(ui, tr!("Stale"), kit::Tone::Warning);
         }
-        ui.spacing_mut().item_spacing.x = 8.0;
-        let (text, colour) = match leg.pnl {
-            Some(value) if value > 0.0 => (money(value, &leg.currency), theme::UP),
-            Some(value) if value < 0.0 => (money(value, &leg.currency), theme::DOWN),
-            Some(value) => (money(value, &leg.currency), theme::text_primary()),
-            None => ("—".to_owned(), theme::text_tertiary()),
-        };
-        ui.label(kit::text(text, FIGURE_SIZE, kit::BOLD, colour))
-            .on_hover_text(tr!("P&L at last price"));
+        let spacing = ui.spacing().item_spacing.x;
+        if ui.available_width() >= pnl.size().x + gap - spacing {
+            ui.spacing_mut().item_spacing.x = gap;
+            ui.label(pnl.clone())
+                .on_hover_text(tr!("P&L at last price"));
+            inline = true;
+        }
     });
+    if !inline {
+        ui.add_space(2.0);
+        ui.label(pnl).on_hover_text(tr!("P&L at last price"));
+    }
     ui.add_space(2.0);
     if leg.is_sold() {
         ui.label(kit::text(
@@ -1227,7 +1246,7 @@ fn greeks_band(ui: &mut Ui, leg: &OptionLeg) {
                     ui.add_space(4.0);
                     ui.label(kit::text(
                         values[index].as_str(),
-                        size::TITLE2,
+                        size::TITLE2 - 4.0,
                         kit::SEMIBOLD,
                         colours[index],
                     ));
@@ -1737,7 +1756,13 @@ mod tests {
                     CashContext::default(),
                     at(0),
                     &std::collections::HashMap::new(),
-                    &MarketPrices::default(),
+                    &MarketPrices {
+                        contracts: std::collections::HashMap::from([(
+                            "NU270115C00018000".to_owned(),
+                            4.1,
+                        )]),
+                        ..MarketPrices::default()
+                    },
                     "",
                     &mut order,
                     "",
@@ -1768,7 +1793,7 @@ mod tests {
             .copied()
             .expect("the P&L under it");
         assert!(
-            pnl.left() > price.right() && (pnl.top() - price.top()).abs() < 1.0,
+            pnl.left() > price.right() && (pnl.top() - price.top()).abs() < 2.0,
             "the P&L stands behind the price: {price:?}, {pnl:?}"
         );
     }
@@ -2333,7 +2358,17 @@ mod tests {
             ..ParsedPositions::default()
         };
         let mut screen = Screen::new(vec2(1200.0, 760.0));
-        let output = draw_options(&mut screen, &report, None);
+        let market = MarketPrices {
+            contracts: std::collections::HashMap::from([("NU270115C00015000".to_owned(), 2.0)]),
+            ..MarketPrices::default()
+        };
+        let output = draw_options_with_vols(
+            &mut screen,
+            &report,
+            None,
+            &std::collections::HashMap::new(),
+            &market,
+        );
         let words = Screen::words(&output);
         for expected in [
             "3 × Short $15 call",
@@ -2717,7 +2752,17 @@ mod tests {
             ..ParsedPositions::default()
         };
         let mut screen = Screen::new(vec2(1200.0, 760.0));
-        let output = draw_options(&mut screen, &report, None);
+        let market = MarketPrices {
+            contracts: std::collections::HashMap::from([("NU270115C00015000".to_owned(), 4.5)]),
+            ..MarketPrices::default()
+        };
+        let output = draw_options_with_vols(
+            &mut screen,
+            &report,
+            None,
+            &std::collections::HashMap::new(),
+            &market,
+        );
         let words = Screen::words(&output);
         for expected in [
             "Bought options",
