@@ -757,7 +757,7 @@ fn figures(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
 /// The room every band of an option card keeps above and below its content.
 const BAND_PAD: f32 = 14.0;
 /// The gap between a band's cells, with the hairline rule in the middle.
-const BAND_GAP: f32 = 24.0;
+const BAND_GAP: f32 = 14.0;
 /// The gap between two greek columns, with their hairline rule in the middle.
 const GREEK_GAP: f32 = 14.0;
 /// The colour between the amber and red a high delta wears: a warm orange-red.
@@ -780,18 +780,18 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
         option_head(ui, leg, stale_tip);
         kit::divider(ui);
         figures_band(ui, leg, stale_tip);
-        if leg.intrinsic.is_some() || leg.advice.is_some() {
+        if leg.advice.is_some() {
             kit::divider(ui);
-            intrinsic_band(ui, leg, stale_tip);
+            advice_band(ui, leg, stale_tip);
         }
         kit::divider(ui);
         greeks_band(ui, leg);
     });
 }
 
-/// The card's head: the ticker large with the stock's price under it, the contract's own name —
-/// `Short $100 put` — with how many contracts and whether it stands in or out of the money, and the
-/// expiry as a tile on the right with the days it has left.
+/// The card's head: the ticker large with the stock's price under it, the contract's own name led
+/// by how many contracts are held — `3 × Short $100 put` — with whether it stands in or out of the
+/// money under it, and the expiry as a tile on the right with the days it has left.
 fn option_head(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     ui.add_space(BAND_PAD);
     ui.horizontal_top(|ui| {
@@ -825,21 +825,12 @@ fn option_head(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
             ui.label(kit::text(
-                contract_title(leg),
+                contract_heading(leg),
                 size::TITLE2 + 3.0,
                 kit::SEMIBOLD,
                 theme::text_primary(),
             ));
-            ui.label(kit::text(
-                tr_n!(
-                    leg.contracts.round() as u64,
-                    "{count} contract",
-                    "{count} contracts"
-                ),
-                size::BODY,
-                kit::REGULAR,
-                theme::text_secondary(),
-            ));
+            ui.add_space(6.0);
             moneyness(ui, leg);
         });
         ui.allocate_ui_with_layout(
@@ -851,7 +842,17 @@ fn option_head(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     ui.add_space(BAND_PAD);
 }
 
-/// What the contract is in the card's head, as an option trader says it: `Short $100 put`.
+/// What the contract is in the card's head, with the contracts held leading it: `3 × Short $15
+/// call`.
+fn contract_heading(leg: &OptionLeg) -> String {
+    tr!(
+        "{count} × {contract}",
+        count = leg.contracts.round() as u64,
+        contract = contract_title(leg)
+    )
+}
+
+/// What the contract is, as an option trader says it: `Short $100 put`.
 fn contract_title(leg: &OptionLeg) -> String {
     let strike = text::strike_money(leg.contract.strike, &leg.currency);
     match (leg.is_sold(), leg.contract.right) {
@@ -939,7 +940,8 @@ fn expiry_tile(ui: &mut Ui, leg: &OptionLeg) {
 }
 
 /// The one well that states the money: the option's own price with its P&L under it, what an
-/// assignment would take or deliver, and the break-even. A bought leg has only the price.
+/// assignment would take or deliver, the break-even, and — while the option is in the money — its
+/// intrinsic value per contract. A bought leg has the price, its cost basis and the intrinsic.
 fn figures_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     ui.add_space(BAND_PAD);
     let width = ui.available_width();
@@ -950,14 +952,16 @@ fn figures_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     frame.show(ui, |ui| {
         ui.set_width((width - 28.0).max(0.0));
         let sold = leg.is_sold();
-        let shares = if sold {
-            [1.5, 1.35, 0.85]
-        } else {
-            [1.2, 1.0, 0.0]
+        let has_intrinsic = leg.intrinsic.is_some();
+        let shares: &[f32] = match (sold, has_intrinsic) {
+            (true, true) => &[1.0, 1.1, 0.75, 1.1],
+            (true, false) => &[1.5, 1.35, 0.85],
+            (false, true) => &[1.2, 1.0, 1.1],
+            (false, false) => &[1.2, 1.0],
         };
-        let cells = if sold { 3 } else { 2 };
+        let cells = shares.len();
         let usable = (ui.available_width() - BAND_GAP * (cells - 1) as f32).max(0.0);
-        let total: f32 = shares[..cells].iter().sum();
+        let total: f32 = shares.iter().sum();
         let column = |index: usize| usable * shares[index] / total;
         let start = ui.cursor().min.x;
         let mut rects = Vec::new();
@@ -970,7 +974,17 @@ fn figures_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
             if sold {
                 rects.push(band_cell(ui, column(1), |ui| assignment_block(ui, leg)));
                 ui.add_space(BAND_GAP);
-                rects.push(band_cell_end(ui, column(2), |ui| breakeven_block(ui, leg)));
+                if has_intrinsic {
+                    rects.push(band_cell(ui, column(2), |ui| breakeven_block(ui, leg)));
+                    ui.add_space(BAND_GAP);
+                    rects.push(band_cell_end(ui, column(3), |ui| intrinsic_block(ui, leg)));
+                } else {
+                    rects.push(band_cell_end(ui, column(2), |ui| breakeven_block(ui, leg)));
+                }
+            } else if has_intrinsic {
+                rects.push(band_cell(ui, column(1), |ui| basis_block(ui, leg)));
+                ui.add_space(BAND_GAP);
+                rects.push(band_cell_end(ui, column(2), |ui| intrinsic_block(ui, leg)));
             } else {
                 rects.push(band_cell_end(ui, column(1), |ui| basis_block(ui, leg)));
             }
@@ -1043,26 +1057,29 @@ fn price_block(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     }
 }
 
-/// The row under the money band: the intrinsic value per contract while the option is in the
-/// money, and what the playbook suggests.
-fn intrinsic_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
+/// The row under the money band when the playbook has something to say.
+fn advice_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     ui.add_space(BAND_PAD);
-    if let Some(intrinsic) = leg.intrinsic {
-        ui.label(kit::text(
-            tr!(
-                "{amount} per contract",
-                amount = money(intrinsic / leg.contracts, &leg.currency)
-            ),
-            size::BODY + 2.0,
-            kit::SEMIBOLD,
-            intrinsic_colour(leg),
-        ));
-    }
     if let Some(advice) = leg.advice {
-        ui.add_space(8.0);
         advice_line(ui, advice, leg.last_price_source, stale_tip);
     }
     ui.add_space(BAND_PAD);
+}
+
+/// The in-the-money value per contract, in the money band's last cell.
+fn intrinsic_block(ui: &mut Ui, leg: &OptionLeg) {
+    block_caption(ui, tr!("Intrinsic"));
+    let value = leg.intrinsic.unwrap_or_default() / leg.contracts;
+    ui.add_space(2.0);
+    ui.label(kit::text(
+        tr!(
+            "{amount} per contract",
+            amount = money(value, &leg.currency)
+        ),
+        size::BODY,
+        kit::SEMIBOLD,
+        intrinsic_colour(leg),
+    ));
 }
 
 /// The colour of the intrinsic value: a bought option in the money is a gain and a sold one a
@@ -1267,6 +1284,7 @@ fn band_cell(ui: &mut Ui, width: f32, content: impl FnOnce(&mut Ui)) -> egui::Re
         egui::vec2(width, 0.0),
         egui::Layout::top_down(egui::Align::Min),
         |ui| {
+            ui.set_min_width(width);
             content(ui);
             rect = ui.min_rect();
         },
@@ -1281,6 +1299,7 @@ fn band_cell_end(ui: &mut Ui, width: f32, content: impl FnOnce(&mut Ui)) -> egui
         egui::vec2(width, 0.0),
         egui::Layout::top_down(egui::Align::Max),
         |ui| {
+            ui.set_min_width(width);
             content(ui);
             rect = ui.min_rect();
         },
@@ -1675,7 +1694,7 @@ mod tests {
 
         let option_words = Screen::words(&draw_options(&mut screen, &report, None));
         assert!(
-            option_words.iter().any(|word| word == "Short $18 call"),
+            option_words.iter().any(|word| word == "3 × Short $18 call"),
             "{option_words:?}"
         );
         assert!(
@@ -2013,8 +2032,8 @@ mod tests {
         };
         let mut screen = Screen::new(vec2(800.0, 1200.0));
         let output = draw_options(&mut screen, &report, None);
-        let nu = Screen::position_of(&output, "Short $18 call").expect("NU");
-        let sofi = Screen::position_of(&output, "Short $15 call").expect("SOFI");
+        let nu = Screen::position_of(&output, "1 × Short $18 call").expect("NU");
+        let sofi = Screen::position_of(&output, "1 × Short $15 call").expect("SOFI");
         assert!(
             (nu.y, nu.x) < (sofi.y, sofi.x),
             "the expiring NU leg leads: {nu:?}, {sofi:?}"
@@ -2132,8 +2151,8 @@ mod tests {
                 );
             });
         });
-        let aaa = Screen::position_of(&output, "Short $120 put").expect("AAA");
-        let bbb = Screen::position_of(&output, "Short $200 call").expect("BBB");
+        let aaa = Screen::position_of(&output, "1 × Short $120 put").expect("AAA");
+        let bbb = Screen::position_of(&output, "1 × Short $200 call").expect("BBB");
         assert!(
             (bbb.y, bbb.x) < (aaa.y, aaa.x),
             "the soonest expiry leads after the switch: {bbb:?}, {aaa:?}"
@@ -2298,8 +2317,8 @@ mod tests {
     }
 
     /// An option in the money states its intrinsic value per contract, from the statement's own
-    /// stock price, with the badge at the band's left; the price with its P&L under it stands
-    /// above.
+    /// stock price, in the money band beside the break-even; the contracts held lead the name and
+    /// the moneyness badge stands under it.
     #[test]
     fn an_option_in_the_money_states_its_intrinsic_amount() {
         let report = ParsedPositions {
@@ -2311,13 +2330,13 @@ mod tests {
         let output = draw_options(&mut screen, &report, None);
         let words = Screen::words(&output);
         for expected in [
-            "Short $15 call",
-            "3 contracts",
+            "3 × Short $15 call",
             "Option price",
             "$2.00",
             "Sold at $1.00",
             "P&L -$300.00",
             "In the money",
+            "Intrinsic",
             "$42.00 per contract",
             "$15.42",
             "Shares if assigned",
@@ -2339,14 +2358,14 @@ mod tests {
             !words.iter().any(|word| word == "Mark price"),
             "an option card never says Mark price: {words:?}"
         );
-        let title = Screen::position_of(&output, "Short $15 call").expect("the contract title");
-        let contracts = Screen::position_of(&output, "3 contracts").expect("the contracts");
+        let title = Screen::position_of(&output, "3 × Short $15 call").expect("the contract title");
         let badge = Screen::position_of(&output, "In the money").expect("the moneyness badge");
         let price_caption =
             Screen::position_of(&output, "Option price").expect("the price caption");
         let price = Screen::position_of(&output, "$2.00").expect("the price");
         let pnl = Screen::position_of(&output, "P&L -$300.00").expect("the P&L");
         let intrinsic = Screen::position_of(&output, "$42.00 per contract").expect("the intrinsic");
+        let break_even = Screen::position_of(&output, "$16.00").expect("the break-even");
         assert!(
             title.y < price_caption.y && price_caption.y < price.y && price.y < pnl.y,
             "the P&L sits under the price: {title:?}, {price_caption:?}, {price:?}, {pnl:?}"
@@ -2356,12 +2375,13 @@ mod tests {
             "the P&L starts where the price does: {price:?}, {pnl:?}"
         );
         assert!(
-            badge.y > contracts.y && badge.x > contracts.x && badge.x - contracts.x < 40.0,
-            "the badge stands under the contracts in the head: {contracts:?}, {badge:?}"
+            badge.y > title.y && badge.x > title.x && badge.x - title.x < 40.0,
+            "the badge stands under the contract's name in the head: {title:?}, {badge:?}"
         );
         assert!(
-            intrinsic.y > pnl.y,
-            "the intrinsic value is in the row under the money band: {pnl:?}, {intrinsic:?}"
+            intrinsic.x > break_even.x && (intrinsic.y - break_even.y).abs() < 8.0,
+            "the intrinsic value stands next to the break-even in the money band: \
+             {break_even:?}, {intrinsic:?}"
         );
         assert_eq!(
             last_price_tooltip(Some(PriceSource::Statement), "stale"),
@@ -2373,8 +2393,9 @@ mod tests {
         );
     }
 
-    /// The card's head names the ticker, the contract and the expiry: the ticker large, its name
-    /// beside it with the contracts held, and the expiry as a date-and-days tile on the right.
+    /// The card's head names the ticker, the contract and the expiry: the ticker large, the
+    /// contracts held leading the contract's name beside it, and the expiry as a date-and-days tile
+    /// on the right.
     #[test]
     fn the_option_header_names_the_ticker_the_contract_and_the_expiry() {
         let mut option = put("ORCL", 200.0, 1.0, 20);
@@ -2391,8 +2412,7 @@ mod tests {
         let words = Screen::words(&output);
         for expected in [
             "ORCL",
-            "Short $200 put",
-            "1 contract",
+            "1 × Short $200 put",
             "Out of the money",
             "Jan 21, 2027",
             "20",
@@ -2422,8 +2442,7 @@ mod tests {
         );
         let ticker = Screen::position_of(&output, "ORCL").expect("the ticker");
         let stock = Screen::position_of(&output, "$250.00").expect("the stock price");
-        let title = Screen::position_of(&output, "Short $200 put").expect("the name");
-        let contracts = Screen::position_of(&output, "1 contract").expect("the contracts");
+        let title = Screen::position_of(&output, "1 × Short $200 put").expect("the name");
         let badge = Screen::position_of(&output, "Out of the money").expect("the badge");
         let expiry = Screen::position_of(&output, "Jan 21, 2027").expect("the expiry");
         let days = Screen::position_of(&output, "20").expect("the days left");
@@ -2436,12 +2455,8 @@ mod tests {
             "the name stands beside the ticker: {ticker:?}, {title:?}"
         );
         assert!(
-            contracts.y > title.y && (contracts.x - title.x).abs() < 1.5,
-            "the contracts count stands under the name: {title:?}, {contracts:?}"
-        );
-        assert!(
-            badge.y > contracts.y && badge.x > contracts.x && badge.x - contracts.x < 40.0,
-            "the moneyness badge stands under the contracts: {contracts:?}, {badge:?}"
+            badge.y > title.y && badge.x > title.x && badge.x - title.x < 40.0,
+            "the moneyness badge stands under the name: {title:?}, {badge:?}"
         );
         assert!(
             expiry.x > title.x && days.x > expiry.x,
@@ -2703,7 +2718,7 @@ mod tests {
         let words = Screen::words(&output);
         for expected in [
             "Bought options",
-            "Long $15 call",
+            "2 × Long $15 call",
             "Cost basis",
             "$3.00",
             "$4.50",
@@ -2760,10 +2775,11 @@ mod tests {
         );
 
         let sold_heading = Screen::position_of(&output, "Sold options").expect("the sold group");
-        let sold = Screen::position_of(&output, "Short $18 call").expect("the sold card");
+        let sold = Screen::position_of(&output, "1 × Short $18 call").expect("the sold card");
         let bought_heading =
             Screen::position_of(&output, "Bought options").expect("the bought group");
-        let bought_card = Screen::position_of(&output, "Long $15 call").expect("the bought card");
+        let bought_card =
+            Screen::position_of(&output, "1 × Long $15 call").expect("the bought card");
         assert!((sold_heading.y, sold_heading.x) < (sold.y, sold.x));
         assert!((sold.y, sold.x) < (bought_heading.y, bought_heading.x));
         assert!((bought_heading.y, bought_heading.x) < (bought_card.y, bought_card.x));

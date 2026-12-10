@@ -616,7 +616,7 @@ mod tests {
         // The options have a tab of their own, with the contract card on it.
         screen.click_text(tr!("Options"), &mut body);
         let words = screen.words();
-        for expected in ["Short $18 call"] {
+        for expected in ["3 × Short $18 call"] {
             assert!(
                 words.iter().any(|text| *text == expected),
                 "{expected} is not on the options tab: {words:?}"
@@ -794,7 +794,7 @@ mod tests {
             let _ = tab.ui(ui, &mut host);
         });
         let words = Screen::words(&output);
-        for expected in [tr!("Options"), "Short $18 call", tr!("Sold options")] {
+        for expected in [tr!("Options"), "1 × Short $18 call", tr!("Sold options")] {
             assert!(
                 words.iter().any(|word| *word == expected),
                 "{expected} is not on the page: {words:?}"

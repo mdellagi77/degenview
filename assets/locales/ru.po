@@ -25911,14 +25911,14 @@ msgstr "Подразумеваемая волатильность недосту
 msgid "Greeks"
 msgstr "Греки"
 
-msgid "{count} contract"
-msgid_plural "{count} contracts"
-msgstr[0] "{count} контракт"
-msgstr[1] "{count} контракта"
-msgstr[2] "{count} контрактов"
-
 msgid "Greeks use the option chain's implied volatility; delta, gamma and vega are per share, theta per contract, on the side held."
 msgstr "Греки считаются по подразумеваемой волатильности цепочки опционов; дельта, гамма и вега приведены на акцию, тета — на контракт, на удерживаемую сторону."
 
 msgid "P&L {amount}"
 msgstr "P&L {amount}"
+
+msgid "Intrinsic"
+msgstr "Внутренняя стоимость"
+
+msgid "{count} × {contract}"
+msgstr "{count} × {contract}"

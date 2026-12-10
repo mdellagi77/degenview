@@ -9237,6 +9237,10 @@ msgstr ""
 msgid "Interval"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
+msgid "Intrinsic"
+msgstr ""
+
 #: src/model/watchlist/mod.rs
 msgid "Invalid Name"
 msgstr ""
@@ -23030,12 +23034,6 @@ msgid_plural "{count} compile errors with this selection"
 msgstr[0] ""
 msgstr[1] ""
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "{count} contract"
-msgid_plural "{count} contracts"
-msgstr[0] ""
-msgstr[1] ""
-
 #: src/ui/mcp/activity.rs
 msgid "{count} could not be read"
 msgid_plural "{count} could not be read"
@@ -23813,6 +23811,10 @@ msgid "{count} {tool} drawing can’t be brought over"
 msgid_plural "{count} {tool} drawings can’t be brought over"
 msgstr[0] ""
 msgstr[1] ""
+
+#: src/ui/brokers/ibkr/cards.rs
+msgid "{count} × {contract}"
+msgstr ""
 
 #: src/ui/chart/card/sold_options.rs
 msgid "{count} × {strike} Call · {premium}"
