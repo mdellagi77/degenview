@@ -767,7 +767,9 @@ fn figures(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
 /// The room every band of an option card keeps above and below its content.
 const BAND_PAD: f32 = 14.0;
 /// The gap between a band's cells, with the hairline rule in the middle.
-const BAND_GAP: f32 = 18.0;
+const BAND_GAP: f32 = 14.0;
+/// The room a cell keeps between its left edge and its words, away from the rule before it.
+const CELL_INSET: f32 = 6.0;
 /// The gap between two greek columns, with their hairline rule in the middle.
 const GREEK_GAP: f32 = 14.0;
 /// The colour between the amber and red a high delta wears: a warm orange-red.
@@ -981,17 +983,21 @@ fn figures_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
             }));
             ui.add_space(BAND_GAP);
             if sold {
-                rects.push(band_cell(ui, column(1), |ui| assignment_block(ui, leg)));
+                rects.push(band_cell_inset(ui, column(1), |ui| {
+                    assignment_block(ui, leg)
+                }));
                 ui.add_space(BAND_GAP);
                 if has_intrinsic {
-                    rects.push(band_cell(ui, column(2), |ui| breakeven_block(ui, leg)));
+                    rects.push(band_cell_inset(ui, column(2), |ui| {
+                        breakeven_block(ui, leg)
+                    }));
                     ui.add_space(BAND_GAP);
                     rects.push(band_cell_end(ui, column(3), |ui| intrinsic_block(ui, leg)));
                 } else {
                     rects.push(band_cell_end(ui, column(2), |ui| breakeven_block(ui, leg)));
                 }
             } else if has_intrinsic {
-                rects.push(band_cell(ui, column(1), |ui| basis_block(ui, leg)));
+                rects.push(band_cell_inset(ui, column(1), |ui| basis_block(ui, leg)));
                 ui.add_space(BAND_GAP);
                 rects.push(band_cell_end(ui, column(2), |ui| intrinsic_block(ui, leg)));
             } else {
@@ -1260,6 +1266,23 @@ fn band_cell(ui: &mut Ui, width: f32, content: impl FnOnce(&mut Ui)) -> egui::Re
         |ui| {
             ui.set_min_width(width);
             content(ui);
+            rect = ui.min_rect();
+        },
+    );
+    rect
+}
+
+/// [`band_cell`] with its words inset from the cell's left edge, away from the rule before it.
+fn band_cell_inset(ui: &mut Ui, width: f32, content: impl FnOnce(&mut Ui)) -> egui::Rect {
+    let mut rect = egui::Rect::ZERO;
+    ui.allocate_ui_with_layout(
+        egui::vec2(width, 0.0),
+        egui::Layout::top_down(egui::Align::Min),
+        |ui| {
+            ui.set_min_width(width);
+            ui.spacing_mut().indent = CELL_INSET;
+            let salt = ui.next_auto_id();
+            ui.indent(salt, content);
             rect = ui.min_rect();
         },
     );
