@@ -770,8 +770,8 @@ const TILE_RADIUS: u8 = 8;
 
 /// One option leg as bands stacked in a card: what it is and where the stock stands; one well of
 /// money — the option's price, the open P&L, what an assignment would take or deliver and the
-/// break-even; where it stands against the strike; and the four greeks. A bought leg has no
-/// assignment or break-even.
+/// break-even; the intrinsic value while it is in the money; and the four greeks. A bought leg has
+/// no assignment or break-even.
 fn option_card(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     kit::card_frame(false).show(ui, |ui| {
         let width = ui.available_width();
@@ -780,16 +780,18 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
         option_head(ui, leg, stale_tip);
         kit::divider(ui);
         figures_band(ui, leg, stale_tip);
-        kit::divider(ui);
-        moneyness_band(ui, leg, stale_tip);
+        if leg.intrinsic.is_some() || leg.advice.is_some() {
+            kit::divider(ui);
+            intrinsic_band(ui, leg, stale_tip);
+        }
         kit::divider(ui);
         greeks_band(ui, leg);
     });
 }
 
 /// The card's head: the ticker large with the stock's price under it, the contract's own name —
-/// `Short $100 put` — with how many contracts, and the expiry as a tile on the right with the days
-/// it has left.
+/// `Short $100 put` — with how many contracts and whether it stands in or out of the money, and the
+/// expiry as a tile on the right with the days it has left.
 fn option_head(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     ui.add_space(BAND_PAD);
     ui.horizontal_top(|ui| {
@@ -838,6 +840,7 @@ fn option_head(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
                 kit::REGULAR,
                 theme::text_secondary(),
             ));
+            moneyness(ui, leg);
         });
         ui.allocate_ui_with_layout(
             egui::vec2(ui.available_width(), 0.0),
@@ -1040,32 +1043,21 @@ fn price_block(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     }
 }
 
-/// Where the contract stands against the stock: the moneyness badge with the intrinsic value per
-/// contract, and what the playbook suggests under them.
-fn moneyness_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
+/// The row under the money band: the intrinsic value per contract while the option is in the
+/// money, and what the playbook suggests.
+fn intrinsic_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     ui.add_space(BAND_PAD);
-    ui.horizontal_top(|ui| {
-        moneyness(ui, leg);
-        // A contract the stock has left out of the money has no intrinsic value to state, but its
-        // side still reads it as nothing: the figure is zero rather than absent.
-        let intrinsic = match (leg.intrinsic, leg.moneyness) {
-            (Some(value), _) => Some(value),
-            (None, Some(_)) => Some(0.0),
-            (None, None) => None,
-        };
-        if let Some(intrinsic) = intrinsic {
-            ui.add_space(10.0);
-            ui.label(kit::text(
-                tr!(
-                    "{amount} per contract",
-                    amount = money(intrinsic / leg.contracts, &leg.currency)
-                ),
-                size::BODY + 2.0,
-                kit::SEMIBOLD,
-                intrinsic_colour(leg),
-            ));
-        }
-    });
+    if let Some(intrinsic) = leg.intrinsic {
+        ui.label(kit::text(
+            tr!(
+                "{amount} per contract",
+                amount = money(intrinsic / leg.contracts, &leg.currency)
+            ),
+            size::BODY + 2.0,
+            kit::SEMIBOLD,
+            intrinsic_colour(leg),
+        ));
+    }
     if let Some(advice) = leg.advice {
         ui.add_space(8.0);
         advice_line(ui, advice, leg.last_price_source, stale_tip);
@@ -1074,12 +1066,12 @@ fn moneyness_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
 }
 
 /// The colour of the intrinsic value: a bought option in the money is a gain and a sold one a
-/// liability; out of the money it is the other way round. Near the strike is amber either way.
+/// liability.
 fn intrinsic_colour(leg: &OptionLeg) -> egui::Color32 {
-    match (leg.is_sold(), leg.moneyness) {
-        (false, Some(Moneyness::InTheMoney)) => theme::UP,
-        (true, Some(Moneyness::OutOfTheMoney)) => theme::UP,
-        _ => kit::ORANGE,
+    if leg.is_sold() {
+        kit::ORANGE
+    } else {
+        theme::UP
     }
 }
 
@@ -1835,16 +1827,13 @@ mod tests {
         assert_eq!(delta_colour(-1.0), theme::DOWN);
     }
 
-    /// The intrinsic value's colour follows the side and the moneyness: a bought option in the
-    /// money is green and a sold one amber; out of the money it is the other way round.
+    /// The intrinsic value's colour follows the side: a bought option in the money is green and a
+    /// sold one amber.
     #[test]
-    fn the_intrinsic_value_wears_the_side_and_moneyness() {
+    fn the_intrinsic_value_wears_the_side() {
         let report = ParsedPositions {
             positions: vec![stock("NU", 100.0, 12.0, Some(19.0))],
-            options: vec![
-                call("NU", 18.0, 1.0, 6.5, 20, None),
-                put("NU", 18.0, 1.0, 20),
-            ],
+            options: vec![call("NU", 18.0, 1.0, 6.5, 20, None)],
             ..ParsedPositions::default()
         };
         let legs = derive::option_legs(
@@ -1854,26 +1843,15 @@ mod tests {
             &std::collections::HashMap::new(),
             &MarketPrices::default(),
         );
-        let sold_call = legs
-            .iter()
-            .find(|leg| leg.is_sold() && leg.contract.right == OptionRight::Call)
-            .expect("the sold call");
-        let sold_put = legs
-            .iter()
-            .find(|leg| leg.is_sold() && leg.contract.right == OptionRight::Put)
-            .expect("the sold put");
-        assert_eq!(sold_call.moneyness, Some(Moneyness::InTheMoney));
-        assert_eq!(intrinsic_colour(sold_call), kit::ORANGE);
-        assert_eq!(sold_put.moneyness, Some(Moneyness::OutOfTheMoney));
-        assert_eq!(intrinsic_colour(sold_put), theme::UP);
+        let sold = &legs[0];
+        assert_eq!(sold.moneyness, Some(Moneyness::InTheMoney));
+        assert_eq!(intrinsic_colour(sold), kit::ORANGE);
 
-        let mut bought_itm = stock("NU    270115C00015000", 1.0, 3.0, Some(4.0));
-        bought_itm.category = AssetCategory::Other("OPT".to_owned());
-        let mut bought_otm = stock("NU    270115C00025000", 1.0, 1.0, Some(0.5));
-        bought_otm.category = AssetCategory::Other("OPT".to_owned());
+        let mut bought = stock("NU    270115C00015000", 1.0, 3.0, Some(4.0));
+        bought.category = AssetCategory::Other("OPT".to_owned());
         let report = ParsedPositions {
             positions: vec![stock("NU", 100.0, 12.0, Some(19.0))],
-            long_options: vec![bought_itm, bought_otm],
+            long_options: vec![bought],
             ..ParsedPositions::default()
         };
         let legs = derive::option_legs(
@@ -1883,18 +1861,9 @@ mod tests {
             &std::collections::HashMap::new(),
             &MarketPrices::default(),
         );
-        let bought_itm = legs
-            .iter()
-            .find(|leg| !leg.is_sold() && leg.contract.strike == 15.0)
-            .expect("the bought call in the money");
-        let bought_otm = legs
-            .iter()
-            .find(|leg| !leg.is_sold() && leg.contract.strike == 25.0)
-            .expect("the bought call out of the money");
-        assert_eq!(bought_itm.moneyness, Some(Moneyness::InTheMoney));
-        assert_eq!(intrinsic_colour(bought_itm), theme::UP);
-        assert_eq!(bought_otm.moneyness, Some(Moneyness::OutOfTheMoney));
-        assert_eq!(intrinsic_colour(bought_otm), kit::ORANGE);
+        let bought = &legs[0];
+        assert_eq!(bought.moneyness, Some(Moneyness::InTheMoney));
+        assert_eq!(intrinsic_colour(bought), theme::UP);
     }
 
     /// The playbook line and the summary above the cards carry a chain price's closed premium.
@@ -2371,11 +2340,12 @@ mod tests {
             "an option card never says Mark price: {words:?}"
         );
         let title = Screen::position_of(&output, "Short $15 call").expect("the contract title");
+        let contracts = Screen::position_of(&output, "3 contracts").expect("the contracts");
+        let badge = Screen::position_of(&output, "In the money").expect("the moneyness badge");
         let price_caption =
             Screen::position_of(&output, "Option price").expect("the price caption");
         let price = Screen::position_of(&output, "$2.00").expect("the price");
         let pnl = Screen::position_of(&output, "P&L -$300.00").expect("the P&L");
-        let badge = Screen::position_of(&output, "In the money").expect("the moneyness badge");
         let intrinsic = Screen::position_of(&output, "$42.00 per contract").expect("the intrinsic");
         assert!(
             title.y < price_caption.y && price_caption.y < price.y && price.y < pnl.y,
@@ -2386,8 +2356,12 @@ mod tests {
             "the P&L starts where the price does: {price:?}, {pnl:?}"
         );
         assert!(
-            badge.y > price.y && (badge.y - intrinsic.y).abs() < 8.0 && intrinsic.x > badge.x,
-            "the badge leads the intrinsic on its row: {badge:?}, {intrinsic:?}"
+            badge.y > contracts.y && badge.x > contracts.x && badge.x - contracts.x < 40.0,
+            "the badge stands under the contracts in the head: {contracts:?}, {badge:?}"
+        );
+        assert!(
+            intrinsic.y > pnl.y,
+            "the intrinsic value is in the row under the money band: {pnl:?}, {intrinsic:?}"
         );
         assert_eq!(
             last_price_tooltip(Some(PriceSource::Statement), "stale"),
@@ -2419,6 +2393,7 @@ mod tests {
             "ORCL",
             "Short $200 put",
             "1 contract",
+            "Out of the money",
             "Jan 21, 2027",
             "20",
             "days left",
@@ -2449,6 +2424,7 @@ mod tests {
         let stock = Screen::position_of(&output, "$250.00").expect("the stock price");
         let title = Screen::position_of(&output, "Short $200 put").expect("the name");
         let contracts = Screen::position_of(&output, "1 contract").expect("the contracts");
+        let badge = Screen::position_of(&output, "Out of the money").expect("the badge");
         let expiry = Screen::position_of(&output, "Jan 21, 2027").expect("the expiry");
         let days = Screen::position_of(&output, "20").expect("the days left");
         assert!(
@@ -2462,6 +2438,10 @@ mod tests {
         assert!(
             contracts.y > title.y && (contracts.x - title.x).abs() < 1.5,
             "the contracts count stands under the name: {title:?}, {contracts:?}"
+        );
+        assert!(
+            badge.y > contracts.y && badge.x > contracts.x && badge.x - contracts.x < 40.0,
+            "the moneyness badge stands under the contracts: {contracts:?}, {badge:?}"
         );
         assert!(
             expiry.x > title.x && days.x > expiry.x,
@@ -2489,12 +2469,7 @@ mod tests {
         let mut screen = Screen::new(vec2(1200.0, 760.0));
         let output = draw_options(&mut screen, &report, None);
         let words = Screen::words(&output);
-        for expected in [
-            "Near the strike",
-            "$10.00 per contract",
-            "Out of the money",
-            "$0.00 per contract",
-        ] {
+        for expected in ["Near the strike", "$10.00 per contract", "Out of the money"] {
             assert!(
                 words.iter().any(|word| word == expected),
                 "{expected} is missing from the cards: {words:?}"
