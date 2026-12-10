@@ -24158,9 +24158,6 @@ msgstr "Volatilidad implícita no disponible"
 msgid "Greeks use the option chain's implied volatility; delta, gamma and vega are per share, theta per contract, on the side held."
 msgstr "Las griegas usan la volatilidad implícita de la cadena de opciones; delta, gamma y vega son por acción y theta por contrato, según el lado mantenido."
 
-msgid "P&L {amount}"
-msgstr "P&G {amount}"
-
 msgid "Intrinsic"
 msgstr "Valor intrínseco"
 

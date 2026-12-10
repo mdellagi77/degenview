@@ -13207,10 +13207,6 @@ msgstr ""
 msgid "P&L by Asset"
 msgstr ""
 
-#: src/ui/brokers/ibkr/cards.rs
-msgid "P&L {amount}"
-msgstr ""
-
 #: src/ui/portfolio/overview/hero.rs
 msgid "P&L · {period}"
 msgstr ""

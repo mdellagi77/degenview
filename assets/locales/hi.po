@@ -24185,9 +24185,6 @@ msgstr "इम्प्लाइड वोलैटिलिटी उपलब�
 msgid "Greeks use the option chain's implied volatility; delta, gamma and vega are per share, theta per contract, on the side held."
 msgstr "ग्रीक्स ऑप्शन चेन की इम्प्लाइड वोलैटिलिटी से निकाले जाते हैं; डेल्टा, गामा और वेगा प्रति शेयर हैं और थीटा प्रति अनुबंध, रखी गई तरफ़ के हिसाब से।"
 
-msgid "P&L {amount}"
-msgstr "P&L {amount}"
-
 msgid "Intrinsic"
 msgstr "इंट्रिन्सिक मूल्य"
 

@@ -23892,9 +23892,6 @@ msgstr "隐含波动率不可用"
 msgid "Greeks use the option chain's implied volatility; delta, gamma and vega are per share, theta per contract, on the side held."
 msgstr "希腊字母来自期权链的隐含波动率；Delta、Gamma 和 Vega 按每股计算，Theta 按每张合约计算，并反映持有方向。"
 
-msgid "P&L {amount}"
-msgstr "盈亏 {amount}"
-
 msgid "Intrinsic"
 msgstr "内在价值"
 

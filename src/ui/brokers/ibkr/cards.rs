@@ -803,7 +803,9 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
 /// by how many contracts are held — `3 × Short $100 put` — with whether it stands in or out of the
 /// money under it, and the expiry as a tile on the right with the days it has left.
 fn option_head(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
-    ui.add_space(BAND_PAD);
+    // The card's own margin is the tile's top and right padding; the 2 pt here makes up the
+    // difference between the frame's vertical and horizontal margins.
+    ui.add_space(2.0);
     ui.horizontal_top(|ui| {
         let ticker = ui
             .vertical(|ui| {
@@ -1052,13 +1054,8 @@ fn price_block(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
         Some(value) => (money(value, &leg.currency), theme::text_primary()),
         None => ("—".to_owned(), theme::text_tertiary()),
     };
-    ui.label(kit::text(
-        tr!("P&L {amount}", amount = text),
-        FIGURE_SIZE,
-        kit::BOLD,
-        colour,
-    ))
-    .on_hover_text(tr!("P&L at last price"));
+    ui.label(kit::text(text, FIGURE_SIZE, kit::BOLD, colour))
+        .on_hover_text(tr!("P&L at last price"));
     if leg.last_price.is_none() {
         note_colour(
             ui,
@@ -1736,7 +1733,7 @@ mod tests {
             !words.iter().any(|word| word == "Last price"),
             "an option card carries no Last price caption: {words:?}"
         );
-        for expected in ["Option price", "P&L $720.00"] {
+        for expected in ["Option price", "$720.00"] {
             assert!(
                 words.iter().any(|word| word == expected),
                 "{expected} is missing from the card: {words:?}"
@@ -1748,7 +1745,7 @@ mod tests {
             .copied()
             .expect("the option price");
         let pnl = screen
-            .rects_of("P&L $720.00")
+            .rects_of("$720.00")
             .first()
             .copied()
             .expect("the P&L under it");
@@ -2326,7 +2323,7 @@ mod tests {
             "Option price",
             "$2.00",
             "Sold at $1.00",
-            "P&L -$300.00",
+            "-$300.00",
             "In the money",
             "Intrinsic",
             "$42.00",
@@ -2355,7 +2352,7 @@ mod tests {
         let price_caption =
             Screen::position_of(&output, "Option price").expect("the price caption");
         let price = Screen::position_of(&output, "$2.00").expect("the price");
-        let pnl = Screen::position_of(&output, "P&L -$300.00").expect("the P&L");
+        let pnl = Screen::position_of(&output, "-$300.00").expect("the P&L");
         let intrinsic = Screen::position_of(&output, "$42.00").expect("the intrinsic");
         let break_even = Screen::position_of(&output, "$16.00").expect("the break-even");
         assert!(
@@ -2411,7 +2408,7 @@ mod tests {
             "days left",
             "$250.00",
             "$4.00",
-            "P&L -$300.00",
+            "-$300.00",
         ] {
             assert!(
                 words.iter().any(|word| word == expected),
@@ -2711,7 +2708,7 @@ mod tests {
             "Cost basis",
             "$3.00",
             "$4.50",
-            "P&L $300.00",
+            "$300.00",
         ] {
             assert!(
                 words.iter().any(|word| word == expected),
@@ -2723,7 +2720,7 @@ mod tests {
             "the bought card carries no Last price caption: {words:?}"
         );
         let price = Screen::position_of(&output, "$4.50").expect("the price");
-        let pnl = Screen::position_of(&output, "P&L $300.00").expect("the P&L");
+        let pnl = Screen::position_of(&output, "$300.00").expect("the P&L");
         assert!(
             pnl.y > price.y,
             "the P&L sits under the price: {price:?}, {pnl:?}"

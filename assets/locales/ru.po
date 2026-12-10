@@ -25902,9 +25902,6 @@ msgstr "Подразумеваемая волатильность недосту
 msgid "Greeks use the option chain's implied volatility; delta, gamma and vega are per share, theta per contract, on the side held."
 msgstr "Греки считаются по подразумеваемой волатильности цепочки опционов; дельта, гамма и вега приведены на акцию, тета — на контракт, на удерживаемую сторону."
 
-msgid "P&L {amount}"
-msgstr "P&L {amount}"
-
 msgid "Intrinsic"
 msgstr "Внутренняя стоимость"
 
