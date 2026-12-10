@@ -767,7 +767,7 @@ fn figures(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
 /// The room every band of an option card keeps above and below its content.
 const BAND_PAD: f32 = 14.0;
 /// The gap between a band's cells, with the hairline rule in the middle.
-const BAND_GAP: f32 = 14.0;
+const BAND_GAP: f32 = 18.0;
 /// The gap between two greek columns, with their hairline rule in the middle.
 const GREEK_GAP: f32 = 14.0;
 /// The colour between the amber and red a high delta wears: a warm orange-red.
@@ -803,9 +803,6 @@ fn option_card(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
 /// by how many contracts are held — `3 × Short $100 put` — with whether it stands in or out of the
 /// money under it, and the expiry as a tile on the right with the days it has left.
 fn option_head(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
-    // The card's own margin is the tile's top and right padding; the 2 pt here makes up the
-    // difference between the frame's vertical and horizontal margins.
-    ui.add_space(2.0);
     ui.horizontal_top(|ui| {
         let ticker = ui
             .vertical(|ui| {
@@ -898,7 +895,7 @@ fn expiry_tile(ui: &mut Ui, leg: &OptionLeg) {
     let number = kit::galley(
         ui,
         &leg.days.max(0).to_string(),
-        size::TITLE2 + 5.0,
+        size::TITLE2,
         kit::BOLD,
         text::expiry_colour(leg.days),
         f32::INFINITY,
