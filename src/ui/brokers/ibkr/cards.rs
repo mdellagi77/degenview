@@ -896,7 +896,7 @@ fn expiry_tile(ui: &mut Ui, leg: &OptionLeg) {
     let number = kit::galley(
         ui,
         &leg.days.max(0).to_string(),
-        size::TITLE2 + 14.0,
+        size::TITLE2 + 10.0,
         kit::BOLD,
         text::expiry_colour(leg.days),
         f32::INFINITY,
@@ -1054,8 +1054,8 @@ fn price_block(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     };
     ui.label(kit::text(
         tr!("P&L {amount}", amount = text),
-        size::BODY + 2.0,
-        kit::SEMIBOLD,
+        FIGURE_SIZE,
+        kit::BOLD,
         colour,
     ))
     .on_hover_text(tr!("P&L at last price"));

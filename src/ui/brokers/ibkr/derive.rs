@@ -136,15 +136,6 @@ pub enum Coverage {
 }
 
 impl Coverage {
-    /// Whether every contract of the leg is covered: what a card's badge reads.
-    pub fn is_full(self) -> bool {
-        match self {
-            Self::Shares { covered, contracts } => covered + 1e-9 >= contracts,
-            Self::CashSecured => true,
-            Self::Uncovered | Self::CashShort { .. } | Self::CashUnknown => false,
-        }
-    }
-
     /// Whether the statement says the cash does not reach the assignment.
     pub fn is_short(self) -> bool {
         matches!(self, Self::CashShort { .. })
