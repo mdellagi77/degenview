@@ -265,9 +265,9 @@ of its strike (either side, in the money or out of it), a sold put whose assignm
 cash does not cover, and no price. The moneyness badge follows the side of the trade: a sold contract
 is amber within 2% of its strike, red in the money and green out of it beyond that band, while a
 bought contract reads the other way round; a contract with no underlying price at all wears a neutral
-**No price** badge. An option in the money also states its intrinsic value per share and per contract
-(`$0.67 per share`, `$67.00 per contract`), from the app's latest quote for its underlying or, where
-the feed has none, the statement's own underlying price. The expiry tile's day count is green with
+**No price** badge. An option in the money also states its intrinsic value per contract
+(`$67.00 per contract`), from the app's latest quote for its underlying or, where the feed has none,
+the statement's own underlying price. The expiry tile's day count is green with
 more than 45 days left, amber from 22 to 45 and red at 21 or fewer, an expired contract included. A
 sold leg's cell in the money band states the cash its assignment would need (`strike × contracts ×
 100`) in the option's own currency, and the shares it would buy with their price (`Buy 100 shares at
@@ -308,14 +308,15 @@ puts the ticker large with the stock's price under it, the contract as an option
 `Short $100 put`, the strike in its name — with the contracts held under the name, and the expiry as
 a tile on the right, the day across the tile's top and the days it has left under the number. The
 next band is one tinted well of money: the option's own price and what it was sold at (or what a
-bought contract cost), the leg's open P&L in the colour of its sign, the cash an assigned put would
+bought contract cost), the leg's P&L in the colour of its sign, the cash an assigned put would
 need (or the shares an assigned call would deliver) with what buying those shares would be, and the
 break-even — each its own cell divided by a hairline, and a bought leg with only the price and the
-P&L. The band under that carries the moneyness badge with the intrinsic value per share and per
-contract, and what the playbook suggests. The last band is the greeks: delta, gamma, theta and vega
-in four columns under one **Greeks** heading, with `Implied volatility unavailable` in place of them
-when the chain gives no volatility. A price only the statement carries wears a **Stale** badge beside
-it, on the option's price and on the stock. A last price the statement lacks is a dash in the header
+P&L. The band under that carries the moneyness badge with the intrinsic value per contract, and what
+the playbook suggests. The last band is the greeks: delta, gamma, theta and vega in four columns
+under one **Greeks** heading, with `Implied volatility unavailable` in place of them when the chain
+gives no volatility; delta is coloured by its absolute value — green under 0.1, amber under 0.25,
+orange-red under 0.4 and red above that. A price only the statement carries wears a **Stale** badge
+beside it, on the option's price and on the stock. A last price the statement lacks is a dash in the header
 on either card. A sold option's P&L is `(premium − last) × contracts × 100`; a bought option's is
 `(last − cost) × quantity × 100`. The statement's last price is per contract, and a leg without one
 shows `—` rather than a figure the statement never carried.

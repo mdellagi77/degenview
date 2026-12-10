@@ -12819,7 +12819,6 @@ msgid "Open Layout"
 msgstr ""
 
 #: src/pine_studio/drawer/figures.rs
-#: src/ui/brokers/ibkr/cards.rs
 #: src/ui/pine/report.rs
 msgid "Open P&L"
 msgstr ""
@@ -13203,6 +13202,7 @@ msgstr ""
 msgid "Own pane"
 msgstr ""
 
+#: src/ui/brokers/ibkr/cards.rs
 #: src/ui/portfolio/holdings.rs
 msgid "P&L"
 msgstr ""
@@ -22775,10 +22775,6 @@ msgstr[1] ""
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "{amount} per contract"
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "{amount} per share"
 msgstr ""
 
 #: src/ui/portfolio/cards/value_chart.rs

@@ -758,6 +758,10 @@ fn figures(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
 const BAND_PAD: f32 = 14.0;
 /// The gap between a band's cells, with the hairline rule in the middle.
 const BAND_GAP: f32 = 24.0;
+/// The gap between two greek columns, with their hairline rule in the middle.
+const GREEK_GAP: f32 = 14.0;
+/// The colour between the amber and red a high delta wears: a warm orange-red.
+const ORANGE_RED: egui::Color32 = egui::Color32::from_rgb(250, 115, 43);
 /// The size of a figure in the money band: the price, the P&L, the assignment and the break-even.
 const FIGURE_SIZE: f32 = size::TITLE2 + 1.0;
 /// The height of the expiry tile's date strip, and the tile's corner radius.
@@ -1029,9 +1033,9 @@ fn price_block(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     }
 }
 
-/// The leg's open P&L, in the colour of its sign.
+/// The leg's P&L, in the colour of its sign.
 fn pnl_block(ui: &mut Ui, leg: &OptionLeg) {
-    block_caption(ui, tr!("Open P&L"));
+    block_caption(ui, tr!("P&L"));
     ui.add_space(2.0);
     let (text, colour) = match leg.pnl {
         Some(value) if value > 0.0 => (money(value, &leg.currency), theme::UP),
@@ -1044,36 +1048,22 @@ fn pnl_block(ui: &mut Ui, leg: &OptionLeg) {
 }
 
 /// Where the contract stands against the stock: the moneyness badge with the intrinsic value per
-/// share and per contract, and what the playbook suggests under them.
+/// contract, and what the playbook suggests under them.
 fn moneyness_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     ui.add_space(BAND_PAD);
     ui.horizontal_top(|ui| {
         moneyness(ui, leg);
         if let Some(intrinsic) = leg.intrinsic {
             ui.add_space(10.0);
-            let per_share = intrinsic / (leg.contracts * derive::SHARES_PER_CONTRACT);
-            let per_contract = intrinsic / leg.contracts;
-            ui.vertical(|ui| {
-                ui.spacing_mut().item_spacing.y = 1.0;
-                ui.label(kit::text(
-                    tr!(
-                        "{amount} per share",
-                        amount = money(per_share, &leg.currency)
-                    ),
-                    size::BODY + 2.0,
-                    kit::SEMIBOLD,
-                    theme::text_primary(),
-                ));
-                ui.label(kit::text(
-                    tr!(
-                        "{amount} per contract",
-                        amount = money(per_contract, &leg.currency)
-                    ),
-                    size::BODY,
-                    kit::REGULAR,
-                    theme::text_secondary(),
-                ));
-            });
+            ui.label(kit::text(
+                tr!(
+                    "{amount} per contract",
+                    amount = money(intrinsic / leg.contracts, &leg.currency)
+                ),
+                size::BODY + 2.0,
+                kit::SEMIBOLD,
+                theme::text_primary(),
+            ));
         }
     });
     if let Some(advice) = leg.advice {
@@ -1161,7 +1151,8 @@ fn block_detail(ui: &mut Ui, text: &str) {
 }
 
 /// The last band: the greeks as four columns under one heading, divided by hairlines, with what
-/// stands in for them when the chain gives no volatility.
+/// stands in for them when the chain gives no volatility. Delta wears a colour of its own, hotter
+/// the larger its absolute value.
 fn greeks_band(ui: &mut Ui, leg: &OptionLeg) {
     ui.add_space(BAND_PAD);
     ui.horizontal(|ui| {
@@ -1184,7 +1175,7 @@ fn greeks_band(ui: &mut Ui, leg: &OptionLeg) {
         }
     });
     ui.add_space(10.0);
-    let (values, colour) = match leg.greeks {
+    let (values, colours) = match leg.greeks {
         Some(greeks) => (
             [
                 text::greek(greeks.delta, 2),
@@ -1192,11 +1183,16 @@ fn greeks_band(ui: &mut Ui, leg: &OptionLeg) {
                 text::greek(greeks.theta, 3),
                 text::greek(greeks.vega, 3),
             ],
-            theme::text_primary(),
+            [
+                delta_colour(greeks.delta),
+                theme::text_primary(),
+                theme::text_primary(),
+                theme::text_primary(),
+            ],
         ),
         None => (
             std::array::from_fn(|_| "—".to_owned()),
-            theme::text_tertiary(),
+            [theme::text_tertiary(); 4],
         ),
     };
     let captions = [
@@ -1205,15 +1201,18 @@ fn greeks_band(ui: &mut Ui, leg: &OptionLeg) {
         tr!("Theta (per day)"),
         tr!("Vega (per 1% vol)"),
     ];
-    let cell_width = ui.available_width() / captions.len() as f32;
+    let cells = captions.len();
+    let gaps = (cells - 1) as f32;
+    let usable = (ui.available_width() - gaps * (GREEK_GAP + 1.0)).max(0.0);
+    let cell_width = usable / cells as f32;
     ui.horizontal_top(|ui| {
-        for index in 0..captions.len() {
+        for index in 0..cells {
             if index > 0 {
                 vertical_rule(ui, 38.0);
-                ui.add_space(14.0);
+                ui.add_space(GREEK_GAP);
             }
             ui.allocate_ui_with_layout(
-                egui::vec2((cell_width - 16.0).max(0.0), 0.0),
+                egui::vec2(cell_width, 0.0),
                 egui::Layout::top_down(egui::Align::Min),
                 |ui| {
                     ui.label(kit::text(
@@ -1227,13 +1226,28 @@ fn greeks_band(ui: &mut Ui, leg: &OptionLeg) {
                         values[index].as_str(),
                         size::TITLE2,
                         kit::SEMIBOLD,
-                        colour,
+                        colours[index],
                     ));
                 },
             );
         }
     });
     ui.add_space(BAND_PAD);
+}
+
+/// The colour a delta wears on the card, from its absolute value: under 0.1 the gain green, under
+/// 0.25 amber, under 0.4 a warm orange-red, and red above that.
+fn delta_colour(delta: f64) -> egui::Color32 {
+    let delta = delta.abs();
+    if delta < 0.1 {
+        theme::UP
+    } else if delta < 0.25 {
+        kit::ORANGE
+    } else if delta < 0.4 {
+        ORANGE_RED
+    } else {
+        theme::DOWN
+    }
 }
 
 /// One cell of a band: `width` wide, laid out top-down, returning the room it used.
@@ -1713,7 +1727,7 @@ mod tests {
             !words.iter().any(|word| word == "Last price"),
             "an option card carries no Last price caption: {words:?}"
         );
-        for expected in ["Option price", "Open P&L"] {
+        for expected in ["Option price", "P&L"] {
             assert!(
                 words.iter().any(|word| word == expected),
                 "{expected} is missing from the card: {words:?}"
@@ -1787,6 +1801,20 @@ mod tests {
                 "{expected} is not on the card: {words:?}"
             );
         }
+    }
+
+    /// Delta's colour follows its absolute value: green under 0.1, amber under 0.25, orange-red
+    /// under 0.4 and red above that, whichever side the leg is held on.
+    #[test]
+    fn delta_wears_a_colour_by_its_absolute_value() {
+        assert_eq!(delta_colour(0.05), theme::UP);
+        assert_eq!(delta_colour(-0.09), theme::UP);
+        assert_eq!(delta_colour(0.1), kit::ORANGE);
+        assert_eq!(delta_colour(-0.24), kit::ORANGE);
+        assert_eq!(delta_colour(0.25), ORANGE_RED);
+        assert_eq!(delta_colour(-0.39), ORANGE_RED);
+        assert_eq!(delta_colour(0.4), theme::DOWN);
+        assert_eq!(delta_colour(-1.0), theme::DOWN);
     }
 
     /// The playbook line and the summary above the cards carry a chain price's closed premium.
@@ -2220,9 +2248,9 @@ mod tests {
         );
     }
 
-    /// An option in the money states its intrinsic value per share and per contract, from the
-    /// statement's own stock price, with the badge at the band's left; the price and the open P&L
-    /// stand in columns of their own above.
+    /// An option in the money states its intrinsic value per contract, from the statement's own
+    /// stock price, with the badge at the band's left; the price and the P&L stand in columns of
+    /// their own above.
     #[test]
     fn an_option_in_the_money_states_its_intrinsic_amount() {
         let report = ParsedPositions {
@@ -2239,10 +2267,9 @@ mod tests {
             "Option price",
             "$2.00",
             "Sold at $1.00",
-            "Open P&L",
+            "P&L",
             "-$300.00",
             "In the money",
-            "$0.42 per share",
             "$42.00 per contract",
             "$15.42",
             "Shares if assigned",
@@ -2268,10 +2295,10 @@ mod tests {
         let price_caption =
             Screen::position_of(&output, "Option price").expect("the price caption");
         let price = Screen::position_of(&output, "$2.00").expect("the price");
-        let pnl_caption = Screen::position_of(&output, "Open P&L").expect("the P&L caption");
+        let pnl_caption = Screen::position_of(&output, "P&L").expect("the P&L caption");
         let pnl = Screen::position_of(&output, "-$300.00").expect("the P&L");
         let badge = Screen::position_of(&output, "In the money").expect("the moneyness badge");
-        let per_share = Screen::position_of(&output, "$0.42 per share").expect("the intrinsic");
+        let intrinsic = Screen::position_of(&output, "$42.00 per contract").expect("the intrinsic");
         assert!(
             title.y < price_caption.y && price_caption.y < price.y,
             "the price band sits under the head: {title:?}, {price_caption:?}, {price:?}"
@@ -2281,8 +2308,8 @@ mod tests {
             "the P&L has the band's right column: {price_caption:?}, {pnl_caption:?}, {pnl:?}"
         );
         assert!(
-            badge.y > price.y && (badge.y - per_share.y).abs() < 8.0 && per_share.x > badge.x,
-            "the badge leads the intrinsic on its row: {badge:?}, {per_share:?}"
+            badge.y > price.y && (badge.y - intrinsic.y).abs() < 8.0 && intrinsic.x > badge.x,
+            "the badge leads the intrinsic on its row: {badge:?}, {intrinsic:?}"
         );
         assert_eq!(
             last_price_tooltip(Some(PriceSource::Statement), "stale"),
@@ -2384,12 +2411,7 @@ mod tests {
         let mut screen = Screen::new(vec2(1200.0, 760.0));
         let output = draw_options(&mut screen, &report, None);
         let words = Screen::words(&output);
-        for expected in [
-            "Near the strike",
-            "$0.10 per share",
-            "$10.00 per contract",
-            "Out of the money",
-        ] {
+        for expected in ["Near the strike", "$10.00 per contract", "Out of the money"] {
             assert!(
                 words.iter().any(|word| word == expected),
                 "{expected} is missing from the cards: {words:?}"
@@ -2720,7 +2742,7 @@ mod tests {
         let live = std::collections::HashMap::from([("ORCL".to_owned(), 150.0)]);
         let mut screen = Screen::new(vec2(1200.0, 760.0));
         let words = Screen::words(&draw_options_with_marks(&mut screen, &report, None, &live));
-        for expected in ["$50.00 per share", "$5,000.00 per contract"] {
+        for expected in ["$5,000.00 per contract"] {
             assert!(
                 words.iter().any(|word| word == expected),
                 "{expected} is missing: {words:?}"
@@ -2735,7 +2757,7 @@ mod tests {
         };
         let words = Screen::words(&draw_options_with_marks(&mut screen, &held, None, &live));
         assert!(
-            words.iter().any(|word| word == "$50.00 per share"),
+            words.iter().any(|word| word == "$5,000.00 per contract"),
             "{words:?}"
         );
         assert!(!words.iter().any(|word| word == "· quote"), "{words:?}");
@@ -2753,7 +2775,7 @@ mod tests {
             &no_quote,
         ));
         assert!(
-            words.iter().any(|word| word == "$40.00 per share"),
+            words.iter().any(|word| word == "$4,000.00 per contract"),
             "{words:?}"
         );
         assert!(!words.iter().any(|word| word == "· quote"), "{words:?}");

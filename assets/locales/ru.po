@@ -25896,9 +25896,6 @@ msgstr "Лонг {strike} пут"
 msgid "Cost basis {price}"
 msgstr "Себестоимость {price}"
 
-msgid "{amount} per share"
-msgstr "{amount} на акцию"
-
 msgid "{amount} per contract"
 msgstr "{amount} на контракт"
 

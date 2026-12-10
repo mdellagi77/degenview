@@ -23886,9 +23886,6 @@ msgstr "做多 {strike} 认沽"
 msgid "Cost basis {price}"
 msgstr "成本 {price}"
 
-msgid "{amount} per share"
-msgstr "每股 {amount}"
-
 msgid "{amount} per contract"
 msgstr "每张合约 {amount}"
 

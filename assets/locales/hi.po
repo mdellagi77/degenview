@@ -24179,9 +24179,6 @@ msgstr "लॉन्ग {strike} पुट"
 msgid "Cost basis {price}"
 msgstr "लागत आधार {price}"
 
-msgid "{amount} per share"
-msgstr "{amount} प्रति शेयर"
-
 msgid "{amount} per contract"
 msgstr "{amount} प्रति अनुबंध"
 
