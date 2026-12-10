@@ -24198,9 +24198,6 @@ msgstr "Die Datenanbieter nach Symbolen durchsuchen, letzten Kurs, 24-Stunden-Ä
 msgid "Option price"
 msgstr "Optionspreis"
 
-msgid "Strike"
-msgstr "Basispreis"
-
 msgid "days left"
 msgstr "Tage übrig"
 

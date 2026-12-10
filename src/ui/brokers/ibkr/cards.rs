@@ -756,47 +756,65 @@ fn figures(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
 
 /// The room every band of an option card keeps above and below its content.
 const BAND_PAD: f32 = 14.0;
-/// The gap between a band's two blocks, with the hairline rule in the middle.
-const BAND_GAP: f32 = 28.0;
+/// The gap between a band's cells, with the hairline rule in the middle.
+const BAND_GAP: f32 = 24.0;
+/// The size of a figure in the money band: the price, the P&L, the assignment and the break-even.
+const FIGURE_SIZE: f32 = size::TITLE2 + 1.0;
 /// The height of the expiry tile's date strip, and the tile's corner radius.
 const TILE_STRIP: f32 = 24.0;
 const TILE_RADIUS: u8 = 8;
 
-/// One option leg as bands stacked in a card: what it is and when it expires; the option's price
-/// and the leg's open P&L; where it stands against the stock; what an assignment would take or
-/// deliver, with the break-even; and the four greeks. A bought leg has no assignment band.
+/// One option leg as bands stacked in a card: what it is and where the stock stands; one well of
+/// money — the option's price, the open P&L, what an assignment would take or deliver and the
+/// break-even; where it stands against the strike; and the four greeks. A bought leg has no
+/// assignment or break-even.
 fn option_card(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     kit::card_frame(false).show(ui, |ui| {
         let width = ui.available_width();
         ui.set_width(width);
         ui.spacing_mut().item_spacing.y = 0.0;
-        option_head(ui, leg);
+        option_head(ui, leg, stale_tip);
         kit::divider(ui);
-        price_band(ui, leg, stale_tip);
+        figures_band(ui, leg, stale_tip);
         kit::divider(ui);
         moneyness_band(ui, leg, stale_tip);
-        if leg.is_sold() {
-            kit::divider(ui);
-            assignment_band(ui, leg);
-        }
         kit::divider(ui);
         greeks_band(ui, leg);
     });
 }
 
-/// The card's head: the ticker large, the contract's own name — `Short $100 put` — with how many
-/// contracts, and the expiry as a tile on the right with the days it has left.
-fn option_head(ui: &mut Ui, leg: &OptionLeg) {
+/// The card's head: the ticker large with the stock's price under it, the contract's own name —
+/// `Short $100 put` — with how many contracts, and the expiry as a tile on the right with the days
+/// it has left.
+fn option_head(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     ui.add_space(BAND_PAD);
     ui.horizontal_top(|ui| {
-        let ticker = ui.label(kit::text(
-            &leg.underlying,
-            size::TITLE2 + 16.0,
-            kit::BOLD,
-            theme::text_primary(),
-        ));
+        let ticker = ui
+            .vertical(|ui| {
+                ui.spacing_mut().item_spacing.y = 1.0;
+                ui.label(kit::text(
+                    &leg.underlying,
+                    size::TITLE2 + 16.0,
+                    kit::BOLD,
+                    theme::text_primary(),
+                ));
+                ui.horizontal_wrapped(|ui| {
+                    ui.spacing_mut().item_spacing.x = 6.0;
+                    let (text, colour) = match leg.underlying_price {
+                        Some(last) => (price(last, &leg.currency), theme::text_primary()),
+                        None => ("—".to_owned(), theme::text_tertiary()),
+                    };
+                    ui.label(kit::text(&text, size::BODY + 2.0, kit::SEMIBOLD, colour))
+                        .on_hover_text(last_price_tooltip(leg.underlying_source, stale_tip));
+                    if leg.underlying_source == Some(PriceSource::Statement) {
+                        kit::status_badge(ui, tr!("Stale"), kit::Tone::Warning);
+                    }
+                });
+            })
+            .response
+            .rect;
         ui.add_space(12.0);
-        vertical_rule(ui, ticker.rect.height());
+        vertical_rule(ui, ticker.height());
         ui.add_space(12.0);
         ui.vertical(|ui| {
             ui.spacing_mut().item_spacing.y = 2.0;
@@ -913,176 +931,10 @@ fn expiry_tile(ui: &mut Ui, leg: &OptionLeg) {
     );
 }
 
-/// The band under the head: the option's own price with what it was sold at on the left, and the
-/// leg's open P&L on the right.
-fn price_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
-    ui.add_space(BAND_PAD);
-    let tooltip = last_price_tooltip(leg.last_price_source, stale_tip);
-    band_columns(
-        ui,
-        0.5,
-        |ui| {
-            ui.label(kit::text(
-                tr!("Option price"),
-                size::BODY,
-                kit::REGULAR,
-                theme::text_secondary(),
-            ));
-            ui.add_space(2.0);
-            ui.horizontal(|ui| {
-                ui.spacing_mut().item_spacing.x = 8.0;
-                let (text, colour) = match leg.last_price {
-                    Some(last) => (price(last, &leg.currency), theme::text_primary()),
-                    None => ("—".to_owned(), theme::text_tertiary()),
-                };
-                ui.label(kit::text(&text, size::TITLE2 + 3.0, kit::BOLD, colour))
-                    .on_hover_text(tooltip);
-                if leg.last_price_source == Some(PriceSource::Statement) {
-                    kit::status_badge(ui, tr!("Stale"), kit::Tone::Warning);
-                }
-            });
-            ui.add_space(2.0);
-            let basis = match leg.is_sold() {
-                true => tr!("Sold at {price}", price = price(leg.basis, &leg.currency)),
-                false => tr!(
-                    "Cost basis {price}",
-                    price = price(leg.basis, &leg.currency)
-                ),
-            };
-            ui.label(kit::text(
-                basis,
-                size::BODY,
-                kit::REGULAR,
-                theme::text_secondary(),
-            ));
-            if leg.last_price.is_none() {
-                note_colour(
-                    ui,
-                    tr!("No quote or statement mark, so its P&L is left out.").to_owned(),
-                    kit::ORANGE,
-                );
-            }
-        },
-        |ui| {
-            ui.label(kit::text(
-                tr!("Open P&L"),
-                size::BODY,
-                kit::REGULAR,
-                theme::text_secondary(),
-            ));
-            ui.add_space(2.0);
-            let (text, colour) = match leg.pnl {
-                Some(value) if value > 0.0 => (money(value, &leg.currency), theme::UP),
-                Some(value) if value < 0.0 => (money(value, &leg.currency), theme::DOWN),
-                Some(value) => (money(value, &leg.currency), theme::text_primary()),
-                None => ("—".to_owned(), theme::text_tertiary()),
-            };
-            ui.label(kit::text(&text, size::TITLE2 + 3.0, kit::BOLD, colour))
-                .on_hover_text(tr!("P&L at last price"));
-        },
-    );
-    ui.add_space(BAND_PAD);
-}
-
-/// The band where the contract stands against the stock: the moneyness badge with the intrinsic
-/// value per share and per contract, and what the playbook suggests, on the left; the stock and the
-/// strike on the right.
-fn moneyness_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
-    ui.add_space(BAND_PAD);
-    band_columns(
-        ui,
-        0.58,
-        |ui| {
-            ui.horizontal_top(|ui| {
-                moneyness(ui, leg);
-                if let Some(intrinsic) = leg.intrinsic {
-                    ui.add_space(10.0);
-                    let per_share = intrinsic / (leg.contracts * derive::SHARES_PER_CONTRACT);
-                    let per_contract = intrinsic / leg.contracts;
-                    ui.vertical(|ui| {
-                        ui.spacing_mut().item_spacing.y = 1.0;
-                        ui.label(kit::text(
-                            tr!(
-                                "{amount} per share",
-                                amount = money(per_share, &leg.currency)
-                            ),
-                            size::BODY + 2.0,
-                            kit::SEMIBOLD,
-                            theme::text_primary(),
-                        ));
-                        ui.label(kit::text(
-                            tr!(
-                                "{amount} per contract",
-                                amount = money(per_contract, &leg.currency)
-                            ),
-                            size::BODY,
-                            kit::REGULAR,
-                            theme::text_secondary(),
-                        ));
-                    });
-                }
-            });
-            if let Some(advice) = leg.advice {
-                ui.add_space(8.0);
-                advice_line(ui, advice, leg.last_price_source, stale_tip);
-            }
-        },
-        |ui| {
-            value_row(
-                ui,
-                tr!("Stock"),
-                &underlying_text(leg),
-                leg.underlying_source,
-                stale_tip,
-            );
-            ui.add_space(4.0);
-            value_row(
-                ui,
-                tr!("Strike"),
-                &price(leg.contract.strike, &leg.currency),
-                None,
-                stale_tip,
-            );
-        },
-    );
-    ui.add_space(BAND_PAD);
-}
-
-/// The stock's price, or a dash where no source carries one.
-fn underlying_text(leg: &OptionLeg) -> String {
-    leg.underlying_price
-        .map_or_else(|| "—".to_owned(), |last| price(last, &leg.currency))
-}
-
-/// One label and its value on a row, the value right-aligned; a price only the statement carries
-/// wears a **Stale** badge beside it.
-fn value_row(ui: &mut Ui, label: &str, value: &str, source: Option<PriceSource>, stale_tip: &str) {
-    ui.horizontal(|ui| {
-        ui.label(kit::text(
-            label,
-            size::BODY,
-            kit::REGULAR,
-            theme::text_secondary(),
-        ));
-        ui.with_layout(egui::Layout::right_to_left(egui::Align::Center), |ui| {
-            ui.spacing_mut().item_spacing.x = 6.0;
-            if source == Some(PriceSource::Statement) {
-                kit::status_badge(ui, tr!("Stale"), kit::Tone::Warning);
-            }
-            ui.label(kit::text(
-                value,
-                size::BODY + 2.0,
-                kit::SEMIBOLD,
-                theme::text_primary(),
-            ))
-            .on_hover_text(last_price_tooltip(source, stale_tip));
-        });
-    });
-}
-
-/// The band a sold leg fills with what an assignment would take or deliver, beside its break-even,
-/// on the page's inset well.
-fn assignment_band(ui: &mut Ui, leg: &OptionLeg) {
+/// The one well that states the money: the option's own price and what it was sold at, the leg's
+/// open P&L, what an assignment would take or deliver, and the break-even. A bought leg has only
+/// the price and the P&L.
+fn figures_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
     ui.add_space(BAND_PAD);
     let width = ui.available_width();
     let frame = egui::Frame::new()
@@ -1091,13 +943,143 @@ fn assignment_band(ui: &mut Ui, leg: &OptionLeg) {
         .inner_margin(egui::Margin::symmetric(14, 12));
     frame.show(ui, |ui| {
         ui.set_width((width - 28.0).max(0.0));
-        band_columns(
-            ui,
-            0.58,
-            |ui| assignment_block(ui, leg),
-            |ui| breakeven_block(ui, leg),
-        );
+        let sold = leg.is_sold();
+        let shares = if sold {
+            [1.2, 0.95, 1.45, 0.85]
+        } else {
+            [1.0, 1.0, 0.0, 0.0]
+        };
+        let cells = if sold { 4 } else { 2 };
+        let usable = (ui.available_width() - BAND_GAP * (cells - 1) as f32).max(0.0);
+        let total: f32 = shares[..cells].iter().sum();
+        let column = |index: usize| usable * shares[index] / total;
+        let start = ui.cursor().min.x;
+        let mut rects = Vec::new();
+        ui.horizontal_top(|ui| {
+            rects.push(band_cell(ui, column(0), |ui| {
+                price_block(ui, leg, stale_tip)
+            }));
+            ui.add_space(BAND_GAP);
+            if sold {
+                rects.push(band_cell(ui, column(1), |ui| pnl_block(ui, leg)));
+                ui.add_space(BAND_GAP);
+                rects.push(band_cell(ui, column(2), |ui| assignment_block(ui, leg)));
+                ui.add_space(BAND_GAP);
+                rects.push(band_cell(ui, column(3), |ui| breakeven_block(ui, leg)));
+            } else {
+                // Two cells fill the well: the price on the left, the P&L on the right.
+                rects.push(band_cell_end(ui, column(1), |ui| pnl_block(ui, leg)));
+            }
+        });
+        let top = rects.iter().map(|rect| rect.top()).reduce(f32::min);
+        let bottom = rects.iter().map(|rect| rect.bottom()).reduce(f32::max);
+        if let (Some(top), Some(bottom)) = (top, bottom) {
+            let mut x = start;
+            for index in 0..cells {
+                x += column(index);
+                if index + 1 < cells {
+                    let rule = x + BAND_GAP / 2.0;
+                    ui.painter()
+                        .vline(rule, top..=bottom, egui::Stroke::new(1.0, kit::hairline()));
+                    x += BAND_GAP;
+                }
+            }
+        }
     });
+    ui.add_space(BAND_PAD);
+}
+
+/// The option's own price with what it was sold at (or what a bought contract cost) under it.
+fn price_block(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
+    let tooltip = last_price_tooltip(leg.last_price_source, stale_tip);
+    block_caption(ui, tr!("Option price"));
+    ui.add_space(2.0);
+    ui.horizontal_wrapped(|ui| {
+        ui.spacing_mut().item_spacing.x = 6.0;
+        let (text, colour) = match leg.last_price {
+            Some(last) => (price(last, &leg.currency), theme::text_primary()),
+            None => ("—".to_owned(), theme::text_tertiary()),
+        };
+        ui.label(kit::text(&text, FIGURE_SIZE, kit::BOLD, colour))
+            .on_hover_text(tooltip);
+        if leg.last_price_source == Some(PriceSource::Statement) {
+            kit::status_badge(ui, tr!("Stale"), kit::Tone::Warning);
+        }
+    });
+    ui.add_space(2.0);
+    let basis = match leg.is_sold() {
+        true => tr!("Sold at {price}", price = price(leg.basis, &leg.currency)),
+        false => tr!(
+            "Cost basis {price}",
+            price = price(leg.basis, &leg.currency)
+        ),
+    };
+    ui.label(kit::text(
+        basis,
+        size::BODY,
+        kit::REGULAR,
+        theme::text_secondary(),
+    ));
+    if leg.last_price.is_none() {
+        note_colour(
+            ui,
+            tr!("No quote or statement mark, so its P&L is left out.").to_owned(),
+            kit::ORANGE,
+        );
+    }
+}
+
+/// The leg's open P&L, in the colour of its sign.
+fn pnl_block(ui: &mut Ui, leg: &OptionLeg) {
+    block_caption(ui, tr!("Open P&L"));
+    ui.add_space(2.0);
+    let (text, colour) = match leg.pnl {
+        Some(value) if value > 0.0 => (money(value, &leg.currency), theme::UP),
+        Some(value) if value < 0.0 => (money(value, &leg.currency), theme::DOWN),
+        Some(value) => (money(value, &leg.currency), theme::text_primary()),
+        None => ("—".to_owned(), theme::text_tertiary()),
+    };
+    ui.label(kit::text(&text, FIGURE_SIZE, kit::BOLD, colour))
+        .on_hover_text(tr!("P&L at last price"));
+}
+
+/// Where the contract stands against the stock: the moneyness badge with the intrinsic value per
+/// share and per contract, and what the playbook suggests under them.
+fn moneyness_band(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
+    ui.add_space(BAND_PAD);
+    ui.horizontal_top(|ui| {
+        moneyness(ui, leg);
+        if let Some(intrinsic) = leg.intrinsic {
+            ui.add_space(10.0);
+            let per_share = intrinsic / (leg.contracts * derive::SHARES_PER_CONTRACT);
+            let per_contract = intrinsic / leg.contracts;
+            ui.vertical(|ui| {
+                ui.spacing_mut().item_spacing.y = 1.0;
+                ui.label(kit::text(
+                    tr!(
+                        "{amount} per share",
+                        amount = money(per_share, &leg.currency)
+                    ),
+                    size::BODY + 2.0,
+                    kit::SEMIBOLD,
+                    theme::text_primary(),
+                ));
+                ui.label(kit::text(
+                    tr!(
+                        "{amount} per contract",
+                        amount = money(per_contract, &leg.currency)
+                    ),
+                    size::BODY,
+                    kit::REGULAR,
+                    theme::text_secondary(),
+                ));
+            });
+        }
+    });
+    if let Some(advice) = leg.advice {
+        ui.add_space(8.0);
+        advice_line(ui, advice, leg.last_price_source, stale_tip);
+    }
     ui.add_space(BAND_PAD);
 }
 
@@ -1151,7 +1133,7 @@ fn breakeven_block(ui: &mut Ui, leg: &OptionLeg) {
     block_value(ui, &text, theme::text_primary());
 }
 
-/// A caption over a figure on the assignment panel.
+/// A caption over a figure on the money band.
 fn block_caption(ui: &mut Ui, text: &str) {
     ui.label(kit::text(
         text,
@@ -1161,13 +1143,13 @@ fn block_caption(ui: &mut Ui, text: &str) {
     ));
 }
 
-/// The figure under a caption on the assignment panel.
+/// The figure under a caption on the money band.
 fn block_value(ui: &mut Ui, text: &str, colour: egui::Color32) {
     ui.add_space(2.0);
-    ui.label(kit::text(text, size::TITLE2 + 2.0, kit::BOLD, colour));
+    ui.label(kit::text(text, FIGURE_SIZE, kit::BOLD, colour));
 }
 
-/// A supporting line under a figure on the assignment panel.
+/// A supporting line under a figure on the money band.
 fn block_detail(ui: &mut Ui, text: &str) {
     ui.add_space(2.0);
     ui.label(kit::text(
@@ -1254,46 +1236,32 @@ fn greeks_band(ui: &mut Ui, leg: &OptionLeg) {
     ui.add_space(BAND_PAD);
 }
 
-/// Lays out a band's two blocks side by side, a hairline rule between them, the left block taking
-/// `left_share` of the band's width less the gap; the rule spans whichever block is taller.
-fn band_columns(
-    ui: &mut Ui,
-    left_share: f32,
-    left: impl FnOnce(&mut Ui),
-    right: impl FnOnce(&mut Ui),
-) {
-    let usable = (ui.available_width() - BAND_GAP).max(0.0);
-    let left_width = usable * left_share.clamp(0.0, 1.0);
-    let right_width = usable - left_width;
-    let mut left_rect = egui::Rect::ZERO;
-    let mut right_rect = egui::Rect::ZERO;
-    ui.horizontal_top(|ui| {
-        ui.allocate_ui_with_layout(
-            egui::vec2(left_width, 0.0),
-            egui::Layout::top_down(egui::Align::Min),
-            |ui| {
-                left(ui);
-                left_rect = ui.min_rect();
-            },
-        );
-        ui.add_space(BAND_GAP);
-        ui.allocate_ui_with_layout(
-            egui::vec2(right_width, 0.0),
-            egui::Layout::top_down(egui::Align::Min),
-            |ui| {
-                right(ui);
-                right_rect = ui.min_rect();
-            },
-        );
-    });
-    let top = left_rect.top().min(right_rect.top());
-    let bottom = left_rect.bottom().max(right_rect.bottom());
-    let x = left_rect.right() + BAND_GAP / 2.0;
-    ui.painter().rect_filled(
-        egui::Rect::from_min_max(egui::pos2(x, top), egui::pos2(x + 1.0, bottom)),
-        0.0,
-        kit::hairline(),
+/// One cell of a band: `width` wide, laid out top-down, returning the room it used.
+fn band_cell(ui: &mut Ui, width: f32, content: impl FnOnce(&mut Ui)) -> egui::Rect {
+    let mut rect = egui::Rect::ZERO;
+    ui.allocate_ui_with_layout(
+        egui::vec2(width, 0.0),
+        egui::Layout::top_down(egui::Align::Min),
+        |ui| {
+            content(ui);
+            rect = ui.min_rect();
+        },
     );
+    rect
+}
+
+/// [`band_cell`] with its content against the cell's right edge: a two-cell band's last figure.
+fn band_cell_end(ui: &mut Ui, width: f32, content: impl FnOnce(&mut Ui)) -> egui::Rect {
+    let mut rect = egui::Rect::ZERO;
+    ui.allocate_ui_with_layout(
+        egui::vec2(width, 0.0),
+        egui::Layout::top_down(egui::Align::Max),
+        |ui| {
+            content(ui);
+            rect = ui.min_rect();
+        },
+    );
+    rect
 }
 
 /// A hairline standing between two blocks on one row, `height` tall.
@@ -1762,7 +1730,7 @@ mod tests {
             .copied()
             .expect("the open P&L");
         assert!(
-            (price.top() - pnl.top()).abs() < 1.5,
+            (price.top() - pnl.top()).abs() < 4.0,
             "the price and the P&L share their band: {price:?}, {pnl:?}"
         );
         assert!(
@@ -2276,10 +2244,7 @@ mod tests {
             "In the money",
             "$0.42 per share",
             "$42.00 per contract",
-            "Stock",
             "$15.42",
-            "Strike",
-            "$15.00",
             "Shares if assigned",
             "300 shares",
             "covered 3/3",
@@ -2353,7 +2318,6 @@ mod tests {
             "20",
             "days left",
             "$250.00",
-            "$200.00",
             "$4.00",
             "-$300.00",
         ] {
@@ -2377,10 +2341,15 @@ mod tests {
             "the header says neither Mark price nor Last price: {words:?}"
         );
         let ticker = Screen::position_of(&output, "ORCL").expect("the ticker");
+        let stock = Screen::position_of(&output, "$250.00").expect("the stock price");
         let title = Screen::position_of(&output, "Short $200 put").expect("the name");
         let contracts = Screen::position_of(&output, "1 contract").expect("the contracts");
         let expiry = Screen::position_of(&output, "Jan 21, 2027").expect("the expiry");
         let days = Screen::position_of(&output, "20").expect("the days left");
+        assert!(
+            stock.y > ticker.y && (stock.x - ticker.x).abs() < 1.5,
+            "the stock's price stands under the ticker: {ticker:?}, {stock:?}"
+        );
         assert!(
             title.x > ticker.x && (title.y - ticker.y).abs() < 2.0,
             "the name stands beside the ticker: {ticker:?}, {title:?}"

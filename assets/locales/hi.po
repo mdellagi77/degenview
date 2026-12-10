@@ -24161,9 +24161,6 @@ msgstr "डेटा प्रदाताओं में सिंबल ख�
 msgid "Option price"
 msgstr "ऑप्शन मूल्य"
 
-msgid "Strike"
-msgstr "स्ट्राइक"
-
 msgid "days left"
 msgstr "दिन शेष"
 

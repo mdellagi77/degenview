@@ -269,9 +269,9 @@ bought contract reads the other way round; a contract with no underlying price a
 (`$0.67 per share`, `$67.00 per contract`), from the app's latest quote for its underlying or, where
 the feed has none, the statement's own underlying price. The expiry tile's day count is green with
 more than 45 days left, amber from 22 to 45 and red at 21 or fewer, an expired contract included. A
-sold leg's assignment panel states the cash its assignment would need (`strike × contracts × 100`)
-in the option's own currency, and the shares it would buy with their price (`Buy 100 shares at
-$100.00`); a sold call's states the shares it would deliver and what covers them. The panel holds no
+sold leg's cell in the money band states the cash its assignment would need (`strike × contracts ×
+100`) in the option's own currency, and the shares it would buy with their price (`Buy 100 shares at
+$100.00`); a sold call's states the shares it would deliver and what covers them. The cell holds no
 cash figure, percentage or shortfall of its own. The assignment is converted into the account's
 currency with the statement's `fxRateToBase` when the row carries one; a USD option in a non-USD
 account may fall back to the app's own rate (`nav_usd`); when neither converts it, or the statement
@@ -304,19 +304,19 @@ currency, with the P&L at the statement's last price beside it in the colour of 
 group's share of the portfolio on the right — **% of portfolio**, amber at 25% of the account or
 more. Under them stands the supporting row: the quantity, the average cost and the total cost (the
 quantity times the average cost). An option card stacks bands, each closed by a hairline. Its head
-puts the ticker large, the contract as an option trader says it — `Short $100 put` — with the
-contracts held under the name, and the expiry as a tile on the right, the day across the tile's top
-and the days it has left under the number. The next band states the option's own price and what it
-was sold at (or what a bought contract cost) on the left, and the leg's open P&L on the right, in
-the colour of its sign. The band under that carries the moneyness badge with the intrinsic value per
-share and per contract, and what the playbook suggests, on the left, and the stock and the strike on
-the right. A sold leg's assignment panel follows: a tinted well holding the cash an assigned put
-would need (or the shares an assigned call would deliver), what buying those shares would be, and
-the break-even beside it. The last band is the greeks: delta, gamma, theta and vega in four columns
-under one **Greeks** heading, with `Implied volatility unavailable` in place of them when the chain
-gives no volatility. A price only the statement carries wears a **Stale** badge beside it, on the
-option's price and on the stock. A last price the statement lacks is a dash in the header on either
-card. A sold option's P&L is `(premium − last) × contracts × 100`; a bought option's is
+puts the ticker large with the stock's price under it, the contract as an option trader says it —
+`Short $100 put`, the strike in its name — with the contracts held under the name, and the expiry as
+a tile on the right, the day across the tile's top and the days it has left under the number. The
+next band is one tinted well of money: the option's own price and what it was sold at (or what a
+bought contract cost), the leg's open P&L in the colour of its sign, the cash an assigned put would
+need (or the shares an assigned call would deliver) with what buying those shares would be, and the
+break-even — each its own cell divided by a hairline, and a bought leg with only the price and the
+P&L. The band under that carries the moneyness badge with the intrinsic value per share and per
+contract, and what the playbook suggests. The last band is the greeks: delta, gamma, theta and vega
+in four columns under one **Greeks** heading, with `Implied volatility unavailable` in place of them
+when the chain gives no volatility. A price only the statement carries wears a **Stale** badge beside
+it, on the option's price and on the stock. A last price the statement lacks is a dash in the header
+on either card. A sold option's P&L is `(premium − last) × contracts × 100`; a bought option's is
 `(last − cost) × quantity × 100`. The statement's last price is per contract, and a leg without one
 shows `—` rather than a figure the statement never carried.
 

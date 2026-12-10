@@ -23868,9 +23868,6 @@ msgstr "在数据提供方中搜索代码，读取市场的最新价格、24 小
 msgid "Option price"
 msgstr "期权价格"
 
-msgid "Strike"
-msgstr "行权价"
-
 msgid "days left"
 msgstr "剩余天数"
 

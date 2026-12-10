@@ -24134,9 +24134,6 @@ msgstr "Buscar símbolos en los proveedores de datos, leer el último precio, la
 msgid "Option price"
 msgstr "Precio de la opción"
 
-msgid "Strike"
-msgstr "Precio de ejercicio"
-
 msgid "days left"
 msgstr "días restantes"
 

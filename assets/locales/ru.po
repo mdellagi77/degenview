@@ -25878,9 +25878,6 @@ msgstr "Искать символы у поставщиков данных, чи
 msgid "Option price"
 msgstr "Цена опциона"
 
-msgid "Strike"
-msgstr "Страйк"
-
 msgid "days left"
 msgstr "дней осталось"
 

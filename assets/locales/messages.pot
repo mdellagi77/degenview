@@ -17673,7 +17673,6 @@ msgstr ""
 msgid "Stochastic RSI"
 msgstr ""
 
-#: src/ui/brokers/ibkr/cards.rs
 #: src/ui/chart/symbol_picker/search.rs
 msgid "Stock"
 msgstr ""
@@ -17857,10 +17856,6 @@ msgstr ""
 
 #: src/ui/chart/settings/appearance.rs
 msgid "Stretches where the price rises."
-msgstr ""
-
-#: src/ui/brokers/ibkr/cards.rs
-msgid "Strike"
 msgstr ""
 
 #: src/model/editor_theme/roles.rs
