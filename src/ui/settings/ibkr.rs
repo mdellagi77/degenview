@@ -11,7 +11,6 @@ use crate::i18n::tr;
 use crate::ui::brokers::Broker;
 use crate::ui::icons::Icon;
 use crate::ui::kit::{self, Autosave, Tone, disclosure, field, size};
-use crate::ui::settings::brokers::switch_row;
 use crate::ui::settings::window::status_message;
 use crate::ui::theme;
 use degenview_market_core::DataSource;
@@ -257,7 +256,7 @@ pub fn card(
 /// their tickers are looked up on. The list itself is drawn in the sidebar; this is the switch that
 /// makes it, and the only place it is removed.
 fn tracking(ui: &mut Ui, prefs: &mut WatchlistPrefs, has_statement: bool, fallback: bool) {
-    switch_row(
+    kit::switch_row(
         ui,
         tr!("Track my positions in a watchlist"),
         &mut prefs.enabled,
