@@ -13,7 +13,6 @@ use crate::model::portfolio::{
     Portfolio, PortfolioAsset, PortfolioCurrency, PortfolioHolding, PortfolioSnapshot,
     PortfolioSource, PortfolioTransaction, PortfolioTransactionType,
 };
-use degenview_broker_core::csv::{parse_records, row};
 use degenview_market_core::DataSource;
 use degenview_market_core::calendar::{civil_from_days, parse_iso8601};
 use std::collections::{HashMap, HashSet};
@@ -110,6 +109,32 @@ pub fn parse_currency(text: &str) -> Option<PortfolioCurrency> {
     PORTFOLIO_CURRENCIES
         .into_iter()
         .find(|currency| currency.code() == text)
+}
+
+// MARK: Records
+
+/// The file's records, or why it is not a table at all.
+fn records(csv: &str) -> Result<Vec<Vec<String>>, String> {
+    degenview_data::csv::parse(csv, b',').map_err(|_| {
+        tr!("A row is too long or has too many columns. Is a quote left open?").to_owned()
+    })
+}
+
+/// Quotes a field only when it has to be.
+pub fn escape(value: &str) -> String {
+    if value.contains([',', '"', '\n', '\r']) {
+        format!("\"{}\"", value.replace('"', "\"\""))
+    } else {
+        value.to_owned()
+    }
+}
+
+fn row(fields: &[String]) -> String {
+    fields
+        .iter()
+        .map(|field| escape(field))
+        .collect::<Vec<_>>()
+        .join(",")
 }
 
 // MARK: Figures
@@ -238,7 +263,10 @@ fn decimal(text: &str) -> Option<f64> {
 /// Reads the app's own transaction export. Every row is checked; a bad row is an error and is
 /// left out, so the preview can show everything wrong at once.
 pub fn preview(csv: &str, portfolios: &[Portfolio], mint: &mut Mint) -> CsvPreview {
-    let records = parse_records(csv);
+    let records = match records(csv) {
+        Ok(records) => records,
+        Err(message) => return CsvPreview::failed(message),
+    };
     let Some(header) = records.first() else {
         return CsvPreview::failed(tr!("The CSV is empty."));
     };
@@ -543,12 +571,16 @@ fn parse_cmc_date(text: &str, offset_secs: i64) -> Option<i64> {
 }
 
 pub fn preview_coinmarketcap(csv: &str) -> CmcPreview {
-    let records = parse_records(csv);
+    let failed = |message: String| CmcPreview {
+        errors: vec![message],
+        ..CmcPreview::default()
+    };
+    let records = match records(csv) {
+        Ok(records) => records,
+        Err(message) => return failed(message),
+    };
     let Some(header) = records.first() else {
-        return CmcPreview {
-            errors: vec![tr!("The CoinMarketCap CSV is empty.").to_owned()],
-            ..CmcPreview::default()
-        };
+        return failed(tr!("The CoinMarketCap CSV is empty.").to_owned());
     };
     let normalized: Vec<String> = header
         .iter()
@@ -678,6 +710,20 @@ mod tests {
             next_id: &mut ids,
         };
         test(&mut mint)
+    }
+
+    #[test]
+    fn an_escaped_field_reads_back() {
+        for value in ["plain", "a,b", "q\"uote", "line\nbreak", ""] {
+            let again = records(&format!("{},end", escape(value))).unwrap();
+            assert_eq!(again[0][0], value, "{value:?}");
+        }
+        assert!(
+            preview_coinmarketcap(&format!("\"{}", "x".repeat(1 << 21)))
+                .errors
+                .len()
+                == 1
+        );
     }
 
     #[test]

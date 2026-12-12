@@ -10,6 +10,9 @@ members = [
     "crates/market-core",
     "crates/market",
     "crates/chart-core",
+    "crates/data-core",
+    "crates/data-sqlite",
+    "crates/data",
 ]
 default-members = [
     ".",
@@ -17,6 +20,9 @@ default-members = [
     "crates/market-core",
     "crates/market",
     "crates/chart-core",
+    "crates/data-core",
+    "crates/data-sqlite",
+    "crates/data",
 ]
 
 [workspace.package]
@@ -33,6 +39,10 @@ serde_json = { version = "1.0.151", features = ["float_roundtrip"] }
 # Error enums derive their messages (`#[error("...")]`) instead of hand-written Display and Error
 # impls. Already in the tree through rustls, rmcp and others; derive only, no runtime.
 thiserror = "2.0.21"
+# The IANA time zone database for Pine's zone names (`pine::time::timezone`), compiled in so that
+# every platform reads the same zones. Only offsets are asked of it.
+jiff = { version = "1.0.3", default-features = false, features = ["std", "tzdb-bundle-always"] }
+rusqlite = { version = "0.43", features = ["bundled", "hooks"] }
 # The market code: the pure types of a market and the venues that supply them (docs/architecture.md).
 # Path dependencies inside this workspace only. The version is the crate's own, which never changes
 # (`publish = false`): without one, `cargo deny` counts a path dependency as a wildcard.
@@ -43,6 +53,10 @@ degenview-chart-core = { path = "crates/chart-core", version = "0.0.0" }
 # What a broker's statement holds and the reader that turns one into it: no I/O and no words, so a
 # statement is read the same way by the app, a test or a tool (docs/broker-trading.md).
 degenview-broker-core = { path = "crates/broker-core", version = "0.0.0" }
+# Custom data sources: what a user's own series is and how it is read (docs/custom-data.md).
+degenview-data = { path = "crates/data", version = "0.0.0" }
+degenview-data-core = { path = "crates/data-core", version = "0.0.0" }
+degenview-data-sqlite = { path = "crates/data-sqlite", version = "0.0.0" }
 # The app's two update unpackers. Each ships on one platform and is tested on all of them, so it is
 # declared twice (target and dev dependency) and versioned here. A release build with an unused
 # dependency fails CI.
@@ -55,7 +69,7 @@ tar = { version = "0.4.46", default-features = false }
 
 [package]
 name = "degenview"
-version = "0.6.0-rc.50"
+version = "0.6.0-rc.51"
 edition.workspace = true
 rust-version.workspace = true
 description = "A native macOS market dashboard, rewritten in Rust"
@@ -144,13 +158,11 @@ icu_time = "2.4.0"
 icu_list = "2.4.0"
 # The trait ICU4X's pattern formatter writes through (a calendar's narrow weekday names).
 writeable = "0.6"
-# The IANA time zone database for Pine's zone names (`pine::time::timezone`), compiled in so that
-# every platform reads the same zones. Only offsets are asked of it.
-jiff = { version = "1.0.3", default-features = false, features = ["std", "tzdb-bundle-always"] }
+jiff.workspace = true
 # Script names that differ only in how an accent is spelt are one file on APFS (`script_name::key`).
 icu_normalizer = { version = "2.4.0", default-features = false, features = ["compiled_data"] }
 hmac = "0.12.1"
-rusqlite = { version = "0.43", features = ["bundled"] }
+rusqlite.workspace = true
 tungstenite = { version = "0.30", features = ["rustls-tls-native-roots"] }
 # 3.5.1 percent-encodes proxy credentials; `Spec::build` relies on it (3.4.x mangles `@`, `:`, `/`).
 ureq = { version = "3.5.1", features = ["socks-proxy"] }
@@ -178,6 +190,9 @@ rustls-webpki = { version = "0.103", default-features = false, features = ["ring
 degenview-brokers = { version = "=0.4.0", features = ["coinbase"] }
 # The market's own crates: its pure types, and the venues that serve them behind ports the app
 # implements (the network, the clock, the credentials, the cache).
+degenview-data = { workspace = true, features = ["parquet"] }
+degenview-data-core.workspace = true
+degenview-data-sqlite.workspace = true
 degenview-market-core.workspace = true
 degenview-market.workspace = true
 degenview-chart-core.workspace = true
@@ -186,6 +201,9 @@ degenview-broker-core.workspace = true
 # published to crates.io. Its own HTTP client is off: requests go through `service::net`, which
 # follows the proxy setting.
 degenview-fundamentals = { version = "=0.1.1", default-features = false }
+tokio-postgres = { version = "0.7.18", default-features = false }
+futures-util = { version = "0.3.34", default-features = false }
+rustls-native-certs = "0.8"
 
 # Secret storage on Linux (docs/flatpak.md): the Secret Service, or the Secret portal in a Flatpak.
 [target.'cfg(target_os = "linux")'.dependencies]
@@ -205,6 +223,8 @@ tar.workspace = true
 # TLS key file (`mcp::transport::tls_protect`). Already in the tree (eframe, mio, tokio); generated bindings,
 # no dependencies of its own.
 [target.'cfg(windows)'.dependencies]
+# The system's own open and save panels (`service::system::file_dialog`).
+rfd = { version = "0.18", default-features = false }
 zip.workspace = true
 windows-sys = { version = "0.61.2", default-features = false, features = ["Win32_Foundation", "Win32_Media_Audio", "Win32_Security_Credentials", "Win32_Security_Cryptography", "Win32_System_Registry", "Win32_System_Time", "Win32_UI_WindowsAndMessaging"] }
 
@@ -292,3 +312,4 @@ icu_plurals = "2.4.0"
 # The crate's loopback mock exchange, for tests of the live-trading host.
 degenview-brokers = { version = "=0.4.0", features = ["testing"] }
 degenview-fundamentals = { version = "=0.1.1", default-features = false, features = ["testing"] }
+parquet = { version = "60.2.0", default-features = false }

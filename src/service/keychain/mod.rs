@@ -2,6 +2,7 @@ pub mod ai_keys;
 pub mod api_keys;
 pub mod broker_secrets;
 pub(crate) mod cached_secret;
+pub mod data_secrets;
 pub mod flex_token;
 #[cfg(test)]
 pub(crate) mod gated_backend;
