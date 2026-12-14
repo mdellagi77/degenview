@@ -8,7 +8,8 @@
       "es": "Las tarjetas de opciones de IBKR muestran delta, gamma, theta y vega, calculadas a partir de la volatilidad implícita de cada contrato.",
       "ru": "Карточки опционов IBKR показывают дельту, гамму, тету и вегу, рассчитанные по подразумеваемой волатильности каждого контракта.",
       "zh": "IBKR 期权卡片显示 Delta、Gamma、Theta 和 Vega，按每份合约的隐含波动率计算。",
-      "hi": "IBKR ऑप्शन कार्ड डेल्टा, गामा, थीटा और वेगा दिखाते हैं, जो हर अनुबंध की इम्प्लाइड वोलैटिलिटी से निकाले जाते हैं।"
+      "hi": "IBKR ऑप्शन कार्ड डेल्टा, गामा, थीटा और वेगा दिखाते हैं, जो हर अनुबंध की इम्प्लाइड वोलैटिलिटी से निकाले जाते हैं।",
+      "pl": "Karty opcji IBKR pokazują deltę, gammę, thetę i vegę, obliczone z implikowanej zmienności każdego kontraktu."
     }
   }
 ]

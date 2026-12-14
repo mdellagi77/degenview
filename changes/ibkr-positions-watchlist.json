@@ -8,7 +8,8 @@
       "es": "Tus posiciones de Interactive Brokers pueden mantenerse en una lista de seguimiento, así cada acción que tienes —y la acción subyacente de cada opción y el propio contrato de opción— está a un clic de su gráfico. Actívala en Ajustes ▸ Brókers.",
       "ru": "Ваши позиции в Interactive Brokers можно держать в списке наблюдения: до графика каждой акции — и акции под каждым опционом, и самого опционного контракта — один клик. Включается в Настройки ▸ Брокеры.",
       "zh": "你的 Interactive Brokers 持仓可以放在自选列表中，持仓的每只股票——以及每个期权的标的股票和期权合约本身——都能一键打开图表。在“设置 ▸ 券商”中开启。",
-      "hi": "आपकी Interactive Brokers पोज़िशन को वॉचलिस्ट में रखा जा सकता है, ताकि आपकी हर शेयर — और हर ऑप्शन के नीचे का शेयर और ऑप्शन अनुबंध स्वयं — उसके चार्ट से एक क्लिक दूर हो। इसे Settings ▸ Brokers में चालू करें।"
+      "hi": "आपकी Interactive Brokers पोज़िशन को वॉचलिस्ट में रखा जा सकता है, ताकि आपकी हर शेयर — और हर ऑप्शन के नीचे का शेयर और ऑप्शन अनुबंध स्वयं — उसके चार्ट से एक क्लिक दूर हो। इसे Settings ▸ Brokers में चालू करें।",
+      "pl": "Twoje pozycje w Interactive Brokers mogą być trzymane na liście obserwowanych, więc każda posiadana akcja — a także akcja pod każdą opcją i sam kontrakt opcyjny — jest o jedno kliknięcie od swojego wykresu. Włącz to w Ustawienia ▸ Brokerzy."
     }
   }
 ]

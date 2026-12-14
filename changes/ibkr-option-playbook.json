@@ -8,7 +8,8 @@
       "es": "Las tarjetas de opciones de IBKR sugieren cerrar una opción vendida al capturar el 80 % de la prima, cerrar al 50 % si se captura pronto, o renovar cuando el delta supera 0,42 y quedan menos de 21 días.",
       "ru": "Карточки опционов IBKR подсказывают закрыть проданный опцион при 80 % полученной премии, закрыть при 50 % на раннем этапе или переложить, когда дельта выше 0,42 и осталось меньше 21 дня.",
       "zh": "IBKR 期权卡片会建议：已获取 80% 权利金时平仓，早期获取 50% 时平仓，或在 Delta 高于 0.42 且剩余不足 21 天时转仓。",
-      "hi": "IBKR ऑप्शन कार्ड सुझाव देते हैं: प्रीमियम का 80% मिलने पर बेचा गया ऑप्शन बंद करें, जल्दी 50% मिलने पर बंद करें, या जब डेल्टा 0.42 से ऊपर हो और 21 दिन से कम बचे हों तो रोल करें।"
+      "hi": "IBKR ऑप्शन कार्ड सुझाव देते हैं: प्रीमियम का 80% मिलने पर बेचा गया ऑप्शन बंद करें, जल्दी 50% मिलने पर बंद करें, या जब डेल्टा 0.42 से ऊपर हो और 21 दिन से कम बचे हों तो रोल करें।",
+      "pl": "Karty opcji IBKR podpowiadają, kiedy zamknąć sprzedaną opcję przy 80% jej premii, kiedy zamknąć ją wcześniej przy 50%, a kiedy ją rolować, gdy delta przekracza 0,42, a do wygaśnięcia zostało mniej niż 21 dni."
     }
   }
 ]
