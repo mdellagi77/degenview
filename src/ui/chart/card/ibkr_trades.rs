@@ -598,7 +598,7 @@ mod tests {
                         ui,
                         "AAPL",
                         candles,
-                        false,
+                        None,
                         None,
                         PriceScaleMode::Regular,
                         source,

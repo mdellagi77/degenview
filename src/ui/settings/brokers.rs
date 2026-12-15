@@ -19,8 +19,8 @@ use crate::ui::kit::loading::LoadingIndicator;
 use std::collections::{BTreeMap, HashMap};
 
 use degenview_brokers::{
-    Broker, BrokerError, BrokerSnapshot, Credentials, Descriptor, FieldKind, Permissions, Session,
-    Status,
+    Broker, BrokerError, BrokerSnapshot, CredentialField, Credentials, Descriptor, FieldChoice,
+    FieldKind, Permissions, Session, Status,
 };
 use eframe::egui::{self, vec2};
 
@@ -420,11 +420,22 @@ fn header(
     } else {
         kit::paint_status_badge(ui, right, rect.center().y, &label, tone).left()
     };
-    // A test environment wears a chip, so it is not taken for the real account.
-    let chip = (!descriptor.real_money).then(|| {
+    // A test environment wears a chip, so it is not taken for the real account; so does a broker
+    // that has not yet been checked with a real key.
+    let chip_text = if !descriptor.real_money {
+        Some(tr_c!("test environment badge", "Test"))
+    } else if descriptor.experimental {
+        Some(tr_c!(
+            "badge on a broker not yet checked with a real key",
+            "Experimental"
+        ))
+    } else {
+        None
+    };
+    let chip = chip_text.map(|text| {
         kit::galley(
             ui,
-            tr_c!("test environment badge", "Test"),
+            text,
             kit::size::CAPTION,
             kit::SEMIBOLD,
             theme::text_secondary(),
@@ -654,6 +665,9 @@ fn setup_body(
         let value = form.values.entry(credential.key.to_owned()).or_default();
         // Scoped: a field squeezes the spacing it is drawn in.
         ui.scope(|ui| match credential.kind {
+            FieldKind::Choice(choices) => {
+                choice_field(ui, descriptor, credential, choices, value);
+            }
             FieldKind::Pem => secret_block(
                 ui,
                 secret_block_id(descriptor.id, credential.key),
@@ -703,6 +717,44 @@ fn setup_body(
             });
         }
     });
+}
+
+/// A pull-down of the credential's fixed choices under its title, such as the region an account
+/// was registered in. Nothing picked is the first choice, which is also what the crate reads from
+/// an empty value, so the form shows what will be used. The pick is kept in `value`.
+fn choice_field(
+    ui: &mut egui::Ui,
+    descriptor: &Descriptor,
+    credential: &CredentialField,
+    choices: &'static [FieldChoice],
+    value: &mut String,
+) {
+    ui.spacing_mut().item_spacing.y = 0.0;
+    ui.label(kit::text(
+        broker_words::field_label(descriptor, credential),
+        kit::size::SUBHEADLINE + 1.0,
+        kit::MEDIUM,
+        theme::text_primary(),
+    ));
+    ui.add_space(6.0);
+    let labels: Vec<String> = choices
+        .iter()
+        .map(|choice| broker_words::choice_label(descriptor, credential, choice).to_owned())
+        .collect();
+    let selected = choices
+        .iter()
+        .position(|choice| choice.value == value.trim())
+        .unwrap_or(0);
+    if let Some(index) = crate::ui::paper::form::dropdown_field(ui, &labels, selected, true) {
+        *value = choices[index].value.to_owned();
+    }
+    ui.add_space(6.0);
+    ui.label(kit::text(
+        broker_words::field_hint(descriptor, credential),
+        kit::size::CAPTION + 0.5,
+        kit::REGULAR,
+        theme::text_secondary(),
+    ));
 }
 
 // ---- Rows ----------------------------------------------------------------------------------------
@@ -1132,6 +1184,7 @@ mod tests {
             market_source: "acme",
             account_model: degenview_brokers::AccountModel::Flat,
             real_money: true,
+            experimental: false,
             min_request_gap_ms: 100,
         }
     }

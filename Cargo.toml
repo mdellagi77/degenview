@@ -6,6 +6,7 @@
 [workspace]
 members = [
     ".",
+    "crates/alert-core",
     "crates/broker-core",
     "crates/market-core",
     "crates/market",
@@ -16,6 +17,7 @@ members = [
 ]
 default-members = [
     ".",
+    "crates/alert-core",
     "crates/broker-core",
     "crates/market-core",
     "crates/market",
@@ -50,6 +52,8 @@ degenview-market-core = { path = "crates/market-core", version = "0.0.0" }
 degenview-market = { path = "crates/market", version = "0.0.0" }
 # The chart axes: which times and prices a chart labels and which labels are bold (docs/chart-canvas.md).
 degenview-chart-core = { path = "crates/chart-core", version = "0.0.0" }
+# Pure alert selection and delivery policies.
+degenview-alert-core = { path = "crates/alert-core", version = "0.0.0" }
 # What a broker's statement holds and the reader that turns one into it: no I/O and no words, so a
 # statement is read the same way by the app, a test or a tool (docs/broker-trading.md).
 degenview-broker-core = { path = "crates/broker-core", version = "0.0.0" }
@@ -69,7 +73,7 @@ tar = { version = "0.4.46", default-features = false }
 
 [package]
 name = "degenview"
-version = "0.6.0-rc.52"
+version = "0.6.0-rc.53"
 edition.workspace = true
 rust-version.workspace = true
 description = "A native macOS market dashboard, rewritten in Rust"
@@ -187,7 +191,7 @@ rustls-webpki = { version = "0.103", default-features = false, features = ["ring
 # account in sync, in their own repository (degenview/brokers) and published to crates.io. Pinned to
 # one exact version; no UI, database or async runtime lives in it. DegenView supplies the secret
 # store, the pending-order journal and everything on screen. docs/broker-trading.md.
-degenview-brokers = { version = "=0.4.1", features = ["coinbase", "binance"] }
+degenview-brokers = { version = "=0.7.0", features = ["coinbase", "binance", "kraken", "okx"] }
 # The market's own crates: its pure types, and the venues that serve them behind ports the app
 # implements (the network, the clock, the credentials, the cache).
 degenview-data = { workspace = true, features = ["parquet"] }
@@ -196,6 +200,7 @@ degenview-data-sqlite.workspace = true
 degenview-market-core.workspace = true
 degenview-market.workspace = true
 degenview-chart-core.workspace = true
+degenview-alert-core.workspace = true
 degenview-broker-core.workspace = true
 # Dividends, splits and company filings, in their own repository (degenview/fundamentals) and
 # published to crates.io. Its own HTTP client is off: requests go through `service::net`, which
@@ -310,6 +315,6 @@ syn = { version = "3", features = ["full", "visit"] }
 proc-macro2 = { version = "1", features = ["span-locations"] }
 icu_plurals = "2.4.0"
 # The crate's loopback mock exchange, for tests of the live-trading host.
-degenview-brokers = { version = "=0.4.1", features = ["testing"] }
+degenview-brokers = { version = "=0.7.0", features = ["testing"] }
 degenview-fundamentals = { version = "=0.1.2", default-features = false, features = ["testing"] }
 parquet = { version = "60.2.0", default-features = false }

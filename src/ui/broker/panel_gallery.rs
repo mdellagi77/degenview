@@ -854,7 +854,16 @@ fn the_sandbox_connects_without_a_key_and_is_listed_beside_coinbase() {
         .iter()
         .map(|b| b.descriptor().id)
         .collect();
-    assert_eq!(ids, vec![ID, SANDBOX_ID, degenview_brokers::binance::ID]);
+    assert_eq!(
+        ids,
+        vec![
+            ID,
+            SANDBOX_ID,
+            degenview_brokers::binance::ID,
+            degenview_brokers::kraken::ID,
+            degenview_brokers::okx::ID
+        ]
+    );
     let sandbox = degenview_brokers::registry::by_id(SANDBOX_ID).expect("the sandbox");
     assert!(sandbox.descriptor().credential_fields.is_empty());
 
@@ -976,6 +985,8 @@ const PAGE_DATA: &[&str] = &[
     "Coinbase",
     "Binance",
     "Interactive Brokers",
+    "Kraken",
+    "OKX",
     "Default portfolio",
     "Its answers are fixed examples",
     "Use it to try the order ticket",

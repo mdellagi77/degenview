@@ -24,6 +24,7 @@ use crate::model::tab::windows::WindowId;
 use crate::native_bridge;
 use crate::service::alert::background_service::BackgroundAlertService;
 use crate::service::watchlist_quotes::{WatchlistQuoteBook, WatchlistQuoteCoordinator};
+use crate::ui::alert::banner::SharedAlertBanner;
 use crate::ui::icons::Icon;
 use crate::ui::kit;
 use crate::ui::settings::mcp::McpSettingsInput;
@@ -84,6 +85,8 @@ pub(super) struct WindowEnv {
     pub(super) taker_flow: crate::host::taker_flow::TakerFlowHost,
     pub(super) depth: crate::host::depth::DepthHost,
     pub(super) mcp_questions: McpQuestions,
+    /// The alert banner: every window paints it, wherever the user is looking.
+    pub(super) alert_banner: SharedAlertBanner,
     /// The shared quotes the tab strip reads its prices from, and the feed that keeps them. The
     /// Broker page asks it for every USD option underlying.
     pub(super) quote_book: WatchlistQuoteBook,
@@ -225,6 +228,7 @@ fn show_window(
         env.updates.activate(&ctx);
     }
     update_sheet::show_review(&ctx, &env.updates, &update);
+    env.alert_banner.show(&ctx, super::now_ms());
     if focused {
         // First, so what the app has to say (a restart, a failed save, a question from a client)
         // is drawn above it.
@@ -361,6 +365,7 @@ impl DegenViewApp {
             .focused_pine_target()
             .map(|target| crate::pine_studio::ChartInfo {
                 on: target.on,
+                construction: target.construction,
                 title: target
                     .instrument
                     .source
@@ -393,6 +398,7 @@ impl DegenViewApp {
             taker_flow: self.taker_flow.clone(),
             depth: self.depth.clone(),
             mcp_questions: self.mcp.questions().clone(),
+            alert_banner: self.alerts.banner().clone(),
             quote_book: self.quote_book.clone(),
             quote_coordinator: self.quote_coordinator.clone(),
         };
@@ -636,13 +642,17 @@ impl DegenViewApp {
                                 .iter()
                                 .any(|subscription| subscription.webhook_endpoint_ids.contains(&id))
                             {
-                                let mut next = subscriptions.to_vec();
-                                for subscription in &mut next {
-                                    subscription
-                                        .webhook_endpoint_ids
-                                        .retain(|endpoint| *endpoint != id);
+                                for mut subscription in store.pine_subscriptions() {
+                                    if subscription.webhook_endpoint_ids.contains(&id)
+                                        && let Some(revision) =
+                                            subscription.snapshot.as_ref().map(|s| s.revision)
+                                    {
+                                        subscription
+                                            .webhook_endpoint_ids
+                                            .retain(|endpoint| *endpoint != id);
+                                        let _ = store.update_pine_alert(&subscription, revision);
+                                    }
                                 }
-                                let _ = store.replace_pine_subscriptions(&next);
                                 if let Ok(mut pine) = pine_host.lock() {
                                     pine.reload(&store);
                                 }
