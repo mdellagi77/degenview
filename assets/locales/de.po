@@ -99,6 +99,10 @@ msgstr "Vietnam-Indizes"
 msgid "VCI markets are written like FPT or VNINDEX"
 msgstr "VCI-Märkte werden zum Beispiel als FPT oder VNINDEX geschrieben"
 
+#: src/model/watchlist/text.rs
+msgid "MOEX markets are written like SBER or GAZP"
+msgstr "MOEX-Märkte werden zum Beispiel als SBER oder GAZP geschrieben"
+
 #: src/ui/setup/words.rs
 msgid "A few free keys unlock more markets and features. Every step is optional."
 msgstr "Ein paar kostenlose Schlüssel schalten weitere Märkte und Funktionen frei. Jeder Schritt ist optional."
@@ -603,6 +607,12 @@ msgid ""
 "A day is a UTC date: this exchange trades from 09:00 to 17:30 in Central "
 "European time."
 msgstr "Ein Tag ist ein UTC-Datum: Diese Börse handelt von 09:00 bis 17:30 Uhr mitteleuropäischer Zeit."
+
+#: src/ui/chart/session_stats_view/result.rs
+msgid ""
+"A day is a UTC date: the Saudi Exchange trades from 10:00 to 15:00 in "
+"Riyadh."
+msgstr "Ein Tag ist ein UTC-Datum: Die Saudi-Börse handelt von 10:00 bis 15:00 Uhr Ortszeit in Riad."
 
 #: src/ui/chart/session_stats_view/result.rs
 msgid "A day is a UTC date: this market trades round the clock."
@@ -14134,6 +14144,10 @@ msgid "Scroll to the left"
 msgstr "Nach links scrollen"
 
 #: src/ui/chart/buttons.rs
+msgid "Scroll to the most recent bar"
+msgstr "Zum neuesten Balken scrollen"
+
+#: src/ui/chart/buttons.rs
 msgid "Scroll to the right"
 msgstr "Nach rechts scrollen"
 
@@ -18066,6 +18080,10 @@ msgstr "US-Aktiensymbol oder Firmenname (z. B. AAPL)"
 #: src/model/session_stats/mod.rs
 msgid "Exchange days"
 msgstr "Börsentage"
+
+#: src/model/session_stats/mod.rs
+msgid "Saudi exchange days"
+msgstr "Saudische Börsentage"
 
 #: src/model/session_stats/mod.rs
 msgid "UTC days"

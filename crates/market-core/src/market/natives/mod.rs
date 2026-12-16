@@ -325,6 +325,19 @@ const YAHOO_OPTION: [Timeframe; 2] = [minutes(1), Timeframe::DAY_1];
 /// they fold on [`Grid::Zoned`] (a whole-hour offset with no clock changes to model).
 const VCI: [Timeframe; 3] = [minutes(1), hours(1), Timeframe::DAY_1];
 
+/// The Moscow Exchange's candle intervals (`interval=` 1, 10, 60, 24, 7, 31 and 4): a minute, ten
+/// minutes, an hour, a day, a week (from Monday), a calendar month and a calendar quarter, all cut
+/// on the Moscow clock, so they fold on [`Grid::Zoned`].
+const MOEX: [Timeframe; 7] = [
+    minutes(1),
+    minutes(10),
+    hours(1),
+    Timeframe::DAY_1,
+    Timeframe::WEEK_1,
+    Timeframe::MONTH_1,
+    Timeframe::MONTH_3,
+];
+
 /// Oanda's granularities: S5, S10, S15, S30, M1, M2, M4, M5, M10, M15, M30, H1, H2, H4, H6, H8,
 /// H12, D and W. Every request asks Oanda for UTC alignment (`alignmentTimezone=UTC`,
 /// `dailyAlignment=0`, `weeklyAlignment=Monday`), so these bars open on the UTC grid like every
@@ -407,6 +420,7 @@ impl DataSource {
             Self::Alpaca => &ALPACA,
             Self::Yahoo => &YAHOO,
             Self::Vci => &VCI,
+            Self::Moex => &MOEX,
             Self::Oanda => &OANDA,
             Self::Tiingo => &TIINGO,
             Self::Biquote => &BIQUOTE,
@@ -546,7 +560,10 @@ impl DataSource {
     /// weekends and between sessions, outside an exchange's day.
     fn closing_rank(self, symbol: &str) -> u8 {
         let grid = self.market_grid(symbol);
-        if grid.is_us_session() || grid == Grid::WeekdayUtc {
+        if grid.is_us_session()
+            || grid == Grid::WeekdayUtc
+            || (self == Self::Yahoo && crate::market::yahoo_listing::is_saudi(symbol))
+        {
             3
         } else if self.contract(symbol).is_some() {
             2
@@ -574,6 +591,7 @@ impl DataSource {
             return match listing.region {
                 Region::Europe => Grid::WeekdayUtc,
                 Region::Canada => Grid::Toronto,
+                Region::Saudi => Grid::Zoned(&crate::market::bucket::RIYADH_ZONE),
             };
         }
         if let Some(contract) = self.contract(symbol) {
@@ -661,6 +679,9 @@ impl DataSource {
             | Self::CoinMarketCap
             | Self::Formula
             | Self::Custom => None,
+            // The service's data is free with a quarter hour's delay (checked 2026-12-15: a
+            // price's `TIME` was 15 minutes behind its `SYSTIME`, as the newest candle was).
+            Self::Moex => Some(Duration::from_secs(15 * 60)),
         }
     }
 
@@ -671,6 +692,7 @@ impl DataSource {
         match self {
             Self::Alpaca | Self::Yahoo => Grid::UsEquities,
             Self::Vci => Grid::Zoned(&crate::market::bucket::VIETNAM_ZONE),
+            Self::Moex => Grid::Zoned(&crate::market::bucket::MOSCOW_ZONE),
             Self::Tiingo => Grid::Forex,
             _ => Grid::Utc,
         }
@@ -845,6 +867,7 @@ impl DataSource {
             | Self::Alpaca
             | Self::Yahoo
             | Self::Vci
+            | Self::Moex
             | Self::Oanda
             | Self::Tiingo
             | Self::Biquote

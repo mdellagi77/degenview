@@ -364,6 +364,12 @@ msgid ""
 msgstr "एक दिन एक UTC तारीख है: यह एक्सचेंज मध्य यूरोपीय समय में 09:00 से 17:30 तक कारोबार करता है।"
 
 #: src/ui/chart/session_stats_view/result.rs
+msgid ""
+"A day is a UTC date: the Saudi Exchange trades from 10:00 to 15:00 in "
+"Riyadh."
+msgstr "एक दिन एक UTC तारीख है: सऊदी एक्सचेंज रियाद के समय में 10:00 से 15:00 तक कारोबार करता है।"
+
+#: src/ui/chart/session_stats_view/result.rs
 msgid "A day is a UTC date: this market trades round the clock."
 msgstr "एक दिन यानी एक UTC तारीख: इस मार्केट में चौबीसों घंटे ट्रेडिंग होती है।"
 
@@ -15156,6 +15162,10 @@ msgid "Scroll to the left"
 msgstr "बाईं ओर स्क्रोल करें"
 
 #: src/ui/chart/buttons.rs
+msgid "Scroll to the most recent bar"
+msgstr "सबसे नए बार पर स्क्रोल करें"
+
+#: src/ui/chart/buttons.rs
 msgid "Scroll to the right"
 msgstr "दाईं ओर स्क्रोल करें"
 
@@ -19473,6 +19483,10 @@ msgid "Exchange days"
 msgstr "एक्सचेंज के दिन"
 
 #: src/model/session_stats/mod.rs
+msgid "Saudi exchange days"
+msgstr "सऊदी एक्सचेंज के दिन"
+
+#: src/model/session_stats/mod.rs
 msgid "UTC days"
 msgstr "UTC दिन"
 
@@ -20912,6 +20926,10 @@ msgstr "वियतनाम सूचकांक"
 #: src/model/watchlist/text.rs
 msgid "VCI markets are written like FPT or VNINDEX"
 msgstr "VCI बाज़ार FPT या VNINDEX की तरह लिखे जाते हैं"
+
+#: src/model/watchlist/text.rs
+msgid "MOEX markets are written like SBER or GAZP"
+msgstr "MOEX बाज़ार SBER या GAZP की तरह लिखे जाते हैं"
 
 #: src/ui/chart/settings/appearance.rs
 msgid "bullish"
