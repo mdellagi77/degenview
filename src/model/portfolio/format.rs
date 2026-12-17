@@ -9,13 +9,14 @@ use crate::model::portfolio::PortfolioCurrency;
 pub const MASK: &str = "••••••••";
 
 /// Every currency a portfolio can report in.
-pub const PORTFOLIO_CURRENCIES: [PortfolioCurrency; 7] = [
+pub const PORTFOLIO_CURRENCIES: [PortfolioCurrency; 8] = [
     PortfolioCurrency::Usd,
     PortfolioCurrency::Eur,
     PortfolioCurrency::Gbp,
     PortfolioCurrency::Jpy,
     PortfolioCurrency::Chf,
     PortfolioCurrency::Cad,
+    PortfolioCurrency::Vnd,
     PortfolioCurrency::Btc,
 ];
 
@@ -70,6 +71,7 @@ impl PortfolioCurrency {
             Self::Jpy => "JPY",
             Self::Chf => "CHF",
             Self::Cad => "CAD",
+            Self::Vnd => "VND",
             Self::Btc => "BTC",
         }
     }
@@ -91,14 +93,15 @@ impl PortfolioCurrency {
             Self::Jpy => "¥",
             Self::Chf => "CHF ",
             Self::Cad => "C$",
+            Self::Vnd => "₫",
             Self::Btc => "BTC ",
         }
     }
 
-    /// `$1,234.00`; yen has no fraction, bitcoin up to eight decimals.
+    /// `$1,234.00`; yen and dong have no fraction, bitcoin up to eight decimals.
     pub fn format(self, value: f64) -> String {
         let (min, max) = match self {
-            Self::Jpy => (0, 0),
+            Self::Jpy | Self::Vnd => (0, 0),
             Self::Btc => (0, 8),
             _ => (2, 2),
         };
@@ -253,6 +256,8 @@ mod tests {
         assert_eq!(Gbp.format(0.5), "£0.50");
         assert_eq!(Chf.format(10.0), "CHF 10.00");
         assert_eq!(Jpy.format(10_234.6), "¥10,235");
+        assert_eq!(Vnd.format(47_700.0), "₫47,700");
+        assert_eq!(Vnd.format(1_000_000_000.0), "₫1,000,000,000");
         assert_eq!(Btc.format(0.123_456_789_9), "BTC 0.12345679");
         assert_eq!(Btc.format(2.0), "BTC 2");
     }
@@ -261,6 +266,7 @@ mod tests {
     fn a_negative_that_rounds_to_zero_has_no_sign() {
         assert_eq!(Usd.format(-0.001), "$0.00");
         assert_eq!(Jpy.format(-0.4), "¥0");
+        assert_eq!(Vnd.format(-0.4), "₫0");
     }
 
     /// A code names its currency whatever its case, and a code the app does not convert names none:
@@ -330,6 +336,9 @@ mod tests {
     #[test]
     fn signed_amounts_use_a_real_minus_and_no_sign_for_zero() {
         let f = PortfolioValueFormatter::new(Usd, false);
+        let dong = PortfolioValueFormatter::new(Vnd, false);
+        assert_eq!(dong.signed_money(0.4), "₫0", "rounds to zero, no plus");
+        assert_eq!(dong.signed_money(47_700.0), "+₫47,700");
         assert_eq!(f.signed_money(1_234.0), "+$1,234.00");
         assert_eq!(f.signed_money(-12.0), "−$12.00");
         assert_eq!(f.signed_money(0.0), "$0.00");

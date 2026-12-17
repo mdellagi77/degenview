@@ -14,7 +14,6 @@ architecture index; use the topic documents for detail.
 | `sync/`, `native/swift/` | iCloud Sync: pure policy, merge and outbox logic, and the CloudKit bridge |
 | `trading/` | Order entry for every venue (paper and brokers) behind one trait; brokers come from the `degenview-brokers` crate |
 | `ui/` | Immediate-mode egui rendering |
-| `pine/` | Pure Pine compiler, interpreter, strategy broker, debugger, profiler, and outputs |
 | `pine_studio/` | Script library, editor, preview, assistant, debugger and profiler panels |
 | `mcp/`, `host/mcp/` | Local MCP transport and app-thread bridge |
 | `ingest/` | The push API: local programs send their own data series ([push-api.md](push-api.md)) |
@@ -24,14 +23,17 @@ architecture index; use the topic documents for detail.
 ## The workspace crates
 
 The market code is two workspace crates under `crates/`, beside the app package (`degenview`); the
-others hold the chart's axes, what a broker's statement is read into, and a user's own data series:
+others hold the chart's axes, the chart kinds and the bars they construct, the Pine engine, what a
+broker's statement is read into, and a user's own data series:
 
 | Crate | Is | Depends on |
 | --- | --- | --- |
 | `degenview-market-core` (`crates/market-core`) | The pure types of a market: `market` (sources, timeframes, candles and their buckets, symbols, quotes), `exchange`, `depth` (the order book), `liquidation`, `taker_flow`, and the leaves `calendar` (the calendar and ISO-8601 arithmetic) and `lock` (locks that survive a poisoning panic). The names a caller uses most (`DataSource`, `Timeframe`, `Kline`, `Listing`, `InstrumentId`, `PmSeries`, `VenueSymbol`, `TimeUnit`) are re-exported at its root | `serde` and `thiserror` (`serde_json` in its tests) |
 | `degenview-market` (`crates/market`) | The venues, their ports (`Http`, `Clock`, `Credentials`, `CacheStore`), paging, catalogs, the descriptions of a venue's sockets and the capabilities the app's feeds run them through | the core, data-core, `serde`, `serde_json` and `thiserror` |
 | `degenview-chart-core` (`crates/chart-core`) | Chart logic that draws nothing: which times and prices an axis labels and which labels are bold (`axis::time`, `axis::price`, TradingView's rules), and the chart grid (`grid`: columns, their saved form, sizes, resizing and drop positions). Text widths, month names and the time zone come in as arguments, so it builds for any target | the market core, for its calendar; serde |
+| `degenview-bars` (`crates/bars`) | What a chart is drawn from, under both `model` and `pine`: `kind` (`ChartKind`, `ChartType` and its settings), `synthetic` (Heikin Ashi, Renko, Kagi, Line Break, Point & Figure, Range and the ticker modifiers), `volume_profile`, `session_choice` and the `{{placeholder}}` alert text (`alert_message`). No words for a person: their names are `model::labels` | the market core, `serde` (`serde_json` in its tests) |
 | `degenview-broker-core` (`crates/broker-core`) | What a broker's statement holds, and the readers that fill it in: `statement` (the positions, the fills, the options an account sold and the rows that could not be charted, each with its reason), `report` (the statement as its delivery wrote it: every section, column and row, including the ones the cards do not read), `option` (an option symbol's parts, the premium band of one sold short, and a contract's Black-Scholes/Barone-Adesi-Whaley greeks), `csv` (records split and written back) and `ibkr::flex` (IBKR's Flex Web Service CSV, header-driven; `parse_report` keeps the whole delivery, `parse` is the typed projection of it). The names a caller uses most (`ParsedPositions`, `Position`, `Trade`, `SoldOption`, `SkipReason`, `cost_basis_for`, `sold_by_market`, `Report`, `Section`, `Cell`) are re-exported at its root | the market core, for its calendar and session; `serde` (`serde_json` in its tests) |
+| `degenview-pine` (`crates/pine`) | The Pine engine: lexer, parser, compiler and type checker, the interpreter and its runtime, builtins, the strategy broker, the debugger and profiler, and the outputs a chart draws. Pure: no drawing, network or words for a person. Features: `corpus` (the slow script corpus), `alloc-count` (the benchmarks' allocation counts) and `test-support` (the fixtures and accessors the app's own tests build on) | the market core, `degenview-bars`, `degenview-alert-core`; serde, thiserror, jiff (`serde_json` in its tests) |
 | `degenview-data-core` (`crates/data-core`) | A user's own data series: names and definitions, observations, what was known when, candles from observations, the storage trait (`docs/custom-data.md`). Portable: no I/O, threads or clock | the market core; serde, jiff |
 | `degenview-data` (`crates/data`) | A user's data on its way into a series: file formats, column mapping, timestamps, format detection, source definitions. Portable like data-core: bytes in, observations out | data-core, the market core; serde, serde_json, jiff; `parquet` behind a feature |
 | `degenview-data-sqlite` (`crates/data-sqlite`) | The data series' storage trait in a SQLite file of its own, and read-only queries of a user's. The one crate under `crates/` that may touch files | data-core, `rusqlite`, `serde_json` |
@@ -40,9 +42,9 @@ others hold the chart's axes, what a broker's statement is read into, and a user
 None of them draws, writes a sentence for a person, opens a socket or reads a file, and the
 compiler says so: they depend on no egui, `ureq`, `tungstenite`, `i18n` or async runtime, and name
 nothing of the app. `layout_tests.rs` keeps that so: `the_market_crates_depend_on_no_io_crate` lists
-what one of their `Cargo.toml`s may name, and `the_market_crates_reach_the_world_only_through_ports`
-fails for `std::fs`, `std::net`, `std::process` or `SystemTime` in any of them (they are `std`, which no
-dependency list keeps out). The layers below the service (`model`, `pine`, `store`, `graphics`,
+what a market crate's `Cargo.toml` may name, and `the_market_crates_reach_the_world_only_through_ports`
+fails for `std::fs`, `std::net`, `std::process` or `SystemTime` in either (the Pine engine's tests read the corpus files and `time::now_ms` reads the wall clock for `timenow`, both named in `layout_tests.rs`; they are `std`, which no
+dependency list keeps out). The layers below the service (`model`, `store`, `graphics`,
 `crash_report`) may not name `degenview_market`, as they may not name `service`; the views name of it only
 the types it defines for what they show (`views_name_only_the_types_the_market_defines_for_them`).
 
