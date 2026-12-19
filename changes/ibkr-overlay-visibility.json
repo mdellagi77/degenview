@@ -9,7 +9,8 @@
       "ru": "Линию себестоимости IBKR, стрелки покупок и продаж и полосы проданных опционов на графике теперь можно скрывать в дереве объектов по отдельности.",
       "zh": "现在可以在对象树中分别隐藏图表上的 IBKR 成本线、买入和卖出箭头以及已卖出期权的区间。",
       "hi": "चार्ट पर IBKR लागत रेखा, खरीद और बिक्री के तीर, और बेचे गए विकल्पों के बैंड अब ऑब्जेक्ट ट्री से एक-एक करके छिपाए जा सकते हैं।",
-      "pl": "Linię kosztu nabycia IBKR, strzałki kupna i sprzedaży oraz pasma sprzedanych opcji na wykresie można teraz ukrywać z drzewa obiektów, pojedynczo."
+      "pl": "Linię kosztu nabycia IBKR, strzałki kupna i sprzedaży oraz pasma sprzedanych opcji na wykresie można teraz ukrywać z drzewa obiektów, pojedynczo.",
+      "zh-Hant": "現在可以在對象樹中分別隱藏圖表上的 IBKR 成本線、買入和賣出箭頭以及已賣出期權的區間。"
     }
   }
 ]

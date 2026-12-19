@@ -9,7 +9,8 @@
       "ru": "Вкладка «Брокер» читает отчёт Flex Interactive Brokers с вашим собственным токеном Flex и показывает, что есть на счёте.",
       "zh": "“券商”标签页用你自己的 Flex 令牌读取 Interactive Brokers 的 Flex 报表，并列出账户中的持仓。",
       "hi": "ब्रोकर टैब आपके अपने Flex टोकन से Interactive Brokers का Flex विवरण पढ़ता है और बताता है कि खाते में क्या है।",
-      "pl": "Karta Broker odczytuje wyciąg Flex Interactive Brokers Twoim własnym tokenem Flex i wymienia to, co konto posiada."
+      "pl": "Karta Broker odczytuje wyciąg Flex Interactive Brokers Twoim własnym tokenem Flex i wymienia to, co konto posiada.",
+      "zh-Hant": "「券商」標籤頁用你自己的 Flex 令牌讀取 Interactive Brokers 的 Flex 報表，並列出賬戶中的持倉。"
     }
   },
   {
@@ -22,7 +23,8 @@
       "ru": "Та же страница перечисляет исполнения из отчёта — акции, которыми торговали, контракты, которые купили и продали, и облигации, которыми торговали, — начиная с новых. В Настройки ▸ Брокеры задаются ID запроса Flex и токен, и там же сказано, где на сайте IBKR создать оба.",
       "zh": "同一页面列出报表中的成交——买卖的股票、合约和债券——（最新的在前）。在“设置 ▸ 券商”中设置 Flex 查询 ID 和令牌，并说明在 IBKR 网站的哪里创建这两项。",
       "hi": "वही पेज विवरण में मौजूद फ़िल्स की सूची दिखाता है — खरीदे-बेचे गए शेयर, खरीदे और बेचे गए अनुबंध और खरीदे-बेचे गए बॉन्ड — नए पहले। Settings ▸ Brokers में Flex क्वेरी आईडी और टोकन हैं, और बताया गया है कि IBKR की साइट पर दोनों कहाँ बनाएँ।",
-      "pl": "Ta sama strona wymienia wypełnienia, które zawiera wyciąg — akcje, którymi handlowano, kontrakty, które kupiono i sprzedano, oraz obligacje — najnowsze najpierw. W Ustawienia ▸ Brokerzy są identyfikator zapytania Flex i token oraz informacja, gdzie na stronie IBKR utworzyć jedno i drugie."
+      "pl": "Ta sama strona wymienia wypełnienia, które zawiera wyciąg — akcje, którymi handlowano, kontrakty, które kupiono i sprzedano, oraz obligacje — najnowsze najpierw. W Ustawienia ▸ Brokerzy są identyfikator zapytania Flex i token oraz informacja, gdzie na stronie IBKR utworzyć jedno i drugie.",
+      "zh-Hant": "同一頁面列出報表中的成交——買賣的股票、合約和債券——（最新的在前）。在「設置 ▸ 券商」中設置 Flex 查詢 ID 和令牌，並說明在 IBKR 網站的哪裡創建這兩項。"
     }
   },
   {
@@ -35,7 +37,8 @@
       "ru": "На графиках акций из портфеля есть линия на себестоимости.",
       "zh": "持仓股票的图表在成本处画一条线。",
       "hi": "खाते में मौजूद शेयरों के चार्ट शेयरों की लागत पर एक रेखा खींचते हैं।",
-      "pl": "Wykresy akcji, które konto posiada, rysują linię na poziomie kosztu akcji."
+      "pl": "Wykresy akcji, które konto posiada, rysują linię na poziomie kosztu akcji.",
+      "zh-Hant": "持倉股票的圖表在成本處畫一條線。"
     }
   },
   {
@@ -48,7 +51,8 @@
       "ru": "На графиках этих акций каждая сделка из отчёта отмечена маленькой стрелкой и ценой, по которой она прошла.",
       "zh": "这些股票的图表用一个小箭头和成交价标出对账单中的每笔成交。",
       "hi": "उन शेयरों के चार्ट विवरण की हर फ़िल को एक छोटे तीर और उस कीमत से चिह्नित करते हैं जिस पर वह हुई।",
-      "pl": "Wykresy tych akcji oznaczają każde wypełnienie z wyciągu małą strzałką i ceną, po której je wykonano."
+      "pl": "Wykresy tych akcji oznaczają każde wypełnienie z wyciągu małą strzałką i ceną, po której je wykonano.",
+      "zh-Hant": "這些股票的圖表用一個小箭頭和成交價標出對賬單中的每筆成交。"
     }
   }
 ]

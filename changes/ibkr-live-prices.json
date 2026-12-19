@@ -9,7 +9,8 @@
       "ru": "Страница IBKR сначала использует живые котировки акций и опционных контрактов, затем цепочку опционов, а цена из выписки помечается как устаревшая.",
       "zh": "IBKR 页面优先使用股票和期权合约的实时报价，其次是期权链；取自对账单的价格会标记为过时。",
       "hi": "IBKR पेज स्टॉक और ऑप्शन अनुबंधों के लिए पहले लाइव कोट का उपयोग करता है, फिर ऑप्शन चेन का; विवरण से लिया गया मूल्य पुराना चिह्नित होता है।",
-      "pl": "Strona IBKR korzysta najpierw z kursów na żywo akcji i kontraktów opcyjnych, potem z łańcucha opcji, a cenę pochodzącą z wyciągu oznacza jako przestarzałą."
+      "pl": "Strona IBKR korzysta najpierw z kursów na żywo akcji i kontraktów opcyjnych, potem z łańcucha opcji, a cenę pochodzącą z wyciągu oznacza jako przestarzałą.",
+      "zh-Hant": "IBKR 頁面優先使用股票和期權合約的實時報價，其次是期權鏈；取自對賬單的價格會標記爲過時。"
     }
   }
 ]

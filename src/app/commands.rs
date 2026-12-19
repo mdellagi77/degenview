@@ -71,6 +71,11 @@ impl DegenViewApp {
                 NativeCommand::OpenPineStudio => self.open_pine(ctx),
                 NativeCommand::OpenPortfolio => self.open_portfolio(ctx),
                 NativeCommand::OpenIbkr => self.open_ibkr(ctx),
+                NativeCommand::ToggleDoji => {
+                    let front = self.tabs.content(self.tabs.focused_tab());
+                    self.mcp.doji().toggle(front.as_deref());
+                    ctx.request_repaint();
+                }
                 NativeCommand::ImportTradingView => self.import_tradingview(Start::Welcome, ctx),
                 NativeCommand::OpenSetupAssistant => self.open_setup_assistant(ctx),
                 NativeCommand::OpenDocs => {

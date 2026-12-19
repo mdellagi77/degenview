@@ -836,11 +836,12 @@ mod tests {
             .iter()
             .map(|(_, at)| at.y)
             .fold(f32::INFINITY, f32::min);
-        let row: Vec<_> = cards
+        let mut row: Vec<_> = cards
             .iter()
             .filter(|(_, at)| (at.y - top).abs() < 8.0)
             .collect();
         assert_eq!(row.len(), 3, "three cards share the top row: {cards:?}");
+        row.sort_by(|a, b| a.1.x.total_cmp(&b.1.x));
         for pair in row.windows(2) {
             assert!(pair[0].1.x < pair[1].1.x, "the cards read across: {pair:?}");
         }

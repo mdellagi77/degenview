@@ -9,7 +9,8 @@
       "ru": "Страница IBKR показывает, сколько стоил счёт: собственное значение из отчёта в валюте счёта и оценку в долларах по рыночному курсу.",
       "zh": "IBKR 页面显示账户的价值：报表本身以账户货币给出的数字，以及按市场汇率折算的美元估值。",
       "hi": "IBKR पेज बताता है कि खाते का मूल्य कितना था: खाते की मुद्रा में विवरण का अपना आंकड़ा, और बाज़ार की दर पर उसका डॉलर अनुमान।",
-      "pl": "Strona IBKR podaje, ile konto było warte: kwotę z samego wyciągu w walucie konta oraz jej szacunek w dolarach po kursie rynkowym."
+      "pl": "Strona IBKR podaje, ile konto było warte: kwotę z samego wyciągu w walucie konta oraz jej szacunek w dolarach po kursie rynkowym.",
+      "zh-Hant": "IBKR 頁面顯示賬戶的價值：報表本身以賬戶貨幣給出的數字，以及按市場匯率折算的美元估值。"
     }
   }
 ]

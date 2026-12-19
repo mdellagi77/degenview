@@ -9,7 +9,8 @@
       "ru": "На графике акции, по которой счёт IBKR продал опционы, видны цена исполнения каждого опциона, полоса от цены исполнения до точки безубыточности, дата окончания у края полосы и цена акции на момент продажи. Закрытые опционы рисуются бледно, обрываются там, где закончилась сделка, показывают дату закрытия, а также за сколько их продали, за сколько выкупили и сколько на них заработали.",
       "zh": "在 IBKR 账户卖出期权的股票图表上，显示每个期权的行权价、从行权价到盈亏平衡点的区间、区间末端标注的结束日期，以及卖出时的股价。已平仓的期权以浅色绘制，止于交易结束的位置，显示平仓日期，并显示卖出价、买回价和盈亏。",
       "hi": "जिस शेयर पर IBKR खाते ने विकल्प बेचे हैं, उसके चार्ट हर विकल्प का स्ट्राइक, स्ट्राइक से ब्रेक-ईवन तक का बैंड, बैंड के अंत के बगल में उसके समाप्त होने का दिन, और बेचे जाने के समय का शेयर मूल्य दिखाते हैं। खाते द्वारा बंद किए गए विकल्प हल्के रंग में बनते हैं, जहाँ ट्रेड रुका वहीं रुकते हैं, उनके बंद होने का दिन दिखाते हैं, और बताते हैं कि वे किस कीमत पर बेचे गए, किस पर वापस खरीदे गए और कितना कमाया।",
-      "pl": "Wykresy akcji, na których konto IBKR sprzedało opcje, pokazują cenę wykonania każdej opcji, pasmo od ceny wykonania do progu rentowności transakcji, dzień jej zakończenia obok końca pasma oraz cenę akcji w chwili sprzedaży. Opcje, które konto już zamknęło, są rysowane blado, kończą się tam, gdzie zakończyła się transakcja, pokazują dzień zamknięcia i mówią, za ile je sprzedano, po ile odkupiono i ile przyniosły."
+      "pl": "Wykresy akcji, na których konto IBKR sprzedało opcje, pokazują cenę wykonania każdej opcji, pasmo od ceny wykonania do progu rentowności transakcji, dzień jej zakończenia obok końca pasma oraz cenę akcji w chwili sprzedaży. Opcje, które konto już zamknęło, są rysowane blado, kończą się tam, gdzie zakończyła się transakcja, pokazują dzień zamknięcia i mówią, za ile je sprzedano, po ile odkupiono i ile przyniosły.",
+      "zh-Hant": "在 IBKR 賬戶賣出期權的股票圖表上，顯示每個期權的行權價、從行權價到盈虧平衡點的區間、區間末端標註的結束日期，以及賣出時的股價。已平倉的期權以淺色繪製，止於交易結束的位置，顯示平倉日期，並顯示賣出價、買回價和盈虧。"
     }
   }
 ]
