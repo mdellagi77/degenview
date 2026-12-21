@@ -52,7 +52,13 @@ pub struct NetTransport;
 
 impl Transport for NetTransport {
     fn get(&self, url: &str) -> Result<String, FlexError> {
-        http::get_text_with_limit(url, &[], Retry::Transient, MAX_STATEMENT_BYTES)
+        http::get_text_with_limit(
+            url,
+            &[],
+            Retry::Transient,
+            MAX_STATEMENT_BYTES,
+            &http::AnyTurn,
+        )
             .map_err(|error| FlexError::Network(error.to_string()))
     }
 }

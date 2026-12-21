@@ -89,26 +89,33 @@ pub fn can_connect(descriptor: &Descriptor, values: &BTreeMap<String, String>) -
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct PermissionRow {
     pub label: &'static str,
-    pub granted: bool,
+    /// `None` where the venue does not say.
+    pub granted: Option<bool>,
     /// Granted, and DegenView would rather it were not.
     pub warn: bool,
+}
+
+/// Whether the key may trade, as far as the venue says. A key it says nothing about is not called
+/// allowed: one without the right to trade looks the same until it places an order.
+fn stated_trade(permissions: &Permissions) -> Option<bool> {
+    (!(permissions.can_trade && permissions.trade_unstated)).then_some(permissions.can_trade)
 }
 
 pub fn permission_rows(permissions: &Permissions) -> Vec<PermissionRow> {
     vec![
         PermissionRow {
             label: tr!("View balances and orders"),
-            granted: permissions.can_view,
+            granted: Some(permissions.can_view),
             warn: false,
         },
         PermissionRow {
             label: tr!("Place and cancel orders"),
-            granted: permissions.can_trade,
+            granted: stated_trade(permissions),
             warn: false,
         },
         PermissionRow {
             label: tr!("Move funds"),
-            granted: permissions.can_transfer,
+            granted: Some(permissions.can_transfer),
             warn: permissions.can_transfer,
         },
     ]
@@ -189,14 +196,14 @@ pub fn card_summary(descriptor: &Descriptor, connection: &Connection) -> String 
                     if let Some(account) = session.accounts.first() {
                         parts.push(account.label.to_string());
                     }
-                    parts.push(
-                        if session.permissions.can_trade {
+                    if let Some(trades) = stated_trade(&session.permissions) {
+                        let access = if trades {
                             tr!("Can place orders")
                         } else {
                             tr!("View only")
-                        }
-                        .to_owned(),
-                    );
+                        };
+                        parts.push(access.to_owned());
+                    }
                 }
                 if parts.is_empty() {
                     tr!("Ready").to_owned()
@@ -568,9 +575,12 @@ fn connected_body(
                 }
                 first = false;
                 let (icon, color, word) = match (row.granted, row.warn) {
-                    (true, true) => (Some(Icon::TriangleFill), kit::ORANGE, tr!("Allowed")),
-                    (true, false) => (Some(Icon::CheckCircleFill), kit::GREEN, tr!("Allowed")),
-                    (false, _) => (None, theme::text_tertiary(), tr!("Not allowed")),
+                    (Some(true), true) => (Some(Icon::TriangleFill), kit::ORANGE, tr!("Allowed")),
+                    (Some(true), false) => {
+                        (Some(Icon::CheckCircleFill), kit::GREEN, tr!("Allowed"))
+                    }
+                    (Some(false), _) => (None, theme::text_tertiary(), tr!("Not allowed")),
+                    (None, _) => (None, theme::text_tertiary(), tr!("Not reported")),
                 };
                 value_row(ui, row.label, word, color, icon);
             }
@@ -1055,7 +1065,7 @@ fn secret_block(ui: &mut egui::Ui, edit_id: egui::Id, title: &str, hint: &str, t
             // first typed character would drop the rest of what is being typed.
             if text.is_empty() || revealed || ui.memory(|memory| memory.has_focus(edit_id)) {
                 ui.add(
-                    egui::TextEdit::multiline(text)
+                    crate::ui::kit::TextEdit::multiline(text)
                         .id(edit_id)
                         .frame(egui::Frame::NONE)
                         .font(egui::FontId::monospace(kit::size::CAPTION + 0.5))
@@ -1234,10 +1244,11 @@ mod tests {
         let moves = Permissions {
             can_view: true,
             can_trade: true,
+            trade_unstated: false,
             can_transfer: true,
         };
         let rows = permission_rows(&moves);
-        assert!(rows[2].granted && rows[2].warn);
+        assert!(rows[2].granted == Some(true) && rows[2].warn);
         assert!(
             permission_advice(&moves)
                 .unwrap()
@@ -1247,9 +1258,10 @@ mod tests {
         let view_only = Permissions {
             can_view: true,
             can_trade: false,
+            trade_unstated: false,
             can_transfer: false,
         };
-        assert!(!permission_rows(&view_only)[1].granted);
+        assert_eq!(permission_rows(&view_only)[1].granted, Some(false));
         assert!(
             permission_advice(&view_only)
                 .unwrap()
@@ -1259,10 +1271,22 @@ mod tests {
         let trading = Permissions {
             can_view: true,
             can_trade: true,
+            trade_unstated: false,
             can_transfer: false,
         };
         assert_eq!(permission_advice(&trading), None);
         assert!(permission_rows(&trading).iter().all(|row| !row.warn));
+        assert_eq!(permission_rows(&trading)[1].granted, Some(true));
+
+        let unstated = Permissions {
+            trade_unstated: true,
+            ..trading
+        };
+        assert_eq!(
+            permission_rows(&unstated)[1].granted,
+            None,
+            "a venue that says nothing of a key is not taken to allow it"
+        );
     }
 
     #[test]

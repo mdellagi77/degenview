@@ -20,6 +20,55 @@ fn search(venue: &dyn SymbolSearch, query: &str) -> Result<Vec<SearchResult>, Pr
     Ok(settle(venue.search_tickers(query)?))
 }
 
+/// An index's days begin before 1970: an older page asked "from 0" reaches them (`^GSPC` from
+/// 1927-12-30, a day Yahoo serves).
+#[test]
+#[ignore = "needs the network"]
+fn live_yahoo_serves_an_index_before_1970() {
+    let market = symbol(DataSource::Yahoo, "^GSPC");
+    let end = 0;
+    let page = fetch_candles(&CandleRequest::between(
+        &market,
+        Timeframe::DAY_1,
+        0,
+        end,
+        20_000,
+    ))
+    .expect("page");
+    assert!(!page.is_empty());
+    assert!(page.iter().all(|candle| candle.open_time < end));
+    let first = page[0].open_time;
+    println!("first day {first}, {} days before 1970", page.len());
+    // 1928-01-01: the first day is the 1927-12-30 one, and no other index history is older.
+    assert!(first < -1_325_000_000_000, "{first}");
+}
+
+/// The start of history is 1900 for every Yahoo market, so a listing newer than that (a share, a
+/// future, a pair) must answer its own first day, not an error.
+#[test]
+#[ignore = "needs the network"]
+fn live_yahoo_serves_the_start_of_history_of_any_market() {
+    for (text, timeframe) in [
+        ("AAPL", Timeframe::DAY_1),
+        ("RDDT", Timeframe::DAY_1),
+        ("^VIX", Timeframe::DAY_1),
+        ("GC=F", Timeframe::DAY_1),
+        ("EURUSD=X", Timeframe::DAY_1),
+        ("AAPL", Timeframe::MINUTE_30),
+    ] {
+        let market = symbol(DataSource::Yahoo, text);
+        let end = degenview_market_core::calendar::days_from_civil(2026, 12, 1) * 86_400_000;
+        let page = fetch_candles(&CandleRequest::between(&market, timeframe, 0, end, 20_000))
+            .unwrap_or_else(|error| panic!("{text} {timeframe}: {error:?}"));
+        assert!(!page.is_empty(), "{text} {timeframe}");
+        println!(
+            "{text} {timeframe}: {} bars from {}",
+            page.len(),
+            page[0].open_time
+        );
+    }
+}
+
 #[test]
 #[ignore = "needs the network"]
 fn live_okx_serves_candles_pairs_and_a_chart_of_every_native() {
@@ -2132,6 +2181,45 @@ fn live_sources_cut_the_same_buckets() {
         if let Some(d) = &d {
             assert_eq!(within(&b), within(d), "{interval} binance vs dexscreener");
         }
+    }
+}
+
+#[test]
+#[ignore = "needs the network and a Fusion key in DEGENVIEW_BITPANDA_API_KEY"]
+fn live_bitpanda_lists_charts_and_prices_its_markets() {
+    use crate::service::keychain::api_keys::BITPANDA_API_KEY_ENV;
+    if std::env::var(BITPANDA_API_KEY_ENV).is_err() {
+        return;
+    }
+    let bitpanda = &venues().bitpanda;
+    bitpanda.test_connection().expect("the key works");
+    let hits = search(bitpanda, "btc-eur").expect("search");
+    assert_eq!(hits[0].symbol, "BTC-EUR");
+    let pair = symbol(DataSource::Bitpanda, "BTC-EUR");
+    // More days than one request holds, so the page before is read too.
+    for (length, count) in [
+        ("1m", 100),
+        ("10m", 100),
+        ("4h", 100),
+        ("1D", 2_000),
+        ("1W", 50),
+    ] {
+        let candles = bitpanda
+            .fetch_candles(&CandleRequest::latest(
+                &pair,
+                Timeframe::parse(length).unwrap(),
+                count,
+            ))
+            .expect(length);
+        assert!(candles.len() > count / 2, "{length}: {}", candles.len());
+        assert!(
+            candles.iter().all(|c| c.high >= c.low && c.close > 0.0),
+            "{length}"
+        );
+        assert!(
+            candles.windows(2).all(|w| w[0].open_time < w[1].open_time),
+            "{length}"
+        );
     }
 }
 

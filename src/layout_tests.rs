@@ -20,6 +20,7 @@ fn source_roots() -> Vec<PathBuf> {
         manifest.join("crates/broker-core/src"),
         manifest.join("crates/market-core/src"),
         manifest.join("crates/market/src"),
+        manifest.join("crates/calendar/src"),
         manifest.join("crates/bars/src"),
         manifest.join("crates/pine/src"),
         manifest.join("crates/doji/src"),
@@ -984,6 +985,11 @@ const MARKET_CRATE_DEPENDENCIES: &[(&str, &[&str])] = &[
         "broker-core",
         &["degenview-market-core", "serde", "serde_json"],
     ),
+    // The economic calendar: the provider's JSON over a port the app implements.
+    (
+        "calendar",
+        &["degenview-market-core", "serde", "serde_json", "thiserror"],
+    ),
     // The chart's axes and grid: pure arithmetic over a calendar, which the core already has,
     // and the saved form of the grid.
     (
@@ -1062,7 +1068,7 @@ const MARKET_CRATE_DEPENDENCIES: &[(&str, &[&str])] = &[
 
 /// The crates written to run anywhere, a browser included, and what they may not name besides:
 /// threads do not start there and `Instant::now` panics. The host runs the work and says the time.
-const PORTABLE_CRATES: &[&str] = &["alert-core", "data", "data-core", "doji"];
+const PORTABLE_CRATES: &[&str] = &["alert-core", "calendar", "data", "data-core", "doji"];
 /// The crates that keep files, and so may name the file system. None opens a socket.
 const FILE_CRATES: &[&str] = &["data-sqlite"];
 /// The crates whose tests read files of the source tree (the Pine corpus, the scripts it commits);
