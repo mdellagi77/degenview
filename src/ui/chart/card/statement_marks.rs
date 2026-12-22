@@ -139,9 +139,9 @@ fn paint_markers(painter: &egui::Painter, plot: Rect, markers: &[Placed]) {
     let font = FontId::proportional(10.5);
     for marker in markers {
         let colour = match marker.shape {
-            PointShape::Dot => theme::ACCENT,
-            PointShape::Up => theme::UP,
-            PointShape::Down => theme::DOWN,
+            PointShape::Dot => theme::accent(),
+            PointShape::Up => theme::up(),
+            PointShape::Down => theme::down(),
         };
         match marker.shape {
             PointShape::Dot => painter.circle_filled(marker.at, 3.0, colour),
@@ -179,9 +179,9 @@ fn paint_markers(painter: &egui::Painter, plot: Rect, markers: &[Placed]) {
 /// What a level's style is drawn in.
 fn level_colour(style: MarkStyle) -> egui::Color32 {
     match style {
-        MarkStyle::Accent => theme::ACCENT,
-        MarkStyle::Up => theme::UP,
-        MarkStyle::Down => theme::DOWN,
+        MarkStyle::Accent => theme::accent(),
+        MarkStyle::Up => theme::up(),
+        MarkStyle::Down => theme::down(),
     }
 }
 

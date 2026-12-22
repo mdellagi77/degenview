@@ -35,6 +35,9 @@ msgstr "\"{host}\" कोई होस्ट नाम या पता नह�
 msgid "\"{key}\" is not a colour (#RRGGBB or #RRGGBBAA)."
 msgstr "\"{key}\" कोई रंग नहीं है (#RRGGBB या #RRGGBBAA)।"
 
+msgid "\"{key}\" is not a colour this version has."
+msgstr "\"{key}\" ऐसा रंग नहीं है जो इस संस्करण में हो।"
+
 #: src/model/editor_theme/codec/mod.rs
 msgid "\"{key}\" is not a {section} colour this version has."
 msgstr "\"{key}\" इस वर्शन में मौजूद कोई {section} रंग नहीं है।"
@@ -251,6 +254,10 @@ msgstr "2  कॉलम"
 
 msgid "20,000 bars"
 msgstr "20,000 बार"
+
+#: src/ui/workspace/interval_jump.rs
+msgid "22m, 3h, 2D"
+msgstr "22m, 3h, 2D"
 
 #: src/model/chart/time_format.rs
 msgid "24-hour"
@@ -636,6 +643,9 @@ msgstr "एक अनुरोध {when} अस्वीकार हुआ: {er
 msgid "A row is too long or has too many columns. Is a quote left open?"
 msgstr "कोई पंक्ति बहुत लंबी है या उसमें बहुत अधिक कॉलम हैं। क्या कोई उद्धरण चिह्न खुला रह गया है?"
 
+msgid "A saved theme could not be read ({error}), so changes to themes are not saved."
+msgstr "एक सहेजी गई थीम पढ़ी नहीं जा सकी ({error}), इसलिए थीम के बदलाव सहेजे नहीं जाते।"
+
 #: src/ui/settings/ai.rs
 msgid "A script, a web page or a news item it reads could steer it. Keep this off unless you trust what it reads."
 msgstr "वह जो स्क्रिप्ट, वेब पेज या समाचार पढ़ता है, वह उसे भटका सकता है। जब तक आप उसके पढ़े पर भरोसा न करें, इसे बंद रखें।"
@@ -704,6 +714,9 @@ msgstr "इस नाम का टेम्पलेट पहले से म
 #: src/model/editor_theme/theme/mod.rs
 msgid "A theme with that name already exists."
 msgstr "इस नाम की थीम पहले से मौजूद है।"
+
+msgid "A timeframe can't be zero"
+msgstr "टाइमफ़्रेम शून्य नहीं हो सकता"
 
 #: src/ui/settings/mcp/credentials.rs
 msgid "A token for one MCP client. It is shown once; only a hash is kept."
@@ -837,7 +850,6 @@ msgstr "ऊपर"
 msgid "Above Code"
 msgstr "कोड के ऊपर"
 
-#: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Accent"
 msgstr "एक्सेंट"
 
@@ -2690,6 +2702,9 @@ msgstr "बैंड का रंग"
 msgid "Band {number}"
 msgstr "बैंड {number}"
 
+msgid "Banners and flyouts"
+msgstr "बैनर और फ़्लाईआउट"
+
 #: src/model/chart/context/mod.rs src/ui/chart/settings/status_line.rs
 msgid "Bar change values"
 msgstr "बार के बदलाव के मान"
@@ -3169,6 +3184,9 @@ msgstr "बुलिश फ़्लिप"
 msgid "Buttons"
 msgstr "बटन"
 
+msgid "Buttons and steppers"
+msgstr "बटन और स्टेपर"
+
 #: src/ui/trade/fields.rs
 msgid "Buy"
 msgstr "खरीदें"
@@ -3493,8 +3511,14 @@ msgstr "रद्द हो रहा है"
 msgid "Cancelling…"
 msgstr "रद्द किया जा रहा है…"
 
+msgid "Candle down"
+msgstr "गिरती कैंडल"
+
 msgid "Candle length"
 msgstr "कैंडल की अवधि"
+
+msgid "Candle up"
+msgstr "चढ़ती कैंडल"
 
 #: src/model/chart/kind.rs src/model/pattern/bars.rs
 #: src/ui/chart/card/crosshair.rs src/ui/chart/settings/style.rs
@@ -3631,6 +3655,10 @@ msgstr "बाद में सेटिंग में कुछ भी बद
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Change in ticks"
 msgstr "टिक में बदलाव"
+
+#: src/ui/workspace/interval_jump.rs
+msgid "Change interval"
+msgstr "इंटरवल बदलें"
 
 #: src/pine_studio/drawer/intro.rs
 msgid "Change it and the preview chart updates."
@@ -3770,6 +3798,9 @@ msgstr "चैनल"
 msgid "Chart"
 msgstr "चार्ट"
 
+msgid "Chart background"
+msgstr "चार्ट पृष्ठभूमि"
+
 #: src/ui/chart/settings/canvas.rs
 msgid "Chart basic styles"
 msgstr "चार्ट की बुनियादी स्टाइल"
@@ -3781,6 +3812,9 @@ msgstr "सभी विकल्पों का एक साथ चार्�
 #: src/ui/workspace/toolbar.rs
 msgid "Chart grid"
 msgstr "चार्ट ग्रिड"
+
+msgid "Chart grid lines"
+msgstr "चार्ट ग्रिड लाइनें"
 
 #: src/model/drawings/tool.rs
 msgid "Chart patterns"
@@ -4977,6 +5011,12 @@ msgstr "कंट्रोल पॉइंट 2"
 msgid "Control the replay"
 msgstr "रीप्ले नियंत्रित करें"
 
+msgid "Controls"
+msgstr "कंट्रोल"
+
+msgid "Controls under the pointer"
+msgstr "पॉइंटर के नीचे के कंट्रोल"
+
 #: src/ui/settings/ai.rs
 msgid "Conversations"
 msgstr "बातचीत"
@@ -5837,6 +5877,9 @@ msgstr "नीचे पार करे"
 msgid "Crosshair"
 msgstr "क्रॉसहेयर"
 
+msgid "Crosshair labels"
+msgstr "क्रॉसहेयर लेबल"
+
 #: src/model/alert/draft/mod.rs
 msgid "Crossing"
 msgstr "क्रॉसिंग"
@@ -6053,6 +6096,9 @@ msgstr "दैनिक बदलाव"
 msgid "Dark"
 msgstr "डार्क"
 
+msgid "Dark appearance"
+msgstr "डार्क रूप"
+
 #: src/ui/chart/symbol_picker/search.rs
 msgid "Dashboards"
 msgstr "डैशबोर्ड"
@@ -6141,6 +6187,9 @@ msgstr "दिन और उससे बड़े"
 #: src/ui/chart/session_stats_view/result.rs
 msgid "Days counted"
 msgstr "गिने गए दिन"
+
+msgid "Days go from 1 to {max}"
+msgstr "दिन 1 से {max} तक होते हैं"
 
 #: src/ui/chart/session_stats_view/result.rs
 msgid "Days it happened"
@@ -6881,6 +6930,9 @@ msgstr "किसी पंक्ति के लेन-देन देखन�
 #: src/ui/chart/session_stats_view/mod.rs
 msgid "Down"
 msgstr "नीचे"
+
+msgid "Down and sell"
+msgstr "गिरावट और बिक्री"
 
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Down arrow"
@@ -7798,6 +7850,9 @@ msgstr "सभी चार्ट, जैसे विंडो में सज
 msgid "Every color and the typography of “{name}” go back to the theme it started from. Reset Changes will bring them back until you press Done."
 msgstr "“{name}” के सभी रंग और टाइपोग्राफ़ी उस थीम जैसे हो जाएँगे जिससे इसे बनाया गया था। पूर्ण दबाने तक “बदलाव रीसेट करें” से इन्हें वापस लाया जा सकता है।"
 
+msgid "Every color of “{name}” goes back to the theme it started from. Reset Changes will bring them back until you leave the editor."
+msgstr "“{name}” का हर रंग उसी थीम जैसा हो जाएगा जिससे वह बनी थी। एडिटर छोड़ने तक \"बदलाव रीसेट करें\" से वे वापस आ सकते हैं।"
+
 #: src/pine_studio/debug/mod.rs
 msgid "Every nth hit"
 msgstr "हर nवें हिट पर"
@@ -8098,6 +8153,9 @@ msgstr "विफल"
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Failure"
 msgstr "विफल"
+
+msgid "Faint text"
+msgstr "हल्का टेक्स्ट"
 
 #: src/ui/chart/settings/style.rs
 msgid "Falling columns."
@@ -9022,6 +9080,9 @@ msgstr "ग्रेडिएंट"
 msgid "Gradient bottom color"
 msgstr "ग्रेडिएंट का निचला रंग"
 
+msgid "Gradient tint"
+msgstr "ग्रेडिएंट टिंट"
+
 #: src/ui/chart/settings/canvas.rs
 msgid "Gradient top color"
 msgstr "ग्रेडिएंट का ऊपरी रंग"
@@ -9547,6 +9608,9 @@ msgstr "घंटे 00 से 23 तक।"
 msgid "Hours from 1 to 12, with AM or PM."
 msgstr "घंटे 1 से 12 तक, पूर्वाह्न या अपराह्न के साथ।"
 
+msgid "Hours go from 1 to {max}"
+msgstr "घंटे 1 से {max} तक होते हैं"
+
 msgid "Hours of the market"
 msgstr "बाज़ार के घंटे"
 
@@ -9731,6 +9795,9 @@ msgstr "इचिमोकू क्लाउड"
 #: src/model/pine/bundled/mod.rs
 msgid "Ichimoku Kinko Hyo draws a conversion and a base line and a cloud between two leading spans shifted forward. Price above the cloud is bullish, below is bearish, inside is indecision. The lagging span is not drawn."
 msgstr "Ichimoku Kinko Hyo एक कन्वर्ज़न लाइन, एक बेस लाइन और आगे खिसकाए गए दो लीडिंग स्पैन के बीच एक क्लाउड बनाता है। क्लाउड के ऊपर कीमत तेज़ी, नीचे मंदी और अंदर अनिश्चितता बताती है। लैगिंग स्पैन नहीं बनाया जाता।"
+
+msgid "Idle tab text"
+msgstr "निष्क्रिय टैब का टेक्स्ट"
 
 #: src/ui/settings/window.rs
 msgid "If the background item is disabled or unavailable, alerts keep evaluating while DegenView is open."
@@ -10138,6 +10205,9 @@ msgstr "वह यहाँ कंट्रोल के रूप में, �
 #: src/trading/broker/backend.rs
 msgid "It filled before the cancel arrived."
 msgstr "रद्द करने का अनुरोध पहुँचने से पहले यह फ़िल हो गया।"
+
+msgid "It is too close to what it is written on, so another color is used until you change it."
+msgstr "यह अपनी पृष्ठभूमि के बहुत करीब है, इसलिए बदलने तक दूसरा रंग इस्तेमाल होता है।"
 
 #: src/pine_studio/ai/agent.rs
 msgid "It kept repeating the same step."
@@ -10789,6 +10859,9 @@ msgstr "लाइसेंस"
 msgid "Light"
 msgstr "लाइट"
 
+msgid "Light appearance"
+msgstr "लाइट रूप"
+
 #: src/model/pine/bundled/mod.rs
 msgid "Like RSI but built from the typical price times volume. Above 80 is overbought and below 20 oversold; a new price extreme that MFI does not confirm is a divergence. It needs volume."
 msgstr "RSI जैसा, पर टिपिकल कीमत गुणा वॉल्यूम से बनता है। 80 से ऊपर ओवरबॉट और 20 से नीचे ओवरसोल्ड; कीमत का नया चरम जिसकी MFI पुष्टि न करे, डायवर्जेंस है। इसके लिए वॉल्यूम ज़रूरी है।"
@@ -10866,6 +10939,9 @@ msgstr "लाइन नंबर"
 #: src/model/editor_theme/roles.rs
 msgid "Line numbers in the gutter."
 msgstr "गटर में लाइन नंबर।"
+
+msgid "Line series"
+msgstr "लाइन सीरीज़"
 
 #: src/ui/chart/settings/style.rs src/ui/drawing/properties/fib_pages.rs
 #: src/ui/drawing/properties/levels.rs src/ui/drawing/properties/style.rs
@@ -10989,6 +11065,9 @@ msgstr "लाइनें"
 #: src/model/chart/kind.rs
 msgid "Lines & Areas"
 msgstr "लाइन और एरिया"
+
+msgid "Lines and controls"
+msgstr "लाइनें और कंट्रोल"
 
 #: src/pine_studio/profiler/marks.rs
 msgid "Lines {first}–{last}"
@@ -11742,6 +11821,9 @@ msgstr "मीडियन {value}"
 msgid "Medium importance"
 msgstr "मध्यम महत्व"
 
+msgid "Menus"
+msgstr "मेनू"
+
 #: src/ui/settings/sync.rs
 msgid "Merge (Recommended)"
 msgstr "मिलाएँ (सुझाया गया)"
@@ -11838,6 +11920,9 @@ msgstr "मिन्यूट"
 msgid "Minutes"
 msgstr "मिनट"
 
+msgid "Minutes go from 1 to {max}"
+msgstr "मिनट 1 से {max} तक होते हैं"
+
 #: src/ui/drawing/layer/menu.rs src/ui/drawing/properties/forecast_pages.rs
 msgid "Mirrored"
 msgstr "मिरर"
@@ -11901,6 +11986,9 @@ msgstr "मासिक कैंडल"
 #: src/ui/kit/timeframe_picker/mod.rs
 msgid "Months"
 msgstr "महीने"
+
+msgid "Months go from 1 to {max}"
+msgstr "महीने 1 से {max} तक होते हैं"
 
 #: src/ui/chart/legend/mod.rs src/ui/chart/settings/compare.rs
 #: src/ui/trade/panel_header.rs
@@ -12278,6 +12366,9 @@ msgstr "नेटवर्क गड़बड़ी: {error}"
 #: src/ui/chart/cmc_gauge.rs
 msgid "Neutral"
 msgstr "तटस्थ"
+
+msgid "Neutral line"
+msgstr "तटस्थ लाइन"
 
 #: src/service/snapshot/providers/imgbb.rs
 msgid "Never"
@@ -13733,6 +13824,9 @@ msgstr "एक मिनट की कैंडल"
 msgid "One-second candles"
 msgstr "एक सेकंड की कैंडल"
 
+msgid "Only 1Y is a year; use up to 12M for anything shorter"
+msgstr "केवल 1Y एक साल है; इससे कम के लिए 12M तक लिखें"
+
 #: src/service/annotation/ingest.rs
 msgid "Only PNG and JPEG pictures can be added."
 msgstr "सिर्फ़ PNG और JPEG तस्वीरें जोड़ी जा सकती हैं।"
@@ -15128,6 +15222,9 @@ msgstr "प्रीसेट"
 msgid "Presets"
 msgstr "प्रीसेट"
 
+msgid "Pressed controls"
+msgstr "दबाए गए कंट्रोल"
+
 #: src/ui/fundamentals/labels.rs
 msgid "Pretax income"
 msgstr "कर-पूर्व आय"
@@ -15562,6 +15659,12 @@ msgstr "त्रिज्या और पहली भुजा"
 #: src/ui/drawing/properties/coordinates.rs
 msgid "Radius point"
 msgstr "त्रिज्या पॉइंट"
+
+msgid "Raised selection"
+msgstr "उभरा हुआ चयन"
+
+msgid "Raised surfaces"
+msgstr "उभरी सतहें"
 
 #: src/ui/replay/bar.rs src/ui/replay/date_sheet.rs
 msgid "Random"
@@ -17553,6 +17656,9 @@ msgstr "दूसरी लाइन"
 msgid "Second wave X"
 msgstr "दूसरी वेव X"
 
+msgid "Secondary text"
+msgstr "द्वितीयक टेक्स्ट"
+
 #: src/ui/kit/timeframe_picker/grid.rs
 msgid "Seconds"
 msgstr "सेकंड"
@@ -17560,6 +17666,9 @@ msgstr "सेकंड"
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "Seconds between those messages"
 msgstr "इन संदेशों के बीच सेकंड"
+
+msgid "Seconds go from 1 to {max}"
+msgstr "सेकंड 1 से {max} तक होते हैं"
 
 #: src/ui/webhook/editor.rs
 msgid "Secret"
@@ -17692,6 +17801,12 @@ msgstr "चुना गया"
 #: src/model/chart/snapshot/studio.rs
 msgid "Selected portion"
 msgstr "चुना गया हिस्सा"
+
+msgid "Selected row"
+msgstr "चयनित पंक्ति"
+
+msgid "Selected segment"
+msgstr "चयनित खंड"
 
 #: src/model/editor_theme/roles.rs
 msgid "Selected suggestion"
@@ -17875,6 +17990,9 @@ msgid ""
 "Separated by commas. Local names such as nas.lan, names in your hosts file and"
 " hosts that skip the proxy are already looked up by your system."
 msgstr "कॉमा से अलग करें। nas.lan जैसे लोकल नाम, आपकी hosts फ़ाइल के नाम और प्रॉक्सी को छोड़ने वाले होस्ट पहले से आपका सिस्टम खोजता है।"
+
+msgid "Separators"
+msgstr "विभाजक"
 
 #: src/ui/settings/network/mod.rs
 msgid "Server"
@@ -18069,6 +18187,9 @@ msgstr "शेयरिंग बंद है"
 #: src/ui/settings/snapshots.rs
 msgid "Sharing to {host}"
 msgstr "{host} पर शेयरिंग"
+
+msgid "Sheets and dialogs"
+msgstr "शीट और डायलॉग"
 
 #: src/pine_studio/drawer/trades.rs src/ui/drawing/layer/forecast_shapes.rs
 #: src/ui/market_flow/mod.rs src/ui/pine/report.rs
@@ -19286,6 +19407,9 @@ msgstr "DegenView को सपोर्ट करें"
 msgid "Support this project by buying me a coffee"
 msgstr "मुझे एक कॉफ़ी पिलाकर इस प्रोजेक्ट का साथ दें"
 
+msgid "Surfaces"
+msgstr "सतहें"
+
 #: src/model/alert/mod.rs src/model/portfolio/mod.rs
 msgid "Swiss Franc"
 msgstr "स्विस फ़्रैंक"
@@ -19447,6 +19571,9 @@ msgstr "TTM"
 msgid "Tab Title"
 msgstr "टैब शीर्षक"
 
+msgid "Tab bar"
+msgstr "टैब बार"
+
 #: src/ui/window/tab_bar/rename.rs
 msgid "Tab title"
 msgstr "टैब शीर्षक"
@@ -19462,6 +19589,9 @@ msgstr "टैब से अलग टेक्स्ट"
 #: src/model/drawings/tool.rs
 msgid "Table"
 msgstr "टेबल"
+
+msgid "Table grid lines"
+msgstr "तालिका ग्रिड लाइनें"
 
 #: src/model/chart/context/mod.rs src/ui/chart/table_view.rs
 msgid "Table view"
@@ -19617,6 +19747,9 @@ msgstr "उद्धरण चिह्नों के बीच का टे�
 msgid "Text color"
 msgstr "टेक्स्ट का रंग"
 
+msgid "Text fields"
+msgstr "टेक्स्ट फ़ील्ड"
+
 #: src/ui/tradingview/words.rs
 msgid "Text of {count} drawing is shortened"
 msgid_plural "Text of {count} drawings is shortened"
@@ -19650,6 +19783,9 @@ msgstr "वह फ़ाइल खाली है।"
 #: src/model/editor_theme/codec/mod.rs
 msgid "That file is larger than {kilobytes} KB, which no theme is."
 msgstr "वह फ़ाइल {kilobytes} KB से बड़ी है, जबकि कोई थीम इतनी बड़ी नहीं होती।"
+
+msgid "That file is not a DegenView app theme."
+msgstr "वह फ़ाइल DegenView ऐप थीम नहीं है।"
 
 #: src/model/editor_theme/codec/mod.rs
 msgid "That file is not a DegenView editor theme."
@@ -21076,6 +21212,9 @@ msgstr "चार्ट कितना भी स्क्रोल हो, त
 msgid "The test stopped unexpectedly."
 msgstr "टेस्ट अचानक रुक गया।"
 
+msgid "The text color cannot be read"
+msgstr "टेक्स्ट का रंग पढ़ा नहीं जा सकता"
+
 #: src/ui/chart/settings/canvas.rs
 msgid "The time left in the forming bar, under the last price. Not shown on Renko, Kagi, Line Break, Point & Figure and Range charts, in a replay, or for markets without clock-cut bars."
 msgstr "आखिरी कीमत के नीचे, बन रहे बार का बचा समय। Renko, Kagi, Line Break, Point & Figure और Range चार्ट पर, रीप्ले में, या जिन मार्केट के बार घड़ी के हिसाब से नहीं कटते उनमें नहीं दिखता।"
@@ -21822,6 +21961,9 @@ msgstr "समय UTC में, नवीनतम पहले।"
 msgid "Times shorter than this are estimates"
 msgstr "इससे छोटे समय अनुमानित हैं"
 
+msgid "Tints and hairlines"
+msgstr "टिंट और बारीक लाइनें"
+
 #: src/ui/chart/settings/appearance.rs
 msgid "Tiny"
 msgstr "बहुत छोटी"
@@ -22264,6 +22406,9 @@ msgstr "प्रकार"
 msgid "Type a message; until then the breakpoint stops as usual."
 msgstr "कोई संदेश लिखें; तब तक ब्रेकपॉइंट हमेशा की तरह रोकेगा।"
 
+msgid "Type a number and a unit: 30s, 22m, 3h, 2D, 1W, 3M"
+msgstr "संख्या और इकाई लिखें: 30s, 22m, 3h, 2D, 1W, 3M"
+
 #: src/ui/kit/timeframe_picker/sidebar.rs
 msgid "Type a number, then choose a unit"
 msgstr "संख्या लिखें, फिर इकाई चुनें"
@@ -22490,6 +22635,9 @@ msgstr "बिना शीर्षक वाली शर्त"
 #: src/ui/chart/session_stats_view/mod.rs
 msgid "Up"
 msgstr "ऊपर"
+
+msgid "Up and buy"
+msgstr "बढ़त और खरीद"
 
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Up arrow"
@@ -23355,6 +23503,9 @@ msgstr "साप्ताहिक कैंडल"
 #: src/ui/kit/timeframe_picker/mod.rs
 msgid "Weeks"
 msgstr "सप्ताह"
+
+msgid "Weeks go from 1 to {max}"
+msgstr "सप्ताह 1 से {max} तक होते हैं"
 
 #: src/model/pine/bundled/mod.rs
 msgid "Weights each bar's volume by where it closed inside its range and sums over N bars. Above zero means closes lean toward the highs (buying pressure). It needs volume."
@@ -25390,6 +25541,11 @@ msgid_plural "{count} sec. ago"
 msgstr[0] "{count} से. पहले"
 msgstr[1] "{count} से. पहले"
 
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} सेकंड"
+msgstr[1] "{count} सेकंड"
+
 #: src/model/watchlist/text.rs
 msgid "{count} section"
 msgid_plural "{count} sections"
@@ -26886,6 +27042,9 @@ msgstr "“{name}” इनमें से कुछ खुद तय करत
 #: src/ui/settings/pine_studio/mod.rs
 msgid "“{name}” will be deleted. Nothing else changes."
 msgstr "“{name}” डिलीट हो जाएगी। और कुछ नहीं बदलेगा।"
+
+msgid "“{name}” will be deleted. The built-in theme takes its place."
+msgstr "“{name}” हटा दी जाएगी। उसकी जगह बिल्ट-इन थीम ले लेगी।"
 
 #: src/ui/settings/pine_studio/mod.rs
 msgid "“{name}” will be deleted. The editor goes back to following the app."

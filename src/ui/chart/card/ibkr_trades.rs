@@ -158,7 +158,7 @@ pub(in crate::ui) fn paint(
     // Measured by the painter itself, so a pill is as wide as the price drawn in it.
     let marks = marks(arrows, plot, format, |text| {
         painter
-            .layout_no_wrap(text.to_owned(), font.clone(), theme::UP)
+            .layout_no_wrap(text.to_owned(), font.clone(), theme::up())
             .size()
             .x
     });
@@ -251,8 +251,8 @@ fn shares(quantity: f64) -> String {
 /// What a buy and a sell are drawn in: the chart's own up and down, as a candle uses them.
 fn colour(side: StatementSide) -> egui::Color32 {
     match side {
-        StatementSide::Buy => theme::UP,
-        StatementSide::Sell => theme::DOWN,
+        StatementSide::Buy => theme::up(),
+        StatementSide::Sell => theme::down(),
     }
 }
 

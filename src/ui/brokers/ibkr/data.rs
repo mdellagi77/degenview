@@ -273,7 +273,7 @@ fn draw_chooser(ctx: &egui::Context, state: &mut DataState, report: &Report) -> 
                         "Choose which columns the table shows, in what order, and what each is \
                          called."
                     ),
-                    theme::ACCENT,
+                    theme::accent(),
                 );
                 ui.add_space(16.0);
                 ui.horizontal(|ui| {

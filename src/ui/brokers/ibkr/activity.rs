@@ -266,9 +266,9 @@ pub(super) fn closed_section(ui: &mut Ui, report: &ParsedPositions) {
                 _ => {
                     let colour = option.profit().map_or(theme::text_primary(), |value| {
                         if value < 0.0 {
-                            theme::DOWN
+                            theme::down()
                         } else if value > 0.0 {
-                            theme::UP
+                            theme::up()
                         } else {
                             theme::text_primary()
                         }

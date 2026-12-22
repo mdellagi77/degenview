@@ -185,10 +185,10 @@ fn table(ui: &mut Ui, rows: &[&derive::OptionLeg]) {
                 2 => table::text_cell(ui, &strikes[row], theme::text_primary()),
                 3 => table::figure(ui, &contracts[row], theme::text_primary()),
                 4 => match leg.moneyness {
-                    Some(Moneyness::InTheMoney) => table::tag(ui, moneyness[row], theme::DOWN),
+                    Some(Moneyness::InTheMoney) => table::tag(ui, moneyness[row], theme::down()),
                     Some(Moneyness::Near) => table::tag(ui, moneyness[row], kit::ORANGE),
                     Some(Moneyness::OutOfTheMoney) => {
-                        table::tag(ui, moneyness[row], super::text::OUT_OF_THE_MONEY)
+                        table::tag(ui, moneyness[row], super::text::out_of_the_money())
                     }
                     None => table::figure(ui, moneyness[row], theme::text_tertiary()),
                 },

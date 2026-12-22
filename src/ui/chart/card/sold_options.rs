@@ -302,8 +302,8 @@ fn profit_text(profit: f64, currency: &str) -> String {
 /// have to keep below, and the red of a down one for a put, which they have to stay above.
 fn colour_of(kind: StatementRight) -> Color32 {
     match kind {
-        StatementRight::Call => theme::UP,
-        StatementRight::Put => theme::DOWN,
+        StatementRight::Call => theme::up(),
+        StatementRight::Put => theme::down(),
     }
 }
 
@@ -1287,9 +1287,9 @@ mod tests {
     /// what tells them apart where the two cross.
     #[test]
     fn a_call_is_green_and_a_put_is_red() {
-        assert_eq!(colour_of(StatementRight::Call), theme::UP);
-        assert_eq!(colour_of(StatementRight::Put), theme::DOWN);
-        assert_ne!(theme::UP, theme::DOWN);
+        assert_eq!(colour_of(StatementRight::Call), theme::up());
+        assert_eq!(colour_of(StatementRight::Put), theme::down());
+        assert_ne!(theme::up(), theme::down());
     }
 
     /// The band is painted, not only laid out: what the frame wrote carries its words and the day at

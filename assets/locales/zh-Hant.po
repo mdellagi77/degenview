@@ -35,6 +35,9 @@ msgstr "「{host}」不是主機名稱或位址。請去掉 http:// 和路徑。
 msgid "\"{key}\" is not a colour (#RRGGBB or #RRGGBBAA)."
 msgstr "「{key}」不是顏色（#RRGGBB 或 #RRGGBBAA）。"
 
+msgid "\"{key}\" is not a colour this version has."
+msgstr "「{key}」不是此版本中的顏色。"
+
 #: src/model/editor_theme/codec/mod.rs
 msgid "\"{key}\" is not a {section} colour this version has."
 msgstr "「{key}」不是此版本支援的 {section} 顏色。"
@@ -249,6 +252,10 @@ msgstr "2  欄位"
 #: src/pine_studio/preview/history.rs
 msgid "20,000 bars"
 msgstr "20,000 根 K 線"
+
+#: src/ui/workspace/interval_jump.rs
+msgid "22m, 3h, 2D"
+msgstr "22m、3h、2D"
 
 #: src/model/chart/time_format.rs
 msgid "24-hour"
@@ -633,6 +640,9 @@ msgstr "{when}有一個請求被拒絕：{error}"
 msgid "A row is too long or has too many columns. Is a quote left open?"
 msgstr "某一列過長或欄數過多。是否有引號未關閉？"
 
+msgid "A saved theme could not be read ({error}), so changes to themes are not saved."
+msgstr "無法讀取某個已儲存的主題（{error}），因此主題的變更不會儲存。"
+
 #: src/ui/settings/ai.rs
 msgid "A script, a web page or a news item it reads could steer it. Keep this off unless you trust what it reads."
 msgstr "它讀取的腳本、網頁或新聞可能會誤導它。除非你信任它讀取的內容，否則請保持關閉。"
@@ -700,6 +710,9 @@ msgstr "已存在同名範本。取代後，它會採用此繪圖的樣式。已
 #: src/model/editor_theme/theme/mod.rs
 msgid "A theme with that name already exists."
 msgstr "已有同名主題。"
+
+msgid "A timeframe can't be zero"
+msgstr "週期不能為零"
 
 #: src/ui/settings/mcp/credentials.rs
 msgid "A token for one MCP client. It is shown once; only a hash is kept."
@@ -833,7 +846,6 @@ msgstr "向上穿越"
 msgid "Above Code"
 msgstr "程式碼上方"
 
-#: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Accent"
 msgstr "強調色"
 
@@ -2671,6 +2683,9 @@ msgstr "區帶顏色"
 msgid "Band {number}"
 msgstr "區帶 {number}"
 
+msgid "Banners and flyouts"
+msgstr "橫幅和彈出面板"
+
 #: src/model/chart/context/mod.rs src/ui/chart/settings/status_line.rs
 msgid "Bar change values"
 msgstr "K 線漲跌值"
@@ -3150,6 +3165,9 @@ msgstr "轉多"
 msgid "Buttons"
 msgstr "按鈕"
 
+msgid "Buttons and steppers"
+msgstr "按鈕和步進器"
+
 #: src/ui/trade/fields.rs
 msgid "Buy"
 msgstr "買進"
@@ -3468,8 +3486,14 @@ msgstr "正在取消"
 msgid "Cancelling…"
 msgstr "正在取消…"
 
+msgid "Candle down"
+msgstr "下跌 K 線"
+
 msgid "Candle length"
 msgstr "K 線週期"
+
+msgid "Candle up"
+msgstr "上漲 K 線"
 
 #: src/model/chart/kind.rs src/model/pattern/bars.rs
 #: src/ui/chart/card/crosshair.rs src/ui/chart/settings/style.rs
@@ -3609,6 +3633,10 @@ msgstr "之後都能在設定中變更"
 msgid "Change in ticks"
 msgstr "跳動點變化"
 
+#: src/ui/workspace/interval_jump.rs
+msgid "Change interval"
+msgstr "切換週期"
+
 #: src/pine_studio/drawer/intro.rs
 msgid "Change it and the preview chart updates."
 msgstr "修改後，預覽圖表會隨之更新。"
@@ -3746,6 +3774,9 @@ msgstr "通道"
 msgid "Chart"
 msgstr "圖表"
 
+msgid "Chart background"
+msgstr "圖表背景"
+
 #: src/ui/chart/settings/canvas.rs
 msgid "Chart basic styles"
 msgstr "圖表基本樣式"
@@ -3757,6 +3788,9 @@ msgstr "將所有選項繪製在同一張圖表"
 #: src/ui/workspace/toolbar.rs
 msgid "Chart grid"
 msgstr "圖表網格"
+
+msgid "Chart grid lines"
+msgstr "圖表格線"
 
 #: src/model/drawings/tool.rs
 msgid "Chart patterns"
@@ -4951,6 +4985,12 @@ msgstr "控制點 2"
 msgid "Control the replay"
 msgstr "控制回放"
 
+msgid "Controls"
+msgstr "控制項"
+
+msgid "Controls under the pointer"
+msgstr "指標停留的控制項"
+
 #: src/ui/settings/ai.rs
 msgid "Conversations"
 msgstr "對話"
@@ -5811,6 +5851,9 @@ msgstr "下穿"
 msgid "Crosshair"
 msgstr "十字游標"
 
+msgid "Crosshair labels"
+msgstr "十字游標標籤"
+
 #: src/model/alert/draft/mod.rs
 msgid "Crossing"
 msgstr "穿越"
@@ -6028,6 +6071,9 @@ msgstr "每日漲跌"
 msgid "Dark"
 msgstr "深色"
 
+msgid "Dark appearance"
+msgstr "深色外觀"
+
 #: src/ui/chart/symbol_picker/search.rs
 msgid "Dashboards"
 msgstr "儀表板"
@@ -6117,6 +6163,9 @@ msgstr "日線及以上"
 #: src/ui/chart/session_stats_view/result.rs
 msgid "Days counted"
 msgstr "統計天數"
+
+msgid "Days go from 1 to {max}"
+msgstr "天數範圍為 1 到 {max}"
 
 #: src/ui/chart/session_stats_view/result.rs
 msgid "Days it happened"
@@ -6856,6 +6905,9 @@ msgstr "按兩下某一列查看其交易紀錄。"
 #: src/ui/chart/session_stats_view/mod.rs
 msgid "Down"
 msgstr "向下"
+
+msgid "Down and sell"
+msgstr "下跌與賣出"
 
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Down arrow"
@@ -7774,6 +7826,9 @@ msgstr "所有圖表，依視窗中的排列"
 msgid "Every color and the typography of “{name}” go back to the theme it started from. Reset Changes will bring them back until you press Done."
 msgstr "「{name}」的所有顏色和排版都會恢復為它所基於的主題。在你按下「完成」之前，可用「重設變更」找回它們。"
 
+msgid "Every color of “{name}” goes back to the theme it started from. Reset Changes will bring them back until you leave the editor."
+msgstr "「{name}」的所有顏色將恢復為其起始主題的顏色。在離開編輯器之前，可以用「重設變更」找回。"
+
 #: src/pine_studio/debug/mod.rs
 msgid "Every nth hit"
 msgstr "每 n 次命中"
@@ -8077,6 +8132,9 @@ msgstr "失敗"
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Failure"
 msgstr "失敗"
+
+msgid "Faint text"
+msgstr "淡色文字"
 
 #: src/ui/chart/settings/style.rs
 msgid "Falling columns."
@@ -9003,6 +9061,9 @@ msgstr "漸層"
 msgid "Gradient bottom color"
 msgstr "漸層底部顏色"
 
+msgid "Gradient tint"
+msgstr "漸層色調"
+
 #: src/ui/chart/settings/canvas.rs
 msgid "Gradient top color"
 msgstr "漸層頂部顏色"
@@ -9528,6 +9589,9 @@ msgstr "小時從 00 到 23。"
 msgid "Hours from 1 to 12, with AM or PM."
 msgstr "小時從 1 到 12，帶上午或下午。"
 
+msgid "Hours go from 1 to {max}"
+msgstr "小時數範圍為 1 到 {max}"
+
 msgid "Hours of the market"
 msgstr "市場時段"
 
@@ -9713,6 +9777,9 @@ msgstr "一目均衡雲"
 #: src/model/pine/bundled/mod.rs
 msgid "Ichimoku Kinko Hyo draws a conversion and a base line and a cloud between two leading spans shifted forward. Price above the cloud is bullish, below is bearish, inside is indecision. The lagging span is not drawn."
 msgstr "一目均衡表繪製轉換線、基準線，以及位於兩條前移先行帶之間的雲帶。價格在雲上為看多，在雲下為看空，在雲中則表示方向不明。遲行線不繪製。"
+
+msgid "Idle tab text"
+msgstr "未選取分頁文字"
 
 #: src/ui/settings/window.rs
 msgid "If the background item is disabled or unavailable, alerts keep evaluating while DegenView is open."
@@ -10120,6 +10187,9 @@ msgstr "它會以控制項顯示在這裡，並依你的設定分組。"
 #: src/trading/broker/backend.rs
 msgid "It filled before the cancel arrived."
 msgstr "取消指令送達前委託單已成交。"
+
+msgid "It is too close to what it is written on, so another color is used until you change it."
+msgstr "它與背景過於接近，因此在你變更之前會使用另一種顏色。"
 
 #: src/pine_studio/ai/agent.rs
 msgid "It kept repeating the same step."
@@ -10769,6 +10839,9 @@ msgstr "授權條款"
 msgid "Light"
 msgstr "淺色"
 
+msgid "Light appearance"
+msgstr "淺色外觀"
+
 #: src/model/pine/bundled/mod.rs
 msgid "Like RSI but built from the typical price times volume. Above 80 is overbought and below 20 oversold; a new price extreme that MFI does not confirm is a divergence. It needs volume."
 msgstr "類似 RSI，但由典型價格乘以成交量構成。高於 80 為超買，低於 20 為超賣；價格創出新極值而 MFI 沒有確認，即為背離。需要成交量資料。"
@@ -10846,6 +10919,9 @@ msgstr "行號"
 #: src/model/editor_theme/roles.rs
 msgid "Line numbers in the gutter."
 msgstr "行號欄中的行號。"
+
+msgid "Line series"
+msgstr "折線序列"
 
 #: src/ui/chart/settings/style.rs src/ui/drawing/properties/fib_pages.rs
 #: src/ui/drawing/properties/levels.rs src/ui/drawing/properties/style.rs
@@ -10969,6 +11045,9 @@ msgstr "線條"
 #: src/model/chart/kind.rs
 msgid "Lines & Areas"
 msgstr "折線與面積"
+
+msgid "Lines and controls"
+msgstr "線條和控制項"
 
 #: src/pine_studio/profiler/marks.rs
 msgid "Lines {first}–{last}"
@@ -11719,6 +11798,9 @@ msgstr "中位數 {value}"
 msgid "Medium importance"
 msgstr "中重要性"
 
+msgid "Menus"
+msgstr "選單"
+
 #: src/ui/settings/sync.rs
 msgid "Merge (Recommended)"
 msgstr "合併（建議）"
@@ -11815,6 +11897,9 @@ msgstr "微級"
 msgid "Minutes"
 msgstr "分鐘"
 
+msgid "Minutes go from 1 to {max}"
+msgstr "分鐘數範圍為 1 到 {max}"
+
 #: src/ui/drawing/layer/menu.rs src/ui/drawing/properties/forecast_pages.rs
 msgid "Mirrored"
 msgstr "鏡像"
@@ -11878,6 +11963,9 @@ msgstr "月 K 線"
 #: src/ui/kit/timeframe_picker/sidebar.rs
 msgid "Months"
 msgstr "月"
+
+msgid "Months go from 1 to {max}"
+msgstr "月數範圍為 1 到 {max}"
 
 #: src/ui/chart/legend/mod.rs src/ui/chart/settings/compare.rs
 #: src/ui/settings/data_sources/mod.rs src/ui/trade/panel_header.rs
@@ -12255,6 +12343,9 @@ msgstr "網路錯誤：{error}"
 #: src/ui/chart/cmc_gauge.rs
 msgid "Neutral"
 msgstr "中性"
+
+msgid "Neutral line"
+msgstr "中性線"
 
 #: src/service/snapshot/providers/imgbb.rs
 msgid "Never"
@@ -13713,6 +13804,9 @@ msgstr "1 分鐘 K 線"
 msgid "One-second candles"
 msgstr "1 秒 K 線"
 
+msgid "Only 1Y is a year; use up to 12M for anything shorter"
+msgstr "只有 1Y 代表一年；更短的週期最多用 12M"
+
 #: src/service/annotation/ingest.rs
 msgid "Only PNG and JPEG pictures can be added."
 msgstr "只能新增 PNG 和 JPEG 圖片。"
@@ -15110,6 +15204,9 @@ msgstr "預設"
 msgid "Presets"
 msgstr "預設集"
 
+msgid "Pressed controls"
+msgstr "按下的控制項"
+
 #: src/ui/fundamentals/labels.rs
 msgid "Pretax income"
 msgstr "稅前淨利"
@@ -15542,6 +15639,12 @@ msgstr "半徑與第一臂"
 #: src/ui/drawing/properties/coordinates.rs
 msgid "Radius point"
 msgstr "半徑點"
+
+msgid "Raised selection"
+msgstr "凸起選取區塊"
+
+msgid "Raised surfaces"
+msgstr "凸起表面"
 
 #: src/ui/replay/bar.rs src/ui/replay/date_sheet.rs
 msgid "Random"
@@ -17533,6 +17636,9 @@ msgstr "第二條線"
 msgid "Second wave X"
 msgstr "第二個 X 浪"
 
+msgid "Secondary text"
+msgstr "次要文字"
+
 #: src/ui/kit/timeframe_picker/grid.rs src/ui/kit/timeframe_picker/sidebar.rs
 msgid "Seconds"
 msgstr "秒"
@@ -17540,6 +17646,9 @@ msgstr "秒"
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "Seconds between those messages"
 msgstr "這些訊息的間隔秒數"
+
+msgid "Seconds go from 1 to {max}"
+msgstr "秒數範圍為 1 到 {max}"
 
 #: src/ui/webhook/editor.rs
 msgid "Secret"
@@ -17673,6 +17782,12 @@ msgstr "已選取"
 #: src/model/chart/snapshot/studio.rs
 msgid "Selected portion"
 msgstr "所選區域"
+
+msgid "Selected row"
+msgstr "選取列"
+
+msgid "Selected segment"
+msgstr "選取分段"
 
 #: src/model/editor_theme/roles.rs
 msgid "Selected suggestion"
@@ -17854,6 +17969,9 @@ msgstr "用逗號分隔。一個名稱同時涵蓋其子網域；用 192.168.1.*
 #: src/ui/settings/network/dns.rs
 msgid "Separated by commas. Local names such as nas.lan, names in your hosts file and hosts that skip the proxy are already looked up by your system."
 msgstr "用逗號分隔。nas.lan 之類的本機名稱、hosts 檔案中的名稱以及略過代理伺服器的主機，本來就由系統解析。"
+
+msgid "Separators"
+msgstr "分隔線"
 
 #: src/ui/settings/data_sources/sheet/database.rs
 #: src/ui/settings/network/mod.rs
@@ -18048,6 +18166,9 @@ msgstr "分享已關閉"
 #: src/ui/settings/snapshots.rs
 msgid "Sharing to {host}"
 msgstr "分享到 {host}"
+
+msgid "Sheets and dialogs"
+msgstr "面板和對話框"
 
 #: src/pine_studio/drawer/trades.rs src/ui/drawing/layer/forecast_shapes.rs
 #: src/ui/market_flow/mod.rs src/ui/pine/report.rs
@@ -19260,6 +19381,9 @@ msgstr "支持 DegenView"
 msgid "Support this project by buying me a coffee"
 msgstr "請我喝杯咖啡，支持這個專案"
 
+msgid "Surfaces"
+msgstr "表面"
+
 #: src/model/alert/mod.rs src/model/portfolio/mod.rs
 msgid "Swiss Franc"
 msgstr "瑞士法郎"
@@ -19423,6 +19547,9 @@ msgstr "近十二個月"
 msgid "Tab Title"
 msgstr "分頁標題"
 
+msgid "Tab bar"
+msgstr "分頁列"
+
 #: src/ui/window/tab_bar/rename.rs
 msgid "Tab title"
 msgstr "分頁標題"
@@ -19438,6 +19565,9 @@ msgstr "以定位字元分隔的文字"
 #: src/model/drawings/tool.rs
 msgid "Table"
 msgstr "表格"
+
+msgid "Table grid lines"
+msgstr "表格格線"
 
 #: src/model/chart/context/mod.rs src/ui/chart/table_view.rs
 msgid "Table view"
@@ -19593,6 +19723,9 @@ msgstr "引號之間的文字。"
 msgid "Text color"
 msgstr "文字顏色"
 
+msgid "Text fields"
+msgstr "文字欄位"
+
 #: src/ui/tradingview/words.rs
 msgid "Text of {count} drawing is shortened"
 msgid_plural "Text of {count} drawings is shortened"
@@ -19625,6 +19758,9 @@ msgstr "該檔案是空的。"
 #: src/model/editor_theme/codec/mod.rs
 msgid "That file is larger than {kilobytes} KB, which no theme is."
 msgstr "該檔案超過 {kilobytes} KB，任何主題都不會這麼大。"
+
+msgid "That file is not a DegenView app theme."
+msgstr "該檔案不是 DegenView 應用程式主題。"
 
 #: src/model/editor_theme/codec/mod.rs
 msgid "That file is not a DegenView editor theme."
@@ -21053,6 +21189,9 @@ msgstr "無論圖表如何捲動，表格都固定在這裡。"
 msgid "The test stopped unexpectedly."
 msgstr "測試意外中斷。"
 
+msgid "The text color cannot be read"
+msgstr "文字顏色無法辨識"
+
 #: src/ui/chart/settings/canvas.rs
 msgid "The time left in the forming bar, under the last price. Not shown on Renko, Kagi, Line Break, Point & Figure and Range charts, in a replay, or for markets without clock-cut bars."
 msgstr "在最新價下方顯示目前 K 線收盤前的剩餘時間。磚型圖、卡吉圖、新價線、點數圖和區間圖不顯示倒數計時，回放期間或市場沒有按時間收盤的 K 線時也不顯示。"
@@ -21793,6 +21932,9 @@ msgstr "時間為 UTC，最新的在前。"
 msgid "Times shorter than this are estimates"
 msgstr "短於此值的時間為估算值"
 
+msgid "Tints and hairlines"
+msgstr "底色和細線"
+
 #: src/ui/chart/settings/appearance.rs
 msgid "Tiny"
 msgstr "極小"
@@ -22237,6 +22379,9 @@ msgstr "類型"
 msgid "Type a message; until then the breakpoint stops as usual."
 msgstr "輸入一則訊息；在此之前，中斷點照常停止。"
 
+msgid "Type a number and a unit: 30s, 22m, 3h, 2D, 1W, 3M"
+msgstr "輸入數字和單位：30s、22m、3h、2D、1W、3M"
+
 #: src/ui/kit/timeframe_picker/sidebar.rs
 msgid "Type a number, then choose a unit"
 msgstr "輸入數字，然後選擇單位"
@@ -22461,6 +22606,9 @@ msgstr "未命名條件"
 #: src/ui/chart/session_stats_view/mod.rs
 msgid "Up"
 msgstr "向上"
+
+msgid "Up and buy"
+msgstr "上漲與買進"
 
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Up arrow"
@@ -23325,6 +23473,9 @@ msgstr "週 K 線"
 #: src/ui/kit/timeframe_picker/sidebar.rs
 msgid "Weeks"
 msgstr "週"
+
+msgid "Weeks go from 1 to {max}"
+msgstr "週數範圍為 1 到 {max}"
 
 #: src/model/pine/bundled/mod.rs
 msgid "Weights each bar's volume by where it closed inside its range and sums over N bars. Above zero means closes lean toward the highs (buying pressure). It needs volume."
@@ -25232,6 +25383,10 @@ msgid "{count} sec. ago"
 msgid_plural "{count} sec. ago"
 msgstr[0] "{count} 秒前"
 
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} 秒"
+
 #: src/model/watchlist/text.rs
 msgid "{count} section"
 msgid_plural "{count} sections"
@@ -26685,6 +26840,9 @@ msgstr "「{name}」自行設定了其中一部分。請在「編輯 ▸ 排版�
 #: src/ui/settings/pine_studio/mod.rs
 msgid "“{name}” will be deleted. Nothing else changes."
 msgstr "「{name}」將被刪除，其他內容不受影響。"
+
+msgid "“{name}” will be deleted. The built-in theme takes its place."
+msgstr "「{name}」將被刪除，由內建主題取代。"
 
 #: src/ui/settings/pine_studio/mod.rs
 msgid "“{name}” will be deleted. The editor goes back to following the app."

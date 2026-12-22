@@ -36,6 +36,9 @@ msgstr "«{host}» no es un nombre de host ni una dirección. Omite http:// y la
 msgid "\"{key}\" is not a colour (#RRGGBB or #RRGGBBAA)."
 msgstr "\"{key}\" no es un color (#RRGGBB o #RRGGBBAA)."
 
+msgid "\"{key}\" is not a colour this version has."
+msgstr "«{key}» no es un color que tenga esta versión."
+
 #: src/model/editor_theme/codec/mod.rs
 msgid "\"{key}\" is not a {section} colour this version has."
 msgstr "\"{key}\" no es un color de {section} reconocido por esta versión."
@@ -237,6 +240,10 @@ msgstr "2  Columnas"
 
 msgid "20,000 bars"
 msgstr "20.000 barras"
+
+#: src/ui/workspace/interval_jump.rs
+msgid "22m, 3h, 2D"
+msgstr "22m, 3h, 2D"
 
 #: src/model/chart/time_format.rs
 msgid "24-hour"
@@ -620,6 +627,9 @@ msgstr "Se rechazó una petición {when}: {error}"
 msgid "A row is too long or has too many columns. Is a quote left open?"
 msgstr "Una fila es demasiado larga o tiene demasiadas columnas. ¿Quedó una comilla sin cerrar?"
 
+msgid "A saved theme could not be read ({error}), so changes to themes are not saved."
+msgstr "No se pudo leer un tema guardado ({error}), así que los cambios en los temas no se guardan."
+
 #: src/ui/settings/ai.rs
 msgid "A script, a web page or a news item it reads could steer it. Keep this off unless you trust what it reads."
 msgstr "Un script, una página web o una noticia que lea podría dirigirlo. Mantenlo desactivado salvo que confíes en lo que lee."
@@ -687,6 +697,9 @@ msgstr "Ya existe una plantilla con ese nombre. Al sustituirla, toma el estilo d
 #: src/model/editor_theme/theme/mod.rs
 msgid "A theme with that name already exists."
 msgstr "Ya existe un tema con ese nombre."
+
+msgid "A timeframe can't be zero"
+msgstr "Un marco temporal no puede ser cero"
 
 #: src/ui/settings/mcp/credentials.rs
 msgid "A token for one MCP client. It is shown once; only a hash is kept."
@@ -820,7 +833,6 @@ msgstr "Encima"
 msgid "Above Code"
 msgstr "Encima del código"
 
-#: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Accent"
 msgstr "Acento"
 
@@ -2672,6 +2684,9 @@ msgstr "Color de la banda"
 msgid "Band {number}"
 msgstr "Banda {number}"
 
+msgid "Banners and flyouts"
+msgstr "Avisos y paneles desplegables"
+
 #: src/ui/chart/settings/status_line.rs
 msgid "Bar change values"
 msgstr "Variación de la vela"
@@ -3152,6 +3167,9 @@ msgstr "Giro alcista"
 msgid "Buttons"
 msgstr "Botones"
 
+msgid "Buttons and steppers"
+msgstr "Botones y selectores de paso"
+
 #: src/ui/trade/fields.rs
 msgid "Buy"
 msgstr "Comprar"
@@ -3475,8 +3493,14 @@ msgstr "Cancelando"
 msgid "Cancelling…"
 msgstr "Cancelando…"
 
+msgid "Candle down"
+msgstr "Vela bajista"
+
 msgid "Candle length"
 msgstr "Duración de la vela"
+
+msgid "Candle up"
+msgstr "Vela alcista"
 
 #: src/model/chart/kind.rs src/model/pattern/bars.rs
 #: src/ui/chart/card/crosshair.rs src/ui/chart/settings/style.rs
@@ -3613,6 +3637,10 @@ msgstr "Todo se puede cambiar después en Ajustes"
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Change in ticks"
 msgstr "Cambio en ticks"
+
+#: src/ui/workspace/interval_jump.rs
+msgid "Change interval"
+msgstr "Cambiar intervalo"
 
 #: src/pine_studio/drawer/intro.rs
 msgid "Change it and the preview chart updates."
@@ -3752,6 +3780,9 @@ msgstr "Canales"
 msgid "Chart"
 msgstr "Gráfico"
 
+msgid "Chart background"
+msgstr "Fondo del gráfico"
+
 #: src/ui/chart/settings/canvas.rs
 msgid "Chart basic styles"
 msgstr "Estilos básicos del gráfico"
@@ -3763,6 +3794,9 @@ msgstr "Mostrar todas las opciones juntas en el gráfico"
 #: src/ui/workspace/toolbar.rs
 msgid "Chart grid"
 msgstr "Cuadrícula de gráficos"
+
+msgid "Chart grid lines"
+msgstr "Líneas de cuadrícula del gráfico"
 
 #: src/model/drawings/tool.rs
 msgid "Chart patterns"
@@ -4952,6 +4986,12 @@ msgstr "Punto de control 2"
 msgid "Control the replay"
 msgstr "Controlar la repetición"
 
+msgid "Controls"
+msgstr "Controles"
+
+msgid "Controls under the pointer"
+msgstr "Controles bajo el puntero"
+
 #: src/ui/settings/ai.rs
 msgid "Conversations"
 msgstr "Conversaciones"
@@ -5820,6 +5860,9 @@ msgstr "Cruza por debajo"
 msgid "Crosshair"
 msgstr "Cruz"
 
+msgid "Crosshair labels"
+msgstr "Etiquetas de la cruz"
+
 #: src/model/alert/draft/mod.rs
 msgid "Crossing"
 msgstr "Cruce"
@@ -6036,6 +6079,9 @@ msgstr "Variación diaria"
 msgid "Dark"
 msgstr "Oscuro"
 
+msgid "Dark appearance"
+msgstr "Apariencia oscura"
+
 #: src/ui/chart/symbol_picker/search.rs
 msgid "Dashboards"
 msgstr "Paneles"
@@ -6124,6 +6170,9 @@ msgstr "Días o más"
 #: src/ui/chart/session_stats_view/result.rs
 msgid "Days counted"
 msgstr "Días contados"
+
+msgid "Days go from 1 to {max}"
+msgstr "Los días van de 1 a {max}"
 
 #: src/ui/chart/session_stats_view/result.rs
 msgid "Days it happened"
@@ -6868,6 +6917,9 @@ msgstr "Haz doble clic en una fila para ver sus transacciones."
 #: src/ui/chart/session_stats_view/mod.rs
 msgid "Down"
 msgstr "A la baja"
+
+msgid "Down and sell"
+msgstr "Bajada y venta"
 
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Down arrow"
@@ -7785,6 +7837,9 @@ msgstr "Todos los gráficos, tal como los dispone la ventana"
 msgid "Every color and the typography of “{name}” go back to the theme it started from. Reset Changes will bring them back until you press Done."
 msgstr "Todos los colores y la tipografía de “{name}” vuelven al tema del que partió. Restablecer cambios los recuperará hasta que pulses Hecho."
 
+msgid "Every color of “{name}” goes back to the theme it started from. Reset Changes will bring them back until you leave the editor."
+msgstr "Todos los colores de «{name}» vuelven a los del tema del que partió. Restablecer cambios los recupera mientras no salgas del editor."
+
 #: src/pine_studio/debug/mod.rs
 msgid "Every nth hit"
 msgstr "Cada n ocurrencias"
@@ -8083,6 +8138,9 @@ msgstr "Fallido"
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Failure"
 msgstr "Fracaso"
+
+msgid "Faint text"
+msgstr "Texto tenue"
 
 #: src/ui/chart/settings/style.rs
 msgid "Falling columns."
@@ -9005,6 +9063,9 @@ msgstr "Degradado"
 msgid "Gradient bottom color"
 msgstr "Color inferior del degradado"
 
+msgid "Gradient tint"
+msgstr "Tinte del degradado"
+
 #: src/ui/chart/settings/canvas.rs
 msgid "Gradient top color"
 msgstr "Color superior del degradado"
@@ -9530,6 +9591,9 @@ msgstr "Horas de 00 a 23."
 msgid "Hours from 1 to 12, with AM or PM."
 msgstr "Horas de 1 a 12, con a. m. o p. m."
 
+msgid "Hours go from 1 to {max}"
+msgstr "Las horas van de 1 a {max}"
+
 msgid "Hours of the market"
 msgstr "Horario del mercado"
 
@@ -9715,6 +9779,9 @@ msgstr "Nube Ichimoku"
 #: src/model/pine/bundled/mod.rs
 msgid "Ichimoku Kinko Hyo draws a conversion and a base line and a cloud between two leading spans shifted forward. Price above the cloud is bullish, below is bearish, inside is indecision. The lagging span is not drawn."
 msgstr "Ichimoku Kinko Hyo dibuja una línea de conversión, una línea base y una nube entre dos líneas adelantadas. Un precio sobre la nube es alcista, bajo ella es bajista y dentro indica indecisión. La línea retrasada no se dibuja."
+
+msgid "Idle tab text"
+msgstr "Texto de pestañas inactivas"
 
 #: src/ui/settings/window.rs
 msgid "If the background item is disabled or unavailable, alerts keep evaluating while DegenView is open."
@@ -10116,6 +10183,9 @@ msgstr "Aparece aquí como un control, agrupado como lo hayas configurado."
 #: src/trading/broker/backend.rs
 msgid "It filled before the cancel arrived."
 msgstr "Se ejecutó antes de que llegara la cancelación."
+
+msgid "It is too close to what it is written on, so another color is used until you change it."
+msgstr "Se parece demasiado al fondo, así que se usa otro color hasta que lo cambies."
 
 #: src/pine_studio/ai/agent.rs
 msgid "It kept repeating the same step."
@@ -10767,6 +10837,9 @@ msgstr "Licencia"
 msgid "Light"
 msgstr "Claro"
 
+msgid "Light appearance"
+msgstr "Apariencia clara"
+
 #: src/model/pine/bundled/mod.rs
 msgid "Like RSI but built from the typical price times volume. Above 80 is overbought and below 20 oversold; a new price extreme that MFI does not confirm is a divergence. It needs volume."
 msgstr "Como el RSI, pero construido con el precio típico por el volumen. Por encima de 80 hay sobrecompra y por debajo de 20, sobreventa; un nuevo extremo de precio que el MFI no confirma es una divergencia. Necesita volumen."
@@ -10844,6 +10917,9 @@ msgstr "Números de línea"
 #: src/model/editor_theme/roles.rs
 msgid "Line numbers in the gutter."
 msgstr "Números de línea en el margen."
+
+msgid "Line series"
+msgstr "Serie de línea"
 
 #: src/ui/chart/settings/style.rs src/ui/drawing/properties/fib_pages.rs
 #: src/ui/drawing/properties/levels.rs src/ui/drawing/properties/style.rs
@@ -10967,6 +11043,9 @@ msgstr "Líneas"
 #: src/model/chart/kind.rs
 msgid "Lines & Areas"
 msgstr "Líneas y áreas"
+
+msgid "Lines and controls"
+msgstr "Líneas y controles"
 
 #: src/pine_studio/profiler/marks.rs
 msgid "Lines {first}–{last}"
@@ -11721,6 +11800,9 @@ msgstr "Mediana {value}"
 msgid "Medium importance"
 msgstr "Importancia media"
 
+msgid "Menus"
+msgstr "Menús"
+
 #: src/ui/settings/sync.rs
 msgid "Merge (Recommended)"
 msgstr "Combinar (recomendado)"
@@ -11817,6 +11899,9 @@ msgstr "Minuto"
 msgid "Minutes"
 msgstr "Minutos"
 
+msgid "Minutes go from 1 to {max}"
+msgstr "Los minutos van de 1 a {max}"
+
 #: src/ui/drawing/layer/menu.rs src/ui/drawing/properties/forecast_pages.rs
 msgid "Mirrored"
 msgstr "Reflejado"
@@ -11880,6 +11965,9 @@ msgstr "Velas mensuales"
 #: src/ui/kit/timeframe_picker/mod.rs
 msgid "Months"
 msgstr "Meses"
+
+msgid "Months go from 1 to {max}"
+msgstr "Los meses van de 1 a {max}"
 
 #: src/ui/chart/settings/compare.rs src/ui/trade/panel_header.rs
 msgid "More"
@@ -12255,6 +12343,9 @@ msgstr "Error de red: {error}"
 #: src/ui/chart/cmc_gauge.rs
 msgid "Neutral"
 msgstr "Neutral"
+
+msgid "Neutral line"
+msgstr "Línea neutra"
 
 #: src/service/snapshot/providers/imgbb.rs
 msgid "Never"
@@ -13702,6 +13793,9 @@ msgstr "Velas de un minuto"
 msgid "One-second candles"
 msgstr "Velas de un segundo"
 
+msgid "Only 1Y is a year; use up to 12M for anything shorter"
+msgstr "Solo 1Y es un año; usa hasta 12M para algo más corto"
+
 #: src/service/annotation/ingest.rs
 msgid "Only PNG and JPEG pictures can be added."
 msgstr "Solo se pueden añadir imágenes PNG y JPEG."
@@ -15089,6 +15183,9 @@ msgstr "Preajuste"
 msgid "Presets"
 msgstr "Preajustes"
 
+msgid "Pressed controls"
+msgstr "Controles pulsados"
+
 #: src/ui/fundamentals/labels.rs
 msgid "Pretax income"
 msgstr "Beneficio antes de impuestos"
@@ -15520,6 +15617,12 @@ msgstr "Radio y primer brazo"
 #: src/ui/drawing/properties/coordinates.rs
 msgid "Radius point"
 msgstr "Punto del radio"
+
+msgid "Raised selection"
+msgstr "Selección resaltada"
+
+msgid "Raised surfaces"
+msgstr "Superficies elevadas"
 
 #: src/ui/replay/bar.rs src/ui/replay/date_sheet.rs
 msgid "Random"
@@ -17504,6 +17607,9 @@ msgstr "Segunda línea"
 msgid "Second wave X"
 msgstr "Segunda onda X"
 
+msgid "Secondary text"
+msgstr "Texto secundario"
+
 #: src/ui/kit/timeframe_picker/grid.rs
 msgid "Seconds"
 msgstr "Segundos"
@@ -17511,6 +17617,9 @@ msgstr "Segundos"
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "Seconds between those messages"
 msgstr "Segundos entre esos mensajes"
+
+msgid "Seconds go from 1 to {max}"
+msgstr "Los segundos van de 1 a {max}"
 
 #: src/ui/webhook/editor.rs
 msgid "Secret"
@@ -17643,6 +17752,12 @@ msgstr "Seleccionado"
 #: src/model/chart/snapshot/studio.rs
 msgid "Selected portion"
 msgstr "Zona seleccionada"
+
+msgid "Selected row"
+msgstr "Fila seleccionada"
+
+msgid "Selected segment"
+msgstr "Segmento seleccionado"
 
 #: src/model/editor_theme/roles.rs
 msgid "Selected suggestion"
@@ -17826,6 +17941,9 @@ msgid ""
 "Separated by commas. Local names such as nas.lan, names in your hosts file and"
 " hosts that skip the proxy are already looked up by your system."
 msgstr "Separados por comas. Tu sistema ya resuelve los nombres locales como nas.lan, los de tu archivo hosts y los hosts que omiten el proxy."
+
+msgid "Separators"
+msgstr "Separadores"
 
 #: src/ui/settings/network/mod.rs
 msgid "Server"
@@ -18023,6 +18141,9 @@ msgstr "Compartir está desactivado"
 #: src/ui/settings/snapshots.rs
 msgid "Sharing to {host}"
 msgstr "Compartiendo en {host}"
+
+msgid "Sheets and dialogs"
+msgstr "Hojas y diálogos"
 
 #: src/pine_studio/drawer/trades.rs src/ui/drawing/layer/forecast_shapes.rs
 #: src/ui/market_flow/mod.rs src/ui/pine/report.rs
@@ -19238,6 +19359,9 @@ msgstr "Apoyar DegenView"
 msgid "Support this project by buying me a coffee"
 msgstr "Apoya este proyecto invitándome a un café"
 
+msgid "Surfaces"
+msgstr "Superficies"
+
 #: src/model/alert/mod.rs src/model/portfolio/mod.rs
 msgid "Swiss Franc"
 msgstr "Franco suizo"
@@ -19399,6 +19523,9 @@ msgstr "Últimos 12 meses"
 msgid "Tab Title"
 msgstr "Título de la pestaña"
 
+msgid "Tab bar"
+msgstr "Barra de pestañas"
+
 #: src/ui/window/tab_bar/rename.rs
 msgid "Tab title"
 msgstr "Título de la pestaña"
@@ -19414,6 +19541,9 @@ msgstr "Texto separado por tabuladores"
 #: src/model/drawings/tool.rs
 msgid "Table"
 msgstr "Tabla"
+
+msgid "Table grid lines"
+msgstr "Líneas de cuadrícula de tablas"
 
 #: src/model/chart/context/mod.rs src/ui/chart/table_view.rs
 msgid "Table view"
@@ -19569,6 +19699,9 @@ msgstr "Texto entre comillas."
 msgid "Text color"
 msgstr "Color del texto"
 
+msgid "Text fields"
+msgstr "Campos de texto"
+
 msgid "Text of {count} drawing is shortened"
 msgid_plural "Text of {count} drawings is shortened"
 msgstr[0] "Se acorta el texto de {count} dibujo"
@@ -19601,6 +19734,9 @@ msgstr "Ese archivo está vacío."
 #: src/model/editor_theme/codec/mod.rs
 msgid "That file is larger than {kilobytes} KB, which no theme is."
 msgstr "Ese archivo supera los {kilobytes} KB, tamaño que ningún tema alcanza."
+
+msgid "That file is not a DegenView app theme."
+msgstr "Ese archivo no es un tema de aplicación de DegenView."
 
 #: src/model/editor_theme/codec/mod.rs
 msgid "That file is not a DegenView editor theme."
@@ -21043,6 +21179,9 @@ msgstr "La tabla se queda aquí por mucho que se desplace el gráfico."
 msgid "The test stopped unexpectedly."
 msgstr "La prueba se ha detenido inesperadamente."
 
+msgid "The text color cannot be read"
+msgstr "El color del texto no se lee"
+
 #: src/ui/chart/settings/canvas.rs
 msgid "The time left in the forming bar, under the last price. Not shown on Renko, Kagi, Line Break, Point & Figure and Range charts, in a replay, or for markets without clock-cut bars."
 msgstr "El tiempo que le queda a la barra en formación, bajo el último precio. No se muestra en gráficos Renko, Kagi, Line Break, Point & Figure y Range, en una repetición ni en mercados sin barras cortadas por reloj."
@@ -21786,6 +21925,9 @@ msgstr "Horas en UTC, las más recientes primero."
 msgid "Times shorter than this are estimates"
 msgstr "Los tiempos menores que este son estimaciones"
 
+msgid "Tints and hairlines"
+msgstr "Tintes y líneas finas"
+
 #: src/ui/chart/settings/appearance.rs
 msgid "Tiny"
 msgstr "Minúsculo"
@@ -22225,6 +22367,9 @@ msgstr "Tipo"
 msgid "Type a message; until then the breakpoint stops as usual."
 msgstr "Escribe un mensaje; hasta entonces el punto de interrupción se detiene como siempre."
 
+msgid "Type a number and a unit: 30s, 22m, 3h, 2D, 1W, 3M"
+msgstr "Escribe un número y una unidad: 30s, 22m, 3h, 2D, 1W, 3M"
+
 #: src/ui/kit/timeframe_picker/sidebar.rs
 msgid "Type a number, then choose a unit"
 msgstr "Escribe un número y elige una unidad"
@@ -22451,6 +22596,9 @@ msgstr "Condición sin título"
 #: src/ui/chart/session_stats_view/mod.rs
 msgid "Up"
 msgstr "Al alza"
+
+msgid "Up and buy"
+msgstr "Subida y compra"
 
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "Up arrow"
@@ -23313,6 +23461,9 @@ msgstr "Velas semanales"
 #: src/ui/kit/timeframe_picker/mod.rs
 msgid "Weeks"
 msgstr "Semanas"
+
+msgid "Weeks go from 1 to {max}"
+msgstr "Las semanas van de 1 a {max}"
 
 #: src/model/pine/bundled/mod.rs
 msgid "Weights each bar's volume by where it closed inside its range and sums over N bars. Above zero means closes lean toward the highs (buying pressure). It needs volume."
@@ -25340,6 +25491,11 @@ msgid_plural "{count} sec. ago"
 msgstr[0] "hace {count} s"
 msgstr[1] "hace {count} s"
 
+msgid "{count} second"
+msgid_plural "{count} seconds"
+msgstr[0] "{count} segundo"
+msgstr[1] "{count} segundos"
+
 #: src/model/watchlist/text.rs
 msgid "{count} section"
 msgid_plural "{count} sections"
@@ -26825,6 +26981,9 @@ msgstr "“{name}” define algunos de estos valores por sí mismo. Cámbialos e
 #: src/ui/settings/pine_studio/mod.rs
 msgid "“{name}” will be deleted. Nothing else changes."
 msgstr "“{name}” se eliminará. Nada más cambia."
+
+msgid "“{name}” will be deleted. The built-in theme takes its place."
+msgstr "Se eliminará «{name}». El tema integrado ocupa su lugar."
 
 #: src/ui/settings/pine_studio/mod.rs
 msgid "“{name}” will be deleted. The editor goes back to following the app."

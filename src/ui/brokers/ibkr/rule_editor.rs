@@ -65,7 +65,7 @@ pub(super) fn show(
                         "Define the marks a chart of a market draws from the statement. The app's \
                          own rules come first."
                     ),
-                    theme::ACCENT,
+                    theme::accent(),
                 );
                 ui.add_space(12.0);
                 if report.is_none() {

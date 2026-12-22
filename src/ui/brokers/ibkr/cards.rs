@@ -259,7 +259,7 @@ fn summary_colour(summary: &derive::AssignmentSummary, available: f64) -> egui::
     if summary.total > available + 1e-9 || summary.unconverted > 0 {
         kit::ORANGE
     } else {
-        theme::UP
+        theme::up()
     }
 }
 
@@ -696,8 +696,8 @@ fn figures(ui: &mut Ui, card: &ShareCard, nav: Option<&Nav>) {
             (None, _) => "—".to_owned(),
         };
         let colour = match card.unrealized() {
-            Some(value) if value > 0.0 => theme::UP,
-            Some(value) if value < 0.0 => theme::DOWN,
+            Some(value) if value > 0.0 => theme::up(),
+            Some(value) if value < 0.0 => theme::down(),
             _ => theme::text_primary(),
         };
         ui.vertical(|ui| {
@@ -1033,8 +1033,8 @@ fn price_block(ui: &mut Ui, leg: &OptionLeg, stale_tip: &str) {
         None => ("—".to_owned(), theme::text_tertiary()),
     };
     let (pnl_text, pnl_colour) = match leg.pnl {
-        Some(value) if value > 0.0 => (money(value, &leg.currency), theme::UP),
-        Some(value) if value < 0.0 => (money(value, &leg.currency), theme::DOWN),
+        Some(value) if value > 0.0 => (money(value, &leg.currency), theme::up()),
+        Some(value) if value < 0.0 => (money(value, &leg.currency), theme::down()),
         Some(value) => (money(value, &leg.currency), theme::text_primary()),
         None => ("—".to_owned(), theme::text_tertiary()),
     };
@@ -1107,7 +1107,7 @@ fn intrinsic_colour(leg: &OptionLeg) -> egui::Color32 {
     if leg.is_sold() {
         kit::ORANGE
     } else {
-        theme::UP
+        theme::up()
     }
 }
 
@@ -1270,7 +1270,7 @@ fn delta_colour(delta: f64, sold: bool) -> egui::Color32 {
     } else {
         3
     };
-    let steps = [theme::UP, kit::ORANGE, ORANGE_RED, theme::DOWN];
+    let steps = [theme::up(), kit::ORANGE, ORANGE_RED, theme::down()];
     steps[if sold { step } else { 3 - step }]
 }
 
@@ -1852,23 +1852,23 @@ mod tests {
     /// orange-red under 0.4 and red above that; a bought leg reads the scale the other way round.
     #[test]
     fn delta_wears_a_colour_by_its_absolute_value() {
-        assert_eq!(delta_colour(0.05, true), theme::UP);
-        assert_eq!(delta_colour(-0.09, true), theme::UP);
+        assert_eq!(delta_colour(0.05, true), theme::up());
+        assert_eq!(delta_colour(-0.09, true), theme::up());
         assert_eq!(delta_colour(0.1, true), kit::ORANGE);
         assert_eq!(delta_colour(-0.24, true), kit::ORANGE);
         assert_eq!(delta_colour(0.25, true), ORANGE_RED);
         assert_eq!(delta_colour(-0.39, true), ORANGE_RED);
-        assert_eq!(delta_colour(0.4, true), theme::DOWN);
-        assert_eq!(delta_colour(-1.0, true), theme::DOWN);
+        assert_eq!(delta_colour(0.4, true), theme::down());
+        assert_eq!(delta_colour(-1.0, true), theme::down());
 
-        assert_eq!(delta_colour(0.05, false), theme::DOWN);
-        assert_eq!(delta_colour(-0.09, false), theme::DOWN);
+        assert_eq!(delta_colour(0.05, false), theme::down());
+        assert_eq!(delta_colour(-0.09, false), theme::down());
         assert_eq!(delta_colour(0.1, false), ORANGE_RED);
         assert_eq!(delta_colour(-0.24, false), ORANGE_RED);
         assert_eq!(delta_colour(0.25, false), kit::ORANGE);
         assert_eq!(delta_colour(-0.39, false), kit::ORANGE);
-        assert_eq!(delta_colour(0.4, false), theme::UP);
-        assert_eq!(delta_colour(-1.0, false), theme::UP);
+        assert_eq!(delta_colour(0.4, false), theme::up());
+        assert_eq!(delta_colour(-1.0, false), theme::up());
     }
 
     /// The intrinsic value's colour follows the side: a bought option in the money is green and a
@@ -1907,7 +1907,7 @@ mod tests {
         );
         let bought = &legs[0];
         assert_eq!(bought.moneyness, Some(Moneyness::InTheMoney));
-        assert_eq!(intrinsic_colour(bought), theme::UP);
+        assert_eq!(intrinsic_colour(bought), theme::up());
     }
 
     /// The playbook line and the summary above the cards carry a chain price's closed premium.
@@ -2735,12 +2735,12 @@ mod tests {
             words.iter().any(|word| word == "Out of the money"),
             "{words:?}"
         );
-        assert_eq!(text::expiry_colour(46), theme::UP);
+        assert_eq!(text::expiry_colour(46), theme::up());
         assert_eq!(text::expiry_colour(45), kit::ORANGE);
         assert_eq!(text::expiry_colour(22), kit::ORANGE);
-        assert_eq!(text::expiry_colour(21), theme::DOWN);
-        assert_eq!(text::expiry_colour(0), theme::DOWN);
-        assert_eq!(text::expiry_colour(-1), theme::DOWN);
+        assert_eq!(text::expiry_colour(21), theme::down());
+        assert_eq!(text::expiry_colour(0), theme::down());
+        assert_eq!(text::expiry_colour(-1), theme::down());
     }
 
     #[test]

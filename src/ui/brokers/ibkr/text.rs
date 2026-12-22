@@ -154,8 +154,8 @@ pub(super) fn side_label(side: TradeSide) -> &'static str {
 /// A buy in the colour of a gain and a sell in the colour of a loss, as the Paper tables tag a side.
 pub(super) fn side_tint(side: TradeSide) -> Color32 {
     match side {
-        TradeSide::Buy => theme::UP,
-        TradeSide::Sell => theme::DOWN,
+        TradeSide::Buy => theme::up(),
+        TradeSide::Sell => theme::down(),
     }
 }
 
@@ -172,11 +172,11 @@ pub(super) fn bond_percent(price: f64) -> String {
 /// colours the option cards' bar and the Expiries table's date.
 pub(super) fn expiry_colour(days: i64) -> Color32 {
     if days > 45 {
-        theme::UP
+        theme::up()
     } else if days > 21 {
         kit::ORANGE
     } else {
-        theme::DOWN
+        theme::down()
     }
 }
 
@@ -203,7 +203,9 @@ pub(super) fn moneyness_tone(moneyness: Moneyness, sold: bool) -> kit::Tone {
 
 /// The colour the theme gives an out-of-the-money option: the chart's own up green, which is what
 /// the page uses for a gain and a positive figure.
-pub(super) const OUT_OF_THE_MONEY: Color32 = theme::UP;
+pub(super) fn out_of_the_money() -> Color32 {
+    theme::up()
+}
 
 /// What covers an option sold, in the language in use. `currency` is the option's, which is the
 /// currency the assignment's shortfall is counted in.

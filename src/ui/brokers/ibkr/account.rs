@@ -290,8 +290,8 @@ fn ytd_line(ytd: Option<&YearToDate>) -> (String, egui::Color32) {
     let money = ytd.to_total - ytd.from_total;
     let amount = signed_money(money, &ytd.currency);
     let colour = match money.partial_cmp(&0.0) {
-        Some(std::cmp::Ordering::Greater) => theme::UP,
-        Some(std::cmp::Ordering::Less) => theme::DOWN,
+        Some(std::cmp::Ordering::Greater) => theme::up(),
+        Some(std::cmp::Ordering::Less) => theme::down(),
         _ => theme::text_primary(),
     };
     if ytd.from_total.abs() < 1e-9 {
