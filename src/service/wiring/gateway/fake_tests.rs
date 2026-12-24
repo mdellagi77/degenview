@@ -294,6 +294,22 @@ fn delayed_data_serves_prices_to_an_account_without_a_subscription() {
 }
 
 #[test]
+fn delayed_option_prices_carry_bid_and_ask() {
+    let (fake, gateway) = rig();
+    fake.options().delayed_only = true;
+    let call = option("AAPL261218C00200000");
+    let prices = gateway
+        .option_prices(&[("AAPL261218C00200000", &call)])
+        .expect("delayed option prices");
+    assert_eq!(prices.len(), 1);
+    let price = &prices[0];
+    assert!(price.last > 0.0 && price.previous_close.is_some());
+    let bid = price.bid.expect("bid");
+    let ask = price.ask.expect("ask");
+    assert!(bid > 0.0 && ask > bid, "{price:?}");
+}
+
+#[test]
 fn a_share_with_no_data_has_no_price_and_no_error() {
     let (fake, gateway) = rig();
     fake.options().refuse_market_data = true;
@@ -581,8 +597,11 @@ fn option_prices_are_the_last_trade_and_the_close_before_it() {
     assert_eq!(prices.len(), 2);
     for price in &prices {
         assert!(price.last > 0.0);
-        assert!(price.previous_close.is_some());
-        assert_ne!(price.previous_close, Some(price.last));
+        assert!(price.previous_close.is_some(), "{price:?}");
+        assert_ne!(price.previous_close, Some(price.last), "{price:?}");
+        let bid = price.bid.expect("bid");
+        let ask = price.ask.expect("ask");
+        assert!(bid > 0.0 && ask > bid, "{price:?}");
         assert!(price.at_ms > 0);
         assert_eq!(
             price.closed,

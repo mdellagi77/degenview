@@ -571,8 +571,11 @@ Price alerts follow the same rule through `model::alert::PriceUnit`
 - **IBKR's contracts** come through `OptionChains` (`crates/market/src/ibkr/options.rs`): the
   listed expiries via `reqSecDefOptParams`, one date's listed contracts, then short market-data
   streams carrying quotes, volume, open interest and the option model's IV/underlying price, capped
-  at the 80 strikes nearest the share (`src/service/wiring/gateway/options.rs`). A failed or empty
-  chain leaves the 15-minute answer as a failure so the page can fall back to Yahoo.
+  at the 80 strikes nearest the share (`src/service/wiring/gateway/options.rs`). Option quotes on a
+  watchlist come from one concurrent price round carrying last, previous close, bid and ask. A
+  watchlist with option contracts and untouched default columns adds Bid and Ask automatically
+  (`WatchlistColumn::{Bid, Ask}`); a failed or empty chain leaves the answer as a failure so the
+  page can fall back to Yahoo.
 - **Alpaca's contracts** need the saved keys. A chain is two requests joined
   (`crates/market/src/alpaca/options.rs`): the trading API's contract list (every date, with open
   interest; held 10 minutes) and the data API's snapshots of one date, `feed=indicative`. That feed

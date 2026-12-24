@@ -38,8 +38,10 @@ names `ibapi`.
 - **Prices.** One short market data stream per share (not a snapshot: snapshots can be charged), the
   last trade and the previous close, read for up to 3 s. The watchlist asks every 15 s.
 - **Options.** A contract's OCC symbol names its root, expiry, right and strike; bars use the same
-  regular-session history and kept-live request under an `opt:` key, and prices one stream per
-  contract for its last trade and previous close. A chain asks the listed expiries with
+  regular-session history and kept-live request under an `opt:` key, and prices one concurrent
+  round of streams for the contracts' last trade, previous close, bid and ask, read for up to 3 s
+  together. A watchlist holding option contracts shows Bid and Ask columns beside Last unless its
+  columns were chosen by hand. A chain asks the listed expiries with
   `reqSecDefOptParams`, the contracts of one date with `contract_details`, then streams up to 80
   contracts nearest the underlying's price with open interest and volume generic ticks for up to
   4 s: bid, ask, last, volume, open interest, implied volatility and the option model's underlying
@@ -79,7 +81,8 @@ names `ibapi`.
   the newest `count`.
 - An option chain keeps at most 80 contracts streaming at once, choosing the strikes nearest the
   underlying's price on a wide chain, and drops every subscription when its 4 s collection ends.
-  An option price stream waits up to 3 s like a share's.
+  An option price round keeps every contract of the batch streaming at once and waits up to 3 s for
+  the round, like a share's stream, collecting bid and ask with the last trade and previous close.
 
 ## Trying it without an account: the fake Trader Workstation
 
@@ -114,6 +117,6 @@ subscription; history depth for 1m/5m; whether 1h/1W/1M could be native; the pre
 (`Close`) before the open; the connection prompt wording; pacing under a long paged history;
 options: the OCC symbol root/expiry spelling, the `reqSecDefOptParams` chain fields and
 `option_contracts` contract-details rows, TickOptionComputation tick types and values (10–13/80–83),
-option volume/open-interest generic ticks (100/101 → 29/30 and 27/28) and the 80-contract stream cap
-against the account's market-data lines.
+option volume/open-interest generic ticks (100/101 → 29/30 and 27/28), option bid/ask ticks on the
+price streams and the 80-contract stream cap against the account's market-data lines.
 Compare candles with TradingView (`NASDAQ:AAPL`) before calling it done, as for any new market.

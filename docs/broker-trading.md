@@ -215,7 +215,8 @@ have a market in this app: bonds and other venues are left out rather than shown
 the app: it cannot be deleted by hand, and the switch is how it goes. It is rewritten only when the
 statement says something new, so reading the same statement again writes nothing; its rows are
 quoted by the ordinary watchlist feed of the provider they are on (IBKR's connection or Yahoo
-Finance), not by IBKR's statement — option contracts are 15 minutes late, as their feed is. A
+Finance), not by IBKR's statement — option contracts are as late as that provider's option feed is.
+An option list using the default columns adds Bid and Ask beside Last, from IBKR's option stream. A
 list's rows are the statement's, so the list is as fresh as the last statement read. The list
 exports and imports as text like any other, contract symbols included.
 

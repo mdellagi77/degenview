@@ -69,61 +69,127 @@ pub(super) fn option_bars(
     )
 }
 
-/// The last trade and the close before it of each option contract, from one short stream each.
+/// The last trade, the close before it and the bid and ask of each option contract, from one
+/// short stream each. All streams of a round run together under one deadline, so a quiet contract
+/// cannot hold the rest back.
 pub(super) fn option_prices(
     gateway: &TwsGateway,
     contracts: &[(&str, &OptionContract)],
 ) -> Result<Vec<OptionPrice>, Error> {
+    if contracts.is_empty() {
+        return Ok(Vec::new());
+    }
     let client = gateway.client()?;
-    let mut prices = Vec::new();
+    let mut streams: Vec<PriceStream> = Vec::with_capacity(contracts.len());
+    let mut first_error = None;
     for (symbol, option) in contracts {
         let contract = contract(option)?;
-        let subscription = match client.market_data(&contract).subscribe() {
-            Ok(subscription) => subscription,
-            Err(error) => {
-                let error = wire_error(error, || gateway.address());
-                if prices.is_empty() {
-                    return Err(error);
-                }
-                break;
-            }
-        };
-        let (mut last, mut close) = (None, None);
-        let asked = Instant::now();
-        while asked.elapsed() < super::lookup::PRICE_WITHIN && !(last.is_some() && close.is_some())
-        {
-            match subscription
-                .next_timeout(super::lookup::PRICE_WITHIN.saturating_sub(asked.elapsed()))
-            {
-                Some(Ok(SubscriptionItem::Data(tick))) => {
-                    let Some((kind, price)) = super::lookup::tick_price(tick) else {
-                        continue;
-                    };
-                    if price.is_finite() && price > 0.0 {
-                        match kind {
-                            TickType::Last | TickType::DelayedLast => last = Some(price),
-                            TickType::Close | TickType::DelayedClose => close = Some(price),
-                            _ => {}
-                        }
-                    }
-                }
-                Some(Ok(SubscriptionItem::Notice(notice))) if notice.is_error() => break,
-                Some(Ok(_)) => {}
-                Some(Err(_)) | None => break,
-            }
-        }
-        let now_ms = super::lookup::now_ms();
-        if let Some(price) = last.or(close) {
-            prices.push(OptionPrice {
+        match client.market_data(&contract).subscribe() {
+            Ok(subscription) => streams.push(PriceStream {
                 symbol: (*symbol).to_owned(),
-                last: price,
-                previous_close: close.filter(|_| last.is_some()),
-                at_ms: now_ms,
-                closed: !degenview_market_core::market::session::is_open(now_ms),
-            });
+                subscription,
+                last: None,
+                close: None,
+                bid: None,
+                ask: None,
+                failed: false,
+            }),
+            Err(error) => {
+                if first_error.is_none() {
+                    first_error = Some(wire_error(error, || gateway.address()));
+                }
+            }
         }
     }
+    if streams.is_empty() {
+        return Err(first_error.unwrap_or(Error::TimedOut));
+    }
+    let deadline = Instant::now() + super::lookup::PRICE_WITHIN;
+    loop {
+        for stream in &mut streams {
+            if stream.failed || stream.ready() {
+                continue;
+            }
+            loop {
+                let Some(item) = stream.subscription.try_next() else {
+                    break;
+                };
+                match item {
+                    Ok(SubscriptionItem::Data(tick)) => stream.apply_tick(tick),
+                    Ok(SubscriptionItem::Notice(notice)) => {
+                        if notice.is_error() {
+                            stream.failed = true;
+                            break;
+                        }
+                    }
+                    Ok(SubscriptionItem::Gap(_)) => {}
+                    Err(_) => {
+                        stream.failed = true;
+                        break;
+                    }
+                }
+                if stream.ready() {
+                    break;
+                }
+            }
+        }
+        if streams.iter().all(|stream| stream.ready() || stream.failed)
+            || Instant::now() >= deadline
+        {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(5));
+    }
+    let now_ms = super::lookup::now_ms();
+    let closed = !degenview_market_core::market::session::is_open(now_ms);
+    let mut prices = Vec::new();
+    for stream in streams {
+        let Some(last) = stream.last.or(stream.close) else {
+            continue;
+        };
+        prices.push(OptionPrice {
+            symbol: stream.symbol,
+            last,
+            previous_close: stream.close.filter(|_| stream.last.is_some()),
+            bid: stream.bid,
+            ask: stream.ask,
+            at_ms: now_ms,
+            closed,
+        });
+    }
     Ok(prices)
+}
+
+struct PriceStream {
+    symbol: String,
+    subscription: Subscription<TickTypes>,
+    last: Option<f64>,
+    close: Option<f64>,
+    bid: Option<f64>,
+    ask: Option<f64>,
+    failed: bool,
+}
+
+impl PriceStream {
+    fn ready(&self) -> bool {
+        self.last.is_some() && self.close.is_some() && self.bid.is_some() && self.ask.is_some()
+    }
+
+    fn apply_tick(&mut self, tick: TickTypes) {
+        let Some((kind, price)) = super::lookup::tick_price(tick) else {
+            return;
+        };
+        if !price.is_finite() || price <= 0.0 {
+            return;
+        }
+        match kind {
+            TickType::Last | TickType::DelayedLast => self.last = Some(price),
+            TickType::Close | TickType::DelayedClose => self.close = Some(price),
+            TickType::Bid | TickType::DelayedBid => self.bid = Some(price),
+            TickType::Ask | TickType::DelayedAsk => self.ask = Some(price),
+            _ => {}
+        }
+    }
 }
 
 /// An underlying stock's chain: every listed expiry, the contracts of the chosen date, and their

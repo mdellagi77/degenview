@@ -89,6 +89,8 @@ fn parse(
                 price,
                 previous_day_price: number(symbol, entry.get("regularMarketPreviousClose"))
                     .filter(|close| *close > 0.0),
+                bid: None,
+                ask: None,
                 volume_24h: volume,
                 volume_kind: volume.map(|_| volume_kind(symbol)),
                 timestamp_ms: seconds(entry.get("regularMarketTime")),

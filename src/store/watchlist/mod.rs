@@ -546,6 +546,7 @@ impl WatchlistStore {
             let mut list = Watchlist::new(name);
             list.generated = true;
             list.entries = rows.into_iter().map(WatchlistEntry::Instrument).collect();
+            list.reveal_option_quotes();
             let id = list.id;
             return self.insert(list).map(|_| id);
         };
@@ -579,6 +580,7 @@ impl WatchlistStore {
         let list = &mut self.lists[index];
         let id = list.id;
         list.entries = rows.into_iter().map(WatchlistEntry::Instrument).collect();
+        list.reveal_option_quotes();
         list.touch();
         if self.persist() {
             Ok(id)

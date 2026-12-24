@@ -495,6 +495,8 @@ fn option_contracts_and_shares_are_quoted_in_one_round() {
         symbol: "AAPL261218C00200000".to_owned(),
         last: 4.35,
         previous_close: Some(4.1),
+        bid: Some(4.3),
+        ask: Some(4.4),
         at_ms: OPEN,
         closed: false,
     }]);
@@ -524,7 +526,11 @@ fn option_contracts_and_shares_are_quoted_in_one_round() {
     let contract = &quotes["AAPL261218C00200000"];
     assert_eq!(contract.price, 4.35);
     assert_eq!(contract.previous_day_price, Some(4.1));
+    assert_eq!(contract.bid, Some(4.3));
+    assert_eq!(contract.ask, Some(4.4));
     assert_eq!(contract.timestamp_ms, Some(OPEN));
+    assert_eq!(quotes["AAPL"].bid, None);
+    assert_eq!(quotes["AAPL"].ask, None);
 }
 
 #[test]

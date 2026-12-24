@@ -120,6 +120,8 @@ impl Ibkr {
                     SourceQuote {
                         price: price.last,
                         previous_day_price: price.previous_close,
+                        bid: price.bid,
+                        ask: price.ask,
                         timestamp_ms: Some(price.at_ms),
                         market_closed: price.closed,
                         ..SourceQuote::default()

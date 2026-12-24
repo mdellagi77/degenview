@@ -950,6 +950,32 @@ fn the_generated_list_is_made_once_and_then_kept_in_step() {
 }
 
 #[test]
+fn the_generated_list_shows_bid_and_ask_for_option_contracts() {
+    let shared = SharedStore::new(std::sync::Mutex::new(
+        Store::open_in_memory().expect("store"),
+    ));
+    let mut store = WatchlistStore::new(shared);
+    store
+        .sync_generated(
+            "IBKR Positions",
+            vec![
+                stock("AAPL"),
+                WatchlistInstrument::for_contract(DataSource::Ibkr, "AAPL261218C00200000"),
+            ],
+        )
+        .unwrap();
+    assert_eq!(
+        store.generated().unwrap().display.columns,
+        [
+            WatchlistColumn::Last,
+            WatchlistColumn::Bid,
+            WatchlistColumn::Ask,
+            WatchlistColumn::ChangePercent
+        ]
+    );
+}
+
+#[test]
 fn the_generated_list_is_removed_only_by_the_app_and_never_deleted_by_hand() {
     let shared = SharedStore::new(std::sync::Mutex::new(
         Store::open_in_memory().expect("store"),

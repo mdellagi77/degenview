@@ -333,6 +333,8 @@ fn contract_quote(snapshot: &Value) -> Option<SourceQuote> {
     Some(SourceQuote {
         price,
         previous_day_price: priced_ms.and_then(|ms| super::quotes::close_before(snapshot, ms)),
+        bid: None,
+        ask: None,
         volume_24h: volume,
         volume_kind: volume.map(|_| VolumeKind::Contracts),
         timestamp_ms: trade_ms,

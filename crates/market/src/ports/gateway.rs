@@ -64,6 +64,8 @@ pub struct OptionPrice {
     pub symbol: String,
     pub last: f64,
     pub previous_close: Option<f64>,
+    pub bid: Option<f64>,
+    pub ask: Option<f64>,
     pub at_ms: i64,
     pub closed: bool,
 }
