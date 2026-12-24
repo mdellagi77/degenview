@@ -33,7 +33,7 @@ use crate::ui::kit::Tone;
 use crate::ui::kit::{destructive_button, field};
 use crate::ui::settings::broker_words;
 use crate::ui::settings::card::StatusMessage;
-use crate::ui::settings::ibkr::{self, IbkrSettingsAction};
+use crate::ui::settings::ibkr_flex::{self as ibkr, IbkrSettingsAction};
 use crate::ui::settings::window::status_message;
 use crate::ui::{kit, theme};
 

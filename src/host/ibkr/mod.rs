@@ -1,5 +1,5 @@
 //! Stateful bridge between an IBKR Flex statement and the IBKR page of the Broker tab
-//! (`ui::brokers`) and its settings card (Settings ▸ Brokers, `ui::settings::ibkr`).
+//! (`ui::brokers`) and its settings card (Settings ▸ Brokers, `ui::settings::ibkr_flex`).
 //!
 //! The host owns the query id the user typed (a setting, entered in Settings ▸ Brokers), the token
 //! (the operating system's secret store, through `keychain::flex_token`), the statement last read (a
@@ -22,7 +22,7 @@ use crate::model::portfolio::PortfolioCurrency;
 use crate::model::statement::columns::{DataColumns, SectionColumns};
 use crate::model::statement::positions;
 use crate::model::watchlist::WatchlistInstrument;
-use crate::service::ibkr::{self, FlexError};
+use crate::service::ibkr_flex::{self as ibkr, FlexError};
 use crate::service::keychain::flex_token::FlexTokenStore;
 use crate::service::notify::Notify;
 use crate::service::portfolio::quotes::PortfolioFxRates;

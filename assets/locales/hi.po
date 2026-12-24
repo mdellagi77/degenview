@@ -412,9 +412,17 @@ msgstr "इस ऑर्डर को रद्द किया जा रहा
 msgid "A candle's range, in percent of the first price. Zero takes the average range of the chart's last 20 bars."
 msgstr "कैंडल की रेंज, पहली कीमत के प्रतिशत में। शून्य रखने पर चार्ट के पिछले 20 बार की औसत रेंज ली जाती है।"
 
+#: src/ui/settings/metatrader.rs
+msgid "A chart shows its newest candles at once, then loads the rest. MetaTrader may answer nothing else while it downloads them."
+msgstr "चार्ट अपनी सबसे नई कैंडल तुरंत दिखाता है, फिर बाकी लोड करता है। उन्हें डाउनलोड करते समय MetaTrader शायद किसी और बात का जवाब न दे।"
+
 #: src/ui/tradingview/words.rs
 msgid "A chart type DegenView doesn’t draw: your usual one is used"
 msgstr "ऐसा चार्ट प्रकार जिसे DegenView नहीं बनाता: आपका सामान्य प्रकार इस्तेमाल होगा"
+
+#: src/ui/settings/metatrader.rs
+msgid "A chart you opened before shows at once, also while MetaTrader is busy or closed. Settings ▸ Storage removes them."
+msgstr "पहले खोला गया चार्ट तुरंत दिखता है, तब भी जब MetaTrader व्यस्त या बंद हो। सेटिंग ▸ स्टोरेज से इन्हें हटाया जा सकता है।"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "A copy kept in the drawing: later changes to the chart do not move it."
@@ -1006,6 +1014,9 @@ msgstr "Bitpanda के मार्केट खोजने और चार�
 msgid "Add a Pine script that calls the log functions and its messages appear here."
 msgstr "log फ़ंक्शन कॉल करने वाली Pine स्क्रिप्ट जोड़ें, उसके संदेश यहाँ दिखेंगे।"
 
+msgid "Add a Twelve Data API key to search and chart US stocks and ETFs, forex pairs, metals and coins. The free plan is enough."
+msgstr "US स्टॉक और ETF, फ़ॉरेक्स पेयर, धातुएँ और कॉइन खोजने और चार्ट करने के लिए Twelve Data की API कुंजी जोड़ें। मुफ़्त प्लान काफ़ी है।"
+
 #: src/ui/portfolio/empty.rs
 msgid "Add a buy or sell, or import your history."
 msgstr "कोई खरीद या बिक्री जोड़ें, या अपना इतिहास इंपोर्ट करें।"
@@ -1185,6 +1196,10 @@ msgstr "इमेज जोड़ें"
 msgid "Add in Settings"
 msgstr "सेटिंग में जोड़ें"
 
+#: src/workspace/chart/symbol_picker.rs
+msgid "Add it to see its price"
+msgstr "भाव देखने के लिए इसे जोड़ें"
+
 #: src/ui/drawing/properties/fib_pages.rs src/ui/drawing/properties/tests.rs
 msgid "Add level"
 msgstr "लेवल जोड़ें"
@@ -1336,6 +1351,13 @@ msgstr "फ़ॉरेक्स, मेटल और इंडेक्स CFD 
 msgid "Add your Tiingo API key in Settings to see Tiingo quotes"
 msgstr "Tiingo के भाव देखने के लिए सेटिंग में अपनी Tiingo API कुंजी जोड़ें"
 
+msgid "Add your Twelve Data API key in Settings to see Twelve Data quotes"
+msgstr "Twelve Data के भाव देखने के लिए सेटिंग्स में अपनी Twelve Data API कुंजी जोड़ें"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Add your credentials in Settings to chart its markets."
+msgstr "इसके मार्केट चार्ट पर देखने के लिए सेटिंग में अपनी क्रेडेंशियल जोड़ें।"
+
 #: src/ui/fundamentals/message.rs
 msgid "Add your email under Settings ▸ SEC EDGAR to load earnings and filings."
 msgstr "आय रिपोर्ट और फ़ाइलिंग लोड करने के लिए सेटिंग ▸ SEC EDGAR में अपना ईमेल जोड़ें।"
@@ -1425,6 +1447,10 @@ msgstr "ऊपर क्लोज़ होने पर कैंडल का 
 #: src/ui/portfolio/transactions.rs
 msgid "Adjustment"
 msgstr "समायोजन"
+
+#: src/ui/settings/metatrader.rs
+msgid "Advanced"
+msgstr "उन्नत"
 
 #: src/ui/settings/data_sources/sheet.rs
 msgid "Advanced options"
@@ -1522,6 +1548,9 @@ msgstr "आपकी Pine स्क्रिप्ट के अलर्ट य
 #: src/ui/webhook/settings.rs
 msgid "Alerts send their final message as the request body."
 msgstr "अलर्ट अपना अंतिम संदेश अनुरोध की बॉडी के रूप में भेजते हैं।"
+
+msgid "Alerts still fire and are logged here, but Windows will not show them. Turn on notifications for DegenView in Windows Settings."
+msgstr "अलर्ट अब भी ट्रिगर होते हैं और यहाँ दर्ज होते हैं, लेकिन Windows उन्हें नहीं दिखाएगा। Windows सेटिंग्स में DegenView के लिए सूचनाएँ चालू करें।"
 
 #: src/ui/alert/center.rs
 msgid "Alerts still fire and are logged here, but macOS will not show them. Allow DegenView in System Settings."
@@ -2519,6 +2548,10 @@ msgstr "स्वचालित"
 msgid "Automatic updates are not available on this platform."
 msgstr "इस प्लेटफ़ॉर्म पर ऑटोमैटिक अपडेट उपलब्ध नहीं हैं।"
 
+#: src/ui/settings/metatrader.rs
+msgid "Automatic: {clock}"
+msgstr "स्वचालित: {clock}"
+
 #: src/ui/workspace/toolbar.rs
 msgid "Autosave"
 msgstr "ऑटोसेव"
@@ -3085,11 +3118,13 @@ msgstr "अपना TradingView सेटअप साथ लाएँ"
 msgid "British Pound"
 msgstr "ब्रिटिश पाउंड"
 
-#: src/model/chart/object_tree/mod.rs src/native_bridge.rs
-#: src/ui/brokers/mod.rs src/ui/brokers/picker.rs
-#: src/ui/chart/object_tree/mod.rs src/ui/workspace/toolbar.rs
+#: src/ui/chart/symbol_picker/search.rs
 msgid "Broker"
 msgstr "ब्रोकर"
+
+#: src/ui/settings/metatrader.rs
+msgid "Broker clock"
+msgstr "ब्रोकर की घड़ी"
 
 #: src/ui/broker/panel.rs
 msgid "Broker's figure for the changed order: {total}"
@@ -3259,6 +3294,10 @@ msgstr "C"
 msgid "CCI"
 msgstr "CCI"
 
+#: src/ui/chart/symbol_picker/search.rs
+msgid "CFD"
+msgstr "CFD"
+
 #: src/ui/chart/cmc_gauge.rs
 msgid "CMC Altcoin Season Index, {value} out of 100, {classification}."
 msgstr "CMC ऑल्टकॉइन सीज़न इंडेक्स, 100 में से {value}, {classification}।"
@@ -3345,6 +3384,10 @@ msgstr "ऑर्डर लगा सकती है"
 #: src/model/portfolio/editor.rs src/ui/paper/account_sheet.rs
 msgid "Can't be negative."
 msgstr "ऋणात्मक नहीं हो सकता।"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Can't reach {provider}"
+msgstr "{provider} तक नहीं पहुँचा जा सकता"
 
 #: src/ui/trade/order_sheet/mod.rs
 msgid "Can't trade this market here"
@@ -3531,6 +3574,10 @@ msgstr "dxFeed के बाज़ार डेटा से कैंडल। 
 
 msgid "Candles from dxFeed, the public demo or your own account."
 msgstr "dxFeed से कैंडल, सार्वजनिक डेमो या आपके अपने खाते से।"
+
+#: src/ui/setup/words.rs
+msgid "Candles load as you open and scroll a chart"
+msgstr "चार्ट खोलने और स्क्रॉल करने पर कैंडल लोड होती हैं"
 
 #: src/ui/chart/settings/mod.rs
 msgid "Canvas"
@@ -3798,6 +3845,10 @@ msgstr "चैनल"
 msgid "Chart"
 msgstr "चार्ट"
 
+#: src/ui/settings/ibkr.rs
+msgid "Chart US shares and funds from Trader Workstation or IB Gateway, with the prices your Interactive Brokers account has."
+msgstr "Trader Workstation या IB Gateway से अमेरिकी शेयरों और फंड के चार्ट देखें, उन कीमतों के साथ जो आपके Interactive Brokers खाते में हैं।"
+
 msgid "Chart background"
 msgstr "चार्ट पृष्ठभूमि"
 
@@ -3870,6 +3921,17 @@ msgstr "चार्ट का स्केल"
 msgid "Charts"
 msgstr "चार्ट"
 
+#: src/ui/settings/ibkr.rs
+msgid "Charts and prices come from the program's market data: real-time where your Interactive Brokers account has the subscription, delayed otherwise. US shares and funds, regular session. DegenView holds no key or password for Interactive Brokers."
+msgstr "चार्ट और कीमतें प्रोग्राम के बाज़ार डेटा से आती हैं: जहाँ आपके Interactive Brokers खाते की सदस्यता है वहाँ रीयल-टाइम, वरना विलंबित। अमेरिकी शेयर और फंड, नियमित सत्र। DegenView, Interactive Brokers के लिए कोई कुंजी या पासवर्ड नहीं रखता।"
+
+#: src/ui/settings/metatrader.rs
+msgid ""
+"Charts and prices of your broker's symbols, from the terminal running on this "
+"computer. DegenView only reads: it never signs in, starts the terminal or "
+"places orders."
+msgstr "इस कंप्यूटर पर चल रहे टर्मिनल से आपके ब्रोकर के सिंबल के चार्ट और भाव। DegenView केवल पढ़ता है: यह कभी साइन इन नहीं करता, टर्मिनल शुरू नहीं करता और ऑर्डर नहीं देता।"
+
 #: src/ui/chart/settings/templates/mod.rs
 msgid "Charts that already use it keep their look."
 msgstr "जो चार्ट पहले से इसका इस्तेमाल करते हैं, उनका लुक वैसा ही रहता है।"
@@ -3902,6 +3964,10 @@ msgstr "अधिकतम हर 5 सेकंड में जाँचें
 msgid "Check every (seconds)"
 msgstr "हर इतने सेकंड में जाँचें"
 
+#: src/native_bridge.rs
+msgid "Check for Updates…"
+msgstr "अपडेट जाँचें…"
+
 #: src/model/labels.rs
 msgid "Check the formula at “{text}”."
 msgstr "“{text}” के पास फ़ॉर्मूला जाँचें।"
@@ -3918,6 +3984,10 @@ msgstr "सेटअप जाँचें"
 #: src/ui/portfolio/asset_picker.rs src/ui/portfolio/holdings.rs
 msgid "Check the spelling or try a new search."
 msgstr "वर्तनी जाँचें या नई खोज करें।"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Check them in Settings, then try again."
+msgstr "उन्हें सेटिंग में जाँचें, फिर दोबारा कोशिश करें।"
 
 #: src/ui/settings/about.rs
 msgid "Checked {ago}"
@@ -3987,6 +4057,9 @@ msgstr "झंकार"
 #: src/ui/tradingview/choose/mod.rs src/ui/tradingview/result.rs
 msgid "Choose Folder…"
 msgstr "फ़ोल्डर चुनें…"
+
+msgid "Choose Read-Only, or Read-Write and tick Spot Trade if you want to place orders from DegenView."
+msgstr "Read-Only चुनें, या DegenView से ऑर्डर देने के लिए Read-Write चुनें और Spot Trade पर टिक करें।"
 
 #: src/host/tradingview/mod.rs
 msgid "Choose TradingView’s data folder"
@@ -4808,6 +4881,10 @@ msgstr[1] "कंपाइल होता है · {count} चेतावन�
 msgid "Compiling the draft"
 msgstr "ड्राफ़्ट कंपाइल हो रहा है"
 
+#: src/ui/settings/ibkr.rs
+msgid "Computer"
+msgstr "कंप्यूटर"
+
 #: src/model/indicators/catalog.rs
 msgid "Computes a Supertrend with an ATR length of 10 and a multiplier of 3 and marks each bar where its direction flips, up or down."
 msgstr "10 की ATR लंबाई और 3 के गुणक वाला Supertrend निकालता है और जिस भी कैंडल पर उसकी दिशा ऊपर या नीचे पलटती है, उसे चिह्नित करता है।"
@@ -4873,6 +4950,9 @@ msgstr "फ़ॉरेक्स पेयर, धातुओं और इं�
 msgid "Connect a Bitpanda Fusion API key to search and chart the crypto markets Bitpanda trades."
 msgstr "Bitpanda पर ट्रेड होने वाले क्रिप्टो मार्केट खोजने और चार्ट करने के लिए Bitpanda Fusion की API कुंजी जोड़ें।"
 
+msgid "Connect a Twelve Data API key to search and chart US stocks and ETFs, forex pairs, metals and coins. The free plan is enough."
+msgstr "US स्टॉक और ETF, फ़ॉरेक्स पेयर, धातुएँ और कॉइन खोजने और चार्ट करने के लिए Twelve Data की API कुंजी जोड़ें। मुफ़्त प्लान काफ़ी है।"
+
 #: src/ui/settings/window.rs
 msgid ""
 "Connect a broker to trade for real from your charts. Read-only broker "
@@ -4909,13 +4989,27 @@ msgstr "{assets} का मूल्य निकालने के लिए �
 msgid "Connected"
 msgstr "कनेक्ट है"
 
+#: src/ui/settings/ibkr.rs
+msgid "Connected to Trader Workstation or IB Gateway."
+msgstr "Trader Workstation या IB Gateway से जुड़ गया।"
+
 #: src/ui/settings/brokers.rs
 msgid "Connected, but the key could not be saved, so it will be forgotten when you quit. A key saved earlier may still be stored and connect again at the next start: {error}"
 msgstr "कनेक्ट हो गया, लेकिन कुंजी सहेजी नहीं जा सकी, इसलिए ऐप बंद करने पर इसे भुला दिया जाएगा। पहले सहेजी गई कुंजी अब भी स्टोर हो सकती है और अगली बार शुरू होने पर फिर कनेक्ट हो सकती है: {error}"
 
+#: src/ui/settings/metatrader.rs
+msgid "Connected, but the terminal is not signed in to its broker"
+msgstr "कनेक्ट है, लेकिन टर्मिनल अपने ब्रोकर में साइन इन नहीं है"
+
 #: src/ui/settings/brokers.rs
 msgid "Connected. Nothing is saved: connect again after restarting DegenView."
 msgstr "कनेक्ट हो गया। कुछ भी सहेजा नहीं जाता: DegenView रीस्टार्ट करने के बाद फिर कनेक्ट करें।"
+
+#: src/ui/settings/metatrader.rs
+msgid "Connected: {count} symbol"
+msgid_plural "Connected: {count} symbols"
+msgstr[0] "कनेक्ट है: {count} सिंबल"
+msgstr[1] "कनेक्ट है: {count} सिंबल"
 
 #: src/ui/settings/data_sources/words.rs
 msgid "Connecting"
@@ -5577,6 +5671,10 @@ msgstr "अपडेट जाँचे नहीं जा सके"
 msgid "Couldn't find this pair's network"
 msgstr "इस पेयर का नेटवर्क नहीं मिला"
 
+#: src/ui/chart/card/error_state.rs
+msgid "Couldn't load this chart"
+msgstr "यह चार्ट लोड नहीं हो सका"
+
 #: src/ui/chart/settings/compare.rs
 msgid "Couldn't load: {message}"
 msgstr "लोड नहीं हो सका: {message}"
@@ -5702,9 +5800,15 @@ msgstr "थीम बनाएँ"
 msgid "Create Your First Script"
 msgstr "अपनी पहली स्क्रिप्ट बनाएँ"
 
+msgid "Create a System-generated API key (HMAC). Self-generated (RSA) keys are not supported."
+msgstr "System-generated API कुंजी (HMAC) बनाएँ। स्वयं बनाई गई (RSA) कुंजियाँ समर्थित नहीं हैं।"
+
 #: src/ui/settings/api_keys.rs
 msgid "Create a free Alpaca account."
 msgstr "मुफ़्त Alpaca खाता बनाएँ।"
+
+msgid "Create a free Twelve Data account."
+msgstr "Twelve Data का मुफ़्त खाता बनाएँ।"
 
 #: src/ui/settings/api_keys.rs
 msgid "Create a free account at tiingo.com."
@@ -5716,6 +5820,9 @@ msgstr "ड्रॉइंग का समूह बनाएँ"
 
 msgid "Create a key with the Read scope. Add the Trade scope only if you want to trade from DegenView. Leave Transfer off."
 msgstr "Read स्कोप वाली कुंजी बनाएँ। Trade स्कोप तभी जोड़ें जब आप DegenView से ट्रेड करना चाहें। Transfer बंद रखें।"
+
+msgid "Create a new API key. BingX makes a new key read-only: it can read balances and orders and nothing else."
+msgstr "एक नई API कुंजी बनाएँ। BingX नई कुंजी को केवल पढ़ने वाली बनाता है: वह बैलेंस और ऑर्डर पढ़ सकती है, इसके अलावा कुछ नहीं।"
 
 #: src/ui/settings/broker_words.rs
 msgid "Create a new API key. Tick View and Trade digital assets. Do not tick Withdraw digital assets: DegenView never moves funds, and a key that cannot withdraw cannot be used to empty the account."
@@ -6106,6 +6213,10 @@ msgstr "डैशबोर्ड"
 #: src/model/chart/kind.rs src/ui/drawing/properties/fib_pages.rs
 msgid "Dashed"
 msgstr "डैश वाली"
+
+#: src/ui/settings/metatrader.rs
+msgid "Data"
+msgstr "डेटा"
 
 #: src/ui/settings/window.rs
 msgid "Data Sources"
@@ -6562,8 +6673,8 @@ msgid "Deleted “{name}”."
 msgstr "“{name}” डिलीट किया गया।"
 
 #: src/ui/settings/storage.rs
-msgid "Deletes downloaded logos and saved lookups. Your charts, watchlists, portfolios, alerts and scripts are not affected. Logos and lookups download again as needed."
-msgstr "डाउनलोड किए गए लोगो और सहेजे गए लुकअप डिलीट करता है। आपके चार्ट, वॉचलिस्ट, पोर्टफ़ोलियो, अलर्ट और स्क्रिप्ट पर कोई असर नहीं पड़ता। ज़रूरत पड़ने पर लोगो और लुकअप फिर डाउनलोड हो जाते हैं।"
+msgid "Deletes downloaded logos, saved lookups and kept candles. Your charts, watchlists, portfolios, alerts and scripts are not affected. They download again as needed."
+msgstr "डाउनलोड किए गए लोगो, सहेजे गए लुकअप और रखी गई कैंडल डिलीट करता है। आपके चार्ट, वॉचलिस्ट, पोर्टफ़ोलियो, अलर्ट और स्क्रिप्ट पर कोई असर नहीं पड़ता। ज़रूरत पड़ने पर वे फिर डाउनलोड हो जाते हैं।"
 
 #: src/pine_studio/library/script_actions.rs src/ui/alert/center.rs
 #: src/ui/settings/pine_studio/mod.rs src/ui/settings/sync.rs
@@ -6822,6 +6933,9 @@ msgstr "चुकाए गए डिविडेंड"
 msgid "Dividends per share"
 msgstr "प्रति शेयर डिविडेंड"
 
+msgid "Do not enable withdrawals, universal (account-to-account) transfers or internal transfers. DegenView never moves funds and does not need them."
+msgstr "निकासी, यूनिवर्सल (खातों के बीच) ट्रांसफर या इंटरनल ट्रांसफर चालू न करें। DegenView कभी पैसे नहीं हिलाता और इनकी ज़रूरत नहीं है।"
+
 #: src/ui/settings/broker_words.rs
 msgid "Do not tick Deposit funds, Withdraw funds or Earn funds, or any permission to add or change withdrawal addresses. DegenView never moves funds and does not need them."
 msgstr "Deposit funds, Withdraw funds या Earn funds पर टिक न करें, और निकासी के पते जोड़ने या बदलने की किसी भी अनुमति पर भी नहीं। DegenView कभी फ़ंड नहीं भेजता और उसे इनकी ज़रूरत नहीं है।"
@@ -6837,6 +6951,9 @@ msgstr "Transfer पर टिक न करें। DegenView कभी फ़
 #: src/ui/settings/broker_words.rs
 msgid "Do not tick Withdraw. DegenView never moves funds and does not need it."
 msgstr "Withdraw पर टिक न करें। DegenView कभी फ़ंड नहीं भेजता और उसे इसकी ज़रूरत नहीं है।"
+
+msgid "Do not tick Withdrawal, Account Transfer or Subaccount Transfer. DegenView never moves funds and does not need them."
+msgstr "Withdrawal, Account Transfer या Subaccount Transfer पर टिक न करें। DegenView कभी फ़ंड नहीं भेजता और उसे इनकी ज़रूरत नहीं है।"
 
 #: src/ui/pine/settings_popover.rs
 msgid "Dock beside the charts"
@@ -7046,6 +7163,10 @@ msgstr "हर लेवल को लाइन के रंग में ब�
 #: src/ui/drawing/properties/levels.rs
 msgid "Draw every line in the median's color."
 msgstr "हर लाइन को मीडियन के रंग में बनाएँ।"
+
+#: src/model/chart/context/mod.rs
+msgid "Draw horizontal line at {price}"
+msgstr "{price} पर हॉरिज़ॉन्टल लाइन बनाएँ"
 
 #: src/model/mcp/operation.rs
 msgid "Draw on a chart"
@@ -7654,6 +7775,10 @@ msgstr "कोई संख्या डालें।"
 #: src/ui/chart/session_stats_view/mod.rs
 msgid "Enter a percent, for example 0.5"
 msgstr "प्रतिशत डालें, जैसे 0.5"
+
+#: src/ui/settings/ibkr.rs
+msgid "Enter a port number between 1 and 65535, or leave it empty."
+msgstr "1 से 65535 के बीच कोई पोर्ट नंबर डालें, या खाली छोड़ दें।"
 
 #: src/model/broker/ticket.rs src/ui/trade/order_sheet/status.rs
 msgid "Enter a price."
@@ -8722,6 +8847,10 @@ msgstr "फ़ॉन्ट एडिटर के रूप का हिस्�
 msgid "For a server that closes a connection that says nothing, such as {example}. Empty sends none."
 msgstr "ऐसे सर्वर के लिए जो क्लाइंट के चुप रहने पर कनेक्शन बंद कर देता है, जैसे {example}। खाली होने पर कुछ नहीं भेजा जाता।"
 
+#: src/ui/settings/data_sources/sheet/request.rs
+msgid "For a server that must accept the sign-in before it takes a subscription, such as {example}. Empty sends every message at once."
+msgstr "ऐसे सर्वर के लिए जो सब्सक्रिप्शन लेने से पहले साइन-इन स्वीकार करता है, जैसे {example}। खाली होने पर सभी संदेश एक साथ भेजे जाते हैं।"
+
 #: src/ui/settings/data_sources/sheet.rs
 msgid "For figures released late. Charts and backtests see them only from then."
 msgstr "देर से जारी होने वाले आँकड़ों के लिए। चार्ट और बैकटेस्ट उन्हें तभी से देखते हैं।"
@@ -8913,6 +9042,14 @@ msgstr "फ़्यूचर्स"
 msgid "Futures day"
 msgstr "फ़्यूचर्स कारोबारी दिन"
 
+#: src/ui/settings/metatrader.rs
+msgid "GMT+2/+3, EU summer"
+msgstr "GMT+2/+3, यूरोपीय गर्मी"
+
+#: src/ui/settings/metatrader.rs
+msgid "GMT+2/+3, US summer"
+msgstr "GMT+2/+3, अमेरिकी गर्मी"
+
 #: src/ui/settings/graphics.rs
 msgid "GPU"
 msgstr "GPU"
@@ -9003,6 +9140,10 @@ msgstr "Alpaca से स्टॉक का लंबा इतिहास प
 #: src/ui/trade/order_sheet/mod.rs
 msgid "Getting ready"
 msgstr "तैयारी हो रही है"
+
+#: src/ui/settings/ibkr.rs
+msgid "Getting set up"
+msgstr "सेटअप"
 
 #: src/ui/settings/api_keys.rs
 msgid "Getting your credentials"
@@ -9970,6 +10111,10 @@ msgstr "Pine Studio में"
 msgid "In editor"
 msgstr "एडिटर में"
 
+#: src/ui/settings/ibkr.rs
+msgid "In its settings, open API ▸ Settings and turn on Enable ActiveX and Socket Clients."
+msgstr "उसकी सेटिंग में API ▸ Settings खोलें और Enable ActiveX and Socket Clients चालू करें।"
+
 #: src/ui/portfolio/statistics/win_rate.rs
 msgid "In profit"
 msgstr "मुनाफ़े में"
@@ -10206,6 +10351,10 @@ msgstr "वह यहाँ कंट्रोल के रूप में, �
 msgid "It filled before the cancel arrived."
 msgstr "रद्द करने का अनुरोध पहुँचने से पहले यह फ़िल हो गया।"
 
+#: src/ui/chart/card/error_state.rs
+msgid "It is not available in every country, and it refuses a client that asks too often."
+msgstr "यह हर देश में उपलब्ध नहीं है, और बहुत बार अनुरोध करने वाले क्लाइंट को यह अस्वीकार कर देता है।"
+
 msgid "It is too close to what it is written on, so another color is used until you change it."
 msgstr "यह अपनी पृष्ठभूमि के बहुत करीब है, इसलिए बदलने तक दूसरा रंग इस्तेमाल होता है।"
 
@@ -10324,6 +10473,10 @@ msgstr "रहने दें"
 #: src/ui/settings/sync.rs
 msgid "Keep Local Only"
 msgstr "सिर्फ़ इसी Mac पर रखें"
+
+#: src/ui/settings/metatrader.rs
+msgid "Keep candles on this computer"
+msgstr "कैंडल इस कंप्यूटर पर रखें"
 
 #: src/ui/settings/data_sources/sheet.rs
 msgid "Keep data for (days)"
@@ -10557,7 +10710,7 @@ msgstr "लेबल प्लेसमेंट"
 msgid "Label position"
 msgstr "लेबल की स्थिति"
 
-#: src/ui/chart/settings/style.rs src/ui/drawing/layer/menu.rs
+#: src/model/chart/context/mod.rs src/ui/chart/settings/style.rs src/ui/drawing/layer/menu.rs
 #: src/ui/drawing/properties/fib_pages.rs src/ui/drawing/properties/levels.rs
 msgid "Labels"
 msgstr "लेबल"
@@ -10650,6 +10803,14 @@ msgstr "पिछली भुगतान तारीख"
 msgid "Last price"
 msgstr "अंतिम कीमत"
 
+#: src/model/chart/context/mod.rs src/ui/chart/settings/canvas.rs
+msgid "Last price label"
+msgstr "आखिरी कीमत का टैग"
+
+#: src/model/chart/context/mod.rs src/ui/chart/settings/canvas.rs
+msgid "Last price line"
+msgstr "आखिरी कीमत की लाइन"
+
 #: src/ui/brokers/ibkr/account.rs
 msgid "Last read on {date}."
 msgstr "अंतिम बार {date} को पढ़ा गया।"
@@ -10733,13 +10894,25 @@ msgstr "लेआउट और ड्रॉइंग"
 msgid "Layouts, drawings, watchlists and scripts the TradingView app has loaded."
 msgstr "TradingView ऐप में लोड हुए लेआउट, ड्रॉइंग, वॉचलिस्ट और स्क्रिप्ट।"
 
+#: src/ui/settings/ibkr.rs
+msgid "Leave Read-Only API on: DegenView only reads prices and never places orders."
+msgstr "Read-Only API चालू रहने दें: DegenView केवल कीमतें पढ़ता है और कभी ऑर्डर नहीं देता।"
+
+#: src/ui/settings/ibkr.rs
+msgid "Leave empty for this computer."
+msgstr "इस कंप्यूटर के लिए खाली छोड़ें।"
+
 #: src/ui/settings/data_sources/sheet.rs
-msgid "Leave empty to decide by the size of each value."
-msgstr "हर मान के आकार से तय करने के लिए खाली छोड़ें।"
+msgid "Leave empty to follow the smallest price step, or the size of each value without one."
+msgstr "सबसे छोटे मूल्य चरण का उपयोग करने के लिए खाली छोड़ें; वह न हो तो हर मान के आकार से तय होगा।"
 
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "Leave empty to keep the stored one."
 msgstr "सहेजी हुई रखने के लिए खाली छोड़ें।"
+
+#: src/ui/settings/ibkr.rs
+msgid "Leave empty to look on 7496, 7497, 4001 and 4002, the ports the two programs use."
+msgstr "7496, 7497, 4001 और 4002 पर ढूँढने के लिए खाली छोड़ें, जो दोनों प्रोग्राम के पोर्ट हैं।"
 
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "Leave empty where the address or body already names it."
@@ -11058,7 +11231,7 @@ msgstr "लाइन {line}: {snippet}"
 msgid "Linear Regression Bands"
 msgstr "लीनियर रिग्रेशन बैंड"
 
-#: src/model/drawings/tool.rs src/ui/chart/settings/canvas.rs
+#: src/model/chart/context/mod.rs src/model/drawings/tool.rs src/ui/chart/settings/canvas.rs
 msgid "Lines"
 msgstr "लाइनें"
 
@@ -11173,6 +11346,10 @@ msgstr "लाइव बार, सूचना देता है · {frequenc
 #: src/ui/portfolio/empty.rs src/ui/portfolio/tab/mod.rs
 msgid "Live market value"
 msgstr "लाइव मार्केट वैल्यू"
+
+#: src/ui/settings/window.rs
+msgid "Live prices and history from MetaTrader 5 on this computer."
+msgstr "इस कंप्यूटर पर MetaTrader 5 से लाइव भाव और इतिहास।"
 
 #: src/ui/settings/data_sources/kinds.rs
 msgid "Live prices from your MetaTrader 5 account, through a small bridge app."
@@ -11665,6 +11842,10 @@ msgstr "बाज़ार का डेटा उपलब्ध नहीं �
 msgid "Market data, live price feeds, updates, link previews, webhooks, AI requests, chart sharing and live trading."
 msgstr "मार्केट डेटा, लाइव कीमत फ़ीड, अपडेट, लिंक प्रीव्यू, Webhook, AI अनुरोध, चार्ट शेयरिंग और लाइव ट्रेडिंग।"
 
+#: src/ui/chart/card/error_state.rs
+msgid "Market not found"
+msgstr "मार्केट नहीं मिला"
+
 #: src/ui/chart/symbol_picker/detail/mod.rs
 msgid "Market open"
 msgstr "मार्केट खुला है"
@@ -11853,6 +12034,10 @@ msgid "Messages the script writes in realtime are not kept while logging is off.
 msgstr "लॉगिंग बंद रहने पर स्क्रिप्ट के रियलटाइम में लिखे संदेश नहीं रखे जाते।"
 
 #: src/ui/settings/data_sources/sheet/request.rs
+msgid "Messages to send after that reply, one a line"
+msgstr "उस प्रतिक्रिया के बाद भेजे जाने वाले संदेश, एक पंक्ति में एक"
+
+#: src/ui/settings/data_sources/sheet/request.rs
 msgid "Messages to send once connected, one a line"
 msgstr "कनेक्ट होने पर भेजे जाने वाले संदेश, एक पंक्ति में एक"
 
@@ -11860,9 +12045,41 @@ msgstr "कनेक्ट होने पर भेजे जाने वा�
 msgid "MetaTrader 5"
 msgstr "MetaTrader 5"
 
+#: src/ui/settings/metatrader.rs
+msgid "MetaTrader 5 did not answer: {error}"
+msgstr "MetaTrader 5 ने जवाब नहीं दिया: {error}"
+
 #: src/host/custom/mod.rs
 msgid "MetaTrader 5 is already set up. To connect it again, use More ▸ New token… on its card."
 msgstr "MetaTrader 5 पहले से सेट है। इसे फिर से कनेक्ट करने के लिए उसके कार्ड पर और ▸ नया टोकन… चुनें।"
+
+#: src/ui/settings/metatrader.rs
+msgid "MetaTrader 5 is busy downloading history"
+msgstr "MetaTrader 5 इतिहास डाउनलोड करने में व्यस्त है"
+
+#: src/service/provider_message.rs
+msgid "MetaTrader 5 is downloading this history. It shows in a moment"
+msgstr "MetaTrader 5 यह इतिहास डाउनलोड कर रहा है। यह थोड़ी देर में दिखेगा"
+
+#: src/ui/setup/words.rs
+msgid ""
+"MetaTrader 5 is running on this computer. DegenView can chart your broker's "
+"symbols from it. It only reads: it never signs in or places orders."
+msgstr "इस कंप्यूटर पर MetaTrader 5 चल रहा है। DegenView उससे आपके ब्रोकर के सिंबल के चार्ट दिखा सकता है। यह केवल पढ़ता है: कभी साइन इन नहीं करता और ऑर्डर नहीं देता।"
+
+#: src/ui/settings/metatrader.rs
+msgid "MetaTrader 5 is still starting"
+msgstr "MetaTrader 5 अभी शुरू हो रहा है"
+
+#: src/ui/settings/metatrader.rs
+msgid "MetaTrader 5 runs on Windows only"
+msgstr "MetaTrader 5 केवल Windows पर चलता है"
+
+#: src/ui/settings/metatrader.rs
+msgid ""
+"MetaTrader stamps its bars with the broker's own time. Change it only if "
+"candles show at the wrong hour."
+msgstr "MetaTrader अपनी कैंडल पर ब्रोकर का समय लगाता है। इसे तभी बदलें जब कैंडल गलत घंटे पर दिखें।"
 
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "Method"
@@ -12732,6 +12949,10 @@ msgstr "10 सेकंड में कोई डेटा नहीं आय�
 msgid "No data arrived. The server's last message: {message}"
 msgstr "कोई डेटा नहीं आया। सर्वर का आखिरी संदेश: {message}"
 
+#: src/ui/chart/card/error_state.rs
+msgid "No data available"
+msgstr "कोई डेटा उपलब्ध नहीं है"
+
 #: src/service/provider_message.rs
 msgid "No data is available for {symbol} on Alpaca's free {feed} feed."
 msgstr "Alpaca के मुफ़्त {feed} फ़ीड पर {symbol} का कोई डेटा उपलब्ध नहीं है।"
@@ -13160,6 +13381,10 @@ msgid "Not Now"
 msgstr "अभी नहीं"
 
 #: src/model/watchlist/text.rs
+msgid "Not a MetaTrader 5 symbol like EURUSD"
+msgstr "यह EURUSD जैसा MetaTrader 5 सिंबल नहीं है"
+
+#: src/model/watchlist/text.rs
 msgid "Not a custom data symbol like CUSTOM:NAME or CUSTOM:NAME.FIELD"
 msgstr "CUSTOM:NAME या CUSTOM:NAME.FIELD जैसा कस्टम डेटा सिंबल नहीं है"
 
@@ -13250,6 +13475,10 @@ msgstr "किसी लाइन में नहीं"
 #: src/ui/brokers/ibkr/data.rs src/ui/brokers/ibkr/data_table.rs
 msgid "Not in this statement: {columns}"
 msgstr "इस विवरण में नहीं: {columns}"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Not included in your plan"
+msgstr "आपके प्लान में शामिल नहीं है"
 
 #: src/ui/settings/ai.rs
 msgid "Not installed"
@@ -13966,6 +14195,11 @@ msgstr ""
 msgid "Open Layout"
 msgstr "लेआउट खोलें"
 
+#: src/service/provider_message.rs
+#: src/ui/settings/metatrader.rs
+msgid "Open MetaTrader 5 and sign in to see its prices"
+msgstr "भाव देखने के लिए MetaTrader 5 खोलें और साइन इन करें"
+
 #: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
 msgid "Open P&L"
 msgstr "ओपन P&L"
@@ -14000,6 +14234,9 @@ msgstr "सेटिंग खोलें"
 #: src/ui/settings/api_keys.rs
 msgid "Open Tiingo’s API page"
 msgstr "Tiingo का API पेज खोलें"
+
+msgid "Open Twelve Data’s API keys page"
+msgstr "Twelve Data का API कुंजी पेज खोलें"
 
 #: src/pine_studio/workspace.rs
 msgid "Open a Script"
@@ -14052,6 +14289,9 @@ msgstr "30 दिनों में समाप्त होने वाल�
 #: src/ui/settings/api_keys.rs
 msgid "Open the API Keys section of the dashboard and generate a key."
 msgstr "डैशबोर्ड का API Keys सेक्शन खोलें और कुंजी बनाएँ।"
+
+msgid "Open the API keys page of your dashboard and copy your key."
+msgstr "अपने डैशबोर्ड का API कुंजी पेज खोलें और अपनी कुंजी कॉपी करें।"
 
 #: src/service/snapshot/providers/imgbb.rs
 msgid "Open the API page and copy your API key."
@@ -14372,12 +14612,20 @@ msgid "PAPER order for {symbol} canceled: it is priced in {quote}, which a {curr
 msgstr "{symbol} का पेपर ऑर्डर रद्द: इसकी कीमत {quote} में है, जिसे {currency} खाता दर्ज नहीं कर सकता"
 
 #: src/model/paper/note.rs
+msgid "PAPER order for {symbol} canceled: it was not placed at the contract's size"
+msgstr "{symbol} का पेपर ऑर्डर रद्द: यह कॉन्ट्रैक्ट के आकार पर नहीं लगाया गया था"
+
+#: src/model/paper/note.rs
 msgid "PAPER order modified"
 msgstr "पेपर ऑर्डर संशोधित हुआ"
 
 #: src/model/paper/note.rs
 msgid "PAPER position of {quantity} {symbol} removed with no profit or loss: it is priced in {quote}, which a {currency} account cannot book"
 msgstr "{quantity} {symbol} की पेपर पोज़िशन बिना मुनाफ़े या घाटे के हटाई गई: इसकी कीमत {quote} में है, जिसे {currency} खाता दर्ज नहीं कर सकता"
+
+#: src/model/paper/note.rs
+msgid "PAPER position of {quantity} {symbol} removed with no profit or loss: it was not opened at the contract's size"
+msgstr "{quantity} {symbol} की पेपर पोज़िशन बिना मुनाफ़े या घाटे के हटाई गई: यह कॉन्ट्रैक्ट के आकार पर नहीं खोली गई थी"
 
 #: src/model/paper/note.rs
 msgid "PAPER protection canceled; the position is closed"
@@ -15726,6 +15974,10 @@ msgstr "{price} पर पहुँचा"
 msgid "Read & write"
 msgstr "पढ़ना और लिखना"
 
+#: src/ui/settings/metatrader.rs
+msgid "Read MetaTrader 5"
+msgstr "MetaTrader 5 पढ़ें"
+
 #: src/model/mcp/operation.rs
 msgid "Read a data source again"
 msgstr "डेटा स्रोत फिर से पढ़ें"
@@ -15846,6 +16098,12 @@ msgstr "अपना डेटा पढ़ें"
 #: src/ui/settings/brokers.rs
 msgid "Read {name}'s instructions"
 msgstr "{name} के निर्देश पढ़ें"
+
+msgid "Read-Only lets DegenView read balances and orders. Read-Write with Spot Trade lets it place, change and cancel spot orders. Withdrawal and transfer permissions are never needed."
+msgstr "Read-Only से DegenView बैलेंस और ऑर्डर पढ़ सकता है। Spot Trade के साथ Read-Write से वह स्पॉट ऑर्डर दे, बदल और रद्द कर सकता है। निकासी और ट्रांसफ़र की अनुमतियों की कभी ज़रूरत नहीं होती।"
+
+msgid "Read-only lets DegenView read balances and orders. Enabling spot trading lets it place and cancel spot orders. Withdrawal and transfer permissions are never needed."
+msgstr "केवल पढ़ने की अनुमति से DegenView बैलेंस और ऑर्डर पढ़ सकता है। स्पॉट ट्रेडिंग चालू करने पर वह स्पॉट ऑर्डर दे और रद्द कर सकता है। निकासी और ट्रांसफर की अनुमतियाँ कभी ज़रूरी नहीं हैं।"
 
 #: src/ui/settings/data_sources/words.rs
 msgid "Reading"
@@ -16554,6 +16812,10 @@ msgstr "रीप्ले रिज़ॉल्यूशन। ऑटो सब
 msgid "Replay stopped: no {timeframe} history to replay."
 msgstr "रीप्ले रुक गया: रीप्ले करने के लिए {timeframe} का कोई इतिहास नहीं है।"
 
+#: src/ui/settings/data_sources/sheet/request.rs
+msgid "Reply to wait for"
+msgstr "जिस प्रतिक्रिया की प्रतीक्षा करनी है"
+
 #: src/pine_studio/drawer/mod.rs src/ui/fundamentals/event_popover.rs
 msgid "Report"
 msgstr "रिपोर्ट"
@@ -16806,6 +17068,9 @@ msgstr[1] "अलग से छोड़े गए {count} लेन-देन �
 #: src/pine_studio/editor/diff_view.rs
 msgid "Restoring puts these lines back where they were deleted."
 msgstr "रीस्टोर करने पर ये लाइनें वहीं लौट आती हैं जहाँ से डिलीट हुई थीं।"
+
+msgid "Restrict the key to this computer's public IP address. BingX then refuses the key from anywhere else."
+msgstr "कुंजी को इस कंप्यूटर के सार्वजनिक IP पते तक सीमित करें। तब BingX इसे कहीं और से स्वीकार नहीं करेगा।"
 
 #: src/trading/confirm.rs
 msgid "Rests; never takes"
@@ -17872,6 +18137,9 @@ msgstr "भेजें"
 msgid "Send alert messages to external HTTP endpoints, such as a trading bot or a chat channel."
 msgstr "अलर्ट संदेश बाहरी HTTP एंडपॉइंट पर भेजें, जैसे ट्रेडिंग बॉट या चैट चैनल।"
 
+msgid "Send alerts as Windows notifications while DegenView is open."
+msgstr "DegenView खुला रहने पर अलर्ट को Windows सूचनाओं के रूप में भेजें।"
+
 #: src/ui/settings/window.rs
 msgid "Send alerts through Notification Center, including in the background."
 msgstr "अलर्ट सूचना केंद्र से भेजें, बैकग्राउंड में भी।"
@@ -18100,6 +18368,9 @@ msgstr "SEC EDGAR सेट अप करें"
 msgid "Set up Tiingo to search forex"
 msgstr "फ़ॉरेक्स खोजने के लिए Tiingo सेट अप करें"
 
+msgid "Set up Twelve Data to search its markets"
+msgstr "Twelve Data के मार्केट खोजने के लिए इसे सेट अप करें"
+
 #: src/service/provider_message.rs
 msgid "Set up this provider's API key in Settings first."
 msgstr "पहले सेटिंग में इस प्रदाता की API कुंजी सेट अप करें।"
@@ -18111,6 +18382,9 @@ msgstr "Oanda चार्ट इस्तेमाल करने से प�
 #: src/service/provider_message.rs
 msgid "Set up your Tiingo API key in Settings before using Tiingo charts."
 msgstr "Tiingo चार्ट इस्तेमाल करने से पहले सेटिंग में अपनी Tiingo API कुंजी सेट अप करें।"
+
+msgid "Set up your Twelve Data API key in Settings before using Twelve Data charts."
+msgstr "Twelve Data चार्ट इस्तेमाल करने से पहले सेटिंग्स में अपनी Twelve Data API कुंजी सेट करें।"
 
 #: src/app/window.rs src/ui/chart/card/overlay_card.rs
 #: src/ui/chart/legend/mod.rs src/ui/drawing/layer/menu.rs
@@ -18135,6 +18409,10 @@ msgstr "सेटअप सहायक…"
 #: src/ui/settings/provider_card.rs
 msgid "Setup needed"
 msgstr "सेटअप ज़रूरी"
+
+#: src/ui/settings/metatrader.rs
+msgid "Several terminals are running: choose one"
+msgstr "कई टर्मिनल चल रहे हैं: एक चुनें"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Shade between each band and its mirror."
@@ -18394,6 +18672,10 @@ msgstr "पैनल दिखाएँ"
 msgid "Show problems"
 msgstr "दिक़्क़तें दिखाएँ"
 
+#: src/ui/settings/metatrader.rs
+msgid "Show recent candles first"
+msgstr "हाल की कैंडल पहले दिखाएँ"
+
 #: src/ui/chart/settings/compare.rs
 msgid "Show settings"
 msgstr "सेटिंग दिखाएँ"
@@ -18465,6 +18747,12 @@ msgstr "{total} में से सबसे नई {shown} दिखाई ज
 #: src/ui/brokers/ibkr/data.rs
 msgid "Shown in the table below."
 msgstr "नीचे तालिका में दिखाया गया है।"
+
+msgid "Shown on the API management page of your account"
+msgstr "आपके खाते के API मैनेजमेंट पेज पर दिखता है"
+
+msgid "Shown on the API page of your account"
+msgstr "आपके खाते के API पेज पर दिखता है"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Shown once the bars say whether the price reached the target in time."
@@ -18564,9 +18852,15 @@ msgstr "app.alpaca.markets में साइन इन करें और अ
 msgid "Sign in to binance.com and open Account > API Management."
 msgstr "binance.com में साइन इन करें और Account > API Management खोलें।"
 
+msgid "Sign in to bingx.com and open the API management page of your account (Account > API management)."
+msgstr "bingx.com पर साइन इन करें और अपने खाते का API मैनेजमेंट पेज खोलें (Account > API management)।"
+
 #: src/ui/settings/broker_words.rs
 msgid "Sign in to bitvavo.com and open Settings, then API (account.bitvavo.com/user/api)."
 msgstr "bitvavo.com में साइन इन करें और सेटिंग खोलें, फिर API (account.bitvavo.com/user/api)।"
+
+msgid "Sign in to bybit.com and open Account > API. Only the global bybit.com works: accounts of Bybit's regional sites (such as the EU, Netherlands, Turkey or Kazakhstan sites) use other servers."
+msgstr "bybit.com में साइन इन करें और Account > API खोलें। केवल ग्लोबल bybit.com काम करता है: Bybit की क्षेत्रीय साइटों (जैसे EU, नीदरलैंड, तुर्की या कज़ाख़्स्तान) के खाते दूसरे सर्वर इस्तेमाल करते हैं।"
 
 #: src/ui/settings/sync.rs
 msgid "Sign in to iCloud to delete."
@@ -18949,6 +19243,14 @@ msgstr "रीप्ले शुरू करें"
 #: src/ui/settings/sync.rs
 msgid "Start Syncing"
 msgstr "सिंक शुरू करें"
+
+#: src/ui/settings/ibkr.rs
+msgid "Start Trader Workstation or IB Gateway and sign in to your Interactive Brokers account."
+msgstr "Trader Workstation या IB Gateway चलाएँ और अपने Interactive Brokers खाते में साइन इन करें।"
+
+#: src/ui/settings/ibkr.rs
+msgid "Start Trader Workstation or IB Gateway and turn on its API to use Interactive Brokers charts"
+msgstr "Interactive Brokers चार्ट इस्तेमाल करने के लिए Trader Workstation या IB Gateway चलाएँ और उसका API चालू करें"
 
 #: src/ui/settings/brokers.rs
 msgid "Start a market buy as an amount to spend"
@@ -19692,6 +19994,10 @@ msgstr "टेम्पलेट का नाम"
 msgid "Templates"
 msgstr "टेम्पलेट"
 
+#: src/ui/settings/metatrader.rs
+msgid "Terminal"
+msgstr "टर्मिनल"
+
 #: src/ui/settings/provider_card.rs src/ui/webhook/settings.rs
 msgid "Test"
 msgstr "टेस्ट करें"
@@ -20173,6 +20479,10 @@ msgstr "ब्रोकर पर ध्यान देने की ज़र�
 msgid "The broker's check of this change is out of date. Review it again."
 msgstr "इस बदलाव पर ब्रोकर की जाँच पुरानी हो चुकी है। इसकी दोबारा समीक्षा करें।"
 
+#: src/ui/settings/metatrader.rs
+msgid "The broker's clock could not be found yet, so candle times may be off"
+msgstr "ब्रोकर की घड़ी अभी पता नहीं चल सकी, इसलिए कैंडल का समय गलत हो सकता है"
+
 #: src/ui/settings/storage.rs
 msgid "The cache was already empty."
 msgstr "कैश पहले से खाली था।"
@@ -20349,6 +20659,10 @@ msgstr "देरी पूरे दिनों में होनी चा�
 msgid "The difference between a fast and a slow EMA, a signal line of that difference, and a histogram of the gap. The histogram is darker while momentum is growing. A MACD line crossing its signal is the classic trigger."
 msgstr "तेज़ और धीमे EMA का अंतर, उस अंतर की सिग्नल लाइन, और दोनों के फ़ासले का हिस्टोग्राम। मोमेंटम बढ़ते समय हिस्टोग्राम गहरा होता है। MACD लाइन का अपनी सिग्नल लाइन को पार करना क्लासिक ट्रिगर है।"
 
+#: src/ui/chart/settings/canvas.rs
+msgid "The dotted line across the chart at the last price."
+msgstr "आखिरी कीमत पर चार्ट के आर-पार बिंदीदार लाइन।"
+
 #: src/service/update/archive.rs
 msgid "The download contains an unsafe file path."
 msgstr "डाउनलोड में एक असुरक्षित फ़ाइल पाथ है।"
@@ -20440,6 +20754,10 @@ msgstr "दिख रहा पहला बार 100 होता है; ब�
 #: src/ui/settings/data_sources/words.rs
 msgid "The first page must be a whole number."
 msgstr "पहला पृष्ठ पूर्ण संख्या होना चाहिए।"
+
+#: src/ui/settings/ibkr.rs
+msgid "The first time DegenView connects, the program may ask you to accept it."
+msgstr "DegenView के पहली बार जुड़ने पर प्रोग्राम आपसे उसे स्वीकार करने को कह सकता है।"
 
 #: src/model/labels.rs
 msgid "The formula is not finished."
@@ -20537,6 +20855,10 @@ msgstr "पिछला ऑटोसेव लिखा नहीं जा स�
 #: src/ui/brokers/ibkr/activity.rs
 msgid "The last fills the statement carries, newest first."
 msgstr "विवरण में मौजूद अंतिम फ़िल, नए पहले।"
+
+#: src/ui/chart/settings/canvas.rs
+msgid "The last price's tag on the price axis."
+msgstr "कीमत अक्ष पर आखिरी कीमत का टैग।"
 
 #: src/ui/chart/settings/canvas.rs
 msgid "The last price's tag shows the price alone."
@@ -20659,6 +20981,10 @@ msgstr "IBKR की Flex Web Service configuration में क्वेरी 
 #: src/model/editor_theme/roles.rs
 msgid "The number of the line the caret is on."
 msgstr "कर्सर वाली लाइन का नंबर।"
+
+#: src/ui/settings/metatrader.rs
+msgid "The one running"
+msgstr "जो चल रहा है"
 
 #: src/ui/settings/broker_words.rs
 msgid "The one you chose when you created the key"
@@ -21980,6 +22306,9 @@ msgstr "सिंबल जोड़ने और उसे मान भेज�
 msgid "To place orders from DegenView also tick Create & modify orders and Cancel & close orders, and under WebSocket interface choose On. Without WebSocket interface DegenView cannot follow an order live, so it does not trade with the key."
 msgstr "DegenView से ऑर्डर लगाने के लिए Create & modify orders और Cancel & close orders पर भी टिक करें, और WebSocket interface के तहत On चुनें। WebSocket interface के बिना DegenView किसी ऑर्डर को लाइव नहीं देख सकता, इसलिए वह इस कुंजी से ट्रेड नहीं करता।"
 
+msgid "To place orders from DegenView, also enable spot trading for the key. Leave futures trading off: DegenView trades spot only."
+msgstr "DegenView से ऑर्डर देने के लिए कुंजी पर स्पॉट ट्रेडिंग भी चालू करें। फ्यूचर्स ट्रेडिंग बंद रखें: DegenView केवल स्पॉट में ट्रेड करता है।"
+
 #: src/workspace/chart/snapshot/mod.rs
 msgid "To share this chart, DegenView uploads its image to {destination}."
 msgstr "यह चार्ट शेयर करने के लिए DegenView इसकी इमेज {destination} पर अपलोड करता है।"
@@ -22014,6 +22343,10 @@ msgstr "बहुत ज़्यादा वॉचलिस्ट"
 #: src/pine_studio/drawer/simulation.rs
 msgid "Too many closed trades to reshuffle here"
 msgstr "यहाँ फेंटने के लिए बंद ट्रेड बहुत ज़्यादा हैं"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Too many requests"
+msgstr "बहुत ज़्यादा अनुरोध"
 
 #: src/model/chart/snapshot/mod.rs
 msgid "Too many uploads. Try again in a moment."
@@ -22141,9 +22474,17 @@ msgstr "ट्रेड आईडी कॉलम"
 msgid "Traded"
 msgstr "ट्रेड हुआ"
 
+#: src/ui/settings/metatrader.rs
+msgid "Traded volume"
+msgstr "ट्रेड किया गया वॉल्यूम"
+
 #: src/model/indicators/catalog.rs
 msgid "Traded volume under the candles."
 msgstr "कैंडल के नीचे ट्रेड हुआ वॉल्यूम।"
+
+#: src/ui/settings/ibkr.rs
+msgid "Trader Workstation or IB Gateway is not connected to Interactive Brokers: sign in there"
+msgstr "Trader Workstation या IB Gateway, Interactive Brokers से जुड़ा नहीं है: वहीं साइन इन करें"
 
 #: src/pine_studio/drawer/trades.rs src/ui/paper/tables.rs
 msgid "Trades"
@@ -22342,6 +22683,10 @@ msgstr "मंज़ूरी लेना बंद करें?"
 msgid "Turn on Indicator titles to show inputs."
 msgstr "इनपुट दिखाने के लिए “इंडिकेटर के नाम” चालू करें।"
 
+#: src/service/provider_message.rs
+msgid "Turn on MetaTrader 5 in Settings to chart its symbols"
+msgstr "इसके सिंबल के चार्ट देखने के लिए सेटिंग में MetaTrader 5 चालू करें"
+
 #: src/host/snapshot/mod.rs
 msgid "Turn on a snapshot host in Settings ▸ Snapshots to share."
 msgstr "शेयर करने के लिए सेटिंग ▸ स्नैपशॉट में कोई स्नैपशॉट होस्ट चालू करें।"
@@ -22389,6 +22734,9 @@ msgstr "हर कैंडल का टर्नओवर, चार्ट क
 #: src/model/chart/snapshot/mod.rs
 msgid "Tweet image"
 msgstr "इमेज ट्वीट करें"
+
+msgid "Twelve Data markets are written like AAPL, EUR/USD or BTC/USD"
+msgstr "Twelve Data के मार्केट AAPL, EUR/USD या BTC/USD की तरह लिखे जाते हैं"
 
 #: src/ui/settings/data_sources/words.rs
 msgid "Two columns are named {name}. Give one another name with AS."
@@ -22544,6 +22892,9 @@ msgstr "IP access में कुंजी को इस कंप्यूट�
 #: src/ui/settings/broker_words.rs
 msgid "Under IP address restriction, enter this computer's public IP address. Kraken then refuses the key anywhere else. Give the key an expiry date if you can."
 msgstr "IP address restriction में इस कंप्यूटर का सार्वजनिक IP पता डालें। तब Kraken इस कुंजी को किसी और जगह से स्वीकार नहीं करेगा। हो सके तो कुंजी की समाप्ति तिथि तय करें।"
+
+msgid "Under IP restrictions, link the key to this computer's public IP address. Bybit then refuses the key anywhere else, and expires keys that have no IP address after a while."
+msgstr "IP restrictions में कुंजी को इस कंप्यूटर के सार्वजनिक IP पते से जोड़ें। तब Bybit इस कुंजी को किसी और जगह से स्वीकार नहीं करेगा, और जिन कुंजियों में IP पता नहीं होता, उनकी कुछ समय बाद अवधि समाप्त हो जाती है।"
 
 #: src/pine_studio/menu_bar/edit.rs
 msgid "Undo"
@@ -23650,6 +24001,12 @@ msgstr "उत्तर में अगला कहाँ बताया ह�
 msgid "Where the baseline sits, as a percentage of the chart's height from the bottom."
 msgstr "बेसलाइन कहाँ हो, नीचे से चार्ट की ऊँचाई के प्रतिशत में।"
 
+#: src/ui/settings/metatrader.rs
+msgid ""
+"Where the broker reports it. Otherwise, and for currencies, volume is the "
+"number of price changes."
+msgstr "जहाँ ब्रोकर यह बताता है। वरना, और मुद्राओं के लिए, वॉल्यूम भाव में बदलावों की संख्या होता है।"
+
 #: src/model/pine/bundled/mod.rs
 msgid "Where the close sits inside the recent range, 0 to 100."
 msgstr "हाल की रेंज में क्लोज़ कहाँ है, 0 से 100 तक।"
@@ -23662,6 +24019,10 @@ msgstr "मीडियन कहाँ से शुरू और कहाँ 
 msgid "Where the preview chart sits next to the code"
 msgstr "कोड के साथ प्रीव्यू चार्ट कहाँ रहे"
 
+#: src/ui/settings/ibkr.rs
+msgid "Where the program listens"
+msgstr "प्रोग्राम कहाँ सुनता है"
+
 #: src/pine_studio/profiler/marks.rs
 msgid "Where the time goes"
 msgstr "समय कहाँ लगता है"
@@ -23669,6 +24030,10 @@ msgstr "समय कहाँ लगता है"
 #: src/ui/settings/graphics.rs
 msgid "Which API starts the app first. A change needs a restart; if it cannot start, the app falls back to another."
 msgstr "ऐप पहले किस API से शुरू हो। बदलाव के लिए रीस्टार्ट ज़रूरी है; अगर यह शुरू न हो सके, तो ऐप किसी दूसरे API पर चला जाता है।"
+
+#: src/ui/settings/metatrader.rs
+msgid "Which terminal"
+msgstr "कौन-सा टर्मिनल"
 
 #: src/model/drawings/style.rs
 msgid "White flag"
@@ -23728,6 +24093,9 @@ msgstr "विन रेट"
 #: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
 msgid "Win rate"
 msgstr "जीत दर"
+
+msgid "Windows Notifications"
+msgstr "Windows सूचनाएँ"
 
 #: src/mcp/transport/tls_protect.rs
 msgid "Windows could not protect the TLS key (error {code})"
@@ -23810,6 +24178,10 @@ msgstr "स्क्रिप्ट लिखें या संपादित
 #: src/model/chart/price_format.rs
 msgid "Write out the zeros"
 msgstr "सारे शून्य लिखें"
+
+#: src/ui/settings/data_sources/words.rs
+msgid "Write the reply to wait for as a JSON Pointer, =, and a value, such as {example}, and the messages to send after it."
+msgstr "प्रतीक्षा की जाने वाली प्रतिक्रिया को JSON Pointer, =, और मान के रूप में लिखें, जैसे {example}, और उसके बाद भेजे जाने वाले संदेश भी दें।"
 
 #: src/pine_studio/library/empty_library.rs
 msgid "Write your own scripts"
@@ -23961,6 +24333,18 @@ msgstr "आपके पास वर्शन {version} है।"
 #: src/service/provider_message.rs
 msgid "Your Alpaca plan does not include this data"
 msgstr "आपके Alpaca प्लान में यह डेटा शामिल नहीं है"
+
+#: src/ui/settings/ibkr.rs
+msgid "Your Interactive Brokers market data subscriptions do not include this data"
+msgstr "आपकी Interactive Brokers बाज़ार डेटा सदस्यताओं में यह डेटा शामिल नहीं है"
+
+#: src/ui/setup/words.rs
+msgid "Your broker's markets"
+msgstr "आपके ब्रोकर के बाज़ार"
+
+#: src/ui/setup/words.rs
+msgid "Your broker's prices and history, under its own symbol names"
+msgstr "आपके ब्रोकर के भाव और इतिहास, उसके अपने सिंबल नामों से"
 
 #: src/pine_studio/library/unsaved.rs
 msgid "Your changes will be lost if you close this tab without saving."
@@ -26447,6 +26831,10 @@ msgstr "{provider} इस कंप्यूटर से अनुरोध स
 msgid "{provider} is limiting requests. Trying again shortly."
 msgstr "{provider} अनुरोध सीमित कर रहा है। थोड़ी देर में फिर कोशिश होगी।"
 
+#: src/ui/chart/card/error_state.rs
+msgid "{provider} isn't set up"
+msgstr "{provider} सेट अप नहीं है"
+
 #: src/service/provider_message.rs
 msgid "{provider} refused the request"
 msgstr "{provider} ने अनुरोध अस्वीकार कर दिया"
@@ -26463,6 +26851,10 @@ msgstr "{provider} ने अनुरोध अस्वीकार कर द
 msgid "{provider} refused your API key. Check it in Settings"
 msgstr "{provider} ने आपकी API कुंजी अस्वीकार कर दी। उसे सेटिंग में जाँचें"
 
+#: src/ui/chart/card/error_state.rs
+msgid "{provider} refused your credentials"
+msgstr "{provider} ने आपकी क्रेडेंशियल अस्वीकार कर दीं"
+
 #: src/ui/fundamentals/message.rs
 msgid "{provider} sent an answer DegenView cannot read."
 msgstr "{provider} ने ऐसा जवाब भेजा जिसे DegenView पढ़ नहीं सकता।"
@@ -26470,6 +26862,10 @@ msgstr "{provider} ने ऐसा जवाब भेजा जिसे Degen
 #: src/service/provider_message.rs
 msgid "{provider} sent an answer DegenView could not read"
 msgstr "{provider} ने ऐसा जवाब भेजा जिसे DegenView पढ़ नहीं सका"
+
+#: src/ui/chart/card/error_state.rs
+msgid "{provider} turned this request away"
+msgstr "{provider} ने इस अनुरोध को लौटा दिया"
 
 #: src/ui/portfolio/empty.rs
 msgid "{quantity} at {price}"

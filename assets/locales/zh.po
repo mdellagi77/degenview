@@ -395,8 +395,16 @@ msgstr "此订单正在取消中。"
 msgid "A candle's range, in percent of the first price. Zero takes the average range of the chart's last 20 bars."
 msgstr "单根K线的幅度，按首个价格的百分比计。0 表示取图表最近 20 根K线的平均幅度。"
 
+#: src/ui/settings/metatrader.rs
+msgid "A chart shows its newest candles at once, then loads the rest. MetaTrader may answer nothing else while it downloads them."
+msgstr "图表会立即显示最新的 K 线，然后加载其余部分。下载期间，MetaTrader 可能无法响应其他请求。"
+
 msgid "A chart type DegenView doesn’t draw: your usual one is used"
 msgstr "DegenView 不支持的图表类型：改用您的默认类型"
+
+#: src/ui/settings/metatrader.rs
+msgid "A chart you opened before shows at once, also while MetaTrader is busy or closed. Settings ▸ Storage removes them."
+msgstr "之前打开过的图表会立即显示，即使 MetaTrader 正忙或已关闭。可在“设置 ▸ 存储”中删除。"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "A copy kept in the drawing: later changes to the chart do not move it."
@@ -984,6 +992,9 @@ msgstr "添加 Bitpanda Fusion 的 API 密钥，即可搜索 Bitpanda 的市场�
 msgid "Add a Pine script that calls the log functions and its messages appear here."
 msgstr "添加调用日志函数的 Pine 脚本，它的消息会显示在这里。"
 
+msgid "Add a Twelve Data API key to search and chart US stocks and ETFs, forex pairs, metals and coins. The free plan is enough."
+msgstr "添加 Twelve Data 的 API 密钥，即可搜索美股和 ETF、外汇货币对、金属与加密币并查看图表。免费套餐就够用。"
+
 #: src/ui/portfolio/empty.rs
 msgid "Add a buy or sell, or import your history."
 msgstr "添加买入或卖出，或导入你的历史记录。"
@@ -1161,6 +1172,10 @@ msgstr "添加图片"
 msgid "Add in Settings"
 msgstr "在设置中添加"
 
+#: src/workspace/chart/symbol_picker.rs
+msgid "Add it to see its price"
+msgstr "添加后即可看到价格"
+
 #: src/ui/drawing/properties/fib_pages.rs src/ui/drawing/properties/tests.rs
 msgid "Add level"
 msgstr "添加级别"
@@ -1313,6 +1328,13 @@ msgstr "添加 Oanda 凭据，即可搜索外汇、金属和指数差价合约�
 msgid "Add your Tiingo API key in Settings to see Tiingo quotes"
 msgstr "在设置中添加 Tiingo API 密钥，即可查看 Tiingo 报价"
 
+msgid "Add your Twelve Data API key in Settings to see Twelve Data quotes"
+msgstr "在设置中添加你的 Twelve Data API 密钥，即可查看 Twelve Data 的行情"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Add your credentials in Settings to chart its markets."
+msgstr "在设置中添加你的凭据，即可查看它的市场图表。"
+
 #: src/ui/fundamentals/message.rs
 msgid "Add your email under Settings ▸ SEC EDGAR to load earnings and filings."
 msgstr "请在设置 ▸ SEC EDGAR 中填写邮箱以加载财报和申报文件。"
@@ -1399,6 +1421,10 @@ msgstr "收涨时加上该K线的成交量，收跌时减去，并以总和的�
 #: src/ui/portfolio/transactions.rs
 msgid "Adjustment"
 msgstr "调整"
+
+#: src/ui/settings/metatrader.rs
+msgid "Advanced"
+msgstr "高级"
 
 #: src/ui/settings/data_sources/sheet.rs
 msgid "Advanced options"
@@ -1494,6 +1520,9 @@ msgstr "你的 Pine 脚本触发的提醒会显示在这里。"
 #: src/ui/webhook/settings.rs
 msgid "Alerts send their final message as the request body."
 msgstr "提醒会把最终消息作为请求正文发送。"
+
+msgid "Alerts still fire and are logged here, but Windows will not show them. Turn on notifications for DegenView in Windows Settings."
+msgstr "提醒仍会触发并记录在这里，但 Windows 不会显示它们。在 Windows“设置”中为 DegenView 打开通知。"
 
 #: src/ui/alert/center.rs
 msgid "Alerts still fire and are logged here, but macOS will not show them. Allow DegenView in System Settings."
@@ -2470,6 +2499,10 @@ msgstr "自动"
 msgid "Automatic updates are not available on this platform."
 msgstr "此平台不支持自动更新。"
 
+#: src/ui/settings/metatrader.rs
+msgid "Automatic: {clock}"
+msgstr "自动：{clock}"
+
 #: src/ui/workspace/toolbar.rs
 msgid "Autosave"
 msgstr "自动保存"
@@ -3033,11 +3066,13 @@ msgstr "把您的 TradingView 内容带过来"
 msgid "British Pound"
 msgstr "英镑"
 
-#: src/model/chart/object_tree/mod.rs src/native_bridge.rs
-#: src/ui/brokers/mod.rs src/ui/brokers/picker.rs
-#: src/ui/chart/object_tree/mod.rs src/ui/workspace/toolbar.rs
+#: src/ui/chart/symbol_picker/search.rs
 msgid "Broker"
 msgstr "券商"
+
+#: src/ui/settings/metatrader.rs
+msgid "Broker clock"
+msgstr "券商时钟"
 
 #: src/ui/broker/panel.rs
 msgid "Broker's figure for the changed order: {total}"
@@ -3208,6 +3243,10 @@ msgstr "C"
 msgid "CCI"
 msgstr "CCI"
 
+#: src/ui/chart/symbol_picker/search.rs
+msgid "CFD"
+msgstr "差价合约"
+
 #: src/ui/chart/cmc_gauge.rs
 msgid "CMC Altcoin Season Index, {value} out of 100, {classification}."
 msgstr "CMC 山寨币季指数，{value}（满分 100），{classification}。"
@@ -3294,6 +3333,10 @@ msgstr "可下单"
 #: src/model/portfolio/editor.rs src/ui/paper/account_sheet.rs
 msgid "Can't be negative."
 msgstr "不能为负数。"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Can't reach {provider}"
+msgstr "无法连接到 {provider}"
 
 #: src/ui/trade/order_sheet/mod.rs
 msgid "Can't trade this market here"
@@ -3474,6 +3517,10 @@ msgstr "来自 dxFeed 行情数据的蜡烛图。每个标的都会成为形如 
 
 msgid "Candles from dxFeed, the public demo or your own account."
 msgstr "来自 dxFeed 的蜡烛图,可用公开演示或你自己的账户。"
+
+#: src/ui/setup/words.rs
+msgid "Candles load as you open and scroll a chart"
+msgstr "打开和滚动图表时加载 K 线"
 
 #: src/ui/chart/settings/mod.rs
 msgid "Canvas"
@@ -3740,6 +3787,10 @@ msgstr "通道"
 msgid "Chart"
 msgstr "图表"
 
+#: src/ui/settings/ibkr.rs
+msgid "Chart US shares and funds from Trader Workstation or IB Gateway, with the prices your Interactive Brokers account has."
+msgstr "通过 Trader Workstation 或 IB Gateway 查看美国股票和基金的图表，价格取决于你的 Interactive Brokers 账户。"
+
 msgid "Chart background"
 msgstr "图表背景"
 
@@ -3809,6 +3860,17 @@ msgstr "图表刻度"
 msgid "Charts"
 msgstr "图表"
 
+#: src/ui/settings/ibkr.rs
+msgid "Charts and prices come from the program's market data: real-time where your Interactive Brokers account has the subscription, delayed otherwise. US shares and funds, regular session. DegenView holds no key or password for Interactive Brokers."
+msgstr "图表和价格来自该程序的行情数据：你的 Interactive Brokers 账户有订阅的显示实时数据，否则为延迟数据。美国股票和基金，常规交易时段。DegenView 不保存 Interactive Brokers 的密钥或密码。"
+
+#: src/ui/settings/metatrader.rs
+msgid ""
+"Charts and prices of your broker's symbols, from the terminal running on this "
+"computer. DegenView only reads: it never signs in, starts the terminal or "
+"places orders."
+msgstr "来自本机正在运行的终端的券商标的图表和价格。DegenView 只读取：绝不登录、不启动终端，也不下单。"
+
 #: src/ui/chart/settings/templates/mod.rs
 msgid "Charts that already use it keep their look."
 msgstr "已使用它的图表保持原有外观。"
@@ -3841,6 +3903,10 @@ msgstr "最快每 5 秒检查一次：请输入整数。"
 msgid "Check every (seconds)"
 msgstr "检查间隔（秒）"
 
+#: src/native_bridge.rs
+msgid "Check for Updates…"
+msgstr "检查更新…"
+
 #: src/model/labels.rs
 msgid "Check the formula at “{text}”."
 msgstr "请检查公式中“{text}”处。"
@@ -3857,6 +3923,10 @@ msgstr "检查设置"
 #: src/ui/portfolio/asset_picker.rs src/ui/portfolio/holdings.rs
 msgid "Check the spelling or try a new search."
 msgstr "检查拼写，或换个关键词搜索。"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Check them in Settings, then try again."
+msgstr "请到设置中检查，然后重试。"
 
 #: src/ui/settings/about.rs
 msgid "Checked {ago}"
@@ -3925,6 +3995,9 @@ msgstr "铃声"
 
 msgid "Choose Folder…"
 msgstr "选择文件夹…"
+
+msgid "Choose Read-Only, or Read-Write and tick Spot Trade if you want to place orders from DegenView."
+msgstr "选择 Read-Only；如果要从 DegenView 下单，则选择 Read-Write 并勾选 Spot Trade。"
 
 msgid "Choose TradingView’s data folder"
 msgstr "选择 TradingView 的数据文件夹"
@@ -4738,6 +4811,10 @@ msgstr[0] "编译通过 · {count} 条警告"
 msgid "Compiling the draft"
 msgstr "正在编译草稿"
 
+#: src/ui/settings/ibkr.rs
+msgid "Computer"
+msgstr "计算机"
+
 #: src/model/indicators/catalog.rs
 msgid "Computes a Supertrend with an ATR length of 10 and a multiplier of 3 and marks each bar where its direction flips, up or down."
 msgstr "计算 ATR 长度为 10、倍数为 3 的 Supertrend，并标出方向向上或向下翻转的每根K线。"
@@ -4801,6 +4878,9 @@ msgstr "连接 Tiingo 免费套餐，即可查看货币对、金属和指数差�
 msgid "Connect a Bitpanda Fusion API key to search and chart the crypto markets Bitpanda trades."
 msgstr "连接 Bitpanda Fusion 的 API 密钥，即可搜索 Bitpanda 交易的加密货币市场并查看图表。"
 
+msgid "Connect a Twelve Data API key to search and chart US stocks and ETFs, forex pairs, metals and coins. The free plan is enough."
+msgstr "连接 Twelve Data 的 API 密钥，即可搜索美股和 ETF、外汇货币对、金属与加密币并查看图表。免费套餐就够用。"
+
 #: src/ui/settings/window.rs
 msgid ""
 "Connect a broker to trade for real from your charts. Read-only broker "
@@ -4835,13 +4915,26 @@ msgstr "在“设置”中连接 {venue}，即可为 {assets} 定价。"
 msgid "Connected"
 msgstr "已连接"
 
+#: src/ui/settings/ibkr.rs
+msgid "Connected to Trader Workstation or IB Gateway."
+msgstr "已连接到 Trader Workstation 或 IB Gateway。"
+
 #: src/ui/settings/brokers.rs
 msgid "Connected, but the key could not be saved, so it will be forgotten when you quit. A key saved earlier may still be stored and connect again at the next start: {error}"
 msgstr "已连接，但密钥无法保存，退出后会被遗忘。之前保存的密钥可能仍然存在，下次启动时会再次连接：{error}"
 
+#: src/ui/settings/metatrader.rs
+msgid "Connected, but the terminal is not signed in to its broker"
+msgstr "已连接，但终端未登录到券商"
+
 #: src/ui/settings/brokers.rs
 msgid "Connected. Nothing is saved: connect again after restarting DegenView."
 msgstr "已连接。未保存任何内容：重新启动 DegenView 后需再次连接。"
+
+#: src/ui/settings/metatrader.rs
+msgid "Connected: {count} symbol"
+msgid_plural "Connected: {count} symbols"
+msgstr[0] "已连接：{count} 个标的"
 
 #: src/ui/settings/data_sources/words.rs
 msgid "Connecting"
@@ -5507,6 +5600,10 @@ msgstr "无法检查更新"
 msgid "Couldn't find this pair's network"
 msgstr "找不到此交易对所在的网络"
 
+#: src/ui/chart/card/error_state.rs
+msgid "Couldn't load this chart"
+msgstr "无法加载此图表"
+
 #: src/ui/chart/settings/compare.rs
 msgid "Couldn't load: {message}"
 msgstr "无法加载：{message}"
@@ -5631,9 +5728,15 @@ msgstr "创建主题"
 msgid "Create Your First Script"
 msgstr "创建你的第一个脚本"
 
+msgid "Create a System-generated API key (HMAC). Self-generated (RSA) keys are not supported."
+msgstr "创建系统生成的 (System-generated) API 密钥 (HMAC)。不支持自行生成的 (RSA) 密钥。"
+
 #: src/ui/settings/api_keys.rs
 msgid "Create a free Alpaca account."
 msgstr "创建免费的 Alpaca 账户。"
+
+msgid "Create a free Twelve Data account."
+msgstr "创建免费的 Twelve Data 账户。"
 
 #: src/ui/settings/api_keys.rs
 msgid "Create a free account at tiingo.com."
@@ -5645,6 +5748,9 @@ msgstr "创建绘图组"
 
 msgid "Create a key with the Read scope. Add the Trade scope only if you want to trade from DegenView. Leave Transfer off."
 msgstr "创建一个拥有 Read 权限的密钥。只有想在 DegenView 中交易时才添加 Trade 权限。不要开启 Transfer。"
+
+msgid "Create a new API key. BingX makes a new key read-only: it can read balances and orders and nothing else."
+msgstr "创建新的 API 密钥。BingX 新建的密钥是只读的：只能读取余额和订单，不能做其他事。"
 
 #: src/ui/settings/broker_words.rs
 msgid "Create a new API key. Tick View and Trade digital assets. Do not tick Withdraw digital assets: DegenView never moves funds, and a key that cannot withdraw cannot be used to empty the account."
@@ -6037,6 +6143,10 @@ msgstr "仪表盘"
 #: src/model/chart/kind.rs src/ui/drawing/properties/fib_pages.rs
 msgid "Dashed"
 msgstr "虚线"
+
+#: src/ui/settings/metatrader.rs
+msgid "Data"
+msgstr "数据"
 
 #: src/ui/settings/window.rs
 msgid "Data Sources"
@@ -6490,8 +6600,8 @@ msgid "Deleted “{name}”."
 msgstr "已删除“{name}”。"
 
 #: src/ui/settings/storage.rs
-msgid "Deletes downloaded logos and saved lookups. Your charts, watchlists, portfolios, alerts and scripts are not affected. Logos and lookups download again as needed."
-msgstr "删除已下载的标志和已保存的查询结果。你的图表、自选列表、投资组合、提醒和脚本不受影响。标志和查询结果会在需要时重新下载。"
+msgid "Deletes downloaded logos, saved lookups and kept candles. Your charts, watchlists, portfolios, alerts and scripts are not affected. They download again as needed."
+msgstr "删除已下载的标志、已保存的查询结果和已保存的 K 线。你的图表、自选列表、投资组合、提醒和脚本不受影响。它们会在需要时重新下载。"
 
 #: src/pine_studio/library/script_actions.rs src/ui/alert/center.rs
 #: src/ui/settings/pine_studio/mod.rs src/ui/settings/sync.rs
@@ -6754,6 +6864,9 @@ msgstr "支付股息"
 msgid "Dividends per share"
 msgstr "每股股息"
 
+msgid "Do not enable withdrawals, universal (account-to-account) transfers or internal transfers. DegenView never moves funds and does not need them."
+msgstr "不要开启提现、通用（账户间）划转或内部划转。DegenView 从不转移资金，也不需要这些权限。"
+
 #: src/ui/settings/broker_words.rs
 msgid "Do not tick Deposit funds, Withdraw funds or Earn funds, or any permission to add or change withdrawal addresses. DegenView never moves funds and does not need them."
 msgstr "不要勾选 Deposit funds、Withdraw funds 或 Earn funds，也不要勾选任何添加或更改提现地址的权限。DegenView 从不转移资金，也不需要这些权限。"
@@ -6769,6 +6882,9 @@ msgstr "不要勾选 Transfer。DegenView 从不转移资金，也不需要它�
 #: src/ui/settings/broker_words.rs
 msgid "Do not tick Withdraw. DegenView never moves funds and does not need it."
 msgstr "不要勾选 Withdraw。DegenView 从不转移资金，也不需要它。"
+
+msgid "Do not tick Withdrawal, Account Transfer or Subaccount Transfer. DegenView never moves funds and does not need them."
+msgstr "不要勾选 Withdrawal、Account Transfer 或 Subaccount Transfer。DegenView 从不转移资金，也不需要这些权限。"
 
 #: src/ui/pine/settings_popover.rs
 msgid "Dock beside the charts"
@@ -6977,6 +7093,10 @@ msgstr "所有级别都使用线条颜色绘制。"
 #: src/ui/drawing/properties/levels.rs
 msgid "Draw every line in the median's color."
 msgstr "所有线条都使用中线颜色绘制。"
+
+#: src/model/chart/context/mod.rs
+msgid "Draw horizontal line at {price}"
+msgstr "在 {price} 绘制水平线"
 
 #: src/model/mcp/operation.rs
 msgid "Draw on a chart"
@@ -7584,6 +7704,10 @@ msgstr "输入一个数字。"
 #: src/ui/chart/session_stats_view/mod.rs
 msgid "Enter a percent, for example 0.5"
 msgstr "输入百分比，例如 0.5"
+
+#: src/ui/settings/ibkr.rs
+msgid "Enter a port number between 1 and 65535, or leave it empty."
+msgstr "请输入 1 到 65535 之间的端口号，或留空。"
 
 #: src/model/broker/ticket.rs src/ui/trade/order_sheet/status.rs
 msgid "Enter a price."
@@ -8648,6 +8772,10 @@ msgstr "字体也是编辑器外观的一部分，所以主题可以自带字体
 msgid "For a server that closes a connection that says nothing, such as {example}. Empty sends none."
 msgstr "适用于连接静默时会断开的服务器，例如 {example}。留空表示不发送。"
 
+#: src/ui/settings/data_sources/sheet/request.rs
+msgid "For a server that must accept the sign-in before it takes a subscription, such as {example}. Empty sends every message at once."
+msgstr "适用于必须先接受登录才能订阅的服务器，例如 {example}。留空则一次发送所有消息。"
+
 #: src/ui/settings/data_sources/sheet.rs
 msgid "For figures released late. Charts and backtests see them only from then."
 msgstr "适用于滞后公布的数据。图表和回测从公布时起才能看到。"
@@ -8838,6 +8966,14 @@ msgstr "期货"
 msgid "Futures day"
 msgstr "期货交易日"
 
+#: src/ui/settings/metatrader.rs
+msgid "GMT+2/+3, EU summer"
+msgstr "GMT+2/+3，欧洲夏令时"
+
+#: src/ui/settings/metatrader.rs
+msgid "GMT+2/+3, US summer"
+msgstr "GMT+2/+3，美国夏令时"
+
 #: src/ui/settings/graphics.rs
 msgid "GPU"
 msgstr "GPU"
@@ -8928,6 +9064,10 @@ msgstr "用 Alpaca 获取更长的股票历史"
 #: src/ui/trade/order_sheet/mod.rs
 msgid "Getting ready"
 msgstr "准备中"
+
+#: src/ui/settings/ibkr.rs
+msgid "Getting set up"
+msgstr "设置步骤"
 
 #: src/ui/settings/api_keys.rs
 msgid "Getting your credentials"
@@ -9890,6 +10030,10 @@ msgstr "在 Pine Studio 中"
 msgid "In editor"
 msgstr "编辑器中"
 
+#: src/ui/settings/ibkr.rs
+msgid "In its settings, open API ▸ Settings and turn on Enable ActiveX and Socket Clients."
+msgstr "在其设置中打开 API ▸ Settings，并开启 Enable ActiveX and Socket Clients。"
+
 #: src/ui/portfolio/statistics/win_rate.rs
 msgid "In profit"
 msgstr "盈利"
@@ -10122,6 +10266,10 @@ msgstr "它会作为控件显示在这里，并按你的设置分组。"
 msgid "It filled before the cancel arrived."
 msgstr "取消指令送达前订单已成交。"
 
+#: src/ui/chart/card/error_state.rs
+msgid "It is not available in every country, and it refuses a client that asks too often."
+msgstr "它并非在所有国家和地区可用，并且会拒绝请求过于频繁的客户端。"
+
 msgid "It is too close to what it is written on, so another color is used until you change it."
 msgstr "它与背景过于接近，因此在你更改之前会使用另一种颜色。"
 
@@ -10238,6 +10386,10 @@ msgstr "保留"
 #: src/ui/settings/sync.rs
 msgid "Keep Local Only"
 msgstr "仅保留在本机"
+
+#: src/ui/settings/metatrader.rs
+msgid "Keep candles on this computer"
+msgstr "在此电脑上保存 K 线"
 
 #: src/ui/settings/data_sources/sheet.rs
 msgid "Keep data for (days)"
@@ -10466,7 +10618,7 @@ msgstr "标签位置"
 msgid "Label position"
 msgstr "标签位置"
 
-#: src/ui/chart/settings/style.rs src/ui/drawing/layer/menu.rs
+#: src/model/chart/context/mod.rs src/ui/chart/settings/style.rs src/ui/drawing/layer/menu.rs
 #: src/ui/drawing/properties/fib_pages.rs src/ui/drawing/properties/levels.rs
 msgid "Labels"
 msgstr "标签"
@@ -10559,6 +10711,14 @@ msgstr "最近派息日"
 msgid "Last price"
 msgstr "最新价"
 
+#: src/model/chart/context/mod.rs src/ui/chart/settings/canvas.rs
+msgid "Last price label"
+msgstr "最新价标签"
+
+#: src/model/chart/context/mod.rs src/ui/chart/settings/canvas.rs
+msgid "Last price line"
+msgstr "最新价线"
+
 #: src/ui/brokers/ibkr/account.rs
 msgid "Last read on {date}."
 msgstr "上次读取：{date}。"
@@ -10638,13 +10798,25 @@ msgstr "布局和绘图"
 msgid "Layouts, drawings, watchlists and scripts the TradingView app has loaded."
 msgstr "TradingView 应用已加载的布局、绘图、自选列表和脚本。"
 
+#: src/ui/settings/ibkr.rs
+msgid "Leave Read-Only API on: DegenView only reads prices and never places orders."
+msgstr "保持 Read-Only API 开启：DegenView 只读取价格，从不下单。"
+
+#: src/ui/settings/ibkr.rs
+msgid "Leave empty for this computer."
+msgstr "留空表示本机。"
+
 #: src/ui/settings/data_sources/sheet.rs
-msgid "Leave empty to decide by the size of each value."
-msgstr "留空则按每个数值的大小决定。"
+msgid "Leave empty to follow the smallest price step, or the size of each value without one."
+msgstr "留空则使用最小价格变动；没有时按每个数值的大小决定。"
 
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "Leave empty to keep the stored one."
 msgstr "留空则保留已保存的值。"
+
+#: src/ui/settings/ibkr.rs
+msgid "Leave empty to look on 7496, 7497, 4001 and 4002, the ports the two programs use."
+msgstr "留空则在 7496、7497、4001 和 4002 上查找，这是两个程序使用的端口。"
 
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "Leave empty where the address or body already names it."
@@ -10966,7 +11138,7 @@ msgstr "第 {line} 行：{snippet}"
 msgid "Linear Regression Bands"
 msgstr "线性回归带"
 
-#: src/model/drawings/tool.rs src/ui/chart/settings/canvas.rs
+#: src/model/chart/context/mod.rs src/model/drawings/tool.rs src/ui/chart/settings/canvas.rs
 msgid "Lines"
 msgstr "线条"
 
@@ -11081,6 +11253,10 @@ msgstr "实时K线，会通知 · {frequency}"
 #: src/ui/portfolio/empty.rs src/ui/portfolio/tab/mod.rs
 msgid "Live market value"
 msgstr "实时市值"
+
+#: src/ui/settings/window.rs
+msgid "Live prices and history from MetaTrader 5 on this computer."
+msgstr "来自本机 MetaTrader 5 的实时价格和历史数据。"
 
 #: src/ui/settings/data_sources/kinds.rs
 msgid "Live prices from your MetaTrader 5 account, through a small bridge app."
@@ -11571,6 +11747,10 @@ msgstr "行情数据不可用"
 msgid "Market data, live price feeds, updates, link previews, webhooks, AI requests, chart sharing and live trading."
 msgstr "行情数据、实时价格推送、更新、链接预览、Webhook、AI 请求、图表分享和实盘交易。"
 
+#: src/ui/chart/card/error_state.rs
+msgid "Market not found"
+msgstr "未找到该市场"
+
 #: src/ui/chart/symbol_picker/detail.rs
 msgid "Market open"
 msgstr "市场开盘"
@@ -11758,6 +11938,10 @@ msgid "Messages the script writes in realtime are not kept while logging is off.
 msgstr "日志停用期间，脚本在实时行情中写出的消息不会保留。"
 
 #: src/ui/settings/data_sources/sheet/request.rs
+msgid "Messages to send after that reply, one a line"
+msgstr "该回复之后发送的消息，每行一条"
+
+#: src/ui/settings/data_sources/sheet/request.rs
 msgid "Messages to send once connected, one a line"
 msgstr "连接后发送的消息，每行一条"
 
@@ -11765,9 +11949,41 @@ msgstr "连接后发送的消息，每行一条"
 msgid "MetaTrader 5"
 msgstr "MetaTrader 5"
 
+#: src/ui/settings/metatrader.rs
+msgid "MetaTrader 5 did not answer: {error}"
+msgstr "MetaTrader 5 未响应：{error}"
+
 #: src/host/custom/mod.rs
 msgid "MetaTrader 5 is already set up. To connect it again, use More ▸ New token… on its card."
 msgstr "MetaTrader 5 已设置好。要重新连接，请在其卡片上选择“更多 ▸ 新令牌…”。"
+
+#: src/ui/settings/metatrader.rs
+msgid "MetaTrader 5 is busy downloading history"
+msgstr "MetaTrader 5 正在忙于下载历史数据"
+
+#: src/service/provider_message.rs
+msgid "MetaTrader 5 is downloading this history. It shows in a moment"
+msgstr "MetaTrader 5 正在下载这段历史数据，稍后即会显示"
+
+#: src/ui/setup/words.rs
+msgid ""
+"MetaTrader 5 is running on this computer. DegenView can chart your broker's "
+"symbols from it. It only reads: it never signs in or places orders."
+msgstr "本机正在运行 MetaTrader 5。DegenView 可以用它显示券商标的图表。它只读取：绝不登录，也不下单。"
+
+#: src/ui/settings/metatrader.rs
+msgid "MetaTrader 5 is still starting"
+msgstr "MetaTrader 5 仍在启动"
+
+#: src/ui/settings/metatrader.rs
+msgid "MetaTrader 5 runs on Windows only"
+msgstr "MetaTrader 5 仅支持 Windows"
+
+#: src/ui/settings/metatrader.rs
+msgid ""
+"MetaTrader stamps its bars with the broker's own time. Change it only if "
+"candles show at the wrong hour."
+msgstr "MetaTrader 使用券商时间标记 K 线。仅当 K 线显示在错误的时间时才需要更改。"
 
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "Method"
@@ -12634,6 +12850,10 @@ msgstr "10 秒内没有收到数据。"
 msgid "No data arrived. The server's last message: {message}"
 msgstr "没有收到数据。服务器的最后一条消息：{message}"
 
+#: src/ui/chart/card/error_state.rs
+msgid "No data available"
+msgstr "没有可用数据"
+
 #: src/service/provider_message.rs
 msgid "No data is available for {symbol} on Alpaca's free {feed} feed."
 msgstr "Alpaca 免费的 {feed} 数据源中没有 {symbol} 的数据。"
@@ -13058,6 +13278,10 @@ msgid "Not Now"
 msgstr "暂不"
 
 #: src/model/watchlist/text.rs
+msgid "Not a MetaTrader 5 symbol like EURUSD"
+msgstr "不是 EURUSD 这样的 MetaTrader 5 标的"
+
+#: src/model/watchlist/text.rs
 msgid "Not a custom data symbol like CUSTOM:NAME or CUSTOM:NAME.FIELD"
 msgstr "不是 CUSTOM:NAME 或 CUSTOM:NAME.FIELD 这样的自定义数据代码"
 
@@ -13147,6 +13371,10 @@ msgstr "不属于任何一行"
 #: src/ui/brokers/ibkr/data.rs src/ui/brokers/ibkr/data_table.rs
 msgid "Not in this statement: {columns}"
 msgstr "此报表中没有：{columns}"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Not included in your plan"
+msgstr "你的套餐不包含此项"
 
 #: src/ui/settings/ai.rs
 msgid "Not installed"
@@ -13856,6 +14084,11 @@ msgstr ""
 msgid "Open Layout"
 msgstr "打开布局"
 
+#: src/service/provider_message.rs
+#: src/ui/settings/metatrader.rs
+msgid "Open MetaTrader 5 and sign in to see its prices"
+msgstr "打开 MetaTrader 5 并登录即可查看价格"
+
 #: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
 msgid "Open P&L"
 msgstr "未平仓盈亏"
@@ -13891,6 +14124,9 @@ msgstr "打开设置"
 #: src/ui/settings/api_keys.rs
 msgid "Open Tiingo’s API page"
 msgstr "打开 Tiingo 的 API 页面"
+
+msgid "Open Twelve Data’s API keys page"
+msgstr "打开 Twelve Data 的 API 密钥页面"
 
 #: src/pine_studio/workspace.rs
 msgid "Open a Script"
@@ -13943,6 +14179,9 @@ msgstr "未来 30 天内到期的未平仓卖出期权，最早到期的在前�
 #: src/ui/settings/api_keys.rs
 msgid "Open the API Keys section of the dashboard and generate a key."
 msgstr "打开控制台的“API 密钥”部分并生成密钥。"
+
+msgid "Open the API keys page of your dashboard and copy your key."
+msgstr "在控制台中打开 API 密钥页面，复制你的密钥。"
 
 #: src/service/snapshot/providers/imgbb.rs
 msgid "Open the API page and copy your API key."
@@ -14260,12 +14499,20 @@ msgid "PAPER order for {symbol} canceled: it is priced in {quote}, which a {curr
 msgstr "已取消 {symbol} 的 PAPER 订单：它以 {quote} 计价，{currency} 账户无法入账"
 
 #: src/model/paper/note.rs
+msgid "PAPER order for {symbol} canceled: it was not placed at the contract's size"
+msgstr "已取消 {symbol} 的 PAPER 订单：下单时未按合约规模计算"
+
+#: src/model/paper/note.rs
 msgid "PAPER order modified"
 msgstr "模拟订单已修改"
 
 #: src/model/paper/note.rs
 msgid "PAPER position of {quantity} {symbol} removed with no profit or loss: it is priced in {quote}, which a {currency} account cannot book"
 msgstr "已移除 {quantity} {symbol} 的 PAPER 持仓，不计盈亏：它以 {quote} 计价，{currency} 账户无法入账"
+
+#: src/model/paper/note.rs
+msgid "PAPER position of {quantity} {symbol} removed with no profit or loss: it was not opened at the contract's size"
+msgstr "已移除 {quantity} {symbol} 的 PAPER 持仓，不计盈亏：开仓时未按合约规模计算"
 
 #: src/model/paper/note.rs
 msgid "PAPER protection canceled; the position is closed"
@@ -15599,6 +15846,10 @@ msgstr "已达到 {price}"
 msgid "Read & write"
 msgstr "读写"
 
+#: src/ui/settings/metatrader.rs
+msgid "Read MetaTrader 5"
+msgstr "读取 MetaTrader 5"
+
 #: src/model/mcp/operation.rs
 msgid "Read a data source again"
 msgstr "重新读取数据源"
@@ -15718,6 +15969,12 @@ msgstr "读取你自己的数据"
 #: src/ui/settings/brokers.rs
 msgid "Read {name}'s instructions"
 msgstr "阅读 {name} 的说明"
+
+msgid "Read-Only lets DegenView read balances and orders. Read-Write with Spot Trade lets it place, change and cancel spot orders. Withdrawal and transfer permissions are never needed."
+msgstr "Read-Only 让 DegenView 读取余额和订单。Read-Write 加 Spot Trade 让它下达、修改和撤销现货订单。从不需要提现和划转权限。"
+
+msgid "Read-only lets DegenView read balances and orders. Enabling spot trading lets it place and cancel spot orders. Withdrawal and transfer permissions are never needed."
+msgstr "只读权限让 DegenView 读取余额和订单。开启现货交易后，它可以下现货订单和撤单。提现和划转权限永远不需要。"
 
 #: src/ui/settings/data_sources/words.rs
 msgid "Reading"
@@ -16420,6 +16677,10 @@ msgstr "回放精度。自动会选用能容纳的最细粒度历史；1 根K线
 msgid "Replay stopped: no {timeframe} history to replay."
 msgstr "回放已停止：没有可回放的 {timeframe} 历史。"
 
+#: src/ui/settings/data_sources/sheet/request.rs
+msgid "Reply to wait for"
+msgstr "要等待的回复"
+
 #: src/pine_studio/drawer/mod.rs
 msgid "Report"
 msgstr "报告"
@@ -16671,6 +16932,9 @@ msgstr[0] "恢复 {count} 条单独跳过的交易记录"
 #: src/pine_studio/editor/diff_view.rs
 msgid "Restoring puts these lines back where they were deleted."
 msgstr "恢复会把这些行放回它们被删除的位置。"
+
+msgid "Restrict the key to this computer's public IP address. BingX then refuses the key from anywhere else."
+msgstr "将密钥限制在这台电脑的公网 IP 地址上。之后 BingX 会拒绝从其他任何地方使用该密钥。"
 
 #: src/trading/confirm.rs
 msgid "Rests; never takes"
@@ -17730,6 +17994,9 @@ msgstr "发送"
 msgid "Send alert messages to external HTTP endpoints, such as a trading bot or a chat channel."
 msgstr "将提醒消息发送到外部 HTTP 端点，例如交易机器人或聊天频道。"
 
+msgid "Send alerts as Windows notifications while DegenView is open."
+msgstr "DegenView 打开时，以 Windows 通知发送提醒。"
+
 #: src/ui/settings/window.rs
 msgid "Send alerts through Notification Center, including in the background."
 msgstr "通过通知中心发送提醒，在后台运行时同样有效。"
@@ -17957,6 +18224,9 @@ msgstr "设置 SEC EDGAR"
 msgid "Set up Tiingo to search forex"
 msgstr "配置 Tiingo 以搜索外汇"
 
+msgid "Set up Twelve Data to search its markets"
+msgstr "配置 Twelve Data 以搜索其市场"
+
 #: src/service/provider_message.rs
 msgid "Set up this provider's API key in Settings first."
 msgstr "先在设置中配置此服务商的 API 密钥。"
@@ -17968,6 +18238,9 @@ msgstr "使用 Oanda 图表前，先在设置中配置 Oanda 账户。"
 #: src/service/provider_message.rs
 msgid "Set up your Tiingo API key in Settings before using Tiingo charts."
 msgstr "使用 Tiingo 图表前，先在设置中配置 Tiingo API 密钥。"
+
+msgid "Set up your Twelve Data API key in Settings before using Twelve Data charts."
+msgstr "使用 Twelve Data 图表之前，请先在设置中配置你的 Twelve Data API 密钥。"
 
 #: src/app/window.rs src/ui/chart/card/overlay_card.rs
 #: src/ui/drawing/layer/menu.rs src/ui/window/tab_bar/mod.rs
@@ -17992,6 +18265,10 @@ msgstr "设置助手…"
 #: src/ui/settings/provider_card.rs
 msgid "Setup needed"
 msgstr "需要设置"
+
+#: src/ui/settings/metatrader.rs
+msgid "Several terminals are running: choose one"
+msgstr "有多个终端正在运行：请选择一个"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Shade between each band and its mirror."
@@ -18251,6 +18528,10 @@ msgstr "显示面板"
 msgid "Show problems"
 msgstr "显示问题"
 
+#: src/ui/settings/metatrader.rs
+msgid "Show recent candles first"
+msgstr "优先显示最近的 K 线"
+
 #: src/ui/chart/settings/compare.rs
 msgid "Show settings"
 msgstr "显示设置"
@@ -18322,6 +18603,12 @@ msgstr "显示最新的 {shown} 条，共 {total} 条"
 #: src/ui/brokers/ibkr/data.rs
 msgid "Shown in the table below."
 msgstr "显示在下面的表格中。"
+
+msgid "Shown on the API management page of your account"
+msgstr "显示在你账户的 API 管理页面上"
+
+msgid "Shown on the API page of your account"
+msgstr "显示在你账户的 API 页面上"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Shown once the bars say whether the price reached the target in time."
@@ -18420,9 +18707,15 @@ msgstr "登录 app.alpaca.markets，切换到您的实盘账户（Alpaca 面向�
 msgid "Sign in to binance.com and open Account > API Management."
 msgstr "登录 binance.com，打开“账户”> API Management。"
 
+msgid "Sign in to bingx.com and open the API management page of your account (Account > API management)."
+msgstr "登录 bingx.com，打开账户的 API 管理页面（Account > API management）。"
+
 #: src/ui/settings/broker_words.rs
 msgid "Sign in to bitvavo.com and open Settings, then API (account.bitvavo.com/user/api)."
 msgstr "登录 bitvavo.com，打开“设置”，然后进入 API（account.bitvavo.com/user/api）。"
+
+msgid "Sign in to bybit.com and open Account > API. Only the global bybit.com works: accounts of Bybit's regional sites (such as the EU, Netherlands, Turkey or Kazakhstan sites) use other servers."
+msgstr "登录 bybit.com，打开 Account > API。只有全球站 bybit.com 可用：Bybit 各地区站点（如欧盟、荷兰、土耳其或哈萨克斯坦站）的账户使用其他服务器。"
 
 #: src/ui/settings/sync.rs
 msgid "Sign in to iCloud to delete."
@@ -18802,6 +19095,14 @@ msgstr "开始回放"
 #: src/ui/settings/sync.rs
 msgid "Start Syncing"
 msgstr "开始同步"
+
+#: src/ui/settings/ibkr.rs
+msgid "Start Trader Workstation or IB Gateway and sign in to your Interactive Brokers account."
+msgstr "启动 Trader Workstation 或 IB Gateway，并登录你的 Interactive Brokers 账户。"
+
+#: src/ui/settings/ibkr.rs
+msgid "Start Trader Workstation or IB Gateway and turn on its API to use Interactive Brokers charts"
+msgstr "请启动 Trader Workstation 或 IB Gateway 并开启其 API，以使用 Interactive Brokers 图表"
 
 #: src/ui/settings/brokers.rs
 msgid "Start a market buy as an amount to spend"
@@ -19543,6 +19844,10 @@ msgstr "模板名称"
 msgid "Templates"
 msgstr "模板"
 
+#: src/ui/settings/metatrader.rs
+msgid "Terminal"
+msgstr "终端"
+
 #: src/ui/settings/provider_card.rs src/ui/webhook/settings.rs
 msgid "Test"
 msgstr "测试"
@@ -20023,6 +20328,10 @@ msgstr "券商需要处理。打开设置 ▸ 券商。"
 msgid "The broker's check of this change is out of date. Review it again."
 msgstr "券商对此更改的检查已过期。重新复核一次。"
 
+#: src/ui/settings/metatrader.rs
+msgid "The broker's clock could not be found yet, so candle times may be off"
+msgstr "尚未确定券商时钟，K 线时间可能有偏差"
+
 #: src/ui/settings/storage.rs
 msgid "The cache was already empty."
 msgstr "缓存本来就是空的。"
@@ -20198,6 +20507,10 @@ msgstr "延迟必须是整数天。"
 msgid "The difference between a fast and a slow EMA, a signal line of that difference, and a histogram of the gap. The histogram is darker while momentum is growing. A MACD line crossing its signal is the classic trigger."
 msgstr "快速 EMA 与慢速 EMA 之差、该差值的信号线，以及两者差距的柱状图。动能增强时柱状图颜色更深。MACD 线上穿或下穿信号线是经典的触发信号。"
 
+#: src/ui/chart/settings/canvas.rs
+msgid "The dotted line across the chart at the last price."
+msgstr "图表上最新价位置的横向点线。"
+
 #: src/service/update/archive.rs
 msgid "The download contains an unsafe file path."
 msgstr "下载内容包含不安全的文件路径。"
@@ -20289,6 +20602,10 @@ msgstr "显示的第一根K线为 100，其余为 100 加上各自的涨跌幅�
 #: src/ui/settings/data_sources/words.rs
 msgid "The first page must be a whole number."
 msgstr "首页页码必须是整数。"
+
+#: src/ui/settings/ibkr.rs
+msgid "The first time DegenView connects, the program may ask you to accept it."
+msgstr "DegenView 首次连接时，该程序可能会请你接受连接。"
 
 #: src/model/labels.rs
 msgid "The formula is not finished."
@@ -20392,6 +20709,10 @@ msgstr "上次自动保存写入失败。选择“保存布局”。"
 #: src/ui/brokers/ibkr/activity.rs
 msgid "The last fills the statement carries, newest first."
 msgstr "报表中的最近成交，最新的在前。"
+
+#: src/ui/chart/settings/canvas.rs
+msgid "The last price's tag on the price axis."
+msgstr "价格轴上的最新价标签。"
 
 #: src/ui/chart/settings/canvas.rs
 msgid "The last price's tag shows the price alone."
@@ -20514,6 +20835,10 @@ msgstr "IBKR 的 Flex Web Service 配置中查询旁边的编号。"
 #: src/model/editor_theme/roles.rs
 msgid "The number of the line the caret is on."
 msgstr "文本光标所在行的行号。"
+
+#: src/ui/settings/metatrader.rs
+msgid "The one running"
+msgstr "当前运行的终端"
 
 #: src/ui/settings/broker_words.rs
 msgid "The one you chose when you created the key"
@@ -21829,6 +22154,9 @@ msgstr "添加一个代码并向其发送数值："
 msgid "To place orders from DegenView also tick Create & modify orders and Cancel & close orders, and under WebSocket interface choose On. Without WebSocket interface DegenView cannot follow an order live, so it does not trade with the key."
 msgstr "若要从 DegenView 下单，还要勾选 Create & modify orders 和 Cancel & close orders，并在 WebSocket interface 下选择 On。没有 WebSocket interface，DegenView 无法实时跟踪订单，因此不会用该密钥交易。"
 
+msgid "To place orders from DegenView, also enable spot trading for the key. Leave futures trading off: DegenView trades spot only."
+msgstr "如需从 DegenView 下单，请再为该密钥开启现货交易。保持合约交易关闭：DegenView 只交易现货。"
+
 #: src/workspace/chart/snapshot/mod.rs
 msgid "To share this chart, DegenView uploads its image to {destination}."
 msgstr "要分享此图表，DegenView 会把它的图片上传到 {destination}。"
@@ -21863,6 +22191,10 @@ msgstr "自选列表过多"
 #: src/pine_studio/drawer/simulation.rs
 msgid "Too many closed trades to reshuffle here"
 msgstr "已平仓交易过多，无法在此重排"
+
+#: src/ui/chart/card/error_state.rs
+msgid "Too many requests"
+msgstr "请求过多"
 
 #: src/model/chart/snapshot/mod.rs
 msgid "Too many uploads. Try again in a moment."
@@ -21990,9 +22322,17 @@ msgstr "成交编号列"
 msgid "Traded"
 msgstr "成交"
 
+#: src/ui/settings/metatrader.rs
+msgid "Traded volume"
+msgstr "实际成交量"
+
 #: src/model/indicators/catalog.rs
 msgid "Traded volume under the candles."
 msgstr "K线下方的成交量。"
+
+#: src/ui/settings/ibkr.rs
+msgid "Trader Workstation or IB Gateway is not connected to Interactive Brokers: sign in there"
+msgstr "Trader Workstation 或 IB Gateway 未连接到 Interactive Brokers：请在其中登录"
 
 #: src/pine_studio/drawer/trades.rs src/ui/paper/tables.rs
 msgid "Trades"
@@ -22190,6 +22530,10 @@ msgstr "关闭批准？"
 msgid "Turn on Indicator titles to show inputs."
 msgstr "开启“指标名称”后才能显示指标参数。"
 
+#: src/service/provider_message.rs
+msgid "Turn on MetaTrader 5 in Settings to chart its symbols"
+msgstr "在设置中开启 MetaTrader 5 即可查看其标的图表"
+
 #: src/host/snapshot/mod.rs
 msgid "Turn on a snapshot host in Settings ▸ Snapshots to share."
 msgstr "在设置 ▸ 快照中启用一个快照托管服务后才能分享。"
@@ -22237,6 +22581,9 @@ msgstr "每根K线的成交量，绘制在图表底部。"
 #: src/model/chart/snapshot/mod.rs
 msgid "Tweet image"
 msgstr "在 X 上发布图片"
+
+msgid "Twelve Data markets are written like AAPL, EUR/USD or BTC/USD"
+msgstr "Twelve Data 市场写作 AAPL、EUR/USD 或 BTC/USD"
 
 #: src/ui/settings/data_sources/words.rs
 msgid "Two columns are named {name}. Give one another name with AS."
@@ -22390,6 +22737,9 @@ msgstr "在 IP access 中，将密钥绑定到这台电脑的公网 IP 地址。
 #: src/ui/settings/broker_words.rs
 msgid "Under IP address restriction, enter this computer's public IP address. Kraken then refuses the key anywhere else. Give the key an expiry date if you can."
 msgstr "在 IP address restriction 中填入这台电脑的公网 IP 地址。这样 Kraken 会拒绝其他任何地方使用该密钥。如果可以，请给密钥设置过期日期。"
+
+msgid "Under IP restrictions, link the key to this computer's public IP address. Bybit then refuses the key anywhere else, and expires keys that have no IP address after a while."
+msgstr "在 IP restrictions 中，把密钥绑定到这台电脑的公网 IP 地址。这样 Bybit 会拒绝其他任何地方使用该密钥，未绑定 IP 地址的密钥过一段时间会失效。"
 
 #: src/pine_studio/menu_bar/edit.rs
 msgid "Undo"
@@ -23492,6 +23842,12 @@ msgstr "响应中指示下一页的位置"
 msgid "Where the baseline sits, as a percentage of the chart's height from the bottom."
 msgstr "基线位置，以距图表底部占图表高度的百分比表示。"
 
+#: src/ui/settings/metatrader.rs
+msgid ""
+"Where the broker reports it. Otherwise, and for currencies, volume is the "
+"number of price changes."
+msgstr "仅在券商提供时使用。否则（以及外汇标的）成交量为价格变动次数。"
+
 #: src/model/pine/bundled/mod.rs
 msgid "Where the close sits inside the recent range, 0 to 100."
 msgstr "收盘价位于近期区间的位置，范围 0 到 100。"
@@ -23504,6 +23860,10 @@ msgstr "中线的起止位置。"
 msgid "Where the preview chart sits next to the code"
 msgstr "预览图表相对代码的位置"
 
+#: src/ui/settings/ibkr.rs
+msgid "Where the program listens"
+msgstr "程序监听的位置"
+
 #: src/pine_studio/profiler/marks.rs
 msgid "Where the time goes"
 msgstr "时间花在哪里"
@@ -23511,6 +23871,10 @@ msgstr "时间花在哪里"
 #: src/ui/settings/graphics.rs
 msgid "Which API starts the app first. A change needs a restart; if it cannot start, the app falls back to another."
 msgstr "应用优先使用哪个 API 启动。更改需要重启；如果无法启动，应用会改用其他 API。"
+
+#: src/ui/settings/metatrader.rs
+msgid "Which terminal"
+msgstr "使用哪个终端"
 
 #: src/model/drawings/style.rs
 msgid "White flag"
@@ -23569,6 +23933,9 @@ msgstr "胜率"
 #: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
 msgid "Win rate"
 msgstr "胜率"
+
+msgid "Windows Notifications"
+msgstr "Windows 通知"
 
 #: src/mcp/transport/tls_protect.rs
 msgid "Windows could not protect the TLS key (error {code})"
@@ -23650,6 +24017,10 @@ msgstr "编写或编辑脚本；输入时会实时检查。"
 #: src/model/chart/price_format.rs
 msgid "Write out the zeros"
 msgstr "完整写出零"
+
+#: src/ui/settings/data_sources/words.rs
+msgid "Write the reply to wait for as a JSON Pointer, =, and a value, such as {example}, and the messages to send after it."
+msgstr "请将要等待的回复写成 JSON Pointer、=、值，例如 {example}，并写出之后要发送的消息。"
 
 #: src/pine_studio/library/empty_library.rs
 msgid "Write your own scripts"
@@ -23801,6 +24172,18 @@ msgstr "你使用的版本是 {version}。"
 #: src/service/provider_message.rs
 msgid "Your Alpaca plan does not include this data"
 msgstr "你的 Alpaca 套餐不包含这些数据"
+
+#: src/ui/settings/ibkr.rs
+msgid "Your Interactive Brokers market data subscriptions do not include this data"
+msgstr "你的 Interactive Brokers 行情订阅不包含这些数据"
+
+#: src/ui/setup/words.rs
+msgid "Your broker's markets"
+msgstr "券商的市场"
+
+#: src/ui/setup/words.rs
+msgid "Your broker's prices and history, under its own symbol names"
+msgstr "券商的价格和历史数据，沿用其标的名称"
 
 #: src/pine_studio/library/unsaved.rs
 msgid "Your changes will be lost if you close this tab without saving."
@@ -26106,6 +26489,10 @@ msgstr "{provider} 正在限制来自此计算机的请求：请等待 {seconds}
 msgid "{provider} is limiting requests. Trying again shortly."
 msgstr "{provider} 正在限制请求频率。稍后重试。"
 
+#: src/ui/chart/card/error_state.rs
+msgid "{provider} isn't set up"
+msgstr "{provider} 尚未设置"
+
 #: src/service/provider_message.rs
 msgid "{provider} refused the request"
 msgstr "{provider} 拒绝了请求"
@@ -26122,6 +26509,10 @@ msgstr "{provider} 拒绝了请求，且无法找出出问题的市场"
 msgid "{provider} refused your API key. Check it in Settings"
 msgstr "{provider} 拒绝了你的 API 密钥。到设置中检查一下"
 
+#: src/ui/chart/card/error_state.rs
+msgid "{provider} refused your credentials"
+msgstr "{provider} 拒绝了你的凭据"
+
 #: src/ui/fundamentals/message.rs
 msgid "{provider} sent an answer DegenView cannot read."
 msgstr "{provider} 返回了 DegenView 无法读取的内容。"
@@ -26129,6 +26520,10 @@ msgstr "{provider} 返回了 DegenView 无法读取的内容。"
 #: src/service/provider_message.rs
 msgid "{provider} sent an answer DegenView could not read"
 msgstr "{provider} 返回了 DegenView 无法读取的数据"
+
+#: src/ui/chart/card/error_state.rs
+msgid "{provider} turned this request away"
+msgstr "{provider} 拒绝了此请求"
 
 #: src/ui/portfolio/empty.rs
 msgid "{quantity} at {price}"

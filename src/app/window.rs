@@ -3,7 +3,6 @@ use super::DegenViewApp;
 use super::alert::SharedFxRates;
 use super::mcp::McpQuestions;
 use super::now_ms;
-use super::open_system_settings;
 use super::session::SessionSaveError;
 use super::tabs::SharedTabs;
 use super::tabs::TabContent;
@@ -698,7 +697,7 @@ impl DegenViewApp {
                             BackgroundAlertService::open_login_items();
                         }
                         SettingsHostAction::OpenNotificationSettings => {
-                            open_system_settings("com.apple.Notifications-Settings.extension");
+                            crate::platform::open_notification_settings();
                         }
                         SettingsHostAction::RetryRegistration => {
                             registration.retry(now);
@@ -758,21 +757,21 @@ impl DegenViewApp {
                     let mut asked = false;
                     for action in ibkr_actions {
                         match action {
-                            crate::ui::settings::ibkr::IbkrSettingsAction::SetQueryId(query_id) => {
+                            crate::ui::settings::ibkr_flex::IbkrSettingsAction::SetQueryId(query_id) => {
                                 ibkr.set_query_id(&query_id);
                                 settings_changed = true;
                             }
-                            crate::ui::settings::ibkr::IbkrSettingsAction::SetToken(token) => {
+                            crate::ui::settings::ibkr_flex::IbkrSettingsAction::SetToken(token) => {
                                 ibkr.set_token(&token);
                                 settings_changed = true;
                             }
-                            crate::ui::settings::ibkr::IbkrSettingsAction::RemoveToken => {
+                            crate::ui::settings::ibkr_flex::IbkrSettingsAction::RemoveToken => {
                                 ibkr.remove_token();
                             }
-                            crate::ui::settings::ibkr::IbkrSettingsAction::Refresh => {
+                            crate::ui::settings::ibkr_flex::IbkrSettingsAction::Refresh => {
                                 asked = true;
                             }
-                            crate::ui::settings::ibkr::IbkrSettingsAction::SetWatchlist(prefs) => {
+                            crate::ui::settings::ibkr_flex::IbkrSettingsAction::SetWatchlist(prefs) => {
                                 ibkr.set_watchlist(prefs);
                             }
                         }

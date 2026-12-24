@@ -740,6 +740,12 @@ mod tests {
 
     /// A frame of `candles`, drawn as the chart draws them.
     fn frame<'a>(candles: &'a [Kline], indicators: &'a IndicatorConfig) -> FrameData<'a> {
+        static EMPTY_HELD: std::sync::LazyLock<
+            std::collections::HashMap<
+                u64,
+                std::sync::Arc<degenview_pine::compiler::program::VisualOutput>,
+            >,
+        > = std::sync::LazyLock::new(std::collections::HashMap::new);
         FrameData {
             symbol: "AAPL",
             source: DataSource::Yahoo,
@@ -751,6 +757,7 @@ mod tests {
             bars: candles,
             constructed: None,
             outputs: &[],
+            held_panes: &EMPTY_HELD,
             indicators,
             scripts: None,
             frozen_declared: None,

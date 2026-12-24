@@ -355,6 +355,7 @@ mod tests {
                 ChartType::Candles,
             )
             .expect("a view of the candles");
+        let held_panes = std::collections::HashMap::new();
         let data = FrameData {
             symbol: "BTCUSDT",
             source: harness.source,
@@ -366,6 +367,7 @@ mod tests {
             bars: &candles,
             constructed: None,
             outputs: &[],
+            held_panes: &held_panes,
             indicators: &indicators,
             scripts: None,
             frozen_declared: None,
