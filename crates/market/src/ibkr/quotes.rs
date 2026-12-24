@@ -1,15 +1,18 @@
 //! Watchlist prices: the program's latest trade of each share and the close before it, one call
-//! for a round. A share it has no price for (not listed, or no subscription) is left out of the
-//! answer, so it is shown as having none.
+//! for a round. A trade outside the regular session also carries the extended-hours quote against
+//! the last regular-hours trade. A share it has no price for (not listed, or no subscription) is
+//! left out of the answer, so it is shown as having none.
 
 use super::Ibkr;
 use super::wire::{self, provider_error};
 use crate::error::{ProviderError, Scope};
+use crate::ports::gateway::Price;
 use crate::venue::quotes::{Fetched, Outcome, QuoteRequest, QuoteSource};
 use degenview_market_core::DataSource;
 use degenview_market_core::exchange::Market;
 use degenview_market_core::market::option::OptionContract;
-use degenview_market_core::market::quote::SourceQuote;
+use degenview_market_core::market::quote::{ExtendedQuote, ExtendedSession, SourceQuote};
+use degenview_market_core::market::session;
 use std::collections::HashMap;
 
 /// The most shares priced in one round: the program lets a connection hold some 100 prices.
@@ -71,6 +74,7 @@ impl Ibkr {
             .into_iter()
             .map(|price| (price.ticker.clone(), price))
             .collect();
+        let now_ms = self.clock.now_ms();
         Ok(requests
             .iter()
             .zip(&tickers)
@@ -83,6 +87,7 @@ impl Ibkr {
                         previous_day_price: price.previous_close,
                         timestamp_ms: Some(price.at_ms),
                         market_closed: price.closed,
+                        extended: extended_quote(price, now_ms),
                         ..SourceQuote::default()
                     },
                 ))
@@ -129,5 +134,57 @@ impl Ibkr {
                 ))
             })
             .collect())
+    }
+}
+
+/// The pre or post market price a share last traded at, when the last trade is outside the regular
+/// session. The program's last regular-hours trade (`LastRthTrade`) is the close the extended
+/// price moves from; its `Close` tick is the close before that one where they differ.
+fn extended_quote(price: &Price, now_ms: i64) -> Option<ExtendedQuote> {
+    let clock = session::extended_session(now_ms)?;
+    let session = match clock {
+        ExtendedSession::Pre => ExtendedSession::Pre,
+        ExtendedSession::Post | ExtendedSession::Overnight => ExtendedSession::Post,
+    };
+    let regular_close = match clock {
+        // After the close only today's last regular-hours trade is the close the extended trade
+        // moved from; before the open or in the night, the previous close is the same close.
+        ExtendedSession::Post => price.rth_last,
+        ExtendedSession::Pre | ExtendedSession::Overnight => {
+            price.rth_last.or(price.previous_close)
+        }
+    }?;
+    let last = price.last;
+    if !last.is_finite() || last <= 0.0 || !regular_close.is_finite() || regular_close <= 0.0 {
+        return None;
+    }
+    // No extended trade since the regular close: the quote is the regular session's price.
+    if (last - regular_close).abs() < 1e-9 {
+        return None;
+    }
+    let date = session::trade_date(now_ms);
+    let close_day = match (session, clock) {
+        (ExtendedSession::Pre, _) | (_, ExtendedSession::Overnight) => previous_trading_day(date),
+        _ => date,
+    };
+    let quote = ExtendedQuote {
+        session,
+        price: last,
+        timestamp_ms: now_ms,
+        regular_close,
+        previous_close: price
+            .previous_close
+            .filter(|close| (close - regular_close).abs() > 1e-9),
+        regular_close_ms: session::close_ms(close_day),
+    };
+    quote.holds_at(now_ms).then_some(quote)
+}
+
+fn previous_trading_day(mut day: i64) -> i64 {
+    loop {
+        day -= 1;
+        if session::is_trading_day(day) {
+            return day;
+        }
     }
 }

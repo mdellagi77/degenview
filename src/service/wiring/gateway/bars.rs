@@ -9,7 +9,8 @@ use super::{TwsGateway, wire_error};
 use degenview_market::ports::gateway::{Bar, BarsRequest, Error, Stamp};
 use degenview_market_core::Timeframe;
 use degenview_market_core::lock::lock;
-use ibapi::contracts::Contract;
+use degenview_market_core::market::session::SessionMode;
+use ibapi::contracts::{Contract, SecurityType};
 use ibapi::market_data::TradingHours;
 use ibapi::market_data::historical::{
     BarSize, BarTimestamp, HistoricalDataFrame, ToDuration, WhatToShow,
@@ -23,8 +24,15 @@ use time::OffsetDateTime;
 
 /// Seconds of a regular US session: 09:30 to 16:00.
 const SESSION_SECONDS: u64 = 23_400;
+/// Seconds of an extended US session: 04:00 to 20:00.
+const EXTENDED_SESSION_SECONDS: u64 = 57_600;
+/// The longest the program lets a request be said in days.
+const MOST_DAYS: u64 = 365;
 /// Days since 1970 of the Julian day number 0 offset.
 const JULIAN_DAY_OF_EPOCH: i64 = 2_440_588;
+/// How many times further back an option is asked: a thin contract has bars missing, and a page
+/// short of its count is taken for the start of the history.
+const OPTION_REACH: usize = 3;
 /// How long the first answer of a request may take.
 const FIRST_ANSWER_WITHIN: Duration = Duration::from_secs(40);
 /// How long a kept request stays when no chart asks for it.
@@ -32,7 +40,7 @@ const KEPT_IDLE: Duration = Duration::from_secs(150);
 /// The most requests kept at once: the program limits what a connection streams.
 const KEPT: usize = 6;
 
-pub(super) type LiveKey = (String, Timeframe);
+pub(super) type LiveKey = (String, Timeframe, SessionMode);
 
 /// The newest bars of one chart, current while a thread reads the program's updates into them.
 pub(super) struct Live {
@@ -77,26 +85,28 @@ pub(super) fn bars(gateway: &TwsGateway, request: &BarsRequest<'_>) -> Result<Ve
         request.ticker.to_owned(),
         &contract,
         request.length,
+        request.session,
         request.before_ms,
         request.count,
     )
 }
 
 /// The bars of one contract, share or option, under `live_key`: one `keepUpToDate` request per
-/// key and bar size while the newest bars are asked for.
+/// key, bar size and session while the newest bars are asked for.
 pub(super) fn bars_for(
     gateway: &TwsGateway,
     live_key: String,
     contract: &Contract,
     length: Timeframe,
+    session: SessionMode,
     before_ms: Option<i64>,
     count: usize,
 ) -> Result<Vec<Bar>, Error> {
     let size = bar_size(length)?;
-    let live_key = (live_key, length);
+    let live_key = (live_key, length, session);
     match before_ms {
-        None => newest(gateway, live_key, contract, length, size, count),
-        Some(before_ms) => older(gateway, contract, length, size, count, before_ms),
+        None => newest(gateway, live_key, contract, length, size, session, count),
+        Some(before_ms) => older(gateway, contract, length, size, session, count, before_ms),
     }
 }
 
@@ -128,7 +138,11 @@ fn bar_size(length: Timeframe) -> Result<BarSize, Error> {
 
 /// How far back the program is asked for `count` bars: whole days, with two to spare for the
 /// holidays and half days that hold fewer.
-fn duration(length: Timeframe, count: usize) -> ibapi::market_data::historical::Duration {
+fn duration(
+    length: Timeframe,
+    count: usize,
+    session: SessionMode,
+) -> ibapi::market_data::historical::Duration {
     if length == Timeframe::DAY_1 {
         // Calendar days: five of every seven are sessions.
         let days = count * 7 / 5 + 7;
@@ -139,8 +153,31 @@ fn duration(length: Timeframe, count: usize) -> ibapi::market_data::historical::
         };
     }
     let seconds = count as u64 * (length.nominal_ms() as u64 / 1000);
-    let days = seconds.div_ceil(SESSION_SECONDS) + 2;
+    let session_seconds = if session.is_regular() {
+        SESSION_SECONDS
+    } else {
+        EXTENDED_SESSION_SECONDS
+    };
+    let days = (seconds.div_ceil(session_seconds) + 2).min(MOST_DAYS);
     (days as i32).days()
+}
+
+fn trading_hours(session: SessionMode) -> TradingHours {
+    if session.is_regular() {
+        TradingHours::Regular
+    } else {
+        TradingHours::Extended
+    }
+}
+
+/// How many bars' worth of time to ask for, for `count` bars of `contract`: options reach further
+/// back because a thin contract's pages come back short.
+fn reach(contract: &Contract, count: usize) -> usize {
+    if contract.security_type == Some(SecurityType::Option) {
+        count.saturating_mul(OPTION_REACH)
+    } else {
+        count
+    }
 }
 
 fn newest(
@@ -149,6 +186,7 @@ fn newest(
     contract: &Contract,
     length: Timeframe,
     size: BarSize,
+    session: SessionMode,
     count: usize,
 ) -> Result<Vec<Bar>, Error> {
     if let Some(live) = lock(&gateway.live).get(&live_key).cloned()
@@ -166,9 +204,9 @@ fn newest(
     let subscription = gateway.call(|client| {
         client
             .historical_data(contract, size)
-            .duration(duration(length, wanted))
+            .duration(duration(length, reach(contract, wanted), session))
             .what_to_show(WhatToShow::Trades)
-            .trading_hours(TradingHours::Regular)
+            .trading_hours(trading_hours(session))
             .subscribe_with_updates()
     })?;
     let address = gateway.address();
@@ -257,6 +295,7 @@ fn older(
     contract: &Contract,
     length: Timeframe,
     size: BarSize,
+    session: SessionMode,
     count: usize,
     before_ms: i64,
 ) -> Result<Vec<Bar>, Error> {
@@ -266,10 +305,10 @@ fn older(
     let data = gateway.call(|client| {
         client
             .historical_data(contract, size)
-            .duration(duration(length, count.max(1)))
+            .duration(duration(length, reach(contract, count.max(1)), session))
             .ending(end)
             .what_to_show(WhatToShow::Trades)
-            .trading_hours(TradingHours::Regular)
+            .trading_hours(trading_hours(session))
             .fetch()
     })?;
     Ok(data.bars.iter().filter_map(bar).collect())
@@ -291,4 +330,29 @@ fn bar(bar: &ibapi::market_data::historical::Bar) -> Option<Bar> {
         close: bar.close,
         volume: bar.volume,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_request_is_never_more_than_a_year_in_days() {
+        // A full page of an option's half hours reaches past a year of sessions.
+        assert_eq!(
+            duration(Timeframe::MINUTE_30, 6_000, SessionMode::Regular).to_string(),
+            "365 D"
+        );
+    }
+
+    #[test]
+    fn an_option_reaches_further_back_than_a_share_for_the_same_count() {
+        let share = Contract::stock("AAPL").build();
+        let option = Contract {
+            security_type: Some(SecurityType::Option),
+            ..Contract::default()
+        };
+        assert_eq!(reach(&share, 10), 10);
+        assert_eq!(reach(&option, 10), 30);
+    }
 }

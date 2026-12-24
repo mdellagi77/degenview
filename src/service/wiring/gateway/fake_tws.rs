@@ -470,6 +470,24 @@ fn close_of(days: i64) -> i64 {
     open_of(days) + SESSION_MINUTES * MINUTE
 }
 
+/// The extended session opens at 04:00 New York: five and a half hours before the regular open.
+fn extended_open_of(days: i64) -> i64 {
+    open_of(days) - (5 * 3600 + 30 * 60)
+}
+
+/// The extended session ends at 20:00 New York: four hours after the regular close.
+fn extended_close_of(days: i64) -> i64 {
+    close_of(days) + 4 * 3600
+}
+
+fn session_open_close(days: i64, extended: bool) -> (i64, i64) {
+    if extended {
+        (extended_open_of(days), extended_close_of(days))
+    } else {
+        (open_of(days), close_of(days))
+    }
+}
+
 /// The date a Unix time falls on in New York.
 fn local_days(secs: i64) -> i64 {
     let days = secs.div_euclid(86_400);
@@ -846,15 +864,27 @@ fn parse_bar_size(text: &str) -> Option<i64> {
 
 /// The bars a history request for a market with `base` answers, oldest first, as the program cuts
 /// them: from the session's open in steps of `size`, the last only as far as `now` has seen.
-fn history(base: f64, size: i64, end: i64, window: Window, now: i64) -> Vec<(bool, Candle)> {
+fn history(
+    base: f64,
+    size: i64,
+    end: i64,
+    window: Window,
+    now: i64,
+    extended: bool,
+) -> Vec<(bool, Candle)> {
     let mut days = Vec::new();
     let mut day = local_days(end);
     let floor = day - 4000;
     while day > floor {
-        if is_session_day(day) && open_of(day) < end {
+        let (open, close) = if size == 0 {
+            (open_of(day), close_of(day))
+        } else {
+            session_open_close(day, extended)
+        };
+        if is_session_day(day) && open < end {
             let wanted = match window {
                 Window::Days(n) => (days.len() as i64) < n,
-                Window::Seconds(n) => close_of(day) > end - n,
+                Window::Seconds(n) => close > end - n,
             };
             if !wanted {
                 break;
@@ -866,7 +896,11 @@ fn history(base: f64, size: i64, end: i64, window: Window, now: i64) -> Vec<(boo
     days.reverse();
     let mut bars = Vec::new();
     for day in days {
-        let (open, close) = (open_of(day), close_of(day));
+        let (open, close) = if size == 0 {
+            (open_of(day), close_of(day))
+        } else {
+            session_open_close(day, extended)
+        };
         if size == 0 {
             if let Some(candle) = bar_of(base, open, SESSION_MINUTES * MINUTE, close, end.min(now))
             {
@@ -1145,8 +1179,16 @@ fn read_frame(stream: &mut TcpStream) -> std::io::Result<Vec<u8>> {
 }
 
 enum Sub {
-    Bars { base: f64, size: i64, sent: i64 },
-    Ticks { market: Market, delayed: bool },
+    Bars {
+        base: f64,
+        size: i64,
+        sent: i64,
+        extended: bool,
+    },
+    Ticks {
+        market: Market,
+        delayed: bool,
+    },
 }
 
 fn find_stocks(contract: &wire::Contract) -> Vec<&'static Stock> {
@@ -1536,9 +1578,10 @@ fn serve(mut stream: TcpStream, shared: Arc<Shared>) -> std::io::Result<()> {
                 shared.note(
                     "historical",
                     format!(
-                        "{} {size_text} {duration_text} end={:?} keep={keep}",
+                        "{} {size_text} {duration_text} end={:?} keep={keep} rth={:?}",
                         contract.symbol.clone().unwrap_or_default(),
-                        request.end_date_time.clone().unwrap_or_default()
+                        request.end_date_time.clone().unwrap_or_default(),
+                        request.use_rth
                     ),
                 );
                 let (gap, refused) = {
@@ -1600,7 +1643,10 @@ fn serve(mut stream: TcpStream, shared: Arc<Shared>) -> std::io::Result<()> {
                     .and_then(parse_end)
                     .unwrap_or(now);
                 let base = market.base();
-                let bars = history(base, size, end, window, now);
+                // Protobuf omits `use_rth` when it is false: the program sends `true` for the
+                // regular session alone and nothing for extended hours.
+                let extended = request.use_rth != Some(true);
+                let bars = history(base, size, end, window, now, extended);
                 let start = bars.first().map_or(end, |(_, candle)| candle.start);
                 send(
                     &writer,
@@ -1624,9 +1670,15 @@ fn serve(mut stream: TcpStream, shared: Arc<Shared>) -> std::io::Result<()> {
                 )?;
                 if keep {
                     let sent = bars.last().map_or(0, |(_, candle)| candle.start);
-                    subs.lock()
-                        .unwrap()
-                        .insert(req_id, Sub::Bars { base, size, sent });
+                    subs.lock().unwrap().insert(
+                        req_id,
+                        Sub::Bars {
+                            base,
+                            size,
+                            sent,
+                            extended,
+                        },
+                    );
                 }
             }
             CANCEL_HISTORICAL_DATA => {
@@ -1710,29 +1762,59 @@ fn send_ticks(
     let close_secs = close_of(day) as f64;
     match market {
         Market::Stock(stock) => {
-            let previous = price_at(stock.base, close_secs);
-            send(
-                writer,
-                TICK_PRICE,
-                &wire::TickPrice {
-                    req_id: Some(req_id),
-                    tick_type: Some(close_type),
-                    price: Some(previous),
-                    size: None,
-                    attr_mask: Some(0),
-                },
-            )?;
-            send(
-                writer,
-                TICK_PRICE,
-                &wire::TickPrice {
-                    req_id: Some(req_id),
-                    tick_type: Some(last_type),
-                    price: Some(price_at(stock.base, seen as f64)),
-                    size: Some("100".to_owned()),
-                    attr_mask: Some(0),
-                },
-            )?;
+            let now_day = local_days(now);
+            let session_day = if is_session_day(now_day) {
+                now_day
+            } else {
+                let mut day = now_day - 1;
+                while !is_session_day(day) {
+                    day -= 1;
+                }
+                day
+            };
+            let mut previous_day = session_day - 1;
+            while !is_session_day(previous_day) {
+                previous_day -= 1;
+            }
+            let previous = price_at(stock.base, close_of(previous_day) as f64);
+            let regular = is_open(now);
+            let pre_market = is_session_day(now_day)
+                && now >= extended_open_of(now_day)
+                && now < open_of(now_day);
+            let post_market = is_session_day(now_day)
+                && now >= close_of(now_day)
+                && now < extended_close_of(now_day);
+            let regular_last = if pre_market {
+                previous
+            } else if post_market {
+                price_at(stock.base, close_of(now_day) as f64)
+            } else {
+                price_at(stock.base, seen as f64)
+            };
+            let last = if pre_market || post_market {
+                price_at(stock.base, now as f64)
+            } else if regular {
+                regular_last
+            } else {
+                price_at(stock.base, seen as f64)
+            };
+            for (tick_type, price) in [
+                (close_type, previous),
+                (57, regular_last),
+                (last_type, last),
+            ] {
+                send(
+                    writer,
+                    TICK_PRICE,
+                    &wire::TickPrice {
+                        req_id: Some(req_id),
+                        tick_type: Some(tick_type),
+                        price: Some(price),
+                        size: None,
+                        attr_mask: Some(0),
+                    },
+                )?;
+            }
             send(
                 writer,
                 TICK_SIZE,
@@ -1834,12 +1916,21 @@ fn ticker(
         let mut subs = subs.lock().unwrap();
         for (req_id, sub) in subs.iter_mut() {
             let result = match sub {
-                Sub::Bars { base, size, sent } => {
+                Sub::Bars {
+                    base,
+                    size,
+                    sent,
+                    extended,
+                } => {
                     let days = local_days(now);
-                    if !is_open(now) {
+                    let (open, close) = if *size == 0 {
+                        (open_of(days), close_of(days))
+                    } else {
+                        session_open_close(days, *extended)
+                    };
+                    if !is_session_day(days) || now < open || now >= close {
                         continue;
                     }
-                    let (open, close) = (open_of(days), close_of(days));
                     let (daily, size) = if *size == 0 {
                         (true, SESSION_MINUTES * MINUTE)
                     } else {
@@ -1897,8 +1988,8 @@ mod tests {
         let stock = &STOCKS[0];
         let day = days_from_civil(2026, 12, 16);
         let end = close_of(day);
-        let ones = history(stock.base, 60, end, Window::Days(1), end + 3600);
-        let fives = history(stock.base, 300, end, Window::Days(1), end + 3600);
+        let ones = history(stock.base, 60, end, Window::Days(1), end + 3600, false);
+        let fives = history(stock.base, 300, end, Window::Days(1), end + 3600, false);
         assert_eq!(ones.len() as i64, SESSION_MINUTES);
         assert_eq!(fives.len() as i64, SESSION_MINUTES / 5);
         for (index, (_, five)) in fives.iter().enumerate() {

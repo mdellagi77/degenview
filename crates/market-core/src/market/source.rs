@@ -1496,6 +1496,24 @@ mod tests {
         ] {
             assert!(ibkr.serves(timeframe), "{timeframe:?}");
         }
+        // Its stocks trade a pre and post market; its options do not.
+        assert!(ibkr.has_extended_hours("AAPL"));
+        assert!(!ibkr.has_extended_hours("AAPL261218C00200000"));
+        // Its options are as late as its shares, unlike the other sources', and have no day bars
+        // of their own: days fold from half hours.
+        assert_eq!(ibkr.data_delay("AAPL261218C00200000"), None);
+        assert_eq!(
+            ibkr.own_natives("AAPL261218C00200000", Grid::UsEquities),
+            Some(
+                [
+                    Timeframe::MINUTE_1,
+                    Timeframe::MINUTE_5,
+                    Timeframe::MINUTE_15,
+                    Timeframe::MINUTE_30,
+                ]
+                .as_slice()
+            )
+        );
     }
 
     #[test]
@@ -1535,16 +1553,18 @@ mod tests {
                 DataSource::Moex
             ]
         );
-        // Their markets share the US session, which is what makes a source a stock's. Interactive
-        // Brokers' bars are the regular session's alone, so it has no pre or post market; nor has
-        // Twelve Data, which is no US-session source.
+        // Their markets share the US session, which is what makes a source a stock's. Twelve Data
+        // is no US-session source, so it has no extended hours to show.
         assert!(
             stocks
                 .iter()
-                .filter(|source| **source != DataSource::Ibkr)
                 .all(|source| source.has_extended_hours("AAPL"))
         );
-        assert!(!DataSource::Ibkr.has_extended_hours("AAPL"));
+        assert!(!DataSource::Ibkr.has_extended_hours("AAPL261218C00200000"));
+        assert_eq!(
+            DataSource::Ibkr.sessions("AAPL"),
+            [SessionMode::Regular, SessionMode::Extended]
+        );
         // Its bars close on the New York session's clock, which a countdown follows.
         assert!(DataSource::Ibkr.counts_down_bars_of("AAPL"));
         assert!(DataSource::Ibkr.trades_at(
@@ -1557,6 +1577,8 @@ mod tests {
             SessionMode::Regular,
             1_797_940_800_000 // 12:00 UTC the same day: 07:00 in New York
         ));
+        // The pre market trades then, though the regular session does not.
+        assert!(DataSource::Ibkr.trades_at("AAPL", SessionMode::Extended, 1_797_940_800_000));
         assert!(!DataSource::TwelveData.has_extended_hours("AAPL"));
         assert_eq!(DataSource::TwelveData.market_grid("AAPL"), Grid::UsEquities);
     }

@@ -3,8 +3,9 @@
 use super::{TwsGateway, wire_error};
 use degenview_market::ports::gateway::{Error, Price, Share};
 use degenview_market_core::lock::lock;
+use degenview_market_core::market::session;
 use ibapi::contracts::{Contract, SecurityType};
-use ibapi::market_data::realtime::TickTypes;
+use ibapi::market_data::realtime::{GenericTick, TickTypes};
 use ibapi::subscriptions::SubscriptionItem;
 use std::time::{Duration, Instant};
 
@@ -79,13 +80,18 @@ fn details(gateway: &TwsGateway, ticker: &str, contract: &Contract) -> Option<De
 /// answers.
 pub(super) fn prices(gateway: &TwsGateway, tickers: &[&str]) -> Result<Vec<Price>, Error> {
     let client = gateway.client()?;
+    let extended_clock = session::extended_session(now_ms()).is_some();
     let mut prices = Vec::new();
     for ticker in tickers {
         let contract = Contract::stock(*ticker)
             .on_exchange("SMART")
             .in_currency("USD")
             .build();
-        let subscription = match client.market_data(&contract).subscribe() {
+        let subscription = match client
+            .market_data(&contract)
+            .generic_ticks([GenericTick::LAST_RTH_TRADE])
+            .subscribe()
+        {
             Ok(subscription) => subscription,
             Err(error) => {
                 let error = wire_error(error, || gateway.address());
@@ -95,9 +101,12 @@ pub(super) fn prices(gateway: &TwsGateway, tickers: &[&str]) -> Result<Vec<Price
                 break;
             }
         };
-        let (mut last, mut close) = (None, None);
+        let (mut last, mut close, mut rth_last) = (None, None, None);
         let asked = Instant::now();
-        while asked.elapsed() < PRICE_WITHIN && !(last.is_some() && close.is_some()) {
+        let ready = |last: Option<f64>, close: Option<f64>, rth_last: Option<f64>| {
+            last.is_some() && close.is_some() && (!extended_clock || rth_last.is_some())
+        };
+        while asked.elapsed() < PRICE_WITHIN && !ready(last, close, rth_last) {
             match subscription.next_timeout(PRICE_WITHIN.saturating_sub(asked.elapsed())) {
                 Some(Ok(SubscriptionItem::Data(tick))) => {
                     use ibapi::contracts::tick_types::TickType;
@@ -110,6 +119,7 @@ pub(super) fn prices(gateway: &TwsGateway, tickers: &[&str]) -> Result<Vec<Price
                         match kind {
                             TickType::Last | TickType::DelayedLast => last = Some(price),
                             TickType::Close | TickType::DelayedClose => close = Some(price),
+                            TickType::LastRthTrade => rth_last = Some(price),
                             _ => {}
                         }
                     }
@@ -130,6 +140,7 @@ pub(super) fn prices(gateway: &TwsGateway, tickers: &[&str]) -> Result<Vec<Price
                 ticker: (*ticker).to_owned(),
                 last: price,
                 previous_close: close.filter(|_| last.is_some()),
+                rth_last,
                 at_ms: now_ms,
                 closed: !degenview_market_core::market::session::is_open(now_ms),
             });

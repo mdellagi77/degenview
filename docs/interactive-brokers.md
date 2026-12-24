@@ -12,7 +12,7 @@ allow: real-time where they subscribe, delayed otherwise (the connection asks fo
 | Piece | Where |
 | --- | --- |
 | The source, its natives (1m 5m 15m 30m 1D), grid (`Grid::UsEquities`), grammar (`BRK.B`) | `crates/market-core` (`source.rs`, `natives/mod.rs`, `grammar/ibkr.rs`) |
-| The port: `Gateway { check, bars, search, prices, option_bars, option_prices, option_chain }` and its typed answers | `crates/market/src/ports/gateway.rs`; `FakeGateway` in `ports::fakes` |
+| The port: `Gateway { check, bars, search, prices, option_bars, option_prices, option_chain }` and its typed answers (a bar request's session, a share's last regular-hours trade `rth_last`) | `crates/market/src/ports/gateway.rs`; `FakeGateway` in `ports::fakes` |
 | The venue: candles (paged by `kline_endpoint`), search, quotes, option chains, the program's error codes → `ErrorKind` | `crates/market/src/ibkr/` |
 | The real client (`ibapi`, blocking, no async runtime), connection, pacing, kept bars, option streams and chains | `src/service/wiring/gateway/` |
 | The one setting, `ibkr.connection` (host, port; this computer only) | `service::ibkr`, Settings ▸ Interactive Brokers (`ui::settings::ibkr`) |
@@ -22,31 +22,45 @@ names `ibapi`.
 
 ## What it serves
 
-- **Stocks and ETFs on SMART, in USD, regular session only.** No pre or post market (`has_extended_hours`
-  is false), no non-US listings, forex or futures. Option contracts on US shares and funds are
-  charted, quoted and listed in chains too, as SMART options in USD.
+- **Stocks and ETFs on SMART, in USD, regular session and pre/post market** (04:00 to 20:00 New
+  York, `has_extended_hours`). No non-US listings, forex or futures. Option contracts on US shares
+  and funds are charted, quoted and listed in chains too, as SMART options in USD, in the regular
+  session only.
 - **Natives** 1m, 5m, 15m, 30m, 1D. Hours, weeks and months fold from half hours and days on the
   session grid. IBKR's own `1 hour`, `1 week` and `1 month` bars are **not** used: how they align with
-  `Grid::UsEquities` was not measured.
+  `Grid::UsEquities` was not measured. IBKR's extended-hours bars are asked with
+  `TradingHours::Extended` (its `useRTH=false`), on `Grid::UsExtended`, when a chart shows the
+  pre/post session. Options have no end-of-day bars on the program, so a contract's natives are 1m
+  to 30m and its days fold from half hours.
 - **Ids.** The program writes a share class with a space (`BRK B`); the id is `BRK.B` (`wire::ticker`,
   `wire::id`).
 - **Days** are dated by the program as `YYYYMMDD`; the venue puts them on the UTC midnight of their
   trading date (`Stamp::Day`). Intraday bars are epoch seconds.
 - **Search.** `matching_symbols`, then `contract_details` (once per share, kept) for the company name
   and whether it is an ETF (`stockType`). Only USD listings on US primary exchanges are kept
-  (`US_EXCHANGES`); OTC and Pink are not.
+  (`US_EXCHANGES`); OTC and Pink are not. A whole option contract symbol (`AAPL261218C00200000`)
+  is itself a hit, offered only while the program answers.
 - **Prices.** One short market data stream per share (not a snapshot: snapshots can be charged), the
-  last trade and the previous close, read for up to 3 s. The watchlist asks every 15 s.
+  last trade and the previous close, plus the program's last regular-hours trade (generic tick 318,
+  `LastRthTrade` tick 57), read for up to 3 s. The watchlist asks every 15 s. Outside the regular
+  session the last trade can be a pre- or post-market trade: the venue turns it into an
+  `ExtendedQuote` against that regular close, as the other stock sources do, so a watchlist row
+  shows the regular close and change with the extended price beside them. The chart's regular
+  session shows the same extended price line while the session is shut, and switching its session
+  to Extended loads the pre/post bars.
 - **Options.** A contract's OCC symbol names its root, expiry, right and strike; bars use the same
-  regular-session history and kept-live request under an `opt:` key, and prices one concurrent
-  round of streams for the contracts' last trade, previous close, bid and ask, read for up to 3 s
-  together. A watchlist holding option contracts shows Bid and Ask columns beside Last unless its
-  columns were chosen by hand. A chain asks the listed expiries with
-  `reqSecDefOptParams`, the contracts of one date with `contract_details`, then streams up to 80
-  contracts nearest the underlying's price with open interest and volume generic ticks for up to
-  4 s: bid, ask, last, volume, open interest, implied volatility and the option model's underlying
-  price populate the calls and puts. An unavailable connection or refused subscription comes back
-  as the typed program error, letting the Broker page fall back to Yahoo Finance.
+  regular-session history and kept-live request under an `opt:` key, asking three times further
+  back than a share's because a thin contract has bars missing, with no request longer than 365
+  days. Prices come from one concurrent round of streams for the contracts' last trade, previous
+  close, bid and ask, read for up to 3 s together. A watchlist holding option contracts shows Bid
+  and Ask columns beside Last unless its columns were chosen by hand. A chain asks the listed
+  expiries with `reqSecDefOptParams` (standard multiplier 100 only), the contracts of one date
+  with `contract_details`, then streams the 40 contracts nearest the underlying's price with open
+  interest and volume generic ticks for up to 4 s: bid, ask, last, volume, open interest, implied
+  volatility and the option model's underlying price populate the calls and puts. An unavailable
+  connection or refused subscription comes back as the typed program error, letting the Broker
+  page fall back to Yahoo Finance. Contracts carry no 15-minute delay mark, as shares carry none:
+  the account's subscriptions decide.
 
 ## Connection
 
@@ -72,14 +86,14 @@ names `ibapi`.
 
 - History requests are spaced 450 ms apart (the program refuses identical requests inside 15 s, more
   than 6 per contract in 2 s, and 60 small-bar requests in 10 minutes).
-- The newest bars of a chart come from **one `keepUpToDate` request per chart and bar size**
+- The newest bars of a chart come from **one `keepUpToDate` request per chart, bar size and session**
   (`bars::Live`): the first ask sends it and waits for the bars; later asks (the chart refreshes every
   5 s) are served from what it streamed since. At most 6 are kept, each dropped after 150 s unasked;
   asking for more bars than it holds replaces it.
 - Older pages are one request each, `ending` where the chart's oldest bar begins.
-- Duration is asked as whole days with two to spare for holidays (`bars::duration`); the venue keeps
-  the newest `count`.
-- An option chain keeps at most 80 contracts streaming at once, choosing the strikes nearest the
+- Duration is asked as whole days with two to spare for holidays (`bars::duration`), counted on a
+  regular or extended session's length and capped at 365 days; the venue keeps the newest `count`.
+- An option chain keeps at most 40 contracts streaming at once, choosing the strikes nearest the
   underlying's price on a wide chain, and drops every subscription when its 4 s collection ends.
   An option price round keeps every contract of the batch streaming at once and waits up to 3 s for
   the round, like a share's stream, collecting bid and ask with the last trade and previous close.
@@ -88,9 +102,10 @@ names `ibapi`.
 
 `service::wiring::gateway::fake_tws` is a TCP server that speaks the part of the API protocol the
 gateway uses (`ibapi` 6.2, protobuf frames, server version 228): handshake, client ids, symbol
-search, contract details, history with `keepUpToDate`, market data with delayed and refused cases,
-option chains with synthetic expiries, strikes, quotes, volume, open interest and model
-computations, the program's error codes, a dropped connection. Its prices are a function of time,
+search, contract details, history with `keepUpToDate` (regular and extended-hours bars), market data
+with delayed and refused cases and pre/post-market ticks (including `LastRthTrade`), option chains
+with synthetic expiries, strikes, quotes, volume, open interest and model computations, the
+program's error codes, a dropped connection. Its prices are a function of time,
 so every bar
 size is exactly made of the 1 minute bars it holds, in shares. `fake_tests.rs` runs the real
 `TwsGateway` against it on loopback in `cargo test`; `cargo run --example fake_tws -- 7497` runs
@@ -114,9 +129,11 @@ This was written from `ibapi`'s documented wire facts and its source; no TWS or 
 available when it was built (the fake above stands in for the wire). **Check on first live run:** volume units against TradingView (shares,
 not lots, as the server version implies); the open of a daily bar; that the `DelayedFrozen` switch returns delayed prices without a
 subscription; history depth for 1m/5m; whether 1h/1W/1M could be native; the previous close tick
-(`Close`) before the open; the connection prompt wording; pacing under a long paged history;
-options: the OCC symbol root/expiry spelling, the `reqSecDefOptParams` chain fields and
+(`Close`) before the open; the pre/post-market `Last`, `LastRthTrade` (tick 57, generic tick 318)
+and `Close` tick values and `useRTH=false` extended-hours history; the connection prompt wording;
+pacing under a long paged history; options: the OCC symbol root/expiry spelling, the
+`reqSecDefOptParams` chain fields and
 `option_contracts` contract-details rows, TickOptionComputation tick types and values (10–13/80–83),
 option volume/open-interest generic ticks (100/101 → 29/30 and 27/28), option bid/ask ticks on the
-price streams and the 80-contract stream cap against the account's market-data lines.
+price streams and the 40-contract stream cap against the account's market-data lines.
 Compare candles with TradingView (`NASDAQ:AAPL`) before calling it done, as for any new market.

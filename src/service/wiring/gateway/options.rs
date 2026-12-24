@@ -27,8 +27,11 @@ const CHAIN_WITHIN: Duration = Duration::from_secs(4);
 /// How long a wide chain waits for the underlying's price before choosing its strikes.
 const PICK_WITHIN: Duration = Duration::from_secs(2);
 /// The most option streams one chain opens at once: the program's account allows about a hundred
-/// market-data lines, and the chain keeps the first free ones for the underlying.
-const KEPT: usize = 80;
+/// market-data lines, and the chain leaves room for the underlying, the watchlist and a second
+/// chain.
+const KEPT: usize = 40;
+/// The standard contract multiplier the chain lists; adjusted contracts are another shape.
+const STANDARD_MULTIPLIER: &str = "100";
 
 /// The program's contract for an option, from its OCC symbol.
 pub(super) fn contract(option: &OptionContract) -> Result<Contract, Error> {
@@ -64,6 +67,7 @@ pub(super) fn option_bars(
         format!("opt:{}", request.symbol),
         &contract,
         request.length,
+        degenview_market_core::market::session::SessionMode::Regular,
         request.before_ms,
         request.count,
     )
@@ -224,6 +228,7 @@ pub(super) fn option_chain(
     })?;
     let mut expiries: Vec<i64> = chains
         .iter()
+        .filter(|chain| chain.multiplier == STANDARD_MULTIPLIER)
         .flat_map(|chain| chain.expirations.iter())
         .filter_map(|expiry| expiry.date())
         .map(|date| {

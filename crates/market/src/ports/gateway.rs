@@ -10,6 +10,7 @@
 
 use degenview_market_core::Timeframe;
 use degenview_market_core::market::option::OptionContract;
+use degenview_market_core::market::session::SessionMode;
 
 /// When a bar opened, as the program states it.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -39,6 +40,8 @@ pub struct BarsRequest<'a> {
     pub ticker: &'a str,
     /// A length the program serves itself (`DataSource::natives`).
     pub length: Timeframe,
+    /// The hours the chart shows: regular session only, or extended hours too.
+    pub session: SessionMode,
     /// Only the bars that opened before this moment (milliseconds), or the newest, which the app
     /// keeps current while a chart asks for them.
     pub before_ms: Option<i64>,
@@ -113,13 +116,15 @@ pub struct Share {
     pub fund: bool,
 }
 
-/// A share's latest price.
+/// A share's latest price, including a pre- or post-market trade, and its quote fields.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Price {
     pub ticker: String,
     pub last: f64,
     /// The close of the session before the one the last price is in, where the program says.
     pub previous_close: Option<f64>,
+    /// The last regular-trading-hours traded price, where the program sends it.
+    pub rth_last: Option<f64>,
     /// When the last price was made, in milliseconds since 1970.
     pub at_ms: i64,
     /// Whether the exchange is shut.

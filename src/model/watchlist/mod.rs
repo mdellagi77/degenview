@@ -326,6 +326,9 @@ pub struct WatchlistDisplaySettings {
     pub shows_chart: bool,
     /// Whether rows lead with the company name (default) or only the ticker symbol.
     pub symbol_display: WatchlistSymbolDisplay,
+    /// Whether the user has picked the columns, even if that choice matches the default. Keeps an
+    /// untouched option list from re-showing Bid and Ask after the user hid them.
+    pub columns_chosen: bool,
 }
 
 impl Default for WatchlistDisplaySettings {
@@ -336,6 +339,7 @@ impl Default for WatchlistDisplaySettings {
             shows_description: true,
             shows_chart: true,
             symbol_display: WatchlistSymbolDisplay::default(),
+            columns_chosen: false,
         }
     }
 }
@@ -347,6 +351,7 @@ impl WatchlistDisplaySettings {
         if visible == shown {
             return;
         }
+        self.columns_chosen = true;
         self.columns = WatchlistColumn::ALL
             .into_iter()
             .filter(|candidate| {
@@ -374,6 +379,8 @@ struct StoredDisplay {
     shows_bid: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     shows_ask: bool,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    columns_chosen: bool,
     #[serde(skip_serializing_if = "std::ops::Not::not")]
     shows_extended_hours: bool,
     /// Ascending or not, while the list is sorted by extended hours; `sort` is then Manual.
@@ -403,6 +410,7 @@ impl From<WatchlistDisplaySettings> for StoredDisplay {
         Self {
             shows_bid,
             shows_ask,
+            columns_chosen: display.columns_chosen,
             shows_extended_hours,
             columns,
             sort: if by_extended {
@@ -435,6 +443,7 @@ impl From<StoredDisplay> for WatchlistDisplaySettings {
             // Persisted separately in the `watchlist.symbolDisplay` setting so older builds never
             // strip it when re-saving a watchlist.
             symbol_display: WatchlistSymbolDisplay::default(),
+            columns_chosen: false,
         };
         if stored.shows_bid {
             display.set_column(WatchlistColumn::Bid, true);
@@ -445,6 +454,9 @@ impl From<StoredDisplay> for WatchlistDisplaySettings {
         if stored.shows_extended_hours {
             display.set_column(WatchlistColumn::ExtendedHours, true);
         }
+        // Restore the user's choice after the stored columns are applied, so an untouched list
+        // whose columns were revealed automatically stays untouched.
+        display.columns_chosen = stored.columns_chosen;
         display
     }
 }
@@ -913,11 +925,13 @@ impl Watchlist {
                     .is_some()
             });
         let default = WatchlistDisplaySettings::default();
-        if !has_options || self.display.columns != default.columns {
+        if !has_options || self.display.columns_chosen || self.display.columns != default.columns {
             return false;
         }
         self.display.set_column(WatchlistColumn::Bid, true);
         self.display.set_column(WatchlistColumn::Ask, true);
+        // Revealing the default is not the user picking columns.
+        self.display.columns_chosen = false;
         true
     }
 
@@ -1901,11 +1915,38 @@ mod tests {
             ]
         );
         assert!(!old.repair());
-        // Columns the user chose are left alone.
+        // Columns the user chose are left alone, even when they hide both back to the default
+        // and the list is saved and read again.
         old.display.set_column(WatchlistColumn::Bid, false);
-        let chosen = old.display.columns.clone();
-        assert!(!old.repair());
-        assert_eq!(old.display.columns, chosen);
+        old.display.set_column(WatchlistColumn::Ask, false);
+        assert_eq!(
+            old.display.columns,
+            [WatchlistColumn::Last, WatchlistColumn::ChangePercent]
+        );
+        let stored = serde_json::to_value(&old.display).unwrap();
+        assert_eq!(stored["columns_chosen"], true);
+        let mut read: WatchlistDisplaySettings = serde_json::from_value(stored).unwrap();
+        assert!(read.columns_chosen);
+        let mut reloaded = Watchlist::new("Reloaded");
+        reloaded.display = read.clone();
+        reloaded.entries.push(WatchlistEntry::Instrument(
+            WatchlistInstrument::for_contract(DataSource::Ibkr, "AAPL261218C00200000"),
+        ));
+        assert!(!reloaded.repair());
+        assert_eq!(
+            reloaded.display.columns,
+            [WatchlistColumn::Last, WatchlistColumn::ChangePercent]
+        );
+        // Showing one of them again is a choice of its own.
+        read.set_column(WatchlistColumn::Bid, true);
+        assert_eq!(
+            read.columns,
+            [
+                WatchlistColumn::Last,
+                WatchlistColumn::Bid,
+                WatchlistColumn::ChangePercent
+            ]
+        );
     }
 
     #[test]
@@ -1913,6 +1954,7 @@ mod tests {
         let mut display = WatchlistDisplaySettings::default();
         display.set_column(WatchlistColumn::Bid, true);
         display.set_column(WatchlistColumn::Ask, true);
+        assert!(display.columns_chosen);
         let stored = serde_json::to_value(&display).unwrap();
         assert_eq!(
             stored["columns"],
@@ -1920,11 +1962,13 @@ mod tests {
         );
         assert_eq!(stored["shows_bid"], true);
         assert_eq!(stored["shows_ask"], true);
+        assert_eq!(stored["columns_chosen"], true);
         let read: WatchlistDisplaySettings = serde_json::from_value(stored).unwrap();
         assert_eq!(read, display);
         let default = serde_json::to_value(WatchlistDisplaySettings::default()).unwrap();
         assert!(default.get("shows_bid").is_none());
         assert!(default.get("shows_ask").is_none());
+        assert!(default.get("columns_chosen").is_none());
     }
 
     #[test]

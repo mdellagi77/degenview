@@ -3,17 +3,16 @@
 //! its paging, its name of a market and how one page is asked for. What every one of them shares
 //! is here: the fold plan, the cap before the fold, the pages and the shape of the answer.
 
-use super::candles::plan;
+use super::candles::market_plan;
 use super::paging::{HistoryStart, Paging};
 use super::venue::candles::{CandleRequest, Span};
 use crate::error::ProviderError;
 use degenview_market_core::market::bucket::FoldPlan;
-use degenview_market_core::{DataSource, Kline, Timeframe, VenueSymbol};
+use degenview_market_core::market::session::SessionMode;
+use degenview_market_core::{Kline, Timeframe, VenueSymbol};
 
 /// One exchange's REST kline endpoint.
 pub(crate) trait KlineEndpoint {
-    /// The source whose natives and grid plan the requests.
-    const SOURCE: DataSource;
     /// How the endpoint's history is paged.
     const PAGING: Paging;
 
@@ -27,6 +26,19 @@ pub(crate) trait KlineEndpoint {
         limit: usize,
         before: Option<i64>,
     ) -> Result<Vec<Kline>, ProviderError>;
+
+    /// [`Self::page`] for the hours a chart shows; an endpoint with only regular hours ignores
+    /// `session`.
+    fn page_in_session(
+        &self,
+        id: &str,
+        _session: SessionMode,
+        base: Timeframe,
+        limit: usize,
+        before: Option<i64>,
+    ) -> Result<Vec<Kline>, ProviderError> {
+        self.page(id, base, limit, before)
+    }
 
     /// For a rolling window: whether a candle of `base` opening at `first_ms` is the market's
     /// first rather than the window's edge. An endpoint that cannot tell says no.
@@ -74,7 +86,7 @@ fn latest<E: KlineEndpoint>(
     timeframe: Timeframe,
     limit: usize,
 ) -> Result<Vec<Kline>, ProviderError> {
-    let plan = plan(E::SOURCE, timeframe)?;
+    let plan = market_plan(symbol, timeframe)?;
     let id = symbol.as_str();
     let requested = E::PAGING.requested(plan, limit);
     let windowed = matches!(
@@ -84,9 +96,9 @@ fn latest<E: KlineEndpoint>(
     if requested > E::PAGING.page || windowed {
         // More base candles than one request holds, or than it may happen to hold: page back from
         // now.
-        return page_back(endpoint, id, plan, 0, now_ms + 1, limit);
+        return page_back(endpoint, symbol, plan, 0, now_ms + 1, limit);
     }
-    let rows = endpoint.page(id, plan.base(), requested, None)?;
+    let rows = endpoint.page_in_session(id, symbol.session(), plan.base(), requested, None)?;
     Ok(match whole_from(endpoint, plan.base(), &rows, 0) {
         Some(since) => plan.shape_since(rows, requested, since, limit),
         None => plan.shape(rows, requested, limit),
@@ -102,21 +114,23 @@ fn range<E: KlineEndpoint>(
     end_ms: i64,
     max: usize,
 ) -> Result<Vec<Kline>, ProviderError> {
-    let plan = plan(E::SOURCE, timeframe)?;
-    page_back(endpoint, symbol.as_str(), plan, start_ms, end_ms, max)
+    let plan = market_plan(symbol, timeframe)?;
+    page_back(endpoint, symbol, plan, start_ms, end_ms, max)
 }
 
 /// The newest `max` candles of `plan`'s target that open in `[start_ms, end_ms)`, paged back from
 /// `end_ms`.
 fn page_back<E: KlineEndpoint>(
     endpoint: &E,
-    id: &str,
+    symbol: &VenueSymbol,
     plan: FoldPlan,
     start_ms: i64,
     end_ms: i64,
     max: usize,
 ) -> Result<Vec<Kline>, ProviderError> {
     let base = plan.base();
+    let id = symbol.as_str();
+    let session = symbol.session();
     // What cannot be reached is not asked for: an answer that fills this is one the reach cut
     // short, so its oldest fold is dropped as a fragment; a shorter one is the market's start.
     let requested = E::PAGING
@@ -136,7 +150,7 @@ fn page_back<E: KlineEndpoint>(
         if wanted == 0 {
             return Ok(Vec::new());
         }
-        let page = endpoint.page(id, base, wanted, Some(after))?;
+        let page = endpoint.page_in_session(id, session, base, wanted, Some(after))?;
         listed = !starts_history::<E>(&page, base, after, wanted);
         Ok(page)
     })?;
@@ -218,7 +232,6 @@ mod tests {
     }
 
     impl KlineEndpoint for Venue {
-        const SOURCE: DataSource = DataSource::Okx;
         const PAGING: Paging = Paging {
             page: 100,
             max_candles: 1_000,
@@ -264,7 +277,7 @@ mod tests {
     }
 
     fn symbol() -> VenueSymbol {
-        VenueSymbol::new(DataSource::Okx, "btc")
+        VenueSymbol::new(degenview_market_core::DataSource::Okx, "btc")
     }
 
     fn latest_of(venue: &Venue, timeframe: &str, limit: usize) -> Vec<Kline> {

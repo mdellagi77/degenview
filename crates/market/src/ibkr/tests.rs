@@ -13,6 +13,8 @@ use crate::venue::quotes::{QuoteRequest, QuoteSource};
 use crate::venue::search::{NAME_SEPARATOR, StockListing, SymbolSearch};
 use degenview_market_core::exchange::Market;
 use degenview_market_core::market::option;
+use degenview_market_core::market::quote::ExtendedSession;
+use degenview_market_core::market::session::{self, SessionMode};
 use degenview_market_core::{DataSource, Timeframe, VenueSymbol};
 
 const MINUTE: i64 = 60_000;
@@ -79,6 +81,7 @@ fn the_newest_minute_bars_are_asked_by_the_name_tws_writes_and_come_back_as_cand
         GatewayAsked::Bars {
             ticker: "BRK B".to_owned(),
             length: Timeframe::MINUTE_1,
+            session: SessionMode::Regular,
             before_ms: None,
             // The session's grid asks for three times the bars the chart shows.
             count: 9,
@@ -344,6 +347,19 @@ fn an_empty_search_asks_the_program_nothing() {
 }
 
 #[test]
+fn a_whole_contract_symbol_is_found_without_a_symbol_search() {
+    let rig = Rig::new();
+    let found = venue(&rig)
+        .search_tickers("aapl261218c00200000")
+        .expect("search");
+    let hit = &found.hits[0];
+    assert_eq!(hit.full_symbol, "AAPL261218C00200000");
+    assert!(hit.symbol.starts_with("AAPL261218C00200000"));
+    assert!(hit.symbol.ends_with("AAPL Dec 18 2026 200 Call"));
+    assert!(rig.gateway.asked().is_empty());
+}
+
+#[test]
 fn a_watchlist_round_is_one_question_and_a_share_without_a_price_is_left_out() {
     let rig = Rig::new();
     rig.gateway.answer_prices(vec![
@@ -351,6 +367,7 @@ fn a_watchlist_round_is_one_question_and_a_share_without_a_price_is_left_out() {
             ticker: "AAPL".to_owned(),
             last: 200.0,
             previous_close: Some(198.0),
+            rth_last: Some(200.0),
             at_ms: OPEN,
             closed: false,
         },
@@ -358,6 +375,7 @@ fn a_watchlist_round_is_one_question_and_a_share_without_a_price_is_left_out() {
             ticker: "BRK B".to_owned(),
             last: 450.0,
             previous_close: None,
+            rth_last: None,
             at_ms: OPEN,
             closed: true,
         },
@@ -380,6 +398,134 @@ fn a_watchlist_round_is_one_question_and_a_share_without_a_price_is_left_out() {
     assert!(!quotes["AAPL"].market_closed);
     assert!(quotes["BRK.B"].market_closed);
     assert_eq!(quotes["BRK.B"].timestamp_ms, Some(OPEN));
+}
+
+#[test]
+fn a_premarket_quote_carries_the_extended_trade_and_the_regular_close() {
+    let rig = Rig::new();
+    rig.gateway.answer_prices(vec![Price {
+        ticker: "TSLA".to_owned(),
+        last: 426.5,
+        previous_close: Some(425.0),
+        rth_last: Some(425.0),
+        at_ms: OPEN,
+        closed: false,
+    }]);
+    let fetched = venue(&rig)
+        .fetch_quotes(
+            Market::Spot,
+            &[QuoteRequest::plain(DataSource::Ibkr, "TSLA")],
+        )
+        .unwrap();
+    let quote = &fetched.outcome.quotes["TSLA"];
+    assert_eq!(quote.price, 426.5);
+    let extended = quote.extended.expect("a pre-market quote");
+    assert_eq!(extended.session, ExtendedSession::Pre);
+    assert_eq!(extended.price, 426.5);
+    assert_eq!(extended.regular_close, 425.0);
+    assert_eq!(extended.previous_close, None);
+    // The regular close before the extended trade was Friday 2026-11-13 at 16:00 New York.
+    assert_eq!(extended.regular_close_ms, session::close_ms(FRIDAY));
+}
+
+#[test]
+fn a_postmarket_quote_moves_from_the_days_regular_close() {
+    let rig = Rig::new();
+    rig.clock.advance(std::time::Duration::from_secs(10 * 3600));
+    rig.gateway.answer_prices(vec![Price {
+        ticker: "TSLA".to_owned(),
+        last: 430.0,
+        previous_close: Some(425.0),
+        rth_last: Some(428.0),
+        at_ms: OPEN,
+        closed: false,
+    }]);
+    let fetched = venue(&rig)
+        .fetch_quotes(
+            Market::Spot,
+            &[QuoteRequest::plain(DataSource::Ibkr, "TSLA")],
+        )
+        .unwrap();
+    let quote = &fetched.outcome.quotes["TSLA"];
+    let extended = quote.extended.expect("a post-market quote");
+    assert_eq!(extended.session, ExtendedSession::Post);
+    assert_eq!(extended.price, 430.0);
+    assert_eq!(extended.regular_close, 428.0);
+    assert_eq!(extended.previous_close, Some(425.0));
+    assert_eq!(extended.regular_close_ms, session::close_ms(FRIDAY + 3));
+}
+
+#[test]
+fn a_regular_session_quote_has_no_extended_price() {
+    let rig = Rig::new();
+    rig.clock.advance(std::time::Duration::from_secs(4 * 3600));
+    rig.gateway.answer_prices(vec![Price {
+        ticker: "TSLA".to_owned(),
+        last: 426.5,
+        previous_close: Some(425.0),
+        rth_last: Some(426.5),
+        at_ms: OPEN,
+        closed: false,
+    }]);
+    let fetched = venue(&rig)
+        .fetch_quotes(
+            Market::Spot,
+            &[QuoteRequest::plain(DataSource::Ibkr, "TSLA")],
+        )
+        .unwrap();
+    assert_eq!(fetched.outcome.quotes["TSLA"].extended, None);
+}
+
+#[test]
+fn a_postmarket_quote_without_the_days_last_regular_trade_is_not_given_yesterdays_close() {
+    let rig = Rig::new();
+    rig.clock.advance(std::time::Duration::from_secs(10 * 3600));
+    rig.gateway.answer_prices(vec![Price {
+        ticker: "TSLA".to_owned(),
+        last: 430.0,
+        previous_close: Some(425.0),
+        rth_last: None,
+        at_ms: OPEN,
+        closed: false,
+    }]);
+    let fetched = venue(&rig)
+        .fetch_quotes(
+            Market::Spot,
+            &[QuoteRequest::plain(DataSource::Ibkr, "TSLA")],
+        )
+        .unwrap();
+    assert_eq!(fetched.outcome.quotes["TSLA"].extended, None);
+}
+
+#[test]
+fn an_extended_chart_keeps_the_premarket_bars_and_asks_for_the_extended_session() {
+    let rig = Rig::new();
+    let premarket_open = OPEN - (5 * 3600 + 30 * 60) * 1000;
+    rig.gateway.answer_bars(minute_bars(premarket_open, 30, 8));
+    let candles = venue(&rig)
+        .fetch_candles(&CandleRequest::latest(
+            &symbol("AAPL").in_session(SessionMode::Extended),
+            Timeframe::MINUTE_30,
+            2,
+        ))
+        .unwrap();
+    assert!(matches!(
+        rig.gateway.asked()[0],
+        GatewayAsked::Bars {
+            session: SessionMode::Extended,
+            ..
+        }
+    ));
+    assert_eq!(
+        candles
+            .iter()
+            .map(|candle| candle.open_time)
+            .collect::<Vec<_>>(),
+        [
+            premarket_open + 6 * 30 * MINUTE,
+            premarket_open + 7 * 30 * MINUTE
+        ]
+    );
 }
 
 #[test]
@@ -504,6 +650,7 @@ fn option_contracts_and_shares_are_quoted_in_one_round() {
         ticker: "AAPL".to_owned(),
         last: 201.5,
         previous_close: Some(199.0),
+        rth_last: Some(201.5),
         at_ms: OPEN,
         closed: false,
     }]);
@@ -551,12 +698,13 @@ fn a_program_that_is_not_running_fails_an_option_price_round_for_the_venue() {
 #[test]
 fn an_option_chain_is_asked_for_and_mapped_contract_by_contract() {
     let rig = Rig::new();
+    let listed = FRIDAY + 7;
     let expiry = FRIDAY + 28;
     rig.gateway.answer_option_chain(OptionChainData {
         underlying: "AAPL".to_owned(),
         underlying_price: Some(201.5),
-        expiries: vec![FRIDAY, expiry],
-        expiry: Some(FRIDAY),
+        expiries: vec![FRIDAY, listed, expiry],
+        expiry: Some(listed),
         calls: vec![OptionChainQuote {
             symbol: "AAPL261218C00200000".to_owned(),
             strike: 200.0,
@@ -593,8 +741,9 @@ fn an_option_chain_is_asked_for_and_mapped_contract_by_contract() {
         OptionChain {
             underlying: "AAPL".to_owned(),
             underlying_price: Some(201.5),
-            expiries: vec![FRIDAY, expiry],
-            expiry: Some(FRIDAY),
+            // Friday the 13th had already ended at the venue's clock (Monday noon).
+            expiries: vec![listed, expiry],
+            expiry: Some(listed),
             calls: vec![OptionQuote {
                 symbol: "AAPL261218C00200000".to_owned(),
                 strike: 200.0,

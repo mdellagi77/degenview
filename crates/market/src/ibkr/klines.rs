@@ -1,4 +1,5 @@
-//! Interactive Brokers' bars of the regular session: minutes to the half hour, and days.
+//! Interactive Brokers' bars: minutes to the half hour and days, for the regular session or the
+//! pre and post market too.
 //!
 //! The program answers the bars that end at a moment, counted in trading time, and is asked for
 //! more than are wanted so that a holiday cannot leave a page short of its count (`wire`): a page
@@ -14,6 +15,7 @@ use crate::kline_endpoint::{self, KlineEndpoint};
 use crate::paging::{HistoryStart, Paging};
 use crate::ports::gateway::{Bar, BarsRequest, OptionBarsRequest, Stamp};
 use crate::venue::candles::{CandleRequest, CandleSource};
+use degenview_market_core::market::session::SessionMode;
 use degenview_market_core::{DataSource, Kline, Timeframe};
 use std::time::Duration;
 
@@ -29,12 +31,35 @@ const PAGING: Paging = Paging {
 };
 
 impl KlineEndpoint for Ibkr {
-    const SOURCE: DataSource = DataSource::Ibkr;
     const PAGING: Paging = PAGING;
 
     fn page(
         &self,
         id: &str,
+        base: Timeframe,
+        limit: usize,
+        before: Option<i64>,
+    ) -> Result<Vec<Kline>, ProviderError> {
+        self.paginate(id, SessionMode::Regular, base, limit, before)
+    }
+
+    fn page_in_session(
+        &self,
+        id: &str,
+        session: SessionMode,
+        base: Timeframe,
+        limit: usize,
+        before: Option<i64>,
+    ) -> Result<Vec<Kline>, ProviderError> {
+        self.paginate(id, session, base, limit, before)
+    }
+}
+
+impl Ibkr {
+    fn paginate(
+        &self,
+        id: &str,
+        session: SessionMode,
         base: Timeframe,
         limit: usize,
         before: Option<i64>,
@@ -57,6 +82,7 @@ impl KlineEndpoint for Ibkr {
             let request = BarsRequest {
                 ticker: &ticker,
                 length: base,
+                session,
                 before_ms: before,
                 count: limit,
             };

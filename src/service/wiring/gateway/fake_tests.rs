@@ -10,12 +10,15 @@ use degenview_market::ports::gateway::{
 use degenview_market_core::Timeframe;
 use degenview_market_core::calendar::days_from_civil;
 use degenview_market_core::market::option::{self, OptionContract};
+use degenview_market_core::market::session::SessionMode;
 use std::time::{Duration, Instant};
 
 /// Wednesday 2026-12-16 10:31:30 in New York: an hour into a session, no holiday near.
 const MIDSESSION: i64 = 1_797_435_090;
 /// The same day, 16:30: the session is over.
 const AFTER_CLOSE: i64 = 1_797_456_600;
+/// The same day, 07:31:30 in New York, in the pre-market.
+const BEFORE_OPEN: i64 = MIDSESSION - 3 * 3600;
 /// 2026-12-16 as days since 1970.
 const DAY: i64 = 20_803;
 
@@ -33,6 +36,7 @@ fn newest(ticker: &str, length: Timeframe, count: usize) -> BarsRequest<'_> {
     BarsRequest {
         ticker,
         length,
+        session: SessionMode::Regular,
         before_ms: None,
         count,
     }
@@ -204,6 +208,7 @@ fn older_pages_end_where_the_chart_begins_and_fold_to_the_same_numbers() {
             .bars(&BarsRequest {
                 ticker: "AAPL",
                 length,
+                session: SessionMode::Regular,
                 before_ms: Some(end_ms),
                 count: 390,
             })
@@ -282,6 +287,48 @@ fn prices_are_the_last_trade_and_the_close_before_it() {
     // Each stream is cancelled when its answer is in.
     assert_eq!(fake.requests_of("market-data").len(), 2);
     assert_eq!(fake.wait_for("cancel-market-data", 2).len(), 2);
+}
+
+#[test]
+fn premarket_quotes_carry_the_regular_close_before_the_trade() {
+    let (fake, gateway) = rig();
+    fake.set_now(BEFORE_OPEN);
+    let prices = gateway.prices(&["AAPL"]).expect("prices");
+    assert_eq!(prices.len(), 1);
+    let price = &prices[0];
+    let rth_last = price.rth_last.expect("last regular-hours trade");
+    assert_eq!(price.previous_close, Some(rth_last));
+    assert_ne!(price.last, rth_last, "the extended trade is the last price");
+}
+
+#[test]
+fn extended_bars_include_the_premarket_and_differ_from_regular_bars() {
+    let (fake, gateway) = rig();
+    fake.set_now(BEFORE_OPEN);
+    let bars = |session| {
+        gateway
+            .bars(&BarsRequest {
+                ticker: "AAPL",
+                length: Timeframe::MINUTE_30,
+                session,
+                before_ms: None,
+                count: 4,
+            })
+            .expect("bars")
+    };
+    let regular = bars(SessionMode::Regular);
+    let extended = bars(SessionMode::Extended);
+    assert_ascending(&extended);
+    let regular_last = start_ms(regular.last().unwrap()) / 1000;
+    let extended_last = start_ms(extended.last().unwrap()) / 1000;
+    assert!(
+        extended_last > regular_last,
+        "{extended_last} {regular_last} {:?}",
+        fake.requests_of("historical")
+    );
+    assert!(extended_last <= BEFORE_OPEN);
+    assert!(extended_last >= BEFORE_OPEN - 1800);
+    assert_eq!(fake.requests_of("historical").len(), 2);
 }
 
 #[test]

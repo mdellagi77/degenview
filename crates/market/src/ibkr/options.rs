@@ -5,6 +5,7 @@ use super::Ibkr;
 use super::wire::{self, provider_error};
 use crate::error::ProviderError;
 use crate::venue::options::{OptionChain, OptionChains, OptionQuote};
+use degenview_market_core::market::option_price::days_to_expiry;
 
 impl OptionChains for Ibkr {
     fn fetch_option_chain(
@@ -17,6 +18,19 @@ impl OptionChains for Ibkr {
             .gateway
             .option_chain(&underlying, expiry)
             .map_err(provider_error)?;
+        // The program still names the date that ended the day before, which has no contracts.
+        let now = self.clock.now_ms();
+        let expiries: Vec<i64> = data
+            .expiries
+            .into_iter()
+            .filter(|day| days_to_expiry(*day, now).is_some())
+            .collect();
+        let expiry = data.expiry.filter(|day| expiries.contains(day));
+        let (calls, puts) = if expiry == data.expiry {
+            (data.calls, data.puts)
+        } else {
+            (Vec::new(), Vec::new())
+        };
         let quote = |quote: crate::ports::gateway::OptionChainQuote| OptionQuote {
             symbol: quote.symbol,
             strike: quote.strike,
@@ -31,10 +45,10 @@ impl OptionChains for Ibkr {
         Ok(OptionChain {
             underlying: data.underlying,
             underlying_price: data.underlying_price,
-            expiries: data.expiries,
-            expiry: data.expiry,
-            calls: data.calls.into_iter().map(quote).collect(),
-            puts: data.puts.into_iter().map(quote).collect(),
+            expiries,
+            expiry,
+            calls: calls.into_iter().map(quote).collect(),
+            puts: puts.into_iter().map(quote).collect(),
         })
     }
 }

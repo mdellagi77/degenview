@@ -1,0 +1,16 @@
+[
+  {
+    "kind": "new",
+    "rank": 4,
+    "text": {
+      "en": "Interactive Brokers shares now show their pre-market and after-hours prices in watchlists and can be charted in the extended session. Options stay in the regular session.",
+      "de": "Aktien von Interactive Brokers zeigen in Watchlists nun ihre Vor- und Nachbörsenkurse und lassen sich im erweiterten Handel als Chart anzeigen. Optionen bleiben im regulären Handel.",
+      "es": "Las acciones de Interactive Brokers ahora muestran sus precios de premercado y posmercado en las listas de seguimiento y se pueden graficar en la sesión ampliada. Las opciones siguen en la sesión regular.",
+      "hi": "Interactive Brokers के शेयर अब वॉचलिस्ट में प्री-मार्केट और पोस्ट-मार्केट मूल्य दिखाते हैं और विस्तारित सत्र में चार्ट किए जा सकते हैं। विकल्प नियमित सत्र में ही रहते हैं।",
+      "pl": "Akcje Interactive Brokers pokazują teraz w listach obserwowanych ceny przed- i po sesji oraz można je wykreślać w rozszerzonej sesji. Opcje pozostają w sesji regularnej.",
+      "ru": "Акции Interactive Brokers теперь показывают в списках наблюдения цены до и после основной сессии, а на графике их можно открыть в расширенной сессии. Опционы остаются в обычной сессии.",
+      "zh": "Interactive Brokers 的股票现在会在自选列表中显示盘前和盘后价格，并可在扩展交易时段中绘制图表。期权仍仅在常规时段交易。",
+      "zh-Hant": "Interactive Brokers 的股票現在會在自選清單中顯示盤前和盤後價格，並可在延伸交易時段中繪製圖表。期權仍僅在常規時段交易。"
+    }
+  }
+]
