@@ -7,7 +7,9 @@ use super::clock::Clock;
 use super::context::MarketContext;
 use super::credentials::{AlpacaAuth, Credentials};
 use super::diagnostics::Diagnostics;
-use super::gateway::{self, Bar, BarsRequest, Gateway, Price, Share};
+use super::gateway::{
+    self, Bar, BarsRequest, Gateway, OptionBarsRequest, OptionChainData, OptionPrice, Price, Share,
+};
 use super::http::{Answer, Error, Http, Pace, Request, Retry};
 use super::ledger::RequestLedger;
 use super::legs::Legs;
@@ -21,6 +23,7 @@ use degenview_data_core::{MemoryStore, ObservationStore, StoreError, SymbolDefin
 use degenview_market_core::VenueSymbol;
 use degenview_market_core::lock::lock;
 use degenview_market_core::market::oanda::OandaCredentials;
+use degenview_market_core::market::option::OptionContract;
 use degenview_market_core::market::quote::SourceQuote;
 use degenview_market_core::{DataSource, Kline, Timeframe};
 use serde_json::Value;
@@ -386,6 +389,18 @@ pub enum GatewayAsked {
     },
     Search(String),
     Prices(Vec<String>),
+    OptionBars {
+        symbol: String,
+        contract: OptionContract,
+        length: degenview_market_core::Timeframe,
+        before_ms: Option<i64>,
+        count: usize,
+    },
+    OptionPrices(Vec<String>),
+    OptionChain {
+        underlying: String,
+        expiry: Option<i64>,
+    },
 }
 
 /// The program on this computer, answering what it was told to in the order it was told, each kind
@@ -396,6 +411,9 @@ pub struct FakeGateway {
     bars: Mutex<VecDeque<Result<Vec<Bar>, gateway::Error>>>,
     shares: Mutex<VecDeque<Result<Vec<Share>, gateway::Error>>>,
     prices: Mutex<VecDeque<Result<Vec<Price>, gateway::Error>>>,
+    option_bars: Mutex<VecDeque<Result<Vec<Bar>, gateway::Error>>>,
+    option_prices: Mutex<VecDeque<Result<Vec<OptionPrice>, gateway::Error>>>,
+    option_chains: Mutex<VecDeque<Result<OptionChainData, gateway::Error>>>,
     asked: Mutex<Vec<GatewayAsked>>,
     /// What the next checks of the connection say; reachable while none is given.
     checks: Mutex<VecDeque<Result<(), gateway::Error>>>,
@@ -444,6 +462,42 @@ impl FakeGateway {
         self
     }
 
+    /// The next option bars request is answered `bars`.
+    pub fn answer_option_bars(&self, bars: Vec<Bar>) -> &Self {
+        lock(&self.option_bars).push_back(Ok(bars));
+        self
+    }
+
+    /// The next option bars request fails with `error`.
+    pub fn fail_option_bars(&self, error: gateway::Error) -> &Self {
+        lock(&self.option_bars).push_back(Err(error));
+        self
+    }
+
+    /// The next option price request is answered `prices`.
+    pub fn answer_option_prices(&self, prices: Vec<OptionPrice>) -> &Self {
+        lock(&self.option_prices).push_back(Ok(prices));
+        self
+    }
+
+    /// The next option price request fails with `error`.
+    pub fn fail_option_prices(&self, error: gateway::Error) -> &Self {
+        lock(&self.option_prices).push_back(Err(error));
+        self
+    }
+
+    /// The next option chain request is answered `chain`.
+    pub fn answer_option_chain(&self, chain: OptionChainData) -> &Self {
+        lock(&self.option_chains).push_back(Ok(chain));
+        self
+    }
+
+    /// The next option chain request fails with `error`.
+    pub fn fail_option_chain(&self, error: gateway::Error) -> &Self {
+        lock(&self.option_chains).push_back(Err(error));
+        self
+    }
+
     pub fn asked(&self) -> Vec<GatewayAsked> {
         lock(&self.asked).clone()
     }
@@ -480,6 +534,42 @@ impl Gateway for FakeGateway {
             tickers.iter().map(|ticker| (*ticker).to_owned()).collect(),
         ));
         Self::next(&self.prices)
+    }
+
+    fn option_bars(&self, request: &OptionBarsRequest<'_>) -> Result<Vec<Bar>, gateway::Error> {
+        lock(&self.asked).push(GatewayAsked::OptionBars {
+            symbol: request.symbol.to_owned(),
+            contract: request.contract.clone(),
+            length: request.length,
+            before_ms: request.before_ms,
+            count: request.count,
+        });
+        Self::next(&self.option_bars)
+    }
+
+    fn option_prices(
+        &self,
+        contracts: &[(&str, &OptionContract)],
+    ) -> Result<Vec<OptionPrice>, gateway::Error> {
+        lock(&self.asked).push(GatewayAsked::OptionPrices(
+            contracts
+                .iter()
+                .map(|(symbol, _)| (*symbol).to_owned())
+                .collect(),
+        ));
+        Self::next(&self.option_prices)
+    }
+
+    fn option_chain(
+        &self,
+        underlying: &str,
+        expiry: Option<i64>,
+    ) -> Result<OptionChainData, gateway::Error> {
+        lock(&self.asked).push(GatewayAsked::OptionChain {
+            underlying: underlying.to_owned(),
+            expiry,
+        });
+        Self::next(&self.option_chains)
     }
 }
 

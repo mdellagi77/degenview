@@ -204,14 +204,18 @@ The option's own contract joins after the shares, as a market of its own (`AAPL2
 but only when its underlying is one the app charts — an index option such as SPX has no stock here,
 so neither it nor its contract is a row. A closed trade adds nothing, and a position whose premium
 is not in dollars is on a venue the app has no market for. Each row leaves when the position does.
-The tickers are checked against the provider chosen there — Yahoo Finance, which needs no key, or
-Alpaca, which does; a choice of Alpaca with no key saved falls back to Yahoo Finance, and the card
-says so. A share class is written the way that provider writes it (`BRK-B` on Yahoo, `BRK.B` on
-Alpaca). Only US listings have a market in this app: bonds and other venues are left out rather than
-shown as a lookalike. The list is named **IBKR Positions**, can be renamed and copied, and is kept by
+The tickers are checked against the provider chosen there — Interactive Brokers first (through the
+TWS/IB Gateway connection set in Settings ▸ Interactive Brokers), then Yahoo Finance (no key) or
+Alpaca (a key); a choice of Interactive Brokers that cannot be reached, or Alpaca with no key saved,
+falls back to Yahoo Finance, and the card says so. A share class is written the way that provider
+writes it (`BRK-B` on Yahoo, `BRK.B` on Alpaca and IBKR). Option contracts are kept on the same
+provider as their underlying too, since IBKR's market-data venue serves options as well as shares
+and funds. Only US listings
+have a market in this app: bonds and other venues are left out rather than shown as a lookalike. The list is named **IBKR Positions**, can be renamed and copied, and is kept by
 the app: it cannot be deleted by hand, and the switch is how it goes. It is rewritten only when the
 statement says something new, so reading the same statement again writes nothing; its rows are
-quoted by the ordinary watchlist feed, not by IBKR — contracts 15 minutes late, as their feed is. A
+quoted by the ordinary watchlist feed of the provider they are on (IBKR's connection or Yahoo
+Finance), not by IBKR's statement — option contracts are 15 minutes late, as their feed is. A
 list's rows are the statement's, so the list is as fresh as the last statement read. The list
 exports and imports as text like any other, contract symbols included.
 
@@ -237,10 +241,11 @@ sold call's delta is negative and its theta positive, a bought call's the other 
 contract stands for a hundred shares, so the contract's own delta is a hundred times the figure on the
 card; a position's is the contract's times its contracts and side.) The figures come from
 Barone-Adesi and Whaley's American approximation over Black-Scholes-Merton, with the
-contract's implied volatility from the chain of its underlying and expiry. The page asks Yahoo Finance
-for those chains while it draws — that source needs no key and is the symbol picker's own default —
-holds each answer for fifteen minutes, and asks only for the contracts the statement still holds; a
-chain that fails costs the greeks alone. The model assumes no dividend yield and a flat 4% risk-free
+contract's implied volatility from the chain of its underlying and expiry. The page asks Interactive
+Brokers for those chains first while it draws — through the program's market-data connection — and
+falls back to Yahoo Finance (no key) when IBKR is unavailable or lists no contracts for the date;
+it holds each answer for fifteen minutes, and asks only for the contracts the statement still holds;
+a chain that fails costs the greeks alone. The model assumes no dividend yield and a flat 4% risk-free
 rate, neither of which the statement carries, so the figures are an estimate; theta is per calendar
 day and vega per one percentage point of volatility. A contract without a volatility, an underlying
 price or a live expiry shows a dash under each caption and a note saying why. The greeks are in

@@ -24084,8 +24084,8 @@ msgstr "年初至今 {percent}（{amount}）"
 msgid "YTD —"
 msgstr "年初至今 —"
 
-msgid "Yahoo Finance lists no options on it."
-msgstr "Yahoo Finance 未提供其期权。"
+msgid "{provider} lists no options on it."
+msgstr "{provider} 未提供其期权。"
 
 #: src/ui/chart/session_menu.rs
 msgid "Yahoo reports no volume outside regular hours."
@@ -28274,3 +28274,7 @@ msgstr "范围"
 msgctxt "window button"
 msgid "Minimize"
 msgstr "最小化"
+
+#: src/ui/settings/ibkr_flex.rs
+msgid "Interactive Brokers is not reachable, so the list uses Yahoo Finance."
+msgstr "Interactive Brokers 无法连接，因此该列表使用 Yahoo Finance。"

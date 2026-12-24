@@ -120,12 +120,12 @@ pub struct WatchlistPrefs {
 }
 
 impl Default for WatchlistPrefs {
-    /// Off, and looked up on Yahoo Finance, which needs no key: a keyed provider chosen by default
-    /// would leave a user without one with an empty list and no idea why.
+    /// Off, and looked up on Interactive Brokers first; when the TWS/IB Gateway connection is not
+    /// there, the list falls back to Yahoo Finance as it does for Alpaca without a key.
     fn default() -> Self {
         Self {
             enabled: false,
-            source: DataSource::Yahoo,
+            source: DataSource::Ibkr,
         }
     }
 }
@@ -180,8 +180,9 @@ pub struct IbkrSnapshot {
     /// Whether the account's positions are kept in a watchlist, and where their tickers are looked
     /// up. Settings ▸ Brokers shows and changes it.
     pub watchlist: WatchlistPrefs,
-    /// Whether Alpaca was chosen but has no saved key, so the list is kept on Yahoo Finance, which
-    /// needs none. The Settings card says so.
+    /// Whether the chosen provider was unavailable (Alpaca without a saved key, or Interactive
+    /// Brokers not reachable), so the list is kept on Yahoo Finance, which needs none. The
+    /// Settings card says so.
     pub watchlist_fallback: bool,
     /// What went wrong keeping that watchlist, in the language in use.
     pub watchlist_problem: Option<String>,
@@ -221,8 +222,8 @@ pub struct IbkrHost {
     pending: Option<Pending<Fetched>>,
     /// How the statement's tickers become watchlist rows, between frames.
     lookups: Lookups,
-    /// The statement revision at which Alpaca was found to have no key: a statement read after it
-    /// gives the choice another try, so a key saved in between moves the list back.
+    /// The statement revision at which the chosen provider was unavailable: a statement read after
+    /// it gives the choice another try, so a key or connection saved in between moves the list back.
     watchlist_fallback_revision: Option<u64>,
     /// The chains the IBKR page's option cards read their greeks and the playbook from.
     chains: options::Chains,
@@ -524,8 +525,8 @@ impl IbkrHost {
             self.watchlist_fallback_revision = None;
             self.lookups = Lookups::default();
         }
-        // The provider the list is kept on: the choice, or Yahoo when Alpaca has no key (the
-        // fallback below). A choice the person changes starts this over in `set_watchlist`.
+        // The provider the list is kept on: the choice, or Yahoo while the chosen one is unavailable
+        // (the fallback below). A choice the person changes starts this over in `set_watchlist`.
         if self.lookups.source.is_none() {
             self.lookups = Lookups::of(prefs.source);
         }
@@ -547,12 +548,19 @@ impl IbkrHost {
                     // A ticker that could not be checked is not a ticker that does not exist: the
                     // rows wait for the retry rather than leave the list.
                     if let Some(error) = failed {
-                        // Alpaca without a key: fall back to Yahoo Finance, which needs none, so
-                        // the list is still made. The person picked Alpaca and has to save a key
-                        // before the list is kept there.
-                        if error.missing_key() == Some(DataSource::Alpaca)
-                            && self.lookups.source == Some(DataSource::Alpaca)
-                        {
+                        // The chosen provider needs a key that is not saved, or the IBKR program is
+                        // not running/signed in: keep the list on Yahoo Finance, which needs
+                        // neither. The choice stays saved, and a later statement read tries it
+                        // again once the key or connection is there.
+                        let unavailable = (error.missing_key() == Some(DataSource::Alpaca)
+                            && self.lookups.source == Some(DataSource::Alpaca))
+                            || (self.lookups.source == Some(DataSource::Ibkr)
+                                && matches!(
+                                    error.kind,
+                                    degenview_market::error::ErrorKind::NotListening
+                                        | degenview_market::error::ErrorKind::SignedOut
+                                ));
+                        if unavailable {
                             self.lookups = Lookups::of(DataSource::Yahoo);
                             self.snapshot.watchlist_fallback = true;
                             self.watchlist_fallback_revision = Some(self.snapshot.revision);
@@ -2004,6 +2012,15 @@ mod tests {
         );
 
         host.set_watchlist(WatchlistPrefs {
+            enabled: true,
+            source: DataSource::Ibkr,
+        });
+        work_queue::wait_until("the list back on IBKR", || {
+            host.sync_watchlist(&mut watchlists);
+            generated_rows(&watchlists) == [(DataSource::Ibkr, "BRK.B".to_owned())]
+        });
+
+        host.set_watchlist(WatchlistPrefs {
             enabled: false,
             source: DataSource::Alpaca,
         });
@@ -2124,6 +2141,69 @@ mod tests {
                 enabled: true,
                 source: DataSource::Alpaca,
             }
+        );
+    }
+    /// Interactive Brokers is the provider chosen first, and its option contracts are kept on it
+    /// like its shares.
+    #[test]
+    fn ibkr_is_the_default_provider_and_contracts_stay_on_it() {
+        let store = store();
+        let mut watchlists = WatchlistStore::new(store.clone());
+        let mut host =
+            IbkrHost::new(store.clone(), saved_tokens(), no_rates()).with_lookup(fake_lookup);
+        host.plant_statement(ParsedPositions {
+            positions: vec![stock("AAPL", "NASDAQ", "Apple Inc")],
+            long_options: vec![option("AAPL")],
+            ..ParsedPositions::default()
+        });
+        let prefs = WatchlistPrefs {
+            enabled: true,
+            ..WatchlistPrefs::default()
+        };
+        assert_eq!(prefs.source, DataSource::Ibkr);
+        host.set_watchlist(prefs);
+        sync_until_generated(&mut host, &mut watchlists);
+        assert_eq!(
+            generated_rows(&watchlists),
+            [
+                (DataSource::Ibkr, "AAPL".to_owned()),
+                (DataSource::Ibkr, "AAPL260116C00200000".to_owned()),
+            ]
+        );
+        assert_eq!(host.snapshot().watchlist_problem, None);
+    }
+
+    /// IBKR chosen but not running keeps the list on Yahoo Finance, which needs no program, and
+    /// says so in the card.
+    #[test]
+    fn an_unreachable_ibkr_keeps_the_list_on_yahoo() {
+        fn ibkr_down(source: DataSource, ticker: &str) -> Lookup {
+            if source == DataSource::Ibkr {
+                return Err(ProviderError::new(
+                    DataSource::Ibkr,
+                    degenview_market::error::ErrorKind::NotListening,
+                ));
+            }
+            fake_lookup(source, ticker)
+        }
+        let store = store();
+        let mut watchlists = WatchlistStore::new(store.clone());
+        let mut host =
+            IbkrHost::new(store.clone(), saved_tokens(), no_rates()).with_lookup(ibkr_down);
+        host.plant_statement(ParsedPositions {
+            positions: vec![stock("AAPL", "NASDAQ", "Apple Inc")],
+            ..ParsedPositions::default()
+        });
+        host.set_watchlist(WatchlistPrefs {
+            enabled: true,
+            source: DataSource::Ibkr,
+        });
+        sync_until_generated(&mut host, &mut watchlists);
+        assert!(host.snapshot().watchlist_fallback);
+        assert_eq!(host.snapshot().watchlist_problem, None);
+        assert_eq!(
+            generated_rows(&watchlists),
+            [(DataSource::Yahoo, "AAPL".to_owned())]
         );
     }
 }

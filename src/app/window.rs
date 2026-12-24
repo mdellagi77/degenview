@@ -757,7 +757,9 @@ impl DegenViewApp {
                     let mut asked = false;
                     for action in ibkr_actions {
                         match action {
-                            crate::ui::settings::ibkr_flex::IbkrSettingsAction::SetQueryId(query_id) => {
+                            crate::ui::settings::ibkr_flex::IbkrSettingsAction::SetQueryId(
+                                query_id,
+                            ) => {
                                 ibkr.set_query_id(&query_id);
                                 settings_changed = true;
                             }
@@ -771,7 +773,9 @@ impl DegenViewApp {
                             crate::ui::settings::ibkr_flex::IbkrSettingsAction::Refresh => {
                                 asked = true;
                             }
-                            crate::ui::settings::ibkr_flex::IbkrSettingsAction::SetWatchlist(prefs) => {
+                            crate::ui::settings::ibkr_flex::IbkrSettingsAction::SetWatchlist(
+                                prefs,
+                            ) => {
                                 ibkr.set_watchlist(prefs);
                             }
                         }

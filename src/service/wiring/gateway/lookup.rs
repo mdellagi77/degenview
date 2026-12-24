@@ -11,7 +11,16 @@ use std::time::{Duration, Instant};
 /// The most shares of a search whose names are asked for.
 const LISTED: usize = 12;
 /// How long a price may take to arrive.
-const PRICE_WITHIN: Duration = Duration::from_secs(3);
+pub(super) const PRICE_WITHIN: Duration = Duration::from_secs(3);
+
+/// The kind and price of a price tick, whether the program sent it with its size or alone.
+pub(super) fn tick_price(tick: TickTypes) -> Option<(ibapi::contracts::tick_types::TickType, f64)> {
+    match tick {
+        TickTypes::Price(tick) => Some((tick.tick_type, tick.price)),
+        TickTypes::PriceSize(tick) => Some((tick.price_tick_type, tick.price)),
+        _ => None,
+    }
+}
 
 /// What the program says of a share besides where it trades.
 #[derive(Clone)]
@@ -94,10 +103,8 @@ pub(super) fn prices(gateway: &TwsGateway, tickers: &[&str]) -> Result<Vec<Price
                     use ibapi::contracts::tick_types::TickType;
                     // The program sends a last price with the size of the trade, which the
                     // client hands over as one item; the close comes alone.
-                    let (kind, price) = match tick {
-                        TickTypes::Price(tick) => (tick.tick_type, tick.price),
-                        TickTypes::PriceSize(tick) => (tick.price_tick_type, tick.price),
-                        _ => continue,
+                    let Some((kind, price)) = tick_price(tick) else {
+                        continue;
                     };
                     if price > 0.0 {
                         match kind {
@@ -131,7 +138,7 @@ pub(super) fn prices(gateway: &TwsGateway, tickers: &[&str]) -> Result<Vec<Price
     Ok(prices)
 }
 
-fn now_ms() -> i64 {
+pub(super) fn now_ms() -> i64 {
     std::time::SystemTime::now()
         .duration_since(std::time::UNIX_EPOCH)
         .map(|since| since.as_millis() as i64)

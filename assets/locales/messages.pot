@@ -11152,6 +11152,10 @@ msgstr ""
 msgid "Integer and decimal literals."
 msgstr ""
 
+#: src/ui/settings/ibkr_flex.rs
+msgid "Interactive Brokers is not reachable, so the list uses Yahoo Finance."
+msgstr ""
+
 #: src/ui/fundamentals/labels.rs
 #: src/ui/portfolio/transactions.rs
 msgid "Interest"
@@ -26322,7 +26326,7 @@ msgid "YTD —"
 msgstr ""
 
 #: src/ui/chart/symbol_picker/results.rs
-msgid "Yahoo Finance lists no options on it."
+msgid "{provider} lists no options on it."
 msgstr ""
 
 #: src/ui/chart/session_menu.rs

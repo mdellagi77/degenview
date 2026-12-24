@@ -24247,8 +24247,8 @@ msgstr "YTD {percent} ({amount})"
 msgid "YTD —"
 msgstr "YTD —"
 
-msgid "Yahoo Finance lists no options on it."
-msgstr "Yahoo Finance पर इसके कोई ऑप्शन नहीं हैं।"
+msgid "{provider} lists no options on it."
+msgstr "{provider} पर इसके कोई ऑप्शन नहीं हैं।"
 
 #: src/ui/chart/session_menu.rs
 msgid "Yahoo reports no volume outside regular hours."
@@ -28634,3 +28634,7 @@ msgstr "क्षेत्र"
 msgctxt "window button"
 msgid "Minimize"
 msgstr "मिनिमाइज़ करें"
+
+#: src/ui/settings/ibkr_flex.rs
+msgid "Interactive Brokers is not reachable, so the list uses Yahoo Finance."
+msgstr "Interactive Brokers उपलब्ध नहीं है, इसलिए सूची Yahoo Finance का उपयोग करती है।"

@@ -1,12 +1,12 @@
 //! The app's quote feed on the IBKR page: every stock holding, every USD option underlying and
-//! every open option contract, the Alpaca and Yahoo tickers each is asked under, and the live
-//! prices the cards read.
+//! every open option contract, the provider tickers each is asked under, and the live prices the
+//! cards read.
 //!
 //! A statement is a snapshot, and its own prices can be hours old. The page divides every market
 //! figure into live, chain and statement: a live quote leads, the option chain's own last trade and
 //! underlying price follow, and the statement's mark is the last resort, marked stale where it is
-//! used. Alpaca's price leads when its keys are saved, and Yahoo fills a gap; without an Alpaca key
-//! only Yahoo is asked.
+//! used. Interactive Brokers' price leads for shares, their option underlyings and option
+//! contracts; Alpaca's follows when its keys are saved, and Yahoo fills a gap.
 //!
 //! The page asks the coordinator for those markets on every frame it draws. The demand is leased
 //! (`set_sidebar_demand`), so a tab that stops drawing — a background tab, a hidden or covered
@@ -77,7 +77,7 @@ pub(super) fn wanted(report: &ParsedPositions, sources: QuoteSources) -> Wanted 
     let mut contracts = Vec::new();
     for symbol in symbols {
         let key = market_key(&symbol);
-        for source in sources.all() {
+        for source in sources.contracts() {
             contracts.push((key.clone(), InstrumentId::new(*source, symbol.as_str())));
         }
     }
@@ -377,5 +377,33 @@ mod tests {
         book.apply(HashMap::from([(ticker.key(), quote(420.0))]));
         let prices = live(&report, &book, QuoteSources::Yahoo);
         assert_eq!(prices.tickers.get("BRKB"), Some(&420.0), "{prices:#?}");
+    }
+    /// Interactive Brokers leads the share and option-contract quotes, Alpaca follows when its
+    /// keys are saved, and Yahoo fills a gap.
+    #[test]
+    fn ibkr_leads_shares_and_option_contracts() {
+        let report = ParsedPositions {
+            positions: vec![stock("ORCL", 150.0)],
+            options: vec![put("ORCL", "USD")],
+            ..ParsedPositions::default()
+        };
+        let first = wanted(&report, QuoteSources::IbkrThenAlpacaThenYahoo);
+        let ticker_sources: Vec<DataSource> =
+            first.tickers.iter().map(|(_, id)| id.source).collect();
+        assert_eq!(
+            ticker_sources,
+            [DataSource::Ibkr, DataSource::Alpaca, DataSource::Yahoo]
+        );
+        let contract_sources: Vec<DataSource> =
+            first.contracts.iter().map(|(_, id)| id.source).collect();
+        assert_eq!(
+            contract_sources,
+            [DataSource::Ibkr, DataSource::Alpaca, DataSource::Yahoo]
+        );
+
+        let second = wanted(&report, QuoteSources::IbkrThenYahoo);
+        let contract_sources: Vec<DataSource> =
+            second.contracts.iter().map(|(_, id)| id.source).collect();
+        assert_eq!(contract_sources, [DataSource::Ibkr, DataSource::Yahoo]);
     }
 }

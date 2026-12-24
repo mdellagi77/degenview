@@ -6,8 +6,10 @@
 //! for a quarter of an hour, so a frame that redraws does not ask again. A chain that fails costs
 //! the greeks alone: the statement and every other figure stand.
 //!
-//! Yahoo Finance is the source: it needs no key, and it is the chain source the symbol picker opens
-//! by default.
+//! Interactive Brokers is asked first, through its Trader Workstation or IB Gateway connection;
+//! when that is not reachable or lists no contracts for the date, Yahoo Finance, which needs no
+//! key or program, answers instead. A share class is asked of each in the provider's own spelling
+//! (`BRK.B` on IBKR, `BRK-B` on Yahoo; IBKR's options reader accepts Yahoo's spelling too).
 
 use crate::model::statement::positions;
 use crate::service::work_queue::{self, Pending};
@@ -96,7 +98,7 @@ impl Chains {
             let lookup = self.lookup;
             let underlying = key.underlying.clone();
             let expiry = key.expiry;
-            let pending = work_queue::start_search(DataSource::Yahoo, None, move || {
+            let pending = work_queue::start_search(DataSource::Ibkr, None, move || {
                 lookup(&underlying, expiry)
             });
             self.pending.insert(key.clone(), pending);
@@ -141,8 +143,8 @@ impl Chains {
         })
     }
 
-    /// Each chain's underlying price, by [`market_key`] of the underlying. A chain Yahoo prices no
-    /// underlying for is left out.
+    /// Each chain's underlying price, by [`market_key`] of the underlying. A chain that prices no
+    /// underlying is left out.
     pub(super) fn underlyings(&self) -> HashMap<String, f64> {
         let mut found = HashMap::new();
         for answer in self.answers.values() {
@@ -241,9 +243,29 @@ impl Chains {
     }
 }
 
-/// The app's chain fetcher: Yahoo Finance's chain for one underlying and date.
+/// The app's chain fetcher: Interactive Brokers' chain for one underlying and date, with Yahoo
+/// Finance as the fallback when IBKR is unavailable or lists none.
 fn fetch(underlying: &str, expiry: i64) -> Result<OptionChain, ProviderError> {
-    crate::service::option_chain(DataSource::Yahoo, underlying, Some(expiry))
+    fetch_chain(
+        underlying,
+        expiry,
+        |underlying, expiry| crate::service::option_chain(DataSource::Ibkr, underlying, expiry),
+        |underlying, expiry| crate::service::option_chain(DataSource::Yahoo, underlying, expiry),
+    )
+}
+
+fn fetch_chain(
+    underlying: &str,
+    expiry: i64,
+    ibkr: impl FnOnce(&str, Option<i64>) -> Result<OptionChain, ProviderError>,
+    yahoo: impl FnOnce(&str, Option<i64>) -> Result<OptionChain, ProviderError>,
+) -> Result<OptionChain, ProviderError> {
+    if let Ok(chain) = ibkr(underlying, Some(expiry))
+        && (!chain.calls.is_empty() || !chain.puts.is_empty())
+    {
+        return Ok(chain);
+    }
+    yahoo(underlying, Some(expiry))
 }
 
 /// Every option contract the account still holds, each once: the sold options, the long options,
@@ -549,6 +571,69 @@ mod tests {
         assert_eq!(chains.pending_len(), 0, "the answer is still fresh");
         chains.demand(&contracts, CHAIN_TTL_MS);
         assert_eq!(chains.pending_len(), 1, "the answer is stale");
+    }
+
+    /// An IBKR chain with contracts is used; an empty or failed one asks Yahoo instead.
+    #[test]
+    fn a_chain_prefers_ibkr_when_it_lists_contracts_and_falls_back_to_yahoo() {
+        let chain = |mut calls: Vec<OptionQuote>| {
+            if calls.is_empty() {
+                calls.push(quote("NU270115C00018000", Some(0.42)));
+            }
+            OptionChain {
+                underlying: "NU".into(),
+                underlying_price: Some(14.0),
+                expiries: vec![expiry()],
+                expiry: Some(expiry()),
+                calls,
+                puts: Vec::new(),
+            }
+        };
+        let mut asked_yahoo = false;
+        let answer = fetch_chain(
+            "NU",
+            expiry(),
+            |_, _| Ok(chain(Vec::new())),
+            |_, _| {
+                asked_yahoo = true;
+                Ok(chain(Vec::new()))
+            },
+        )
+        .expect("IBKR chain");
+        assert!(!asked_yahoo);
+        assert_eq!(answer.calls[0].symbol, "NU270115C00018000");
+
+        let mut asked_yahoo = false;
+        let answer = fetch_chain(
+            "NU",
+            expiry(),
+            |_, _| Ok(OptionChain::default()),
+            |_, _| {
+                asked_yahoo = true;
+                Ok(chain(Vec::new()))
+            },
+        )
+        .expect("Yahoo fallback");
+        assert!(asked_yahoo);
+        assert_eq!(answer.calls.len(), 1);
+
+        let mut asked_yahoo = false;
+        fetch_chain(
+            "NU",
+            expiry(),
+            |_, _| {
+                Err(ProviderError::new(
+                    DataSource::Ibkr,
+                    degenview_market::error::ErrorKind::NotListening,
+                ))
+            },
+            |_, _| {
+                asked_yahoo = true;
+                Ok(chain(Vec::new()))
+            },
+        )
+        .expect("Yahoo fallback after error");
+        assert!(asked_yahoo);
     }
 
     /// Only the chains the held contracts need are asked for, not one per contract.

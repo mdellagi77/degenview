@@ -10,6 +10,7 @@
 //! lengths between fold from those on the session's grid (`DataSource::natives`).
 
 mod klines;
+mod options;
 mod quotes;
 mod search;
 #[cfg(test)]
@@ -22,6 +23,7 @@ use super::ports::gateway::Gateway;
 use super::venue::Venue;
 use super::venue::candles::Candles;
 use super::venue::info::{Caching, VenueInfo};
+use super::venue::options::OptionChains;
 use super::venue::quotes::QuoteSource;
 use super::venue::search::SymbolSearch;
 use degenview_market_core::DataSource;
@@ -70,6 +72,10 @@ impl Venue for Ibkr {
     }
 
     fn quotes(&self) -> Option<&dyn QuoteSource> {
+        Some(self)
+    }
+
+    fn option_chains(&self) -> Option<&dyn OptionChains> {
         Some(self)
     }
 }

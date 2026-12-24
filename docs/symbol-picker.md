@@ -149,11 +149,12 @@ menu offers them: not for a market already on the chart, nor for an add that Ret
     a check marks a card or index already on the tab (`Env::cards_on_tab`). Without a portfolio the
     cards are not offered and a note says where they come from (`wants_portfolios` feeds the list
     while the tab shows). Nothing here has a price to fetch.
-  - **Options** (`options/`) charts one option contract of a US stock or ETF, from Yahoo Finance or
-    Alpaca. It takes two steps. First the stock: the box searches both sources' shares and funds
-    (Alpaca's need its keys), the pull-down narrows to one, and the row chosen says who lists the
+  - **Options** (`options/`) charts one option contract of a US stock or ETF, from Yahoo Finance,
+    Alpaca or Interactive Brokers. It takes two steps. First the stock: the box searches those
+    sources' shares and funds (Alpaca's need its keys, IBKR's need its program), the pull-down
+    narrows to one, and the row chosen says who lists the
     chain. Empty, it lists contracts picked lately and the well-known stocks, Yahoo's unless Alpaca
-    is chosen. Return or a click on a stock opens its
+    or IBKR is chosen. Return or a click on a stock opens its
     **chain** and picks nothing (`Item::Underlying`, `Primary::OpenChain`). The chain is laid out as
     TradingView's: one row per strike (`Item::Strike`, `StrikeRow`), the **call at the left of the
     strike and the put at the right**, each its own contract. The bar (`options/rows.rs`) has the
@@ -170,7 +171,7 @@ menu offers them: not for a market already on the chart, nor for an add that Ret
     preview of a contract is lower on chart and higher on figures. The bar says when the date on
     screen ends ("Expires in 5 days", counted in New York days to the 16:00 close;
     `option_price::days_to_expiry`). **Delta, Breakeven and the preview's Theo price are
-    worked out here**, since neither source sends greeks (`degenview_market_core::market::option_price`): the
+    worked out here**, since no source sends greeks (`degenview_market_core::market::option_price`): the
     Black–Scholes price and delta from the contract's implied volatility (solved from the middle of its bid and ask with this same model, `option_price::implied_volatility`; the source's own figure only when there is no usable bid and ask: none, crossed, or below what the contract is worth without volatility; the IV column and the preview show the same figure), the share's price
     and the time to 16:00 New York on its expiry day (counted from now while the session is open, else from the last close, as TradingView does: measured on a Sunday, its figures matched this model to a cent with its own IV and three days to run), at one fixed rate (`RISK_FREE_RATE`, 4%, an
     assumption; no source names one) and no dividends, European exercise; Breakeven is the strike

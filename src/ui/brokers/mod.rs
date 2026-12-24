@@ -80,7 +80,13 @@ type BarButton = kit::bar::Button<BarAction, ()>;
 /// prices are preferred.
 #[derive(Clone, Copy, Debug, Default, Eq, PartialEq)]
 pub(crate) enum QuoteSources {
-    /// Alpaca's keys are saved: its price leads, and Yahoo fills a gap.
+    /// Interactive Brokers leads, Alpaca's keys are saved, and Yahoo fills a gap.
+    IbkrThenAlpacaThenYahoo,
+    /// Interactive Brokers leads, and Yahoo fills a gap.
+    IbkrThenYahoo,
+    /// Alpaca's keys are saved: its price leads, and Yahoo fills a gap. Kept for the quote tests
+    /// and any caller that has no IBKR connection to prefer.
+    #[allow(dead_code)]
     AlpacaThenYahoo,
     /// No Alpaca key: Yahoo alone.
     #[default]
@@ -88,12 +94,22 @@ pub(crate) enum QuoteSources {
 }
 
 impl QuoteSources {
-    /// The sources to ask, best first.
+    /// The sources to ask for shares and option underlyings, best first.
     pub(super) fn all(self) -> &'static [DataSource] {
         match self {
+            Self::IbkrThenAlpacaThenYahoo => {
+                &[DataSource::Ibkr, DataSource::Alpaca, DataSource::Yahoo]
+            }
+            Self::IbkrThenYahoo => &[DataSource::Ibkr, DataSource::Yahoo],
             Self::AlpacaThenYahoo => &[DataSource::Alpaca, DataSource::Yahoo],
             Self::Yahoo => &[DataSource::Yahoo],
         }
+    }
+
+    /// The sources to ask for option contracts: Interactive Brokers serves options as it does
+    /// shares, so the same list, best first.
+    pub(super) fn contracts(self) -> &'static [DataSource] {
+        self.all()
     }
 }
 
@@ -124,14 +140,15 @@ impl BrokerQuotes {
     }
 
     /// The app's own feed: the book the coordinator writes and the coordinator that asks for every
-    /// USD option underlying. Alpaca's price leads when its keys are saved, and Yahoo fills a gap.
+    /// USD option underlying. Interactive Brokers' price leads, Alpaca's follows when its keys are
+    /// saved, and Yahoo fills a gap.
     pub fn live(book: WatchlistQuoteBook, coordinator: WatchlistQuoteCoordinator) -> Self {
         Self {
             coordinator: Some(coordinator),
             sources: if crate::service::keychain::api_keys::alpaca_configured() {
-                QuoteSources::AlpacaThenYahoo
+                QuoteSources::IbkrThenAlpacaThenYahoo
             } else {
-                QuoteSources::Yahoo
+                QuoteSources::IbkrThenYahoo
             },
             ..Self::from_book(book)
         }

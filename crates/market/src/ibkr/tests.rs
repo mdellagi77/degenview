@@ -4,11 +4,15 @@
 use super::Ibkr;
 use crate::error::ErrorKind;
 use crate::ports::fakes::{GatewayAsked, Rig};
-use crate::ports::gateway::{Bar, Error, Price, Share, Stamp};
+use crate::ports::gateway::{
+    Bar, Error, OptionChainData, OptionChainQuote, OptionPrice, Price, Share, Stamp,
+};
 use crate::venue::candles::{CandleRequest, CandleSource};
+use crate::venue::options::{OptionChain, OptionChains, OptionQuote};
 use crate::venue::quotes::{QuoteRequest, QuoteSource};
-use crate::venue::search::{NAME_SEPARATOR, SymbolSearch};
+use crate::venue::search::{NAME_SEPARATOR, StockListing, SymbolSearch};
 use degenview_market_core::exchange::Market;
+use degenview_market_core::market::option;
 use degenview_market_core::{DataSource, Timeframe, VenueSymbol};
 
 const MINUTE: i64 = 60_000;
@@ -390,5 +394,264 @@ fn a_program_that_is_not_running_fails_the_round_for_the_venue() {
         )
         .err()
         .unwrap();
+    assert_eq!(error.kind, ErrorKind::NotListening);
+}
+
+#[test]
+fn a_stock_listing_names_the_company_and_exchange_for_us_dollar_shares_only() {
+    let rig = Rig::new();
+    rig.gateway.answer_shares(vec![
+        share("BRK B", "BERKSHIRE HATHAWAY INC-CL B", "NYSE", "USD", false),
+        share("AAPL", "APPLE INC", "NASDAQ", "USD", false),
+    ]);
+    assert_eq!(
+        venue(&rig).stock_listing("BRK.B").unwrap(),
+        Some(StockListing {
+            company: "BERKSHIRE HATHAWAY INC-CL B".to_owned(),
+            exchange: Some("NYSE".to_owned()),
+        })
+    );
+    assert_eq!(
+        rig.gateway.asked(),
+        [GatewayAsked::Search("BRK B".to_owned())]
+    );
+
+    let rig = Rig::new();
+    rig.gateway
+        .answer_shares(vec![share("AAPL", "APPLE INC", "NASDAQ", "USD", false)]);
+    assert!(venue(&rig).stock_listing("AAPL").unwrap().is_some());
+
+    // A foreign or non-dollar listing is not a stock this source charts, even if the program
+    // lists it under the same ticker.
+    let rig = Rig::new();
+    rig.gateway
+        .answer_shares(vec![share("APC", "APPLE INC", "IBIS", "EUR", false)]);
+    assert_eq!(venue(&rig).stock_listing("APC").unwrap(), None);
+
+    let rig = Rig::new();
+    rig.gateway
+        .answer_shares(vec![share("AAPL", "APPLE INC", "NASDAQ", "USD", false)]);
+    assert_eq!(venue(&rig).stock_listing("NOPE").unwrap(), None);
+}
+
+#[test]
+fn option_bars_are_asked_by_their_own_symbol_and_contract() {
+    let rig = Rig::new();
+    rig.gateway.answer_option_bars(minute_bars(OPEN, 1, 3));
+    let candles = venue(&rig)
+        .fetch_candles(&CandleRequest::latest(
+            &symbol("AAPL261218C00200000"),
+            Timeframe::MINUTE_1,
+            3,
+        ))
+        .unwrap();
+    let contract = option::parse("AAPL261218C00200000").expect("contract");
+    match &rig.gateway.asked()[0] {
+        GatewayAsked::OptionBars {
+            symbol,
+            contract: asked,
+            length,
+            before_ms: None,
+            ..
+        } => {
+            assert_eq!(symbol, "AAPL261218C00200000");
+            assert_eq!(asked, &contract);
+            assert_eq!(*length, Timeframe::MINUTE_1);
+        }
+        other => panic!("{other:?}"),
+    }
+    assert_eq!(
+        candles
+            .iter()
+            .map(|candle| candle.open_time)
+            .collect::<Vec<_>>(),
+        [OPEN, OPEN + MINUTE, OPEN + 2 * MINUTE]
+    );
+    assert_eq!(candles[0].close, 100.5);
+    assert_eq!(candles[0].volume, 100.0);
+}
+
+#[test]
+fn option_bar_failures_are_classified_like_shares() {
+    let rig = Rig::new();
+    rig.gateway.fail_option_bars(Error::Refused {
+        code: 200,
+        message: "No security definition has been found".to_owned(),
+    });
+    let error = venue(&rig)
+        .fetch_candles(&CandleRequest::latest(
+            &symbol("AAPL261218C00255000"),
+            Timeframe::MINUTE_5,
+            3,
+        ))
+        .unwrap_err();
+    assert_eq!(error.kind, ErrorKind::UnknownSymbol);
+}
+
+#[test]
+fn option_contracts_and_shares_are_quoted_in_one_round() {
+    let rig = Rig::new();
+    rig.gateway.answer_option_prices(vec![OptionPrice {
+        symbol: "AAPL261218C00200000".to_owned(),
+        last: 4.35,
+        previous_close: Some(4.1),
+        at_ms: OPEN,
+        closed: false,
+    }]);
+    rig.gateway.answer_prices(vec![Price {
+        ticker: "AAPL".to_owned(),
+        last: 201.5,
+        previous_close: Some(199.0),
+        at_ms: OPEN,
+        closed: false,
+    }]);
+    let requests = [
+        QuoteRequest::plain(DataSource::Ibkr, "AAPL"),
+        QuoteRequest::plain(DataSource::Ibkr, "AAPL261218C00200000"),
+    ];
+    let fetched = venue(&rig).fetch_quotes(Market::Spot, &requests).unwrap();
+    assert_eq!(
+        rig.gateway.asked(),
+        [
+            GatewayAsked::OptionPrices(vec!["AAPL261218C00200000".to_owned()]),
+            GatewayAsked::Prices(vec!["AAPL".to_owned()]),
+        ]
+    );
+    let quotes = fetched.outcome.quotes;
+    assert_eq!(quotes.len(), 2);
+    assert_eq!(quotes["AAPL"].price, 201.5);
+    assert_eq!(quotes["AAPL"].previous_day_price, Some(199.0));
+    let contract = &quotes["AAPL261218C00200000"];
+    assert_eq!(contract.price, 4.35);
+    assert_eq!(contract.previous_day_price, Some(4.1));
+    assert_eq!(contract.timestamp_ms, Some(OPEN));
+}
+
+#[test]
+fn a_program_that_is_not_running_fails_an_option_price_round_for_the_venue() {
+    let rig = Rig::new();
+    rig.gateway
+        .fail_option_prices(Error::NotRunning("127.0.0.1:7497".to_owned()));
+    let error = venue(&rig)
+        .fetch_quotes(
+            Market::Spot,
+            &[QuoteRequest::plain(DataSource::Ibkr, "AAPL261218C00200000")],
+        )
+        .err()
+        .unwrap();
+    assert_eq!(error.kind, ErrorKind::NotListening);
+}
+
+#[test]
+fn an_option_chain_is_asked_for_and_mapped_contract_by_contract() {
+    let rig = Rig::new();
+    let expiry = FRIDAY + 28;
+    rig.gateway.answer_option_chain(OptionChainData {
+        underlying: "AAPL".to_owned(),
+        underlying_price: Some(201.5),
+        expiries: vec![FRIDAY, expiry],
+        expiry: Some(FRIDAY),
+        calls: vec![OptionChainQuote {
+            symbol: "AAPL261218C00200000".to_owned(),
+            strike: 200.0,
+            last: Some(4.35),
+            bid: Some(4.3),
+            ask: Some(4.4),
+            volume: Some(1200),
+            open_interest: Some(5400),
+            implied_volatility: Some(0.25),
+            in_the_money: true,
+        }],
+        puts: vec![OptionChainQuote {
+            symbol: "AAPL261218P00180000".to_owned(),
+            strike: 180.0,
+            last: Some(1.2),
+            bid: None,
+            ask: None,
+            volume: None,
+            open_interest: Some(300),
+            implied_volatility: None,
+            in_the_money: false,
+        }],
+    });
+    let chain = venue(&rig).fetch_option_chain("aapl", None).unwrap();
+    assert_eq!(
+        rig.gateway.asked(),
+        [GatewayAsked::OptionChain {
+            underlying: "AAPL".to_owned(),
+            expiry: None,
+        }]
+    );
+    assert_eq!(
+        chain,
+        OptionChain {
+            underlying: "AAPL".to_owned(),
+            underlying_price: Some(201.5),
+            expiries: vec![FRIDAY, expiry],
+            expiry: Some(FRIDAY),
+            calls: vec![OptionQuote {
+                symbol: "AAPL261218C00200000".to_owned(),
+                strike: 200.0,
+                last: Some(4.35),
+                bid: Some(4.3),
+                ask: Some(4.4),
+                volume: Some(1200),
+                open_interest: Some(5400),
+                implied_volatility: Some(0.25),
+                in_the_money: true,
+            }],
+            puts: vec![OptionQuote {
+                symbol: "AAPL261218P00180000".to_owned(),
+                strike: 180.0,
+                last: Some(1.2),
+                bid: None,
+                ask: None,
+                volume: None,
+                open_interest: Some(300),
+                implied_volatility: None,
+                in_the_money: false,
+            }],
+        }
+    );
+}
+
+#[test]
+fn an_option_chain_of_a_share_class_asks_for_its_displayed_id_and_passes_the_expiry() {
+    let rig = Rig::new();
+    rig.gateway.answer_option_chain(OptionChainData {
+        underlying: "BRK.B".to_owned(),
+        underlying_price: Some(470.0),
+        expiries: vec![FRIDAY],
+        expiry: Some(FRIDAY),
+        calls: Vec::new(),
+        puts: Vec::new(),
+    });
+    let chain = venue(&rig)
+        .fetch_option_chain("brk b", Some(FRIDAY))
+        .unwrap();
+    assert_eq!(chain.underlying, "BRK.B");
+    assert_eq!(
+        rig.gateway.asked(),
+        [GatewayAsked::OptionChain {
+            underlying: "BRK.B".to_owned(),
+            expiry: Some(FRIDAY),
+        }]
+    );
+}
+
+#[test]
+fn option_chain_failures_are_classified_by_the_program_error() {
+    let rig = Rig::new();
+    rig.gateway.fail_option_chain(Error::Refused {
+        code: 354,
+        message: "Requested market data is not subscribed.".to_owned(),
+    });
+    let error = venue(&rig).fetch_option_chain("AAPL", None).unwrap_err();
+    assert_eq!(error.kind, ErrorKind::NotInPlan);
+
+    let rig = Rig::new();
+    rig.gateway
+        .fail_option_chain(Error::NotRunning("127.0.0.1:7497".to_owned()));
+    let error = venue(&rig).fetch_option_chain("AAPL", None).unwrap_err();
     assert_eq!(error.kind, ErrorKind::NotListening);
 }

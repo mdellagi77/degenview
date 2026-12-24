@@ -12,7 +12,7 @@ use crate::candles::normalize;
 use crate::error::{ErrorKind, ProviderError};
 use crate::kline_endpoint::{self, KlineEndpoint};
 use crate::paging::{HistoryStart, Paging};
-use crate::ports::gateway::{Bar, BarsRequest, Stamp};
+use crate::ports::gateway::{Bar, BarsRequest, OptionBarsRequest, Stamp};
 use crate::venue::candles::{CandleRequest, CandleSource};
 use degenview_market_core::{DataSource, Kline, Timeframe};
 use std::time::Duration;
@@ -39,18 +39,33 @@ impl KlineEndpoint for Ibkr {
         limit: usize,
         before: Option<i64>,
     ) -> Result<Vec<Kline>, ProviderError> {
-        let ticker = wire::ticker(id);
-        let request = BarsRequest {
-            ticker: &ticker,
-            length: base,
-            before_ms: before,
-            count: limit,
-        };
-        let bars = match self.gateway.bars(&request) {
-            Ok(bars) => bars,
-            // Nothing before what was held: the start of the history, not a failure.
-            Err(error) if before.is_some() && is_no_data(&error) => return Ok(Vec::new()),
-            Err(error) => return Err(provider_error(error)),
+        let bars = if let Some(contract) = DataSource::Ibkr.option(id) {
+            let request = OptionBarsRequest {
+                symbol: id,
+                contract: &contract,
+                length: base,
+                before_ms: before,
+                count: limit,
+            };
+            match self.gateway.option_bars(&request) {
+                Ok(bars) => bars,
+                Err(error) if before.is_some() && is_no_data(&error) => return Ok(Vec::new()),
+                Err(error) => return Err(provider_error(error)),
+            }
+        } else {
+            let ticker = wire::ticker(id);
+            let request = BarsRequest {
+                ticker: &ticker,
+                length: base,
+                before_ms: before,
+                count: limit,
+            };
+            match self.gateway.bars(&request) {
+                Ok(bars) => bars,
+                // Nothing before what was held: the start of the history, not a failure.
+                Err(error) if before.is_some() && is_no_data(&error) => return Ok(Vec::new()),
+                Err(error) => return Err(provider_error(error)),
+            }
         };
         let mut candles = normalize(
             bars.into_iter()

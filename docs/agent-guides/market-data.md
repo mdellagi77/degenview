@@ -541,11 +541,12 @@ Price alerts follow the same rule through `model::alert::PriceUnit`
   details card, the search preview, the tab tooltip, and `delay_minutes` on MCP quotes. Alpaca is
   unmarked by choice (`bars_are_real_time` covers its late daily bars for paper trading). Paper
   orders on a delayed market fill at the late price (degenview/degenview#1067).
-- **Option contracts are ordinary markets of Yahoo and Alpaca** (`DataSource::lists_options`),
-  named by their OCC symbol (`AAPL261218C00200000`). `degenview_market_core::market::option` is the
+- **Option contracts are ordinary markets of Yahoo, Alpaca and Interactive Brokers**
+  (`DataSource::lists_options`), named by their OCC symbol (`AAPL261218C00200000`).
+  `degenview_market_core::market::option` is the
   one reader of that spelling (`DataSource::option`); `option_price` beside it prices a contract
   (Black–Scholes delta and theoretical price, the implied volatility solved from the bid/ask mid with the source's own as fallback, one assumed rate),
-  because neither source sends greeks. A contract is not a share: no pre or post market, fundamentals or
+  because no source sends greeks. A contract is not a share: no pre or post market, fundamentals or
   portfolio; `syminfo.type` is `option` (New York's regular hours), volume counts contracts, prices are in cents, the logo is the underlying's
   (`multiple_of`) and quotes are taken as 15 minutes late (what Alpaca's free feed says; not
   measured on Yahoo). Paper trading counts whole
@@ -559,12 +560,19 @@ Price alerts follow the same rule through `model::alert::PriceUnit`
   from 1 minute ones (`VenueSymbol::plan`, measured 2026-12-08), which reach back 30 days; days are
   Yahoo's own. Without a bid or an ask its implied volatility is a leftover and is not shown.
   Chains come through `OptionChains` (`crates/market/src/yahoo/options.rs`), one expiry a request,
-  always with the cookie and crumb (`Auth::Session`). The IBKR page reads them too, while it draws:
-  each held contract's `(underlying, expiry)` is asked for once and held for fifteen minutes; its
+  always with the cookie and crumb (`Auth::Session`). The IBKR page reads the IBKR chain first
+  through the program's connection and falls back to Yahoo's when IBKR is unavailable or lists
+  none for the date; each held contract's `(underlying, expiry)` is asked for once and held for
+  fifteen minutes; its
   implied volatility feeds the card's greeks and its last price stands between the live quote and the
   statement's mark (`host/ibkr/options.rs`). The page also asks the ordinary quote feed for every
   stock holding, option underlying and open option contract while it draws (`ui/brokers/ibkr/quotes.rs`),
   so a live price leads the chain and the statement's mark is the marked-stale fallback.
+- **IBKR's contracts** come through `OptionChains` (`crates/market/src/ibkr/options.rs`): the
+  listed expiries via `reqSecDefOptParams`, one date's listed contracts, then short market-data
+  streams carrying quotes, volume, open interest and the option model's IV/underlying price, capped
+  at the 80 strikes nearest the share (`src/service/wiring/gateway/options.rs`). A failed or empty
+  chain leaves the 15-minute answer as a failure so the page can fall back to Yahoo.
 - **Alpaca's contracts** need the saved keys. A chain is two requests joined
   (`crates/market/src/alpaca/options.rs`): the trading API's contract list (every date, with open
   interest; held 10 minutes) and the data API's snapshots of one date, `feed=indicative`. That feed

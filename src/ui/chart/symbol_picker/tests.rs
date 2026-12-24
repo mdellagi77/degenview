@@ -865,7 +865,7 @@ fn the_source_chosen_for_a_stock_lists_its_chain() {
     rig.picker.set_scope(Scope::Options);
     assert_eq!(
         rig.picker.scope.venues(),
-        [DataSource::Alpaca, DataSource::Yahoo]
+        [DataSource::Alpaca, DataSource::Yahoo, DataSource::Ibkr]
     );
     // Before anything is typed the stocks are the keyless source's, unless another is chosen.
     rig.settle();
@@ -886,6 +886,21 @@ fn the_source_chosen_for_a_stock_lists_its_chain() {
         rig.picker.pick_needs_credentials,
         Some(SettingsPage::Alpaca)
     );
+}
+
+#[test]
+fn interactive_brokers_is_offered_as_an_option_chain_source() {
+    let mut rig = Rig::new(1100.0, "");
+    rig.picker.set_scope(Scope::Options);
+    rig.picker.set_venue(Some(DataSource::Ibkr));
+    rig.settle();
+    let popular = rig.picker.highlighted().expect("a stock");
+    assert_eq!(popular.source, DataSource::Ibkr);
+    rig.picker.open_chain(DataSource::Ibkr, "AAPL");
+    rig.settle();
+    let contract = rig.picker.highlighted().expect("a contract");
+    assert_eq!(contract.source, DataSource::Ibkr);
+    assert_eq!(contract.symbol, "AAPL261218C00200000");
 }
 
 #[test]

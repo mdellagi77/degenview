@@ -287,6 +287,7 @@ fn tracking(ui: &mut Ui, prefs: &mut WatchlistPrefs, has_statement: bool, fallba
     ));
     ui.add_space(6.0);
     let options = [
+        (DataSource::Ibkr, DataSource::Ibkr.display_name()),
         (DataSource::Yahoo, DataSource::Yahoo.display_name()),
         (DataSource::Alpaca, DataSource::Alpaca.display_name()),
     ];
@@ -298,9 +299,14 @@ fn tracking(ui: &mut Ui, prefs: &mut WatchlistPrefs, has_statement: bool, fallba
     );
     if fallback {
         ui.add_space(8.0);
+        let message = if prefs.source == DataSource::Ibkr {
+            tr!("Interactive Brokers is not reachable, so the list uses Yahoo Finance.")
+        } else {
+            tr!("No Alpaca key is saved, so the list uses Yahoo Finance.")
+        };
         ui.add(
             egui::Label::new(kit::text(
-                tr!("No Alpaca key is saved, so the list uses Yahoo Finance."),
+                message,
                 size::CAPTION + 0.5,
                 kit::REGULAR,
                 theme::text_secondary(),

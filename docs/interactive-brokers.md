@@ -1,7 +1,7 @@
 # Interactive Brokers (Trader Workstation / IB Gateway)
 
-`DataSource::Ibkr` charts and prices **US shares and funds** from the person's own Trader Workstation
-(TWS) or IB Gateway, through its API socket. The program holds the sign-in to Interactive Brokers, so
+`DataSource::Ibkr` charts and prices **US shares and funds and their US options** from the person's
+own Trader Workstation (TWS) or IB Gateway, through its API socket. The program holds the sign-in to Interactive Brokers, so
 the app keeps **no key, token or password** for it, and it never places an order (market data only;
 live trading is Settings ▸ Brokers). What the person sees is what their market data subscriptions
 allow: real-time where they subscribe, delayed otherwise (the connection asks for
@@ -12,9 +12,9 @@ allow: real-time where they subscribe, delayed otherwise (the connection asks fo
 | Piece | Where |
 | --- | --- |
 | The source, its natives (1m 5m 15m 30m 1D), grid (`Grid::UsEquities`), grammar (`BRK.B`) | `crates/market-core` (`source.rs`, `natives/mod.rs`, `grammar/ibkr.rs`) |
-| The port: `Gateway { check, bars, search, prices }` and its typed answers | `crates/market/src/ports/gateway.rs`; `FakeGateway` in `ports::fakes` |
-| The venue: candles (paged by `kline_endpoint`), search, quotes, the program's error codes → `ErrorKind` | `crates/market/src/ibkr/` |
-| The real client (`ibapi`, blocking, no async runtime), connection, pacing, kept bars | `src/service/wiring/gateway/` |
+| The port: `Gateway { check, bars, search, prices, option_bars, option_prices, option_chain }` and its typed answers | `crates/market/src/ports/gateway.rs`; `FakeGateway` in `ports::fakes` |
+| The venue: candles (paged by `kline_endpoint`), search, quotes, option chains, the program's error codes → `ErrorKind` | `crates/market/src/ibkr/` |
+| The real client (`ibapi`, blocking, no async runtime), connection, pacing, kept bars, option streams and chains | `src/service/wiring/gateway/` |
 | The one setting, `ibkr.connection` (host, port; this computer only) | `service::ibkr`, Settings ▸ Interactive Brokers (`ui::settings::ibkr`) |
 
 The market crate has no network: a venue test gives it a `FakeGateway`. Only `service::wiring::gateway`
@@ -23,7 +23,8 @@ names `ibapi`.
 ## What it serves
 
 - **Stocks and ETFs on SMART, in USD, regular session only.** No pre or post market (`has_extended_hours`
-  is false), no non-US listings, forex, futures or options yet.
+  is false), no non-US listings, forex or futures. Option contracts on US shares and funds are
+  charted, quoted and listed in chains too, as SMART options in USD.
 - **Natives** 1m, 5m, 15m, 30m, 1D. Hours, weeks and months fold from half hours and days on the
   session grid. IBKR's own `1 hour`, `1 week` and `1 month` bars are **not** used: how they align with
   `Grid::UsEquities` was not measured.
@@ -36,6 +37,14 @@ names `ibapi`.
   (`US_EXCHANGES`); OTC and Pink are not.
 - **Prices.** One short market data stream per share (not a snapshot: snapshots can be charged), the
   last trade and the previous close, read for up to 3 s. The watchlist asks every 15 s.
+- **Options.** A contract's OCC symbol names its root, expiry, right and strike; bars use the same
+  regular-session history and kept-live request under an `opt:` key, and prices one stream per
+  contract for its last trade and previous close. A chain asks the listed expiries with
+  `reqSecDefOptParams`, the contracts of one date with `contract_details`, then streams up to 80
+  contracts nearest the underlying's price with open interest and volume generic ticks for up to
+  4 s: bid, ask, last, volume, open interest, implied volatility and the option model's underlying
+  price populate the calls and puts. An unavailable connection or refused subscription comes back
+  as the typed program error, letting the Broker page fall back to Yahoo Finance.
 
 ## Connection
 
@@ -68,13 +77,18 @@ names `ibapi`.
 - Older pages are one request each, `ending` where the chart's oldest bar begins.
 - Duration is asked as whole days with two to spare for holidays (`bars::duration`); the venue keeps
   the newest `count`.
+- An option chain keeps at most 80 contracts streaming at once, choosing the strikes nearest the
+  underlying's price on a wide chain, and drops every subscription when its 4 s collection ends.
+  An option price stream waits up to 3 s like a share's.
 
 ## Trying it without an account: the fake Trader Workstation
 
 `service::wiring::gateway::fake_tws` is a TCP server that speaks the part of the API protocol the
 gateway uses (`ibapi` 6.2, protobuf frames, server version 228): handshake, client ids, symbol
 search, contract details, history with `keepUpToDate`, market data with delayed and refused cases,
-the program's error codes, a dropped connection. Its prices are a function of time, so every bar
+option chains with synthetic expiries, strikes, quotes, volume, open interest and model
+computations, the program's error codes, a dropped connection. Its prices are a function of time,
+so every bar
 size is exactly made of the 1 minute bars it holds, in shares. `fake_tests.rs` runs the real
 `TwsGateway` against it on loopback in `cargo test`; `cargo run --example fake_tws -- 7497` runs
 the same server as a program, for a person or a virtual machine to point Settings ▸ Interactive
@@ -97,5 +111,9 @@ This was written from `ibapi`'s documented wire facts and its source; no TWS or 
 available when it was built (the fake above stands in for the wire). **Check on first live run:** volume units against TradingView (shares,
 not lots, as the server version implies); the open of a daily bar; that the `DelayedFrozen` switch returns delayed prices without a
 subscription; history depth for 1m/5m; whether 1h/1W/1M could be native; the previous close tick
-(`Close`) before the open; the connection prompt wording; pacing under a long paged history.
+(`Close`) before the open; the connection prompt wording; pacing under a long paged history;
+options: the OCC symbol root/expiry spelling, the `reqSecDefOptParams` chain fields and
+`option_contracts` contract-details rows, TickOptionComputation tick types and values (10–13/80–83),
+option volume/open-interest generic ticks (100/101 → 29/30 and 27/28) and the 80-contract stream cap
+against the account's market-data lines.
 Compare candles with TradingView (`NASDAQ:AAPL`) before calling it done, as for any new market.

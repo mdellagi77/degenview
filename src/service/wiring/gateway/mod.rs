@@ -17,11 +17,15 @@ mod fake_tests;
 #[cfg(test)]
 mod fake_tws;
 mod lookup;
+mod options;
 
 pub use config::{Connection, KEY as CONNECTION_KEY};
 
-use degenview_market::ports::gateway::{Bar, BarsRequest, Error, Gateway, Price, Share};
+use degenview_market::ports::gateway::{
+    Bar, BarsRequest, Error, Gateway, OptionBarsRequest, OptionChainData, OptionPrice, Price, Share,
+};
 use degenview_market_core::lock::lock;
+use degenview_market_core::market::option::OptionContract;
 use ibapi::client::blocking::Client;
 use ibapi::market_data::MarketDataType;
 use std::collections::HashMap;
@@ -196,6 +200,25 @@ impl Gateway for TwsGateway {
 
     fn prices(&self, tickers: &[&str]) -> Result<Vec<Price>, Error> {
         lookup::prices(self, tickers)
+    }
+
+    fn option_bars(&self, request: &OptionBarsRequest<'_>) -> Result<Vec<Bar>, Error> {
+        options::option_bars(self, request)
+    }
+
+    fn option_prices(
+        &self,
+        contracts: &[(&str, &OptionContract)],
+    ) -> Result<Vec<OptionPrice>, Error> {
+        options::option_prices(self, contracts)
+    }
+
+    fn option_chain(
+        &self,
+        underlying: &str,
+        expiry: Option<i64>,
+    ) -> Result<OptionChainData, Error> {
+        options::option_chain(self, underlying, expiry)
     }
 }
 

@@ -71,11 +71,32 @@ fn key(stamp: Stamp) -> i64 {
 }
 
 pub(super) fn bars(gateway: &TwsGateway, request: &BarsRequest<'_>) -> Result<Vec<Bar>, Error> {
-    let size = bar_size(request.length)?;
     let contract = contract(request.ticker);
-    match request.before_ms {
-        None => newest(gateway, request, size, &contract),
-        Some(before_ms) => older(gateway, request, size, &contract, before_ms),
+    bars_for(
+        gateway,
+        request.ticker.to_owned(),
+        &contract,
+        request.length,
+        request.before_ms,
+        request.count,
+    )
+}
+
+/// The bars of one contract, share or option, under `live_key`: one `keepUpToDate` request per
+/// key and bar size while the newest bars are asked for.
+pub(super) fn bars_for(
+    gateway: &TwsGateway,
+    live_key: String,
+    contract: &Contract,
+    length: Timeframe,
+    before_ms: Option<i64>,
+    count: usize,
+) -> Result<Vec<Bar>, Error> {
+    let size = bar_size(length)?;
+    let live_key = (live_key, length);
+    match before_ms {
+        None => newest(gateway, live_key, contract, length, size, count),
+        Some(before_ms) => older(gateway, contract, length, size, count, before_ms),
     }
 }
 
@@ -124,27 +145,28 @@ fn duration(length: Timeframe, count: usize) -> ibapi::market_data::historical::
 
 fn newest(
     gateway: &TwsGateway,
-    request: &BarsRequest<'_>,
-    size: BarSize,
+    live_key: LiveKey,
     contract: &Contract,
+    length: Timeframe,
+    size: BarSize,
+    count: usize,
 ) -> Result<Vec<Bar>, Error> {
-    let live_key = (request.ticker.to_owned(), request.length);
     if let Some(live) = lock(&gateway.live).get(&live_key).cloned()
-        && live.usable_for(request.count)
+        && live.usable_for(count)
     {
         live.touch();
-        return Ok(live.newest(request.count));
+        return Ok(live.newest(count));
     }
     // A request that cannot serve this ask is replaced; it ends with its thread.
     if let Some(old) = lock(&gateway.live).remove(&live_key) {
         old.stopped.store(true, Ordering::Relaxed);
     }
     gateway.wait_for_history_turn();
-    let wanted = request.count.max(1);
+    let wanted = count.max(1);
     let subscription = gateway.call(|client| {
         client
             .historical_data(contract, size)
-            .duration(duration(request.length, wanted))
+            .duration(duration(length, wanted))
             .what_to_show(WhatToShow::Trades)
             .trading_hours(TradingHours::Regular)
             .subscribe_with_updates()
@@ -177,7 +199,7 @@ fn newest(
     for bar in first.iter().filter_map(bar) {
         live.put(bar);
     }
-    let answer = live.newest(request.count);
+    let answer = live.newest(count);
     keep(gateway, live_key, live, subscription);
     Ok(answer)
 }
@@ -232,9 +254,10 @@ fn keep(
 
 fn older(
     gateway: &TwsGateway,
-    request: &BarsRequest<'_>,
-    size: BarSize,
     contract: &Contract,
+    length: Timeframe,
+    size: BarSize,
+    count: usize,
     before_ms: i64,
 ) -> Result<Vec<Bar>, Error> {
     let end = OffsetDateTime::from_unix_timestamp_nanos(i128::from(before_ms) * 1_000_000)
@@ -243,7 +266,7 @@ fn older(
     let data = gateway.call(|client| {
         client
             .historical_data(contract, size)
-            .duration(duration(request.length, request.count.max(1)))
+            .duration(duration(length, count.max(1)))
             .ending(end)
             .what_to_show(WhatToShow::Trades)
             .trading_hours(TradingHours::Regular)

@@ -393,6 +393,7 @@ pub fn stock_listing(
     match source {
         DataSource::Alpaca => wiring::venues().alpaca.stock_listing(ticker),
         DataSource::Yahoo => wiring::venues().yahoo.stock_listing(ticker),
+        DataSource::Ibkr => wiring::venues().ibkr.stock_listing(ticker),
         DataSource::Vci => wiring::venues().vci.stock_listing(ticker),
         DataSource::Moex => wiring::venues().moex.stock_listing(ticker),
         DataSource::TwelveData => wiring::venues().twelvedata.stock_listing(ticker),

@@ -24254,8 +24254,8 @@ msgstr "Seit Jahresbeginn {percent} ({amount})"
 msgid "YTD —"
 msgstr "Seit Jahresbeginn —"
 
-msgid "Yahoo Finance lists no options on it."
-msgstr "Yahoo Finance führt dazu keine Optionen."
+msgid "{provider} lists no options on it."
+msgstr "{provider} führt dazu keine Optionen."
 
 #: src/ui/chart/session_menu.rs
 msgid "Yahoo reports no volume outside regular hours."
@@ -28635,3 +28635,7 @@ msgstr "Ausschnitt"
 msgctxt "window button"
 msgid "Minimize"
 msgstr "Minimieren"
+
+#: src/ui/settings/ibkr_flex.rs
+msgid "Interactive Brokers is not reachable, so the list uses Yahoo Finance."
+msgstr "Interactive Brokers ist nicht erreichbar, daher verwendet die Liste Yahoo Finance."

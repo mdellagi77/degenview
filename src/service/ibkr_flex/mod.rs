@@ -59,7 +59,7 @@ impl Transport for NetTransport {
             MAX_STATEMENT_BYTES,
             &http::AnyTurn,
         )
-            .map_err(|error| FlexError::Network(error.to_string()))
+        .map_err(|error| FlexError::Network(error.to_string()))
     }
 }
 

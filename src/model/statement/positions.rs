@@ -2,8 +2,9 @@
 //!
 //! A statement names each holding the way IBKR writes it (`BRK B` for a share class), while a
 //! watchlist row is a market of one provider, whose ticker is written that provider's own way
-//! (`BRK-B` on Yahoo Finance, `BRK.B` on Alpaca). Only US listings have a market in this app, so a
-//! holding on any other exchange is left out rather than shown as a lookalike somewhere else.
+//! (`BRK-B` on Yahoo Finance, `BRK.B` on Alpaca and Interactive Brokers). Only US listings have a
+//! market in this app, so a holding on any other exchange is left out rather than shown as a
+//! lookalike somewhere else.
 //!
 //! An option is two rows: the stock under it, which the provider then confirms it lists, and the
 //! contract itself, which is a market of its own (`AAPL261218C00200000`). A contract is added only
@@ -126,8 +127,8 @@ fn contract_symbol(occ: &str) -> String {
 }
 
 /// Whether a stock on the exchange IBKR names is one the app has a market for: a US listing, which
-/// Alpaca and Yahoo Finance serve. IBKR usually writes the exchange the way TradingView does and
-/// `ISLAND` for a Nasdaq listing.
+/// Alpaca, Yahoo Finance and Interactive Brokers serve. IBKR usually writes the exchange the way
+/// TradingView does and `ISLAND` for a Nasdaq listing.
 fn is_us_listing(exchange: &str) -> bool {
     let exchange = exchange.trim();
     venue::US_EXCHANGES
@@ -139,7 +140,7 @@ fn is_us_listing(exchange: &str) -> bool {
 /// `ticker` as `source` writes it: a share class's space becomes the separator its provider uses,
 /// and a ticker that is no symbol at all (a foreign character, a stray mark) is empty.
 pub(crate) fn symbol_for(ticker: &str, source: DataSource) -> String {
-    let separator = if source == DataSource::Alpaca {
+    let separator = if matches!(source, DataSource::Alpaca | DataSource::Ibkr) {
         '.'
     } else {
         '-'
@@ -239,6 +240,7 @@ mod tests {
         let parsed = statement(vec![stock("BRK B", "NYSE", "Berkshire Hathaway")]);
         assert_eq!(candidates(&parsed, DataSource::Yahoo)[0].symbol, "BRK-B");
         assert_eq!(candidates(&parsed, DataSource::Alpaca)[0].symbol, "BRK.B");
+        assert_eq!(candidates(&parsed, DataSource::Ibkr)[0].symbol, "BRK.B");
         // A class already written with a mark is read the same way.
         let dotted = statement(vec![stock("BRK.B", "NYSE", "Berkshire Hathaway")]);
         assert_eq!(candidates(&dotted, DataSource::Yahoo)[0].symbol, "BRK-B");

@@ -9,6 +9,7 @@
 //! question and reads the answer.
 
 use degenview_market_core::Timeframe;
+use degenview_market_core::market::option::OptionContract;
 
 /// When a bar opened, as the program states it.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -43,6 +44,56 @@ pub struct BarsRequest<'a> {
     pub before_ms: Option<i64>,
     /// Up to this many, the newest of those that qualify.
     pub count: usize,
+}
+
+/// Which bars of an option contract are asked for.
+#[derive(Clone, Debug, Eq, PartialEq)]
+pub struct OptionBarsRequest<'a> {
+    /// The contract's OCC symbol, the app's id for it: `AAPL261218C00200000`.
+    pub symbol: &'a str,
+    pub contract: &'a OptionContract,
+    pub length: Timeframe,
+    pub before_ms: Option<i64>,
+    pub count: usize,
+}
+
+/// One option contract's price from the program.
+#[derive(Clone, Debug, PartialEq)]
+pub struct OptionPrice {
+    /// The contract's OCC symbol, as the venue asked for it.
+    pub symbol: String,
+    pub last: f64,
+    pub previous_close: Option<f64>,
+    pub at_ms: i64,
+    pub closed: bool,
+}
+
+/// One expiry's contracts, quoted, as the option chain port reads them.
+#[derive(Clone, Debug, PartialEq)]
+pub struct OptionChainQuote {
+    /// The contract's OCC symbol.
+    pub symbol: String,
+    pub strike: f64,
+    pub last: Option<f64>,
+    pub bid: Option<f64>,
+    pub ask: Option<f64>,
+    pub volume: Option<u64>,
+    pub open_interest: Option<u64>,
+    pub implied_volatility: Option<f64>,
+    pub in_the_money: bool,
+}
+
+/// An underlying's option chain: every expiry, and the calls and puts of one date with their
+/// quotes.
+#[derive(Clone, Debug, PartialEq)]
+pub struct OptionChainData {
+    pub underlying: String,
+    pub underlying_price: Option<f64>,
+    /// Every expiry date, soonest first, as days since 1970-01-01.
+    pub expiries: Vec<i64>,
+    pub expiry: Option<i64>,
+    pub calls: Vec<OptionChainQuote>,
+    pub puts: Vec<OptionChainQuote>,
 }
 
 /// A share or fund the program lists.
@@ -107,4 +158,18 @@ pub trait Gateway: Send + Sync {
 
     /// The latest price of each of `tickers`. One the program has no price for is left out.
     fn prices(&self, tickers: &[&str]) -> Result<Vec<Price>, Error>;
+
+    /// The bars of an option contract.
+    fn option_bars(&self, request: &OptionBarsRequest<'_>) -> Result<Vec<Bar>, Error>;
+
+    /// The latest prices of option contracts. One the program has no price for is left out.
+    fn option_prices(
+        &self,
+        contracts: &[(&str, &OptionContract)],
+    ) -> Result<Vec<OptionPrice>, Error>;
+
+    /// The option chain of `underlying`, for `expiry` (days since 1970-01-01) or the soonest date
+    /// when `None`.
+    fn option_chain(&self, underlying: &str, expiry: Option<i64>)
+    -> Result<OptionChainData, Error>;
 }

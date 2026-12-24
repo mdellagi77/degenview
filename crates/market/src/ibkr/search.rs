@@ -6,7 +6,7 @@ use super::wire::{self, provider_error};
 use crate::catalog::search::WIDE_HITS;
 use crate::error::ProviderError;
 use crate::ports::gateway::Share;
-use crate::venue::search::{Cut, Found, NAME_SEPARATOR, SearchResult, SymbolSearch};
+use crate::venue::search::{Cut, Found, NAME_SEPARATOR, SearchResult, StockListing, SymbolSearch};
 use degenview_market_core::DataSource;
 use degenview_market_core::market::asset_name::company_name;
 
@@ -20,6 +20,28 @@ fn is_listed_here(share: &Share) -> bool {
         && US_EXCHANGES
             .iter()
             .any(|exchange| share.exchange.eq_ignore_ascii_case(exchange))
+}
+
+impl Ibkr {
+    /// What the program lists `ticker` as, for a chart's header: the company and exchange it
+    /// names. Only the US dollar shares and funds this source charts are listed; `None` for the
+    /// rest.
+    pub fn stock_listing(&self, ticker: &str) -> Result<Option<StockListing>, ProviderError> {
+        let pattern = wire::typed(ticker);
+        if pattern.is_empty() {
+            return Ok(None);
+        }
+        let wanted = wire::ticker(&pattern);
+        let shares = self.gateway.search(&wanted).map_err(provider_error)?;
+        Ok(shares
+            .iter()
+            .filter(|share| is_listed_here(share))
+            .find(|share| share.ticker.eq_ignore_ascii_case(&wanted))
+            .map(|share| StockListing {
+                company: company_name(&share.name),
+                exchange: Some(share.exchange.clone()),
+            }))
+    }
 }
 
 impl SymbolSearch for Ibkr {
