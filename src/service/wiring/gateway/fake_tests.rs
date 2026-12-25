@@ -2,14 +2,14 @@
 //! socket: the wire, the connection, pacing, the kept live bars, and how the program's refusals
 //! come back. Nothing here says what Interactive Brokers really answers; see `fake_tws.rs`.
 
+use super::bars::Patience;
 use super::fake_tws::{CLIENT_ID_IN_USE, FakeTws, NO_SECURITY_DEFINITION, PACING_VIOLATION};
 use super::{Connection, TwsGateway};
 use degenview_market::ports::gateway::{
     Bar, BarsRequest, Error, Gateway, OptionBarsRequest, Stamp,
 };
 use degenview_market_core::Timeframe;
-use degenview_market_core::calendar::days_from_civil;
-use degenview_market_core::market::option::{self, OptionContract};
+use degenview_market_core::market::option::{self, OptionContract, Right};
 use degenview_market_core::market::session::SessionMode;
 use std::time::{Duration, Instant};
 
@@ -290,70 +290,12 @@ fn prices_are_the_last_trade_and_the_close_before_it() {
 }
 
 #[test]
-fn premarket_quotes_carry_the_regular_close_before_the_trade() {
-    let (fake, gateway) = rig();
-    fake.set_now(BEFORE_OPEN);
-    let prices = gateway.prices(&["AAPL"]).expect("prices");
-    assert_eq!(prices.len(), 1);
-    let price = &prices[0];
-    let rth_last = price.rth_last.expect("last regular-hours trade");
-    assert_eq!(price.previous_close, Some(rth_last));
-    assert_ne!(price.last, rth_last, "the extended trade is the last price");
-}
-
-#[test]
-fn extended_bars_include_the_premarket_and_differ_from_regular_bars() {
-    let (fake, gateway) = rig();
-    fake.set_now(BEFORE_OPEN);
-    let bars = |session| {
-        gateway
-            .bars(&BarsRequest {
-                ticker: "AAPL",
-                length: Timeframe::MINUTE_30,
-                session,
-                before_ms: None,
-                count: 4,
-            })
-            .expect("bars")
-    };
-    let regular = bars(SessionMode::Regular);
-    let extended = bars(SessionMode::Extended);
-    assert_ascending(&extended);
-    let regular_last = start_ms(regular.last().unwrap()) / 1000;
-    let extended_last = start_ms(extended.last().unwrap()) / 1000;
-    assert!(
-        extended_last > regular_last,
-        "{extended_last} {regular_last} {:?}",
-        fake.requests_of("historical")
-    );
-    assert!(extended_last <= BEFORE_OPEN);
-    assert!(extended_last >= BEFORE_OPEN - 1800);
-    assert_eq!(fake.requests_of("historical").len(), 2);
-}
-
-#[test]
 fn delayed_data_serves_prices_to_an_account_without_a_subscription() {
     let (fake, gateway) = rig();
     fake.options().delayed_only = true;
     let prices = gateway.prices(&["AAPL"]).expect("delayed prices");
     assert_eq!(prices.len(), 1);
     assert!(prices[0].last > 0.0 && prices[0].previous_close.is_some());
-}
-
-#[test]
-fn delayed_option_prices_carry_bid_and_ask() {
-    let (fake, gateway) = rig();
-    fake.options().delayed_only = true;
-    let call = option("AAPL261218C00200000");
-    let prices = gateway
-        .option_prices(&[("AAPL261218C00200000", &call)])
-        .expect("delayed option prices");
-    assert_eq!(prices.len(), 1);
-    let price = &prices[0];
-    assert!(price.last > 0.0 && price.previous_close.is_some());
-    let bid = price.bid.expect("bid");
-    let ask = price.ask.expect("ask");
-    assert!(bid > 0.0 && ask > bid, "{price:?}");
 }
 
 #[test]
@@ -542,6 +484,163 @@ fn an_account_with_no_market_data_is_told_so_by_a_chart() {
     );
 }
 
+#[test]
+fn an_option_is_listed_marked_and_charted_by_its_occ_symbol() {
+    let (fake, gateway) = rig();
+    let expiries = gateway.option_expiries("AAPL").expect("dates");
+    // 2026-12-18 and 2027-01-15.
+    assert_eq!(expiries, [20_805, 20_833]);
+    let contracts = gateway
+        .option_contracts("AAPL", expiries[0])
+        .expect("contracts");
+    assert_eq!(contracts.len(), 10);
+    let call = contracts
+        .iter()
+        .find(|symbol| option::parse(symbol).is_some_and(|c| c.right == Right::Call))
+        .expect("a call");
+    let put = contracts
+        .iter()
+        .find(|symbol| option::parse(symbol).is_some_and(|c| c.right == Right::Put))
+        .expect("a put");
+
+    let marks = gateway.option_marks(&[call, put]).expect("marks");
+    let open_interest: Vec<_> = marks.iter().map(|mark| mark.open_interest).collect();
+    assert_eq!(
+        open_interest,
+        [Some(300), Some(200)],
+        "each on its own tick"
+    );
+    assert!(
+        marks
+            .iter()
+            .all(|mark| mark.bid < mark.ask && mark.volume == Some(25))
+    );
+    assert!(marks.iter().all(|mark| {
+        mark.implied_volatility
+            .is_some_and(|iv| (0.35..=0.45).contains(&iv))
+    }));
+
+    let bars = gateway
+        .bars(&newest(call, Timeframe::MINUTE_30, 4))
+        .expect("bars");
+    assert_eq!(bars.len(), 4);
+    assert_eq!(fake.requests_of("option-parameters").len(), 1);
+}
+
+fn contracts_of(gateway: &TwsGateway) -> Vec<String> {
+    gateway.option_contracts("AAPL", 20_805).expect("contracts")
+}
+
+#[test]
+fn delayed_options_are_marked_though_the_program_says_they_are_delayed() {
+    let (fake, gateway) = rig();
+    fake.options().delayed_only = true;
+    let contracts = contracts_of(&gateway);
+    let asked: Vec<&str> = contracts.iter().map(String::as_str).collect();
+    let marks = gateway.option_marks(&asked).expect("marks");
+    assert_eq!(marks.len(), asked.len());
+    assert!(
+        marks
+            .iter()
+            .all(|mark| mark.bid.is_some() && mark.open_interest.is_some())
+    );
+    // Every stream is given back: the program lets a connection hold some 100.
+    fake.wait_for("cancel-market-data", asked.len());
+}
+
+#[test]
+fn a_contract_with_no_quote_has_no_bid_or_ask() {
+    let (fake, gateway) = rig();
+    fake.options().untraded_options = true;
+    let contracts = contracts_of(&gateway);
+    let marks = gateway.option_marks(&[&contracts[0]]).expect("marks");
+    assert_eq!(
+        (marks[0].bid, marks[0].ask, marks[0].last),
+        (None, None, None)
+    );
+}
+
+#[test]
+fn an_account_refused_market_data_still_lists_contracts_without_waiting() {
+    let (fake, gateway) = rig();
+    fake.options().refuse_market_data = true;
+    let contracts = contracts_of(&gateway);
+    assert_eq!(contracts.len(), 10);
+    let started = Instant::now();
+    let marks = gateway.option_marks(&[&contracts[0]]).expect("marks");
+    assert!(marks.iter().all(|mark| mark.bid.is_none()));
+    assert!(
+        started.elapsed() < Duration::from_secs(2),
+        "a refusal ends the wait"
+    );
+}
+
+/// A gateway that gives up on a kept request after `quiet` of silence, with the market's clock at
+/// `now_ms`, against a program that answers history and then says nothing.
+fn silent_rig(now_ms: fn() -> i64) -> (FakeTws, TwsGateway) {
+    let (fake, mut gateway) = rig();
+    fake.options().silent_updates = true;
+    gateway.patience = Patience {
+        quiet: Duration::from_millis(200),
+        now_ms,
+    };
+    (fake, gateway)
+}
+
+fn newest_start(gateway: &TwsGateway) -> i64 {
+    let bars = gateway
+        .bars(&newest("AAPL", Timeframe::MINUTE_5, 40))
+        .expect("bars");
+    start_ms(bars.last().expect("a bar"))
+}
+
+#[test]
+fn a_live_request_that_says_nothing_is_asked_again() {
+    let (fake, gateway) = silent_rig(|| MIDSESSION * 1000);
+    let first = newest_start(&gateway);
+    fake.set_now(MIDSESSION + 600);
+    std::thread::sleep(Duration::from_millis(300));
+
+    assert_eq!(newest_start(&gateway), first + 600_000);
+    assert_eq!(fake.requests_of("historical").len(), 2);
+    // The one replaced is given back: the program limits what a connection streams.
+    fake.wait_for("cancel-historical", 1);
+}
+
+/// A shut market updates nothing, which is no reason to ask again: after the close, after a half
+/// day's early one, and on a holiday.
+#[test]
+fn a_live_request_is_kept_through_the_quiet_of_a_shut_market() {
+    let shut: [fn() -> i64; 3] = [
+        || AFTER_CLOSE * 1000,
+        // 2026-12-24 13:31:30 in New York.
+        || (MIDSESSION + 8 * 86_400 + 3 * 3_600) * 1000,
+        // 2026-12-25 10:31:30, a Friday.
+        || (MIDSESSION + 9 * 86_400) * 1000,
+    ];
+    for now_ms in shut {
+        let (fake, gateway) = silent_rig(now_ms);
+        newest_start(&gateway);
+        std::thread::sleep(Duration::from_millis(300));
+        newest_start(&gateway);
+
+        assert_eq!(fake.requests_of("historical").len(), 1, "{}", now_ms());
+    }
+}
+
+#[test]
+fn a_silent_request_that_cannot_be_replaced_keeps_its_bars() {
+    let (fake, gateway) = silent_rig(|| MIDSESSION * 1000);
+    let first = newest_start(&gateway);
+    fake.options().pacing_gap = Some(Duration::from_secs(60));
+    std::thread::sleep(Duration::from_millis(300));
+
+    assert_eq!(newest_start(&gateway), first);
+    // Not tried again until it has been quiet for as long once more.
+    assert_eq!(newest_start(&gateway), first);
+    assert_eq!(fake.requests_of("historical").len(), 2);
+}
+
 fn option(symbol: &str) -> OptionContract {
     option::parse(symbol).expect("an option contract")
 }
@@ -559,6 +658,64 @@ fn option_bars_request<'a>(
         before_ms: None,
         count,
     }
+}
+
+#[test]
+fn premarket_quotes_carry_the_regular_close_before_the_trade() {
+    let (fake, gateway) = rig();
+    fake.set_now(BEFORE_OPEN);
+    let prices = gateway.prices(&["AAPL"]).expect("prices");
+    assert_eq!(prices.len(), 1);
+    let price = &prices[0];
+    let rth_last = price.rth_last.expect("last regular-hours trade");
+    assert_eq!(price.previous_close, Some(rth_last));
+    assert_ne!(price.last, rth_last, "the extended trade is the last price");
+}
+
+#[test]
+fn extended_bars_include_the_premarket_and_differ_from_regular_bars() {
+    let (fake, gateway) = rig();
+    fake.set_now(BEFORE_OPEN);
+    let bars = |session| {
+        gateway
+            .bars(&BarsRequest {
+                ticker: "AAPL",
+                length: Timeframe::MINUTE_30,
+                session,
+                before_ms: None,
+                count: 4,
+            })
+            .expect("bars")
+    };
+    let regular = bars(SessionMode::Regular);
+    let extended = bars(SessionMode::Extended);
+    assert_ascending(&extended);
+    let regular_last = start_ms(regular.last().unwrap()) / 1000;
+    let extended_last = start_ms(extended.last().unwrap()) / 1000;
+    assert!(
+        extended_last > regular_last,
+        "{extended_last} {regular_last} {:?}",
+        fake.requests_of("historical")
+    );
+    assert!(extended_last <= BEFORE_OPEN);
+    assert!(extended_last >= BEFORE_OPEN - 1800);
+    assert_eq!(fake.requests_of("historical").len(), 2);
+}
+
+#[test]
+fn delayed_option_prices_carry_bid_and_ask() {
+    let (fake, gateway) = rig();
+    fake.options().delayed_only = true;
+    let call = option("AAPL261218C00200000");
+    let prices = gateway
+        .option_prices(&[("AAPL261218C00200000", &call)])
+        .expect("delayed option prices");
+    assert_eq!(prices.len(), 1);
+    let price = &prices[0];
+    assert!(price.last > 0.0 && price.previous_close.is_some());
+    let bid = price.bid.expect("bid");
+    let ask = price.ask.expect("ask");
+    assert!(bid > 0.0 && ask > bid, "{price:?}");
 }
 
 #[test]
@@ -679,103 +836,4 @@ fn an_option_with_no_data_has_no_price_and_no_error() {
         .option_prices(&[("AAPL261218C00200000", &contract)])
         .expect("not an error");
     assert!(prices.is_empty());
-}
-
-#[test]
-fn an_option_chain_lists_dates_strikes_and_greeks_of_one_expiry() {
-    let (fake, gateway) = rig();
-    let expiry = days_from_civil(2026, 12, 18);
-    let chain = gateway
-        .option_chain("AAPL", Some(expiry))
-        .expect("option chain");
-    assert_eq!(chain.underlying, "AAPL");
-    assert_eq!(chain.expiries, [expiry, days_from_civil(2027, 1, 15)]);
-    assert_eq!(chain.expiry, Some(expiry));
-    let price = chain.underlying_price.expect("underlying price");
-    assert!(price > 150.0 && price < 250.0, "{price}");
-
-    let strikes: Vec<f64> = chain.calls.iter().map(|quote| quote.strike).collect();
-    assert_eq!(strikes, [180.0, 190.0, 200.0]);
-    let put_strikes: Vec<f64> = chain.puts.iter().map(|quote| quote.strike).collect();
-    assert_eq!(put_strikes, [180.0, 190.0, 200.0]);
-    assert_eq!(chain.calls[0].symbol, "AAPL261218C00180000");
-    assert_eq!(chain.calls[2].symbol, "AAPL261218C00200000");
-    assert_eq!(chain.puts[0].symbol, "AAPL261218P00180000");
-    for quote in chain.calls.iter().chain(&chain.puts) {
-        let last = quote.last.expect("last");
-        let bid = quote.bid.expect("bid");
-        let ask = quote.ask.expect("ask");
-        assert!(last > 0.0 && bid > 0.0 && ask > bid, "{quote:?}");
-        assert!(quote.volume.is_some_and(|volume| volume > 0));
-        assert!(quote.open_interest.is_some_and(|interest| interest > 0));
-        let iv = quote.implied_volatility.expect("implied volatility");
-        assert!((0.35..=0.45).contains(&iv), "{iv}");
-    }
-    for quote in &chain.calls {
-        assert_eq!(
-            quote.in_the_money,
-            quote.strike < price,
-            "{quote:?} {price}"
-        );
-    }
-    for quote in &chain.puts {
-        assert_eq!(
-            quote.in_the_money,
-            quote.strike > price,
-            "{quote:?} {price}"
-        );
-    }
-
-    assert_eq!(fake.requests_of("option-chain").len(), 1);
-    assert!(
-        fake.requests_of("option-chain")[0]
-            .detail
-            .starts_with("AAPL ")
-    );
-    // The underlying and its six contracts were subscribed, then dropped.
-    assert_eq!(fake.requests_of("market-data").len(), 7);
-    assert_eq!(fake.wait_for("cancel-market-data", 7).len(), 7);
-}
-
-#[test]
-fn a_share_class_option_chain_uses_the_occ_root_and_keeps_the_dotted_id() {
-    let (_fake, gateway) = rig();
-    let expiry = days_from_civil(2026, 12, 18);
-    let chain = gateway
-        .option_chain("BRK.B", Some(expiry))
-        .expect("option chain");
-    assert_eq!(chain.underlying, "BRK.B");
-    let strikes: Vec<f64> = chain.calls.iter().map(|quote| quote.strike).collect();
-    assert_eq!(strikes, [460.0, 470.0, 480.0]);
-    assert_eq!(chain.calls[0].symbol, "BRKB261218C00460000");
-    assert_eq!(chain.puts[2].symbol, "BRKB261218P00480000");
-}
-
-#[test]
-fn an_option_chain_date_not_listed_is_empty_and_an_unknown_underlying_is_refused() {
-    let (fake, gateway) = rig();
-    let missing = days_from_civil(2026, 12, 25);
-    let chain = gateway
-        .option_chain("AAPL", Some(missing))
-        .expect("an empty chain");
-    assert_eq!(chain.expiries.len(), 2);
-    assert_eq!(chain.expiry, None);
-    assert!(chain.calls.is_empty() && chain.puts.is_empty());
-    assert_eq!(fake.requests_of("market-data").len(), 0);
-
-    match gateway.option_chain("NOSUCH", None) {
-        Err(Error::Refused { code, .. }) => assert_eq!(code, NO_SECURITY_DEFINITION),
-        other => panic!("{other:?}"),
-    }
-}
-
-#[test]
-fn a_chain_without_market_data_keeps_the_programs_refusal() {
-    let (fake, gateway) = rig();
-    fake.options().refuse_market_data = true;
-    let expiry = days_from_civil(2026, 12, 18);
-    match gateway.option_chain("AAPL", Some(expiry)) {
-        Err(Error::Refused { code, .. }) => assert_eq!(code, 354),
-        other => panic!("{other:?}"),
-    }
 }

@@ -7,8 +7,9 @@ use super::clock::Clock;
 use super::context::MarketContext;
 use super::credentials::{AlpacaAuth, Credentials};
 use super::diagnostics::Diagnostics;
+use super::dxlink::{self, Connection, DxLink};
 use super::gateway::{
-    self, Bar, BarsRequest, Gateway, OptionBarsRequest, OptionChainData, OptionPrice, Price, Share,
+    self, Bar, BarsRequest, Gateway, OptionBarsRequest, OptionMark, OptionPrice, Price, Share,
 };
 use super::http::{Answer, Error, Http, Pace, Request, Retry};
 use super::ledger::RequestLedger;
@@ -19,6 +20,7 @@ use super::terminal::{self, Terminal, TerminalSymbol, Tick};
 use crate::catalog::registry::Registry;
 use crate::error::{ErrorKind, ProviderError};
 use crate::venue::candles::{CandleRequest, Span};
+use crate::venue::socket::Session;
 use degenview_data_core::{MemoryStore, ObservationStore, StoreError, SymbolDefinition};
 use degenview_market_core::VenueSymbol;
 use degenview_market_core::lock::lock;
@@ -398,10 +400,15 @@ pub enum GatewayAsked {
         count: usize,
     },
     OptionPrices(Vec<String>),
-    OptionChain {
-        underlying: String,
-        expiry: Option<i64>,
-    },
+}
+
+/// The options `FakeGateway` lists, the same for every share.
+#[derive(Default)]
+struct FakeOptions {
+    expiries: Vec<i64>,
+    contracts: Vec<String>,
+    marks: Vec<OptionMark>,
+    only: Option<String>,
 }
 
 /// The program on this computer, answering what it was told to in the order it was told, each kind
@@ -414,8 +421,9 @@ pub struct FakeGateway {
     prices: Mutex<VecDeque<Result<Vec<Price>, gateway::Error>>>,
     option_bars: Mutex<VecDeque<Result<Vec<Bar>, gateway::Error>>>,
     option_prices: Mutex<VecDeque<Result<Vec<OptionPrice>, gateway::Error>>>,
-    option_chains: Mutex<VecDeque<Result<OptionChainData, gateway::Error>>>,
     asked: Mutex<Vec<GatewayAsked>>,
+    /// The option contracts listed and their marks; none until given.
+    options: Mutex<FakeOptions>,
     /// What the next checks of the connection say; reachable while none is given.
     checks: Mutex<VecDeque<Result<(), gateway::Error>>>,
 }
@@ -487,15 +495,28 @@ impl FakeGateway {
         self
     }
 
-    /// The next option chain request is answered `chain`.
-    pub fn answer_option_chain(&self, chain: OptionChainData) -> &Self {
-        lock(&self.option_chains).push_back(Ok(chain));
+    /// Only `ticker` has options from here on; any other share is one the program does not know.
+    pub fn list_options_only_for(&self, ticker: &str) -> &Self {
+        lock(&self.options).only = Some(ticker.to_owned());
         self
     }
 
-    /// The next option chain request fails with `error`.
-    pub fn fail_option_chain(&self, error: gateway::Error) -> &Self {
-        lock(&self.option_chains).push_back(Err(error));
+    /// What every share's options are from here on.
+    pub fn list_options(
+        &self,
+        expiries: Vec<i64>,
+        contracts: &[&str],
+        marks: Vec<OptionMark>,
+    ) -> &Self {
+        *lock(&self.options) = FakeOptions {
+            expiries,
+            contracts: contracts
+                .iter()
+                .map(|symbol| (*symbol).to_owned())
+                .collect(),
+            marks,
+            only: None,
+        };
         self
     }
 
@@ -562,16 +583,32 @@ impl Gateway for FakeGateway {
         Self::next(&self.option_prices)
     }
 
-    fn option_chain(
+    fn option_expiries(&self, ticker: &str) -> Result<Vec<i64>, gateway::Error> {
+        let options = lock(&self.options);
+        if options.only.as_deref().is_some_and(|only| only != ticker) {
+            return Err(gateway::Error::Refused {
+                code: 200,
+                message: "No security definition has been found".to_owned(),
+            });
+        }
+        Ok(options.expiries.clone())
+    }
+
+    fn option_contracts(
         &self,
-        underlying: &str,
-        expiry: Option<i64>,
-    ) -> Result<OptionChainData, gateway::Error> {
-        lock(&self.asked).push(GatewayAsked::OptionChain {
-            underlying: underlying.to_owned(),
-            expiry,
-        });
-        Self::next(&self.option_chains)
+        _ticker: &str,
+        _expiry_day: i64,
+    ) -> Result<Vec<String>, gateway::Error> {
+        Ok(lock(&self.options).contracts.clone())
+    }
+
+    fn option_marks(&self, symbols: &[&str]) -> Result<Vec<OptionMark>, gateway::Error> {
+        Ok(lock(&self.options)
+            .marks
+            .iter()
+            .filter(|mark| symbols.contains(&mark.symbol.as_str()))
+            .cloned()
+            .collect())
     }
 }
 
@@ -590,6 +627,7 @@ pub struct Rig {
     pub legs: Arc<FakeLegs>,
     pub series: Arc<MemorySeries>,
     pub terminal: Arc<FakeTerminal>,
+    pub dxlink: Arc<FakeDxLink>,
 }
 
 impl Default for Rig {
@@ -609,6 +647,7 @@ impl Default for Rig {
             legs: Arc::default(),
             series: Arc::default(),
             terminal: Arc::default(),
+            dxlink: Arc::default(),
         }
     }
 }
@@ -636,6 +675,56 @@ impl Rig {
             legs: self.legs.clone(),
             series: self.series.clone(),
             terminal: self.terminal.clone(),
+            dxlink: self.dxlink.clone(),
+        }
+    }
+}
+
+/// dxFeed answering the messages set by the test, to every conversation; the demo until a
+/// connection says otherwise.
+#[derive(Default)]
+pub struct FakeDxLink {
+    pub off: Mutex<bool>,
+    pub token: Mutex<Option<String>>,
+    pub answers: Mutex<Vec<String>>,
+    /// What each conversation sent, its held messages after the others.
+    pub sent: Mutex<Vec<Vec<String>>>,
+}
+
+impl DxLink for FakeDxLink {
+    fn available(&self) -> bool {
+        !*lock(&self.off)
+    }
+
+    fn stamp(&self) -> u64 {
+        0
+    }
+
+    fn connection(&self) -> Result<Connection, dxlink::Error> {
+        if *lock(&self.off) {
+            return Err(dxlink::Error::Off);
+        }
+        Ok(Connection {
+            url: "wss://dxlink.test/ws".to_owned(),
+            host: "dxlink.test".to_owned(),
+            port: 443,
+            token: lock(&self.token).clone(),
+        })
+    }
+
+    fn converse(
+        &self,
+        session: &Session,
+        _: Duration,
+        hear: &mut dyn FnMut(&str) -> bool,
+    ) -> Result<(), dxlink::Error> {
+        let mut sent = session.subscribe.clone();
+        sent.extend(session.after.iter().flat_map(|gate| gate.then.clone()));
+        lock(&self.sent).push(sent);
+        if lock(&self.answers).iter().any(|answer| hear(answer)) {
+            Ok(())
+        } else {
+            Err(dxlink::Error::Silent)
         }
     }
 }

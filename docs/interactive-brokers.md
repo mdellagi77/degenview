@@ -1,7 +1,7 @@
 # Interactive Brokers (Trader Workstation / IB Gateway)
 
-`DataSource::Ibkr` charts and prices **US shares and funds and their US options** from the person's
-own Trader Workstation (TWS) or IB Gateway, through its API socket. The program holds the sign-in to Interactive Brokers, so
+`DataSource::Ibkr` charts and prices **US shares, funds and their options** from the person's own Trader Workstation
+(TWS) or IB Gateway, through its API socket. The program holds the sign-in to Interactive Brokers, so
 the app keeps **no key, token or password** for it, and it never places an order (market data only;
 live trading is Settings ▸ Brokers). What the person sees is what their market data subscriptions
 allow: real-time where they subscribe, delayed otherwise (the connection asks for
@@ -12,10 +12,10 @@ allow: real-time where they subscribe, delayed otherwise (the connection asks fo
 | Piece | Where |
 | --- | --- |
 | The source, its natives (1m 5m 15m 30m 1D), grid (`Grid::UsEquities`), grammar (`BRK.B`) | `crates/market-core` (`source.rs`, `natives/mod.rs`, `grammar/ibkr.rs`) |
-| The port: `Gateway { check, bars, search, prices, option_bars, option_prices, option_chain }` and its typed answers (a bar request's session, a share's last regular-hours trade `rth_last`) | `crates/market/src/ports/gateway.rs`; `FakeGateway` in `ports::fakes` |
+| The port: `Gateway { check, bars, search, prices, option_bars, option_prices, option_expiries, option_contracts, option_marks }` and its typed answers (a bar request's session, a share's last regular-hours trade `rth_last`) | `crates/market/src/ports/gateway.rs`; `FakeGateway` in `ports::fakes` |
 | The venue: candles (paged by `kline_endpoint`), search, quotes, option chains, the program's error codes → `ErrorKind` | `crates/market/src/ibkr/` |
 | The real client (`ibapi`, blocking, no async runtime), connection, pacing, kept bars, option streams and chains | `src/service/wiring/gateway/` |
-| The one setting, `ibkr.connection` (host, port; this computer only) | `service::ibkr`, Settings ▸ Interactive Brokers (`ui::settings::ibkr`) |
+| The one setting, `ibkr.connection` (host, port; this computer only) | `service::ibkr`, Settings ▸ Market Data ▸ Interactive Brokers (`ui::settings::ibkr`) |
 
 The market crate has no network: a venue test gives it a `FakeGateway`. Only `service::wiring::gateway`
 names `ibapi`.
@@ -23,9 +23,8 @@ names `ibapi`.
 ## What it serves
 
 - **Stocks and ETFs on SMART, in USD, regular session and pre/post market** (04:00 to 20:00 New
-  York, `has_extended_hours`). No non-US listings, forex or futures. Option contracts on US shares
-  and funds are charted, quoted and listed in chains too, as SMART options in USD, in the regular
-  session only.
+  York, `has_extended_hours`). No non-US listings, forex or futures yet. Options are those of US
+  shares and funds, in the regular session only (see Options).
 - **Natives** 1m, 5m, 15m, 30m, 1D. Hours, weeks and months fold from half hours and days on the
   session grid. IBKR's own `1 hour`, `1 week` and `1 month` bars are **not** used: how they align with
   `Grid::UsEquities` was not measured. IBKR's extended-hours bars are asked with
@@ -48,19 +47,29 @@ names `ibapi`.
   shows the regular close and change with the extended price beside them. The chart's regular
   session shows the same extended price line while the session is shut, and switching its session
   to Extended loads the pre/post bars.
-- **Options.** A contract's OCC symbol names its root, expiry, right and strike; bars use the same
-  regular-session history and kept-live request under an `opt:` key, asking three times further
-  back than a share's because a thin contract has bars missing, with no request longer than 365
-  days. Prices come from one concurrent round of streams for the contracts' last trade, previous
-  close, bid and ask, read for up to 3 s together. A watchlist holding option contracts shows Bid
-  and Ask columns beside Last unless its columns were chosen by hand. A chain asks the listed
-  expiries with `reqSecDefOptParams` (standard multiplier 100 only), the contracts of one date
-  with `contract_details`, then streams the 40 contracts nearest the underlying's price with open
-  interest and volume generic ticks for up to 4 s: bid, ask, last, volume, open interest, implied
-  volatility and the option model's underlying price populate the calls and puts. An unavailable
-  connection or refused subscription comes back as the typed program error, letting the Broker
-  page fall back to Yahoo Finance. Contracts carry no 15-minute delay mark, as shares carry none:
-  the account's subscriptions decide.
+- **Options.** A contract's OCC symbol names its root, expiry, right and strike; see
+  [Options](#options). An unavailable connection or refused subscription comes back as the typed
+  program error, letting the Broker page fall back to Yahoo Finance.
+
+## Options
+
+Contracts are named by their OCC symbol, as for Yahoo Finance and Alpaca (`DataSource::lists_options`);
+to the program that is its local symbol with the root padded to six (`bars::contract`).
+
+- **Chain** (`crates/market/src/ibkr/options.rs`): dates from the program's option parameters
+  (standard multiplier 100 only), one date's contracts from `contract_details` (adjusted roots such as
+  `AAPL1` are left out). Only the 40 contracts nearest the share's price are marked (bid, ask, last,
+  volume, open interest and the model implied volatility when the program computes one), one short
+  stream each, as the program limits streams; the others list their strike alone.
+- **Bars.** The program has no end-of-day bars for options, so a contract's natives are 1m to 30m
+  and its days fold from half hours. History is asked three times further back than a share's, as a
+  thin contract has bars missing. A request is never longer than 365 days (the program wants years
+  past that).
+- **Watchlist quotes.** Option prices come from one concurrent round of streams for the contracts'
+  last trade, previous close, bid and ask, read for up to 3 s together. A watchlist holding option
+  contracts shows Bid and Ask columns beside Last unless its columns were chosen by hand.
+- Contracts carry no delay mark, as shares carry none: the account's subscriptions decide.
+- A share class (`BRKB` in a contract's root) does not reopen its chain from a chart.
 
 ## Connection
 
@@ -90,6 +99,9 @@ names `ibapi`.
   (`bars::Live`): the first ask sends it and waits for the bars; later asks (the chart refreshes every
   5 s) are served from what it streamed since. At most 6 are kept, each dropped after 150 s unasked;
   asking for more bars than it holds replaces it.
+- TWS updates a kept request every 5 s while its market trades. Without real-time permission it
+  sends the first bars and then nothing, with no error, so a request that has been silent for 60 s
+  while the market is open is replaced (`bars::Patience`).
 - Older pages are one request each, `ending` where the chart's oldest bar begins.
 - Duration is asked as whole days with two to spare for holidays (`bars::duration`), counted on a
   regular or extended session's length and capped at 365 days; the venue keeps the newest `count`.
@@ -109,8 +121,8 @@ program's error codes, a dropped connection. Its prices are a function of time,
 so every bar
 size is exactly made of the 1 minute bars it holds, in shares. `fake_tests.rs` runs the real
 `TwsGateway` against it on loopback in `cargo test`; `cargo run --example fake_tws -- 7497` runs
-the same server as a program, for a person or a virtual machine to point Settings ▸ Interactive
-Brokers at (`--delayed`, `--refuse-data`, `--pacing=SECONDS`, `--now=UNIX_SECONDS` change what it
+the same server as a program, for a person or a virtual machine to point Settings ▸ Market Data ▸
+Interactive Brokers at (`--delayed`, `--refuse-data`, `--pacing=SECONDS`, `--now=UNIX_SECONDS` change what it
 does; `--start=UNIX_SECONDS` starts the clock there and lets it run, for watching a session go by).
 
 What it proves: the client and the gateway agree on the wire, the pacing and the kept live bars

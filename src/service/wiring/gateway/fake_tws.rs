@@ -29,19 +29,19 @@ const PROTOBUF: i32 = 200;
 // Incoming (server to client) message ids.
 const TICK_PRICE: i32 = 1;
 const TICK_SIZE: i32 = 2;
+const TICK_OPTION_COMPUTATION: i32 = 21;
 const ERROR: i32 = 4;
 const NEXT_VALID_ID: i32 = 9;
 const CONTRACT_DATA: i32 = 10;
 const MANAGED_ACCOUNTS: i32 = 15;
 const HISTORICAL_DATA: i32 = 17;
-const TICK_OPTION_COMPUTATION: i32 = 21;
 const CONTRACT_DATA_END: i32 = 52;
 const MARKET_DATA_TYPE: i32 = 58;
-const SEC_DEF_OPT_PARAMS: i32 = 75;
-const SEC_DEF_OPT_PARAMS_END: i32 = 76;
 const SYMBOL_SAMPLES: i32 = 79;
 const HISTORICAL_DATA_UPDATE: i32 = 90;
 const HISTORICAL_DATA_END: i32 = 108;
+const OPTION_PARAMETER: i32 = 75;
+const OPTION_PARAMETER_END: i32 = 76;
 
 // Outgoing (client to server) message ids.
 const REQUEST_MARKET_DATA: i32 = 1;
@@ -51,13 +51,14 @@ const REQUEST_HISTORICAL_DATA: i32 = 20;
 const CANCEL_HISTORICAL_DATA: i32 = 25;
 const REQUEST_MARKET_DATA_TYPE: i32 = 59;
 const START_API: i32 = 71;
-const REQUEST_OPTION_CHAIN: i32 = 78;
 const REQUEST_MATCHING_SYMBOLS: i32 = 81;
+const REQUEST_OPTION_PARAMETERS: i32 = 78;
 
 /// The program's own codes the gateway reads.
 pub const NO_SECURITY_DEFINITION: i32 = 200;
 pub const CLIENT_ID_IN_USE: i32 = 326;
 pub const NOT_SUBSCRIBED: i32 = 354;
+pub const DELAYED_INSTEAD: i32 = 10167;
 pub const PACING_VIOLATION: i32 = 162;
 
 /// The protobuf messages, by the field numbers of IB's `.proto` files, the ones used here only.
@@ -99,7 +100,7 @@ mod wire {
         #[prost(string, optional, tag = "3")]
         pub sec_type: Option<String>,
         #[prost(string, optional, tag = "4")]
-        pub last_trade_date_or_contract_month: Option<String>,
+        pub last_trade_date: Option<String>,
         #[prost(double, optional, tag = "5")]
         pub strike: Option<f64>,
         #[prost(string, optional, tag = "6")]
@@ -118,52 +119,14 @@ mod wire {
         pub trading_class: Option<String>,
     }
     #[derive(Clone, PartialEq, prost::Message)]
-    pub struct ContractDetails {
-        #[prost(string, optional, tag = "1")]
-        pub market_name: Option<String>,
-        #[prost(string, optional, tag = "2")]
-        pub min_tick: Option<String>,
-        #[prost(string, optional, tag = "4")]
-        pub valid_exchanges: Option<String>,
-        #[prost(int32, optional, tag = "6")]
-        pub under_con_id: Option<i32>,
-        #[prost(string, optional, tag = "7")]
-        pub long_name: Option<String>,
-        #[prost(string, optional, tag = "12")]
-        pub time_zone_id: Option<String>,
-        #[prost(string, optional, tag = "19")]
-        pub under_symbol: Option<String>,
-        #[prost(string, optional, tag = "20")]
-        pub under_sec_type: Option<String>,
-        #[prost(string, optional, tag = "21")]
-        pub market_rule_ids: Option<String>,
-        #[prost(string, optional, tag = "23")]
-        pub stock_type: Option<String>,
-    }
-    #[derive(Clone, PartialEq, prost::Message)]
-    pub struct ContractData {
-        #[prost(int32, optional, tag = "1")]
-        pub req_id: Option<i32>,
-        #[prost(message, optional, tag = "2")]
-        pub contract: Option<Contract>,
-        #[prost(message, optional, tag = "3")]
-        pub contract_details: Option<ContractDetails>,
-    }
-    #[derive(Clone, PartialEq, prost::Message)]
-    pub struct SecDefOptParameterRequest {
+    pub struct OptionParametersRequest {
         #[prost(int32, optional, tag = "1")]
         pub req_id: Option<i32>,
         #[prost(string, optional, tag = "2")]
         pub underlying_symbol: Option<String>,
-        #[prost(string, optional, tag = "3")]
-        pub fut_fop_exchange: Option<String>,
-        #[prost(string, optional, tag = "4")]
-        pub underlying_sec_type: Option<String>,
-        #[prost(int32, optional, tag = "5")]
-        pub underlying_con_id: Option<i32>,
     }
     #[derive(Clone, PartialEq, prost::Message)]
-    pub struct SecDefOptParameter {
+    pub struct OptionParameter {
         #[prost(int32, optional, tag = "1")]
         pub req_id: Option<i32>,
         #[prost(string, optional, tag = "2")]
@@ -180,34 +143,30 @@ mod wire {
         pub strikes: Vec<f64>,
     }
     #[derive(Clone, PartialEq, prost::Message)]
-    pub struct SecDefOptParameterEnd {
-        #[prost(int32, optional, tag = "1")]
-        pub req_id: Option<i32>,
+    pub struct ContractDetails {
+        #[prost(string, optional, tag = "1")]
+        pub market_name: Option<String>,
+        #[prost(string, optional, tag = "2")]
+        pub min_tick: Option<String>,
+        #[prost(string, optional, tag = "4")]
+        pub valid_exchanges: Option<String>,
+        #[prost(string, optional, tag = "7")]
+        pub long_name: Option<String>,
+        #[prost(string, optional, tag = "12")]
+        pub time_zone_id: Option<String>,
+        #[prost(string, optional, tag = "21")]
+        pub market_rule_ids: Option<String>,
+        #[prost(string, optional, tag = "23")]
+        pub stock_type: Option<String>,
     }
     #[derive(Clone, PartialEq, prost::Message)]
-    pub struct TickOptionComputation {
+    pub struct ContractData {
         #[prost(int32, optional, tag = "1")]
         pub req_id: Option<i32>,
-        #[prost(int32, optional, tag = "2")]
-        pub tick_type: Option<i32>,
-        #[prost(int32, optional, tag = "3")]
-        pub tick_attrib: Option<i32>,
-        #[prost(double, optional, tag = "4")]
-        pub implied_vol: Option<f64>,
-        #[prost(double, optional, tag = "5")]
-        pub delta: Option<f64>,
-        #[prost(double, optional, tag = "6")]
-        pub opt_price: Option<f64>,
-        #[prost(double, optional, tag = "7")]
-        pub pv_dividend: Option<f64>,
-        #[prost(double, optional, tag = "8")]
-        pub gamma: Option<f64>,
-        #[prost(double, optional, tag = "9")]
-        pub vega: Option<f64>,
-        #[prost(double, optional, tag = "10")]
-        pub theta: Option<f64>,
-        #[prost(double, optional, tag = "11")]
-        pub und_price: Option<f64>,
+        #[prost(message, optional, tag = "2")]
+        pub contract: Option<Contract>,
+        #[prost(message, optional, tag = "3")]
+        pub contract_details: Option<ContractDetails>,
     }
     #[derive(Clone, PartialEq, prost::Message)]
     pub struct ContractDataEnd {
@@ -352,6 +311,31 @@ mod wire {
         pub tick_type: Option<i32>,
         #[prost(string, optional, tag = "3")]
         pub size: Option<String>,
+    }
+    #[derive(Clone, PartialEq, prost::Message)]
+    pub struct TickOptionComputation {
+        #[prost(int32, optional, tag = "1")]
+        pub req_id: Option<i32>,
+        #[prost(int32, optional, tag = "2")]
+        pub tick_type: Option<i32>,
+        #[prost(int32, optional, tag = "3")]
+        pub tick_attrib: Option<i32>,
+        #[prost(double, optional, tag = "4")]
+        pub implied_vol: Option<f64>,
+        #[prost(double, optional, tag = "5")]
+        pub delta: Option<f64>,
+        #[prost(double, optional, tag = "6")]
+        pub opt_price: Option<f64>,
+        #[prost(double, optional, tag = "7")]
+        pub pv_dividend: Option<f64>,
+        #[prost(double, optional, tag = "8")]
+        pub gamma: Option<f64>,
+        #[prost(double, optional, tag = "9")]
+        pub vega: Option<f64>,
+        #[prost(double, optional, tag = "10")]
+        pub theta: Option<f64>,
+        #[prost(double, optional, tag = "11")]
+        pub und_price: Option<f64>,
     }
 }
 
@@ -662,114 +646,38 @@ fn price_at(base: f64, secs: f64) -> f64 {
     (base * wave * 100.0).round() / 100.0
 }
 
-/// Whether the fake lists options on `stock`: US shares and funds, not foreign listings or the
-/// pink sheet.
-fn is_optionable(stock: &Stock) -> bool {
-    stock.sec_type == "STK" && stock.currency == "USD" && stock.primary != "PINK"
+/// The strike and right of an option contract, from its local OCC symbol or its contract fields.
+fn option_terms(contract: &wire::Contract) -> Option<(f64, bool)> {
+    if contract.sec_type.as_deref() != Some("OPT") {
+        return None;
+    }
+    let local = contract.local_symbol.clone().unwrap_or_default();
+    let local = local.trim();
+    if local.len() >= 15 {
+        let tail = &local[local.len() - 15..];
+        let right = tail.as_bytes()[6];
+        if let Ok(strike) = tail[7..15].parse::<f64>() {
+            return Some((strike / 1000.0, right == b'C'));
+        }
+    }
+    let strike = contract.strike?;
+    let right = contract.right.as_deref().unwrap_or("C");
+    Some((
+        strike,
+        right.eq_ignore_ascii_case("C") || right.eq_ignore_ascii_case("CALL"),
+    ))
 }
 
-/// The option root of `stock`: its symbol without the space of a share class.
-fn option_root(stock: &Stock) -> String {
-    stock
-        .symbol
-        .chars()
-        .filter(|character| character.is_ascii_alphanumeric())
-        .map(|character| character.to_ascii_uppercase())
-        .collect()
-}
-
-/// The two expiry dates every optionable stock lists in the fake.
-fn option_expiries() -> [(&'static str, i64); 2] {
-    [
-        ("20261218", days_from_civil(2026, 12, 18)),
-        ("20270115", days_from_civil(2027, 1, 15)),
-    ]
-}
-
-/// The strikes around `stock`'s price the fake lists: ten below, at and ten above the rounded
-/// ten-dollar mark.
-fn option_strikes(stock: &Stock) -> [f64; 3] {
-    let center = (stock.base / 10.0).round() * 10.0;
-    [center - 10.0, center, center + 10.0]
-}
-
-/// One synthetic option contract: its metadata and the base the fake prices its premium from.
-#[derive(Clone)]
-struct OptionSpec {
-    stock: &'static Stock,
-    con_id: i32,
-    expiry: &'static str,
-    expiry_day: i64,
-    strike: f64,
-    right: &'static str,
-    symbol: String,
-    base: f64,
-}
-
-fn option_base(stock: &Stock, strike: f64, right: &str) -> f64 {
-    let intrinsic = if right == "C" {
+fn option_base(stock: &Stock, contract: &wire::Contract) -> f64 {
+    let Some((strike, call)) = option_terms(contract) else {
+        return stock.base;
+    };
+    let intrinsic = if call {
         (stock.base - strike).max(0.0)
     } else {
         (strike - stock.base).max(0.0)
     };
     intrinsic + stock.base * 0.04 + 1.5
-}
-
-/// Every option contract the fake lists for `stock`.
-fn options_of(stock: &'static Stock) -> Vec<OptionSpec> {
-    if !is_optionable(stock) {
-        return Vec::new();
-    }
-    let stock_index = STOCKS
-        .iter()
-        .position(|candidate| std::ptr::eq(candidate, stock))
-        .unwrap_or(0) as i32;
-    let root = option_root(stock);
-    let strikes = option_strikes(stock);
-    let mut options = Vec::new();
-    for (expiry_index, (expiry, expiry_day)) in option_expiries().into_iter().enumerate() {
-        for (strike_index, strike) in strikes.into_iter().enumerate() {
-            for (right_index, right) in ["C", "P"].into_iter().enumerate() {
-                let con_id = 300_000_000
-                    + stock_index * 10_000
-                    + expiry_index as i32 * 1_000
-                    + strike_index as i32 * 100
-                    + right_index as i32;
-                let symbol = format!(
-                    "{root}{}{right}{:08}",
-                    &expiry[2..],
-                    (strike * 1000.0).round() as u64
-                );
-                options.push(OptionSpec {
-                    stock,
-                    con_id,
-                    expiry,
-                    expiry_day,
-                    strike,
-                    right,
-                    symbol,
-                    base: option_base(stock, strike, right),
-                });
-            }
-        }
-    }
-    options
-}
-
-/// One synthetic market the fake prices: a share or an option contract.
-#[derive(Clone)]
-enum Market {
-    Stock(&'static Stock),
-    Option(OptionSpec),
-}
-
-impl Market {
-    fn base(&self) -> f64 {
-        match self {
-            Self::Stock(stock) => stock.base,
-            Self::Option(option) => option.base,
-        }
-    }
 }
 
 /// One minute of trading: open, high, low, close, volume in shares.
@@ -862,8 +770,8 @@ fn parse_bar_size(text: &str) -> Option<i64> {
     })
 }
 
-/// The bars a history request for a market with `base` answers, oldest first, as the program cuts
-/// them: from the session's open in steps of `size`, the last only as far as `now` has seen.
+/// The bars a history request for `base` answers, oldest first, as the program cuts them: from
+/// the session's open in steps of `size`, the last only as far as `now` has seen.
 fn history(
     base: f64,
     size: i64,
@@ -953,6 +861,12 @@ fn bar_message(daily: bool, candle: Candle) -> wire::HistoricalDataBar {
 pub struct Options {
     /// The account has no real-time subscription: only delayed data answers.
     pub delayed_only: bool,
+    /// Contracts nobody has traded or bids for: the program's `-1` for a side with no quote,
+    /// and no last price.
+    pub untraded_options: bool,
+    /// History is answered and kept bars never update, without a word: what the program does with
+    /// no real-time permission.
+    pub silent_updates: bool,
     /// No data is served at all, as for an account with no subscription and no delayed data:
     /// requests for prices and for history are refused.
     pub refuse_market_data: bool,
@@ -970,6 +884,8 @@ impl Default for Options {
     fn default() -> Self {
         Self {
             delayed_only: false,
+            untraded_options: false,
+            silent_updates: false,
             refuse_market_data: false,
             pacing_gap: None,
             update_every: Duration::from_millis(300),
@@ -1186,12 +1102,12 @@ enum Sub {
         extended: bool,
     },
     Ticks {
-        market: Market,
+        base: f64,
         delayed: bool,
     },
 }
 
-fn find_stocks(contract: &wire::Contract) -> Vec<&'static Stock> {
+fn find(contract: &wire::Contract) -> Vec<&'static Stock> {
     let symbol = contract
         .symbol
         .clone()
@@ -1201,6 +1117,19 @@ fn find_stocks(contract: &wire::Contract) -> Vec<&'static Stock> {
     let currency = contract.currency.clone().unwrap_or_default();
     let sec_type = contract.sec_type.clone().unwrap_or_default();
     let wanted = contract.con_id.unwrap_or(0);
+    // Options are priced as their share is, which is enough for the wire. A contract is named by
+    // its local symbol, a date's list by the share's.
+    if sec_type == "OPT" {
+        let local = contract.local_symbol.clone().unwrap_or_default();
+        let root = match local.get(..6) {
+            Some(root) => root.trim().to_owned(),
+            None => symbol.replace(' ', ""),
+        };
+        return STOCKS
+            .iter()
+            .filter(|stock| stock.symbol.replace(' ', "") == root)
+            .collect();
+    }
     STOCKS
         .iter()
         .filter(|stock| {
@@ -1216,135 +1145,48 @@ fn find_stocks(contract: &wire::Contract) -> Vec<&'static Stock> {
         .collect()
 }
 
-fn matches_stock_symbol(stock: &Stock, wanted: &str) -> bool {
-    if wanted.is_empty() {
-        return false;
-    }
-    stock.symbol.eq_ignore_ascii_case(wanted)
-        || option_root(stock).eq_ignore_ascii_case(wanted)
-        || stock.symbol.replace(' ', "").eq_ignore_ascii_case(wanted)
-}
-
-fn find_options(contract: &wire::Contract) -> Vec<OptionSpec> {
-    let wanted_symbol = contract
-        .symbol
-        .clone()
-        .unwrap_or_default()
-        .replace('.', " ")
-        .to_uppercase();
-    let wanted_id = contract.con_id.unwrap_or(0);
-    let expiry = contract
-        .last_trade_date_or_contract_month
-        .as_deref()
-        .unwrap_or("");
-    let strike = contract.strike;
-    let right = contract
-        .right
-        .as_deref()
-        .map(|right| right.trim().to_uppercase());
-    let mut found = Vec::new();
-    for stock in STOCKS {
-        if wanted_id == 0 && !matches_stock_symbol(stock, &wanted_symbol) {
-            continue;
-        }
-        for option in options_of(stock) {
-            if wanted_id != 0 && option.con_id != wanted_id {
-                continue;
-            }
-            if !expiry.is_empty() && option.expiry != expiry && !option.expiry.starts_with(expiry) {
-                continue;
-            }
-            if let Some(strike) = strike
-                && (option.strike - strike).abs() > 1e-6
-            {
-                continue;
-            }
-            if let Some(right) = right.as_deref() {
-                let letter = match right {
-                    "C" | "CALL" => "C",
-                    "P" | "PUT" => "P",
-                    _ => continue,
-                };
-                if option.right != letter {
-                    continue;
-                }
-            }
-            found.push(option);
-        }
-    }
-    found
-}
-
-fn find_market(contract: &wire::Contract) -> Option<Market> {
-    if contract.sec_type.as_deref() == Some("OPT") {
-        find_options(contract)
-            .into_iter()
-            .next()
-            .map(Market::Option)
-    } else {
-        find_stocks(contract).into_iter().next().map(Market::Stock)
-    }
-}
-
-fn find_stock_request(symbol: &str, con_id: i32) -> Option<&'static Stock> {
-    if con_id != 0 {
-        return STOCKS
-            .iter()
-            .find(|stock| stock.con_id == con_id && stock.sec_type == "STK");
-    }
-    let wanted = symbol.trim().replace('.', " ").to_uppercase();
-    STOCKS
-        .iter()
-        .find(|stock| stock.sec_type == "STK" && matches_stock_symbol(stock, &wanted))
-}
-
 fn contract_of(stock: &Stock) -> wire::Contract {
     wire::Contract {
         con_id: Some(stock.con_id),
         symbol: Some(stock.symbol.to_owned()),
         sec_type: Some(stock.sec_type.to_owned()),
-        last_trade_date_or_contract_month: None,
-        strike: None,
-        right: None,
-        multiplier: None,
         exchange: Some("SMART".to_owned()),
         primary_exch: Some(stock.primary.to_owned()),
         currency: Some(stock.currency.to_owned()),
         local_symbol: Some(stock.symbol.to_owned()),
         trading_class: Some(stock.symbol.replace(' ', "")),
+        ..Default::default()
     }
 }
 
-fn contract_of_option(option: &OptionSpec) -> wire::Contract {
-    wire::Contract {
-        con_id: Some(option.con_id),
-        symbol: Some(option_root(option.stock)),
-        sec_type: Some("OPT".to_owned()),
-        last_trade_date_or_contract_month: Some(option.expiry.to_owned()),
-        strike: Some(option.strike),
-        right: Some(option.right.to_owned()),
-        multiplier: Some(100.0),
-        exchange: Some("SMART".to_owned()),
-        primary_exch: Some("CBOE".to_owned()),
-        currency: Some("USD".to_owned()),
-        local_symbol: Some(option.symbol.clone()),
-        trading_class: Some(option_root(option.stock)),
-    }
-}
+/// The dates every share's options expire on.
+pub const EXPIRIES: [&str; 2] = ["20261218", "20270115"];
 
-fn details_of_option(option: &OptionSpec) -> wire::ContractDetails {
-    wire::ContractDetails {
-        market_name: Some(option_root(option.stock)),
-        min_tick: Some("0.01".to_owned()),
-        valid_exchanges: Some("SMART,CBOE,ISE,PHLX".to_owned()),
-        under_con_id: Some(option.stock.con_id),
-        long_name: Some(format!("{} option", option.stock.name)),
-        time_zone_id: Some("US/Eastern".to_owned()),
-        under_symbol: Some(option.stock.symbol.to_owned()),
-        under_sec_type: Some("STK".to_owned()),
-        market_rule_ids: Some("26".to_owned()),
-        stock_type: Some(String::new()),
-    }
+/// Calls and puts at five strikes around the share's base price.
+fn options_of(stock: &Stock, expiry: &str) -> Vec<wire::Contract> {
+    let middle = (stock.base / 5.0).round() * 5.0;
+    let root = stock.symbol.replace(' ', "");
+    (-2..=2)
+        .flat_map(|step| ["C", "P"].map(|right| (middle + f64::from(step) * 5.0, right)))
+        .map(|(strike, right)| wire::Contract {
+            con_id: Some(stock.con_id),
+            symbol: Some(stock.symbol.to_owned()),
+            sec_type: Some("OPT".to_owned()),
+            last_trade_date: Some(expiry.to_owned()),
+            strike: Some(strike),
+            right: Some(right.to_owned()),
+            multiplier: Some(100.0),
+            exchange: Some("SMART".to_owned()),
+            currency: Some(stock.currency.to_owned()),
+            local_symbol: Some(format!(
+                "{root:<6}{}{right}{:08}",
+                &expiry[2..],
+                (strike * 1000.0) as u64
+            )),
+            trading_class: Some(root.clone()),
+            ..Default::default()
+        })
+        .collect()
 }
 
 fn serve(mut stream: TcpStream, shared: Arc<Shared>) -> std::io::Result<()> {
@@ -1458,65 +1300,66 @@ fn serve(mut stream: TcpStream, shared: Arc<Shared>) -> std::io::Result<()> {
             REQUEST_CONTRACT_DATA => {
                 let request = wire::ContractDataRequest::decode(payload).unwrap_or_default();
                 let req_id = request.req_id.unwrap_or(0);
-                let queried = request.contract.clone().unwrap_or_default();
-                shared.note("contract", queried.symbol.clone().unwrap_or_default());
-                if queried.sec_type.as_deref() == Some("OPT") {
-                    let options = find_options(&queried);
-                    if options.is_empty() {
-                        send_error(
-                            &writer,
-                            &shared,
-                            req_id,
-                            NO_SECURITY_DEFINITION,
-                            "No security definition has been found for the request",
-                        )?;
-                        continue;
-                    }
-                    for option in options {
+                let found = request.contract.as_ref().map(find).unwrap_or_default();
+                shared.note(
+                    "contract",
+                    request
+                        .contract
+                        .as_ref()
+                        .and_then(|contract| contract.symbol.clone())
+                        .unwrap_or_default(),
+                );
+                if found.is_empty() {
+                    send_error(
+                        &writer,
+                        &shared,
+                        req_id,
+                        NO_SECURITY_DEFINITION,
+                        "No security definition has been found for the request",
+                    )?;
+                    continue;
+                }
+                let asked = request.contract.clone().unwrap_or_default();
+                if asked.sec_type.as_deref() == Some("OPT") {
+                    let expiry = asked.last_trade_date.unwrap_or_default();
+                    for contract in options_of(found[0], &expiry) {
                         send(
                             &writer,
                             CONTRACT_DATA,
                             &wire::ContractData {
                                 req_id: Some(req_id),
-                                contract: Some(contract_of_option(&option)),
-                                contract_details: Some(details_of_option(&option)),
+                                contract: Some(contract),
+                                contract_details: Some(wire::ContractDetails::default()),
                             },
                         )?;
                     }
-                } else {
-                    let found = find_stocks(&queried);
-                    if found.is_empty() {
-                        send_error(
-                            &writer,
-                            &shared,
-                            req_id,
-                            NO_SECURITY_DEFINITION,
-                            "No security definition has been found for the request",
-                        )?;
-                        continue;
-                    }
-                    for stock in found {
-                        send(
-                            &writer,
-                            CONTRACT_DATA,
-                            &wire::ContractData {
-                                req_id: Some(req_id),
-                                contract: Some(contract_of(stock)),
-                                contract_details: Some(wire::ContractDetails {
-                                    market_name: Some(stock.symbol.replace(' ', "")),
-                                    min_tick: Some("0.01".to_owned()),
-                                    valid_exchanges: Some("SMART,NYSE,NASDAQ,ARCA".to_owned()),
-                                    under_con_id: None,
-                                    long_name: Some(stock.name.to_owned()),
-                                    time_zone_id: Some("US/Eastern".to_owned()),
-                                    under_symbol: None,
-                                    under_sec_type: None,
-                                    market_rule_ids: Some("26".to_owned()),
-                                    stock_type: Some(stock.stock_type.to_owned()),
-                                }),
-                            },
-                        )?;
-                    }
+                    send(
+                        &writer,
+                        CONTRACT_DATA_END,
+                        &wire::ContractDataEnd {
+                            req_id: Some(req_id),
+                        },
+                    )?;
+                    continue;
+                }
+                for stock in found {
+                    send(
+                        &writer,
+                        CONTRACT_DATA,
+                        &wire::ContractData {
+                            req_id: Some(req_id),
+                            contract: Some(contract_of(stock)),
+                            contract_details: Some(wire::ContractDetails {
+                                market_name: Some(stock.symbol.replace(' ', "")),
+                                min_tick: Some("0.01".to_owned()),
+                                valid_exchanges: Some("SMART,NYSE,NASDAQ,ARCA".to_owned()),
+                                long_name: Some(stock.name.to_owned()),
+                                time_zone_id: Some("US/Eastern".to_owned()),
+                                market_rule_ids: Some("26".to_owned()),
+                                stock_type: Some(stock.stock_type.to_owned()),
+                            }),
+                        },
+                    )?;
                 }
                 send(
                     &writer,
@@ -1526,45 +1369,30 @@ fn serve(mut stream: TcpStream, shared: Arc<Shared>) -> std::io::Result<()> {
                     },
                 )?;
             }
-            REQUEST_OPTION_CHAIN => {
-                let request = wire::SecDefOptParameterRequest::decode(payload).unwrap_or_default();
-                let req_id = request.req_id.unwrap_or(0);
-                let symbol = request.underlying_symbol.clone().unwrap_or_default();
-                let con_id = request.underlying_con_id.unwrap_or(0);
-                shared.note("option-chain", format!("{symbol} {con_id}"));
-                let Some(stock) = find_stock_request(&symbol, con_id) else {
-                    send_error(
-                        &writer,
-                        &shared,
-                        req_id,
-                        NO_SECURITY_DEFINITION,
-                        "No security definition has been found for the request",
-                    )?;
-                    continue;
-                };
-                if is_optionable(stock) {
-                    send(
-                        &writer,
-                        SEC_DEF_OPT_PARAMS,
-                        &wire::SecDefOptParameter {
-                            req_id: Some(req_id),
-                            exchange: Some("SMART".to_owned()),
-                            underlying_con_id: Some(stock.con_id),
-                            trading_class: Some(option_root(stock)),
-                            multiplier: Some("100".to_owned()),
-                            expirations: option_expiries()
-                                .into_iter()
-                                .map(|(expiry, _)| expiry.to_owned())
-                                .collect(),
-                            strikes: option_strikes(stock).to_vec(),
-                        },
-                    )?;
-                }
+            REQUEST_OPTION_PARAMETERS => {
+                let request = wire::OptionParametersRequest::decode(payload).unwrap_or_default();
+                shared.note(
+                    "option-parameters",
+                    request.underlying_symbol.unwrap_or_default(),
+                );
                 send(
                     &writer,
-                    SEC_DEF_OPT_PARAMS_END,
-                    &wire::SecDefOptParameterEnd {
-                        req_id: Some(req_id),
+                    OPTION_PARAMETER,
+                    &wire::OptionParameter {
+                        req_id: request.req_id,
+                        exchange: Some("SMART".to_owned()),
+                        underlying_con_id: None,
+                        trading_class: None,
+                        multiplier: Some("100".to_owned()),
+                        expirations: EXPIRIES.map(str::to_owned).to_vec(),
+                        strikes: Vec::new(),
+                    },
+                )?;
+                send(
+                    &writer,
+                    OPTION_PARAMETER_END,
+                    &wire::ContractDataEnd {
+                        req_id: request.req_id,
                     },
                 )?;
             }
@@ -1578,10 +1406,9 @@ fn serve(mut stream: TcpStream, shared: Arc<Shared>) -> std::io::Result<()> {
                 shared.note(
                     "historical",
                     format!(
-                        "{} {size_text} {duration_text} end={:?} keep={keep} rth={:?}",
+                        "{} {size_text} {duration_text} end={:?} keep={keep}",
                         contract.symbol.clone().unwrap_or_default(),
-                        request.end_date_time.clone().unwrap_or_default(),
-                        request.use_rth
+                        request.end_date_time.clone().unwrap_or_default()
                     ),
                 );
                 let (gap, refused) = {
@@ -1614,7 +1441,12 @@ fn serve(mut stream: TcpStream, shared: Arc<Shared>) -> std::io::Result<()> {
                     )?;
                     continue;
                 }
-                let Some(market) = find_market(&contract) else {
+                let found = find(&contract);
+                let (Some(stock), Some(size), Some(window)) = (
+                    found.first().copied(),
+                    parse_bar_size(&size_text),
+                    parse_duration(&duration_text),
+                ) else {
                     send_error(
                         &writer,
                         &shared,
@@ -1624,28 +1456,37 @@ fn serve(mut stream: TcpStream, shared: Arc<Shared>) -> std::io::Result<()> {
                     )?;
                     continue;
                 };
-                let (Some(size), Some(window)) =
-                    (parse_bar_size(&size_text), parse_duration(&duration_text))
-                else {
-                    send_error(
-                        &writer,
-                        &shared,
-                        req_id,
-                        NO_SECURITY_DEFINITION,
-                        "No security definition has been found for the request",
-                    )?;
-                    continue;
-                };
+                if contract.sec_type.as_deref() == Some("OPT")
+                    && let Some(local) = contract.local_symbol.as_deref()
+                    && !local.is_empty()
+                {
+                    let known = local.len().checked_sub(15).is_some_and(|start| {
+                        let expiry = format!("20{}", &local[start..start + 6]);
+                        options_of(stock, &expiry)
+                            .iter()
+                            .any(|option| option.local_symbol.as_deref() == Some(local))
+                    });
+                    if !known {
+                        send_error(
+                            &writer,
+                            &shared,
+                            req_id,
+                            NO_SECURITY_DEFINITION,
+                            "No security definition has been found for the request",
+                        )?;
+                        continue;
+                    }
+                }
                 let now = shared.now();
                 let end = request
                     .end_date_time
                     .as_deref()
                     .and_then(parse_end)
                     .unwrap_or(now);
-                let base = market.base();
                 // Protobuf omits `use_rth` when it is false: the program sends `true` for the
                 // regular session alone and nothing for extended hours.
                 let extended = request.use_rth != Some(true);
+                let base = option_base(stock, &contract);
                 let bars = history(base, size, end, window, now, extended);
                 let start = bars.first().map_or(end, |(_, candle)| candle.start);
                 send(
@@ -1691,7 +1532,8 @@ fn serve(mut stream: TcpStream, shared: Arc<Shared>) -> std::io::Result<()> {
                 let req_id = request.req_id.unwrap_or(0);
                 let contract = request.contract.clone().unwrap_or_default();
                 shared.note("market-data", contract.symbol.clone().unwrap_or_default());
-                let Some(market) = find_market(&contract) else {
+                let found = find(&contract);
+                let Some(stock) = found.first().copied() else {
                     send_error(
                         &writer,
                         &shared,
@@ -1723,10 +1565,36 @@ fn serve(mut stream: TcpStream, shared: Arc<Shared>) -> std::io::Result<()> {
                         market_data_type: Some(if delayed { 3 } else { 1 }),
                     },
                 )?;
-                send_ticks(&writer, req_id, &market, delayed, shared.now())?;
+                // The program says so in words first, which refuses nothing.
+                if delayed {
+                    send_error(
+                        &writer,
+                        &shared,
+                        req_id,
+                        DELAYED_INSTEAD,
+                        "Requested market data is not subscribed. Displaying delayed market data.",
+                    )?;
+                }
+                let is_option = contract.sec_type.as_deref() == Some("OPT");
+                let base = option_base(stock, &contract);
+                let call = option_terms(&contract).is_some_and(|(_, call)| call);
+                if is_option {
+                    if options.untraded_options {
+                        send_no_quote(&writer, req_id, delayed)?;
+                    } else {
+                        send_ticks(&writer, req_id, base, delayed, shared.now())?;
+                        send_option_ticks(&writer, req_id, base, call, delayed, shared.now())?;
+                    }
+                } else {
+                    send_ticks(&writer, req_id, base, delayed, shared.now())?;
+                }
+                // Nothing moves for a contract nobody quotes.
+                if options.untraded_options && is_option {
+                    continue;
+                }
                 subs.lock()
                     .unwrap()
-                    .insert(req_id, Sub::Ticks { market, delayed });
+                    .insert(req_id, Sub::Ticks { base, delayed });
             }
             CANCEL_MARKET_DATA => {
                 let request = wire::CancelRequest::decode(payload).unwrap_or_default();
@@ -1744,159 +1612,148 @@ fn serve(mut stream: TcpStream, shared: Arc<Shared>) -> std::io::Result<()> {
 fn send_ticks(
     writer: &Writer,
     req_id: i32,
-    market: &Market,
+    base: f64,
     delayed: bool,
     now: i64,
 ) -> std::io::Result<()> {
     let seen = traded_until(now);
-    let (last_type, close_type, size_type, bid_type, ask_type) = if delayed {
-        (68, 75, 71, 66, 67)
+    let (last_type, close_type, size_type) = if delayed { (68, 75, 71) } else { (4, 9, 5) };
+    let now_day = local_days(now);
+    let session_day = if is_session_day(now_day) {
+        now_day
     } else {
-        (4, 9, 5, 1, 2)
+        let mut day = now_day - 1;
+        while !is_session_day(day) {
+            day -= 1;
+        }
+        day
     };
-    // The close of the session before the one `seen` is in.
-    let mut day = local_days(seen - 1) - 1;
-    while !is_session_day(day) {
-        day -= 1;
+    let mut previous_day = session_day - 1;
+    while !is_session_day(previous_day) {
+        previous_day -= 1;
     }
-    let close_secs = close_of(day) as f64;
-    match market {
-        Market::Stock(stock) => {
-            let now_day = local_days(now);
-            let session_day = if is_session_day(now_day) {
-                now_day
-            } else {
-                let mut day = now_day - 1;
-                while !is_session_day(day) {
-                    day -= 1;
-                }
-                day
-            };
-            let mut previous_day = session_day - 1;
-            while !is_session_day(previous_day) {
-                previous_day -= 1;
-            }
-            let previous = price_at(stock.base, close_of(previous_day) as f64);
-            let regular = is_open(now);
-            let pre_market = is_session_day(now_day)
-                && now >= extended_open_of(now_day)
-                && now < open_of(now_day);
-            let post_market = is_session_day(now_day)
-                && now >= close_of(now_day)
-                && now < extended_close_of(now_day);
-            let regular_last = if pre_market {
-                previous
-            } else if post_market {
-                price_at(stock.base, close_of(now_day) as f64)
-            } else {
-                price_at(stock.base, seen as f64)
-            };
-            let last = if pre_market || post_market {
-                price_at(stock.base, now as f64)
-            } else if regular {
-                regular_last
-            } else {
-                price_at(stock.base, seen as f64)
-            };
-            for (tick_type, price) in [
-                (close_type, previous),
-                (57, regular_last),
-                (last_type, last),
-            ] {
-                send(
-                    writer,
-                    TICK_PRICE,
-                    &wire::TickPrice {
-                        req_id: Some(req_id),
-                        tick_type: Some(tick_type),
-                        price: Some(price),
-                        size: None,
-                        attr_mask: Some(0),
-                    },
-                )?;
-            }
-            send(
-                writer,
-                TICK_SIZE,
-                &wire::TickSize {
-                    req_id: Some(req_id),
-                    tick_type: Some(size_type),
-                    size: Some("100".to_owned()),
-                },
-            )?;
-        }
-        Market::Option(option) => {
-            let previous = price_at(option.base, close_secs);
-            let last = price_at(option.base, seen as f64);
-            let spread = ((option.base * 0.01).max(0.05) * 100.0).round() / 100.0;
-            let bid = ((last - spread).max(0.01) * 100.0).round() / 100.0;
-            let ask = ((last + spread) * 100.0).round() / 100.0;
-            for (tick_type, price) in [(close_type, previous), (bid_type, bid), (ask_type, ask)] {
-                send(
-                    writer,
-                    TICK_PRICE,
-                    &wire::TickPrice {
-                        req_id: Some(req_id),
-                        tick_type: Some(tick_type),
-                        price: Some(price),
-                        size: None,
-                        attr_mask: Some(0),
-                    },
-                )?;
-            }
-            send(
-                writer,
-                TICK_PRICE,
-                &wire::TickPrice {
-                    req_id: Some(req_id),
-                    tick_type: Some(last_type),
-                    price: Some(last),
-                    size: Some("10".to_owned()),
-                    attr_mask: Some(0),
-                },
-            )?;
-            let volume = 100 + ((option.strike * 10.0) as i64 % 900);
-            let open_interest = 1_000 + ((option.strike * 100.0) as i64 % 5_000);
-            let volume_type = if delayed { 74 } else { 8 };
-            send(
-                writer,
-                TICK_SIZE,
-                &wire::TickSize {
-                    req_id: Some(req_id),
-                    tick_type: Some(volume_type),
-                    size: Some(volume.to_string()),
-                },
-            )?;
-            let interest_type = if option.right == "C" { 27 } else { 28 };
-            send(
-                writer,
-                TICK_SIZE,
-                &wire::TickSize {
-                    req_id: Some(req_id),
-                    tick_type: Some(interest_type),
-                    size: Some(open_interest.to_string()),
-                },
-            )?;
-            let iv = 0.35 + (((option.strike * 10.0) as i64).unsigned_abs() % 11) as f64 * 0.01;
-            let delta = if option.right == "C" { 0.55 } else { -0.45 };
-            send(
-                writer,
-                TICK_OPTION_COMPUTATION,
-                &wire::TickOptionComputation {
-                    req_id: Some(req_id),
-                    tick_type: Some(if delayed { 83 } else { 13 }),
-                    tick_attrib: Some(1),
-                    implied_vol: Some(iv),
-                    delta: Some(delta),
-                    opt_price: Some(last),
-                    pv_dividend: None,
-                    gamma: Some(0.02),
-                    vega: Some(0.12),
-                    theta: Some(-0.02),
-                    und_price: Some(price_at(option.stock.base, seen as f64)),
-                },
-            )?;
-        }
+    let previous = price_at(base, close_of(previous_day) as f64);
+    let regular = is_open(now);
+    let pre_market =
+        is_session_day(now_day) && now >= extended_open_of(now_day) && now < open_of(now_day);
+    let post_market =
+        is_session_day(now_day) && now >= close_of(now_day) && now < extended_close_of(now_day);
+    let regular_last = if pre_market {
+        previous
+    } else if post_market {
+        price_at(base, close_of(now_day) as f64)
+    } else {
+        price_at(base, seen as f64)
+    };
+    let last = if pre_market || post_market {
+        price_at(base, now as f64)
+    } else if regular {
+        regular_last
+    } else {
+        price_at(base, seen as f64)
+    };
+    for (tick_type, price) in [
+        (close_type, previous),
+        (57, regular_last),
+        (last_type, last),
+    ] {
+        send(
+            writer,
+            TICK_PRICE,
+            &wire::TickPrice {
+                req_id: Some(req_id),
+                tick_type: Some(tick_type),
+                price: Some(price),
+                size: None,
+                attr_mask: Some(0),
+            },
+        )?;
+    }
+    send(
+        writer,
+        TICK_SIZE,
+        &wire::TickSize {
+            req_id: Some(req_id),
+            tick_type: Some(size_type),
+            size: Some("100".to_owned()),
+        },
+    )
+}
+
+/// What only a contract's stream carries: its bid and ask, volume, open interest and model greeks.
+fn send_option_ticks(
+    writer: &Writer,
+    req_id: i32,
+    base: f64,
+    call: bool,
+    delayed: bool,
+    now: i64,
+) -> std::io::Result<()> {
+    let (bid, ask, volume) = if delayed { (66, 67, 74) } else { (1, 2, 8) };
+    for (tick_type, price) in [(bid, base - 0.05), (ask, base + 0.05)] {
+        send(
+            writer,
+            TICK_PRICE,
+            &wire::TickPrice {
+                req_id: Some(req_id),
+                tick_type: Some(tick_type),
+                price: Some(price),
+                size: None,
+                attr_mask: Some(0),
+            },
+        )?;
+    }
+    // The open interest comes on the tick for the contract's right; the other is zero.
+    for (tick_type, size) in [
+        (volume, "25"),
+        (27, if call { "300" } else { "0" }),
+        (28, if call { "0" } else { "200" }),
+    ] {
+        send(
+            writer,
+            TICK_SIZE,
+            &wire::TickSize {
+                req_id: Some(req_id),
+                tick_type: Some(tick_type),
+                size: Some(size.to_owned()),
+            },
+        )?;
+    }
+    let iv = 0.35 + ((base * 10.0).round() as i64).unsigned_abs() as f64 % 11.0 * 0.01;
+    send(
+        writer,
+        TICK_OPTION_COMPUTATION,
+        &wire::TickOptionComputation {
+            req_id: Some(req_id),
+            tick_type: Some(if delayed { 83 } else { 13 }),
+            tick_attrib: Some(1),
+            implied_vol: Some(iv),
+            delta: Some(if call { 0.55 } else { -0.45 }),
+            opt_price: Some(price_at(base, traded_until(now) as f64)),
+            pv_dividend: None,
+            gamma: Some(0.02),
+            vega: Some(0.12),
+            theta: Some(-0.02),
+            und_price: None,
+        },
+    )
+}
+
+/// A contract with no quote on either side: a price of `-1` with no size.
+fn send_no_quote(writer: &Writer, req_id: i32, delayed: bool) -> std::io::Result<()> {
+    let sides = if delayed { [66, 67] } else { [1, 2] };
+    for tick_type in sides {
+        send(
+            writer,
+            TICK_PRICE,
+            &wire::TickPrice {
+                req_id: Some(req_id),
+                tick_type: Some(tick_type),
+                price: Some(-1.0),
+                size: Some("0".to_owned()),
+                attr_mask: Some(0),
+            },
+        )?;
     }
     Ok(())
 }
@@ -1913,6 +1770,7 @@ fn ticker(
         let every = shared.options.lock().unwrap().update_every;
         std::thread::sleep(every);
         let now = shared.now();
+        let silent = shared.options.lock().unwrap().silent_updates;
         let mut subs = subs.lock().unwrap();
         for (req_id, sub) in subs.iter_mut() {
             let result = match sub {
@@ -1928,7 +1786,7 @@ fn ticker(
                     } else {
                         session_open_close(days, *extended)
                     };
-                    if !is_session_day(days) || now < open || now >= close {
+                    if silent || !is_session_day(days) || now < open || now >= close {
                         continue;
                     }
                     let (daily, size) = if *size == 0 {
@@ -1967,9 +1825,7 @@ fn ticker(
                     }
                     result
                 }
-                Sub::Ticks { market, delayed } => {
-                    send_ticks(&writer, *req_id, market, *delayed, now)
-                }
+                Sub::Ticks { base, delayed } => send_ticks(&writer, *req_id, *base, *delayed, now),
             };
             if result.is_err() {
                 closed.store(true, Ordering::Relaxed);

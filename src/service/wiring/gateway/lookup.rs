@@ -83,15 +83,16 @@ pub(super) fn prices(gateway: &TwsGateway, tickers: &[&str]) -> Result<Vec<Price
     let extended_clock = session::extended_session(now_ms()).is_some();
     let mut prices = Vec::new();
     for ticker in tickers {
-        let contract = Contract::stock(*ticker)
-            .on_exchange("SMART")
-            .in_currency("USD")
-            .build();
-        let subscription = match client
-            .market_data(&contract)
-            .generic_ticks([GenericTick::LAST_RTH_TRADE])
-            .subscribe()
-        {
+        let contract = super::bars::contract(ticker);
+        let is_option = contract.security_type == Some(SecurityType::Option);
+        let subscription = match if is_option {
+            client.market_data(&contract).subscribe()
+        } else {
+            client
+                .market_data(&contract)
+                .generic_ticks([GenericTick::LAST_RTH_TRADE])
+                .subscribe()
+        } {
             Ok(subscription) => subscription,
             Err(error) => {
                 let error = wire_error(error, || gateway.address());
@@ -101,10 +102,11 @@ pub(super) fn prices(gateway: &TwsGateway, tickers: &[&str]) -> Result<Vec<Price
                 break;
             }
         };
+        let wants_rth = !is_option && extended_clock;
         let (mut last, mut close, mut rth_last) = (None, None, None);
         let asked = Instant::now();
         let ready = |last: Option<f64>, close: Option<f64>, rth_last: Option<f64>| {
-            last.is_some() && close.is_some() && (!extended_clock || rth_last.is_some())
+            last.is_some() && close.is_some() && (!wants_rth || rth_last.is_some())
         };
         while asked.elapsed() < PRICE_WITHIN && !ready(last, close, rth_last) {
             match subscription.next_timeout(PRICE_WITHIN.saturating_sub(asked.elapsed())) {
@@ -142,7 +144,7 @@ pub(super) fn prices(gateway: &TwsGateway, tickers: &[&str]) -> Result<Vec<Price
                 previous_close: close.filter(|_| last.is_some()),
                 rth_last,
                 at_ms: now_ms,
-                closed: !degenview_market_core::market::session::is_open(now_ms),
+                closed: !degenview_market_core::market::session::is_trading(now_ms),
             });
         }
     }

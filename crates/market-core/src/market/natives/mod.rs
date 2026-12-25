@@ -371,6 +371,22 @@ const ALPACA: [Timeframe; 8] = [
     Timeframe::MONTH_1,
 ];
 
+/// dxFeed builds a candle of any length asked of it (`AAPL{=3m}`): these are the ones a chart is
+/// built up from.
+const DXFEED: [Timeframe; 11] = [
+    minutes(1),
+    minutes(2),
+    minutes(3),
+    minutes(5),
+    minutes(10),
+    minutes(15),
+    minutes(30),
+    hours(1),
+    hours(2),
+    hours(4),
+    Timeframe::DAY_1,
+];
+
 /// Interactive Brokers' historical bars are asked in the lengths that nest in a stock's session:
 /// minutes to the half hour and days. It also serves 1 hour to 8 hours, a week and a month, but
 /// where those bars start (a week is dated at its end, an hour is cut by the exchange's own clock)
@@ -421,6 +437,28 @@ const YAHOO_HOURLY: [Timeframe; 6] = [
 /// What of [`YAHOO_HOURLY`] a share's regular session cuts as its grid does: the hour, from the
 /// open at 09:30, which is not the clock hour Alpaca's is.
 const YAHOO_SESSION_CUT: [Timeframe; 1] = [hours(1)];
+
+/// The candle lengths of a perpetual's open interest, made from samples of it: nothing under five
+/// minutes, the finest either venue keeps.
+const BINANCE_OPEN_INTEREST: [Timeframe; 9] = [
+    Timeframe::MINUTE_5,
+    Timeframe::MINUTE_15,
+    Timeframe::MINUTE_30,
+    Timeframe::HOUR_1,
+    Timeframe::HOUR_2,
+    Timeframe::HOUR_4,
+    Timeframe::HOUR_6,
+    Timeframe::HOUR_12,
+    Timeframe::DAY_1,
+];
+const BYBIT_OPEN_INTEREST: [Timeframe; 6] = [
+    Timeframe::MINUTE_5,
+    Timeframe::MINUTE_15,
+    Timeframe::MINUTE_30,
+    Timeframe::HOUR_1,
+    Timeframe::HOUR_4,
+    Timeframe::DAY_1,
+];
 
 /// What Yahoo has of an option contract: it answers its 5 to 60 minute candles with no row at all,
 /// so everything intraday folds from the minute (measured 2026-12-08).
@@ -553,6 +591,7 @@ impl DataSource {
             Self::Oanda => &OANDA,
             Self::Tiingo => &TIINGO,
             Self::TwelveData => &TWELVE_DATA,
+            Self::DxFeed => &DXFEED,
             Self::Biquote => &BIQUOTE,
             Self::MetaTrader => &METATRADER,
             Self::DexScreener => &GECKOTERMINAL,
@@ -572,6 +611,12 @@ impl DataSource {
     /// pair on an around-the-clock grid has the hour besides, and so does a share on the regular
     /// session. `None` where the listing's are the market's.
     pub(crate) fn own_natives(self, symbol: &str, grid: Grid) -> Option<&'static [Timeframe]> {
+        if self.open_interest_of(symbol).is_some() {
+            return Some(match self {
+                Self::Bybit => &BYBIT_OPEN_INTEREST,
+                _ => &BINANCE_OPEN_INTEREST,
+            });
+        }
         // Interactive Brokers has no end-of-day bars for options: a day is folded from half hours.
         if self == Self::Ibkr && self.option(symbol).is_some() {
             return Some(IBKR_OPTION.as_slice());
@@ -718,6 +763,13 @@ impl DataSource {
         if self.is_twelvedata_share(symbol) {
             return Grid::UsEquities;
         }
+        // Its shares follow the New York session; the rest, indices included, the UTC clock.
+        if self == Self::DxFeed {
+            return match self.market_class(symbol) {
+                Some(Class::Stock) => Grid::UsEquities,
+                _ => Grid::Utc,
+            };
+        }
         match self.index(symbol).map(|index| index.hours) {
             Some(IndexHours::CboeFull) => Grid::CboeFull,
             Some(IndexHours::Stocks) | None => self.grid(),
@@ -852,6 +904,7 @@ impl DataSource {
             | Self::Oanda
             | Self::Tiingo
             | Self::TwelveData
+            | Self::DxFeed
             | Self::Biquote
             | Self::MetaTrader
             | Self::Deriv
@@ -885,9 +938,11 @@ impl DataSource {
     /// calculated in the session, and an option trades in it.
     pub fn has_extended_hours(self, symbol: &str) -> bool {
         // A formula keeps a leg's hours, and has no price of its own outside them; Twelve Data
-        // serves the regular session only.
-        !matches!(self, Self::Formula | Self::Custom | Self::TwelveData)
-            && self.market_grid(symbol) == Grid::UsEquities
+        // serves the regular session only, and dxFeed has its own hours.
+        !matches!(
+            self,
+            Self::Formula | Self::Custom | Self::TwelveData | Self::DxFeed
+        ) && self.market_grid(symbol) == Grid::UsEquities
             && self.index(symbol).is_none()
             && self.option(symbol).is_none()
     }
@@ -1066,11 +1121,11 @@ impl DataSource {
         }
     }
 
-    /// Whether a countdown needs the provider to answer that the market is trading: biquote and
-    /// a broker's terminal publish no hours, and shut markets at times neither the clock nor
+    /// Whether a countdown needs the provider to answer that the market is trading: biquote,
+    /// dxFeed and a broker's terminal publish no hours, and shut markets at times neither the clock nor
     /// their candles tell (a bar's bucket outlasts the shut).
     pub fn counts_down_only_while_said_open(self) -> bool {
-        matches!(self, Self::Biquote | Self::MetaTrader)
+        matches!(self, Self::Biquote | Self::MetaTrader | Self::DxFeed)
     }
 
     /// How `timeframe` is made from the source's own candles; `None` for a source that has none
@@ -1106,6 +1161,7 @@ impl DataSource {
             | Self::Oanda
             | Self::Tiingo
             | Self::TwelveData
+            | Self::DxFeed
             | Self::Biquote
             | Self::MetaTrader
             | Self::Deriv

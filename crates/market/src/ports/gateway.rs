@@ -73,34 +73,6 @@ pub struct OptionPrice {
     pub closed: bool,
 }
 
-/// One expiry's contracts, quoted, as the option chain port reads them.
-#[derive(Clone, Debug, PartialEq)]
-pub struct OptionChainQuote {
-    /// The contract's OCC symbol.
-    pub symbol: String,
-    pub strike: f64,
-    pub last: Option<f64>,
-    pub bid: Option<f64>,
-    pub ask: Option<f64>,
-    pub volume: Option<u64>,
-    pub open_interest: Option<u64>,
-    pub implied_volatility: Option<f64>,
-    pub in_the_money: bool,
-}
-
-/// An underlying's option chain: every expiry, and the calls and puts of one date with their
-/// quotes.
-#[derive(Clone, Debug, PartialEq)]
-pub struct OptionChainData {
-    pub underlying: String,
-    pub underlying_price: Option<f64>,
-    /// Every expiry date, soonest first, as days since 1970-01-01.
-    pub expiries: Vec<i64>,
-    pub expiry: Option<i64>,
-    pub calls: Vec<OptionChainQuote>,
-    pub puts: Vec<OptionChainQuote>,
-}
-
 /// A share or fund the program lists.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct Share {
@@ -129,6 +101,22 @@ pub struct Price {
     pub at_ms: i64,
     /// Whether the exchange is shut.
     pub closed: bool,
+}
+
+/// What an option contract last traded and is offered at. A figure the program has none of is
+/// `None`.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct OptionMark {
+    /// The contract as the app names it: `AAPL261218C00200000`.
+    pub symbol: String,
+    pub last: Option<f64>,
+    pub bid: Option<f64>,
+    pub ask: Option<f64>,
+    /// Contracts traded in the day.
+    pub volume: Option<u64>,
+    pub open_interest: Option<u64>,
+    /// The program's model implied volatility, where it computes one.
+    pub implied_volatility: Option<f64>,
 }
 
 /// Why the program gave no answer, as far as a venue tells the failures apart.
@@ -163,7 +151,8 @@ pub trait Gateway: Send + Sync {
     /// The shares and funds whose ticker or name matches `pattern`, as the program lists them.
     fn search(&self, pattern: &str) -> Result<Vec<Share>, Error>;
 
-    /// The latest price of each of `tickers`. One the program has no price for is left out.
+    /// The latest price of each of `tickers` (a share, or an option contract's symbol). One the
+    /// program has no price for is left out.
     fn prices(&self, tickers: &[&str]) -> Result<Vec<Price>, Error>;
 
     /// The bars of an option contract.
@@ -175,8 +164,13 @@ pub trait Gateway: Send + Sync {
         contracts: &[(&str, &OptionContract)],
     ) -> Result<Vec<OptionPrice>, Error>;
 
-    /// The option chain of `underlying`, for `expiry` (days since 1970-01-01) or the soonest date
-    /// when `None`.
-    fn option_chain(&self, underlying: &str, expiry: Option<i64>)
-    -> Result<OptionChainData, Error>;
+    /// The dates options on the share `ticker` expire on, as days since 1970-01-01, soonest
+    /// first. Empty for a share with no options.
+    fn option_expiries(&self, ticker: &str) -> Result<Vec<i64>, Error>;
+
+    /// The symbols of the contracts on `ticker` that expire on `expiry_day`, calls and puts.
+    fn option_contracts(&self, ticker: &str, expiry_day: i64) -> Result<Vec<String>, Error>;
+
+    /// What each of the contracts `symbols` is marked at. One with no figures is left out.
+    fn option_marks(&self, symbols: &[&str]) -> Result<Vec<OptionMark>, Error>;
 }

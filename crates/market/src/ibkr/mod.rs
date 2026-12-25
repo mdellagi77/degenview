@@ -1,10 +1,10 @@
 //! Interactive Brokers, read from the program the person runs on this computer (Trader
-//! Workstation or IB Gateway) through `ports::gateway`: US shares and funds on the SMART router, in
-//! dollars, for the regular session. The person's own brokerage session is the program's, so the
+//! Workstation or IB Gateway) through `ports::gateway`: US shares, funds and their options on the
+//! SMART router, in dollars, for the regular session. The person's own brokerage session is the program's, so the
 //! app holds no key, and what it may show is what their market data subscriptions allow.
 //!
 //! Its concerns are beside this file: `klines` (bars), `search` (the shares the program lists),
-//! `quotes` (watchlist prices) and `wire` (the program's error codes and how a share is named).
+//! `quotes` (watchlist prices), `options` (chains) and `wire` (the program's error codes and how a share is named).
 //!
 //! The program serves every bar of the regular session from a bar of minutes to one of a day;
 //! lengths between fold from those on the session's grid (`DataSource::natives`).
@@ -43,7 +43,7 @@ impl Ibkr {
         }
     }
 
-    /// Settings ▸ Interactive Brokers ▸ Test Connection: whether the program answers.
+    /// Settings ▸ Market Data ▸ Interactive Brokers ▸ Test Connection: whether the program answers.
     pub fn test_connection(&self) -> Result<(), crate::error::ProviderError> {
         self.gateway.check().map_err(wire::provider_error)
     }

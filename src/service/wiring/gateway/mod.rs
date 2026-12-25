@@ -22,7 +22,7 @@ mod options;
 pub use config::{Connection, KEY as CONNECTION_KEY};
 
 use degenview_market::ports::gateway::{
-    Bar, BarsRequest, Error, Gateway, OptionBarsRequest, OptionChainData, OptionPrice, Price, Share,
+    Bar, BarsRequest, Error, Gateway, OptionBarsRequest, OptionMark, OptionPrice, Price, Share,
 };
 use degenview_market_core::lock::lock;
 use degenview_market_core::market::option::OptionContract;
@@ -69,6 +69,7 @@ pub struct TwsGateway {
     link: Mutex<Option<Link>>,
     last_history: Mutex<Option<Instant>>,
     live: Mutex<HashMap<bars::LiveKey, Arc<bars::Live>>>,
+    patience: bars::Patience,
     details: Mutex<HashMap<String, lookup::Details>>,
 }
 
@@ -213,12 +214,16 @@ impl Gateway for TwsGateway {
         options::option_prices(self, contracts)
     }
 
-    fn option_chain(
-        &self,
-        underlying: &str,
-        expiry: Option<i64>,
-    ) -> Result<OptionChainData, Error> {
-        options::option_chain(self, underlying, expiry)
+    fn option_expiries(&self, ticker: &str) -> Result<Vec<i64>, Error> {
+        options::expiries(self, ticker)
+    }
+
+    fn option_contracts(&self, ticker: &str, expiry_day: i64) -> Result<Vec<String>, Error> {
+        options::contracts(self, ticker, expiry_day)
+    }
+
+    fn option_marks(&self, symbols: &[&str]) -> Result<Vec<OptionMark>, Error> {
+        options::marks(self, symbols)
     }
 }
 

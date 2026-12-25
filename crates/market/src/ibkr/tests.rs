@@ -4,11 +4,9 @@
 use super::Ibkr;
 use crate::error::ErrorKind;
 use crate::ports::fakes::{GatewayAsked, Rig};
-use crate::ports::gateway::{
-    Bar, Error, OptionChainData, OptionChainQuote, OptionPrice, Price, Share, Stamp,
-};
+use crate::ports::gateway::{Bar, Error, OptionMark, OptionPrice, Price, Share, Stamp};
 use crate::venue::candles::{CandleRequest, CandleSource};
-use crate::venue::options::{OptionChain, OptionChains, OptionQuote};
+use crate::venue::options::{OptionChains, OptionQuote};
 use crate::venue::quotes::{QuoteRequest, QuoteSource};
 use crate::venue::search::{NAME_SEPARATOR, StockListing, SymbolSearch};
 use degenview_market_core::exchange::Market;
@@ -347,19 +345,6 @@ fn an_empty_search_asks_the_program_nothing() {
 }
 
 #[test]
-fn a_whole_contract_symbol_is_found_without_a_symbol_search() {
-    let rig = Rig::new();
-    let found = venue(&rig)
-        .search_tickers("aapl261218c00200000")
-        .expect("search");
-    let hit = &found.hits[0];
-    assert_eq!(hit.full_symbol, "AAPL261218C00200000");
-    assert!(hit.symbol.starts_with("AAPL261218C00200000"));
-    assert!(hit.symbol.ends_with("AAPL Dec 18 2026 200 Call"));
-    assert!(rig.gateway.asked().is_empty());
-}
-
-#[test]
 fn a_watchlist_round_is_one_question_and_a_share_without_a_price_is_left_out() {
     let rig = Rig::new();
     rig.gateway.answer_prices(vec![
@@ -398,6 +383,104 @@ fn a_watchlist_round_is_one_question_and_a_share_without_a_price_is_left_out() {
     assert!(!quotes["AAPL"].market_closed);
     assert!(quotes["BRK.B"].market_closed);
     assert_eq!(quotes["BRK.B"].timestamp_ms, Some(OPEN));
+}
+
+#[test]
+fn a_program_that_is_not_running_fails_the_round_for_the_venue() {
+    let rig = Rig::new();
+    rig.gateway
+        .fail_prices(Error::NotRunning("127.0.0.1:7497".to_owned()));
+    let error = venue(&rig)
+        .fetch_quotes(
+            Market::Spot,
+            &[QuoteRequest::plain(DataSource::Ibkr, "AAPL")],
+        )
+        .err()
+        .unwrap();
+    assert_eq!(error.kind, ErrorKind::NotListening);
+}
+
+#[test]
+fn a_chain_lists_every_strike_and_marks_those_near_the_price() {
+    let rig = Rig::new();
+    // Twenty-five strikes, calls and puts: more than are marked.
+    let contracts: Vec<String> = (0..25)
+        .flat_map(|step| {
+            ["C", "P"].map(|right| format!("AAPL261218{right}{:08}", (100 + step * 10) * 1000))
+        })
+        .collect();
+    let listed: Vec<&str> = contracts.iter().map(String::as_str).collect();
+    let mark = |symbol: &str| OptionMark {
+        symbol: symbol.to_owned(),
+        bid: Some(1.0),
+        ask: Some(1.2),
+        ..OptionMark::default()
+    };
+    rig.gateway
+        .list_options(
+            // The first ended the day before.
+            vec![20_769, 20_805, 20_833],
+            &listed,
+            listed.iter().map(|s| mark(s)).collect(),
+        )
+        .answer_prices(vec![Price {
+            ticker: "AAPL".to_owned(),
+            last: 220.5,
+            previous_close: None,
+            rth_last: None,
+            at_ms: OPEN,
+            closed: false,
+        }]);
+
+    let chain = venue(&rig).fetch_option_chain("aapl", None).expect("chain");
+
+    assert_eq!(chain.expiry, Some(20_805), "the soonest date");
+    assert_eq!(chain.expiries, [20_805, 20_833]);
+    assert_eq!(chain.underlying_price, Some(220.5));
+    assert_eq!((chain.calls.len(), chain.puts.len()), (25, 25));
+    assert!(
+        chain
+            .calls
+            .windows(2)
+            .all(|two| two[0].strike < two[1].strike)
+    );
+    let marked: Vec<f64> = chain
+        .calls
+        .iter()
+        .filter(|quote| quote.bid.is_some())
+        .map(|quote| quote.strike)
+        .collect();
+    assert_eq!(marked.len(), 20);
+    assert_eq!((marked[0], marked[19]), (130.0, 320.0));
+    let at = |strike: f64| move |quote: &&OptionQuote| quote.strike == strike;
+    assert!(chain.calls.iter().find(at(200.0)).unwrap().in_the_money);
+    assert!(!chain.puts.iter().find(at(200.0)).unwrap().in_the_money);
+}
+
+#[test]
+fn a_whole_contract_symbol_is_found_without_a_symbol_search() {
+    let rig = Rig::new();
+    let found = venue(&rig)
+        .search_tickers("aapl261218c00200000")
+        .expect("search");
+    let hit = &found.hits[0];
+    assert_eq!(hit.full_symbol, "AAPL261218C00200000");
+    assert!(rig.gateway.asked().is_empty());
+}
+
+/// An option's symbol drops the space of `BRK B`, so the chain of a charted contract asks for
+/// `BRKB`.
+#[test]
+fn the_chain_of_a_class_share_is_found_from_its_option_root() {
+    let rig = Rig::default();
+    rig.gateway
+        .list_options(vec![20_805], &["BRKB270115C00470000"], Vec::new())
+        .list_options_only_for("BRK B");
+
+    let chain = venue(&rig).fetch_option_chain("BRKB", None).expect("chain");
+
+    assert_eq!(chain.underlying, "BRK.B");
+    assert_eq!(chain.calls.len(), 1);
 }
 
 #[test]
@@ -526,21 +609,6 @@ fn an_extended_chart_keeps_the_premarket_bars_and_asks_for_the_extended_session(
             premarket_open + 7 * 30 * MINUTE
         ]
     );
-}
-
-#[test]
-fn a_program_that_is_not_running_fails_the_round_for_the_venue() {
-    let rig = Rig::new();
-    rig.gateway
-        .fail_prices(Error::NotRunning("127.0.0.1:7497".to_owned()));
-    let error = venue(&rig)
-        .fetch_quotes(
-            Market::Spot,
-            &[QuoteRequest::plain(DataSource::Ibkr, "AAPL")],
-        )
-        .err()
-        .unwrap();
-    assert_eq!(error.kind, ErrorKind::NotListening);
 }
 
 #[test]
@@ -692,121 +760,5 @@ fn a_program_that_is_not_running_fails_an_option_price_round_for_the_venue() {
         )
         .err()
         .unwrap();
-    assert_eq!(error.kind, ErrorKind::NotListening);
-}
-
-#[test]
-fn an_option_chain_is_asked_for_and_mapped_contract_by_contract() {
-    let rig = Rig::new();
-    let listed = FRIDAY + 7;
-    let expiry = FRIDAY + 28;
-    rig.gateway.answer_option_chain(OptionChainData {
-        underlying: "AAPL".to_owned(),
-        underlying_price: Some(201.5),
-        expiries: vec![FRIDAY, listed, expiry],
-        expiry: Some(listed),
-        calls: vec![OptionChainQuote {
-            symbol: "AAPL261218C00200000".to_owned(),
-            strike: 200.0,
-            last: Some(4.35),
-            bid: Some(4.3),
-            ask: Some(4.4),
-            volume: Some(1200),
-            open_interest: Some(5400),
-            implied_volatility: Some(0.25),
-            in_the_money: true,
-        }],
-        puts: vec![OptionChainQuote {
-            symbol: "AAPL261218P00180000".to_owned(),
-            strike: 180.0,
-            last: Some(1.2),
-            bid: None,
-            ask: None,
-            volume: None,
-            open_interest: Some(300),
-            implied_volatility: None,
-            in_the_money: false,
-        }],
-    });
-    let chain = venue(&rig).fetch_option_chain("aapl", None).unwrap();
-    assert_eq!(
-        rig.gateway.asked(),
-        [GatewayAsked::OptionChain {
-            underlying: "AAPL".to_owned(),
-            expiry: None,
-        }]
-    );
-    assert_eq!(
-        chain,
-        OptionChain {
-            underlying: "AAPL".to_owned(),
-            underlying_price: Some(201.5),
-            // Friday the 13th had already ended at the venue's clock (Monday noon).
-            expiries: vec![listed, expiry],
-            expiry: Some(listed),
-            calls: vec![OptionQuote {
-                symbol: "AAPL261218C00200000".to_owned(),
-                strike: 200.0,
-                last: Some(4.35),
-                bid: Some(4.3),
-                ask: Some(4.4),
-                volume: Some(1200),
-                open_interest: Some(5400),
-                implied_volatility: Some(0.25),
-                in_the_money: true,
-            }],
-            puts: vec![OptionQuote {
-                symbol: "AAPL261218P00180000".to_owned(),
-                strike: 180.0,
-                last: Some(1.2),
-                bid: None,
-                ask: None,
-                volume: None,
-                open_interest: Some(300),
-                implied_volatility: None,
-                in_the_money: false,
-            }],
-        }
-    );
-}
-
-#[test]
-fn an_option_chain_of_a_share_class_asks_for_its_displayed_id_and_passes_the_expiry() {
-    let rig = Rig::new();
-    rig.gateway.answer_option_chain(OptionChainData {
-        underlying: "BRK.B".to_owned(),
-        underlying_price: Some(470.0),
-        expiries: vec![FRIDAY],
-        expiry: Some(FRIDAY),
-        calls: Vec::new(),
-        puts: Vec::new(),
-    });
-    let chain = venue(&rig)
-        .fetch_option_chain("brk b", Some(FRIDAY))
-        .unwrap();
-    assert_eq!(chain.underlying, "BRK.B");
-    assert_eq!(
-        rig.gateway.asked(),
-        [GatewayAsked::OptionChain {
-            underlying: "BRK.B".to_owned(),
-            expiry: Some(FRIDAY),
-        }]
-    );
-}
-
-#[test]
-fn option_chain_failures_are_classified_by_the_program_error() {
-    let rig = Rig::new();
-    rig.gateway.fail_option_chain(Error::Refused {
-        code: 354,
-        message: "Requested market data is not subscribed.".to_owned(),
-    });
-    let error = venue(&rig).fetch_option_chain("AAPL", None).unwrap_err();
-    assert_eq!(error.kind, ErrorKind::NotInPlan);
-
-    let rig = Rig::new();
-    rig.gateway
-        .fail_option_chain(Error::NotRunning("127.0.0.1:7497".to_owned()));
-    let error = venue(&rig).fetch_option_chain("AAPL", None).unwrap_err();
     assert_eq!(error.kind, ErrorKind::NotListening);
 }
