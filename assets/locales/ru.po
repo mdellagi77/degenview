@@ -475,6 +475,14 @@ msgstr "Дата для {placeholder}, пока нет данных."
 
 #: src/ui/chart/session_stats_view/result.rs
 msgid ""
+"A day is a UTC date: India's National Stock Exchange trades from 09:15 to "
+"15:30 in Mumbai."
+msgstr ""
+"День — это дата по UTC: Национальная фондовая биржа Индии торгует с 09:15 до "
+"15:30 по Мумбаи."
+
+#: src/ui/chart/session_stats_view/result.rs
+msgid ""
 "A day is a UTC date: the Colombian exchange trades from 09:30 to 16:00 in "
 "New York time."
 msgstr ""
@@ -1270,6 +1278,10 @@ msgstr "Добавить оповещение по {symbol}…"
 #: src/ui/settings/brokers.rs
 msgid "Add an API key to trade"
 msgstr "Добавьте API-ключ для торговли"
+
+#: src/ui/settings/brokers.rs
+msgid "Add an API key to view your account"
+msgstr "Добавьте API-ключ, чтобы видеть свой счёт"
 
 #: src/host/ibkr/mod.rs
 msgid ""
@@ -2880,9 +2892,17 @@ msgstr "Доступные"
 msgid "Available funds as a share of equity"
 msgstr "Доступные средства как доля от капитала"
 
+#: src/trading/broker/backend.rs
+msgid "Available margin"
+msgstr "Доступная маржа"
+
 #: src/ui/alert/pine_editor.rs
 msgid "Available placeholders: {placeholders}"
 msgstr "Доступные подстановки: {placeholders}"
+
+#: src/trading/broker/backend.rs
+msgid "Available {available}, used {used}"
+msgstr "Доступно {available}, использовано {used}"
 
 #: src/pine_studio/profiler/marks.rs
 msgid "Average"
@@ -3360,6 +3380,14 @@ msgstr "Толщина границы"
 msgid "Borders"
 msgstr "Границы"
 
+#: src/ui/settings/dxfeed.rs
+msgid ""
+"Both are kept in the system's password storage. Leave empty to keep the "
+"saved ones."
+msgstr ""
+"Оба хранятся в системном хранилище паролей. Оставьте пустыми, чтобы "
+"сохранить прежние."
+
 #: src/model/drawings/style.rs src/ui/chart/settings/canvas.rs
 msgid "Bottom"
 msgstr "Снизу"
@@ -3606,6 +3634,10 @@ msgstr "Кнопки и счётчики"
 #: src/ui/trade/fields.rs
 msgid "Buy"
 msgstr "Покупка"
+
+#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+msgid "Buy & hold"
+msgstr "Купить и держать"
 
 #: src/ui/portfolio/empty.rs
 msgid "Buy BTC"
@@ -4304,11 +4336,11 @@ msgstr "Линии сетки графика"
 
 #: src/ui/settings/market_data.rs
 msgid ""
-"Chart markets from dxFeed: its public demo, or the data your own dxFeed "
-"account has."
+"Chart markets from dxFeed: its public demo, or the data your dxFeed or "
+"tastytrade account has."
 msgstr ""
-"Графики рынков из dxFeed: открытая демоверсия или данные вашего собственного "
-"счёта dxFeed."
+"Графики рынков из dxFeed: открытая демоверсия или данные вашего счёта dxFeed "
+"или tastytrade."
 
 #: src/model/drawings/tool.rs
 msgid "Chart patterns"
@@ -4326,7 +4358,7 @@ msgstr "Снимок графика"
 msgid "Chart template"
 msgstr "Шаблон графика"
 
-#: src/ui/settings/appearance.rs
+#: src/ui/replay/date_sheet.rs src/ui/settings/appearance.rs
 msgid "Chart time zone"
 msgstr "Часовой пояс графика"
 
@@ -4955,6 +4987,10 @@ msgstr ""
 msgid "Client name, e.g. Claude Desktop"
 msgstr "Имя клиента, например Claude Desktop"
 
+#: src/ui/settings/dxfeed.rs
+msgid "Client secret"
+msgstr "Секрет клиента"
+
 #: src/ui/mcp/activity.rs
 msgid "Client: {name} ({id})"
 msgstr "Клиент: {name} ({id})"
@@ -5279,7 +5315,8 @@ msgstr "Комментарий"
 msgid "Comments"
 msgstr "Комментарии"
 
-#: src/ui/paper/account_sheet.rs
+#: src/pine_studio/drawer/figures.rs src/ui/paper/account_sheet.rs
+#: src/ui/pine/report.rs
 msgid "Commission"
 msgstr "Комиссия"
 
@@ -5515,6 +5552,10 @@ msgstr ""
 "только для чтения и демо-торговля работают отдельно."
 
 #: src/ui/trade/order_sheet/mod.rs
+msgid "Connect it in Settings to see your account here."
+msgstr "Подключите его в настройках, чтобы видеть здесь свой счёт."
+
+#: src/ui/trade/order_sheet/mod.rs
 msgid "Connect it in Settings to trade here."
 msgstr "Подключите в Настройках, чтобы торговать здесь."
 
@@ -5524,6 +5565,11 @@ msgid ""
 msgstr ""
 "Подключите сервисы, из которых DegenView получает рыночные данные и "
 "отчётность компаний."
+
+#: src/ui/broker/panel.rs
+msgid "Connect this broker in Settings ▸ Brokers to see your account here."
+msgstr ""
+"Подключите этого брокера в Настройки ▸ Брокеры, чтобы видеть здесь свой счёт."
 
 #: src/ui/broker/panel.rs
 msgid "Connect this broker in Settings ▸ Brokers to trade here."
@@ -6461,6 +6507,22 @@ msgstr ""
 
 #: src/ui/settings/broker_words.rs
 msgid ""
+"Create a new API key, preferably on a sub-account: BingX uses the same key "
+"for its demo and for real trading."
+msgstr ""
+"Создайте новый API-ключ, лучше на субаккаунте: BingX использует один и тот "
+"же ключ для демо и для реальной торговли."
+
+#: src/ui/settings/broker_words.rs
+msgid ""
+"Create a new API key. BingX makes a new key read-only, and that is what "
+"DegenView needs: it only reads your futures account."
+msgstr ""
+"Создайте новый API-ключ. BingX создаёт новые ключи только для чтения, а "
+"DegenView больше и не нужно: он только читает ваш фьючерсный счёт."
+
+#: src/ui/settings/broker_words.rs
+msgid ""
 "Create a new API key. BingX makes a new key read-only: it can read balances "
 "and orders and nothing else."
 msgstr ""
@@ -6545,6 +6607,16 @@ msgid ""
 msgstr ""
 "Создайте API-ключ. Отметьте Query Funds, Query open orders & trades и Query "
 "closed orders & trades: с ними DegenView читает балансы, ордера и исполнения."
+
+#: src/ui/settings/dxfeed.rs
+msgid ""
+"Create an OAuth application with the read scope at tastytrade (Manage ▸ My "
+"Profile ▸ API), then a grant for it. DegenView fetches the daily quote token "
+"itself."
+msgstr ""
+"Создайте в tastytrade OAuth-приложение с правом read (Manage ▸ My Profile ▸ "
+"API), затем grant для него. DegenView сам получает ежедневный токен "
+"котировок."
 
 #: src/ui/settings/api_keys.rs
 msgid "Create an Oanda account."
@@ -6942,9 +7014,9 @@ msgstr "Файл базы данных"
 msgid "Database name"
 msgstr "Имя базы данных"
 
-#: src/ui/brokers/ibkr/expiries.rs src/ui/chart/settings/appearance.rs
-#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/import_preview.rs
-#: src/ui/portfolio/transactions.rs
+#: src/pine_studio/debug/panel/bar_break.rs src/ui/brokers/ibkr/expiries.rs
+#: src/ui/chart/settings/appearance.rs src/ui/portfolio/asset_detail.rs
+#: src/ui/portfolio/import_preview.rs src/ui/portfolio/transactions.rs
 msgid "Date"
 msgstr "Дата"
 
@@ -7146,6 +7218,24 @@ msgstr "DegenView никогда не видит ваш пароль Alpaca."
 #: src/native_bridge.rs
 msgid "DegenView on GitHub"
 msgstr "DegenView на GitHub"
+
+#: src/ui/settings/broker_words.rs
+msgid ""
+"DegenView only reads the demo account. The same key also reaches your real "
+"account and may trade there, so restrict it to your IP address and keep it "
+"private."
+msgstr ""
+"DegenView только читает демосчёт. Тот же ключ открывает и реальный счёт, и с "
+"ним там можно торговать, поэтому ограничьте его своим IP-адресом и держите в "
+"секрете."
+
+#: src/ui/settings/broker_words.rs
+msgid ""
+"DegenView only reads this account. Withdrawal and transfer permissions are "
+"never needed."
+msgstr ""
+"DegenView только читает этот счёт. Права на вывод и переводы никогда не "
+"нужны."
 
 #: src/ui/setup/words.rs
 msgid "DegenView reads TradingView’s data only when you choose to import."
@@ -8579,6 +8669,16 @@ msgstr "Включить логирование"
 msgid "Enable logging."
 msgstr "Включить логирование."
 
+#: src/ui/settings/broker_words.rs
+msgid ""
+"Enable reading and perpetual futures trading, which BingX asks for on its "
+"demo. Leave withdrawals and every transfer permission off. DegenView only "
+"reads your demo account."
+msgstr ""
+"Включите чтение и торговлю бессрочными фьючерсами: этого BingX требует на "
+"демосчёте. Оставьте вывод и все права на переводы выключенными. DegenView "
+"только читает ваш демосчёт."
+
 #: src/ui/settings/data_sources/mod.rs src/ui/webhook/editor.rs
 msgid "Enabled"
 msgstr "Включено"
@@ -8790,7 +8890,8 @@ msgstr "Стоимость предприятия"
 msgid "Entire layout"
 msgstr "Весь макет"
 
-#: src/ui/drawing/properties/coordinates.rs src/ui/paper/tables.rs
+#: src/ui/broker/positions.rs src/ui/drawing/properties/coordinates.rs
+#: src/ui/paper/tables.rs
 msgid "Entry"
 msgstr "Вход"
 
@@ -9067,6 +9168,12 @@ msgstr "Развернуть панель"
 #: src/ui/watchlist/rows.rs
 msgid "Expand section"
 msgstr "Развернуть раздел"
+
+#: src/trading/broker/backend.rs
+msgid ""
+"Experimental: reads your {broker} account. Orders are not placed from here."
+msgstr ""
+"Экспериментально: читает ваш счёт {broker}. Заявки отсюда не выставляются."
 
 #: src/trading/broker/backend.rs
 msgid ""
@@ -9971,6 +10078,10 @@ msgstr "Бесплатный тариф"
 msgid "Free practice account"
 msgstr "Бесплатный демо-счёт"
 
+#: src/trading/broker/backend.rs
+msgid "Free to open new positions"
+msgstr "Свободно для открытия новых позиций"
+
 #: src/ui/setup/words.rs
 msgid "Free with your Apple Account"
 msgstr "Бесплатно с вашим Apple Account"
@@ -10456,6 +10567,10 @@ msgstr "На балансе"
 msgid "Held back: the maximum does not allow this"
 msgstr "Удержано: максимум этого не допускает"
 
+#: src/trading/broker/backend.rs
+msgid "Held by open positions and orders"
+msgstr "Занято открытыми позициями и заявками"
+
 #: src/ui/settings/mcp/permissions_sheet.rs
 msgid "Held to the remote ceiling, and every change waits for your approval."
 msgstr ""
@@ -10503,14 +10618,6 @@ msgstr "Скрыть рыночный поток"
 #: src/native_bridge.rs
 msgid "Hide Others"
 msgstr "Скрыть остальные"
-
-#: src/ui/workspace/tool_sidebar.rs
-msgid "Hide Paper Trading"
-msgstr "Скрыть демо-торговлю"
-
-#: src/ui/workspace/tool_sidebar.rs
-msgid "Hide Paper Trading panel"
-msgstr "Скрыть панель демо-торговли"
 
 #: src/pine_studio/menu_bar/view.rs
 msgid "Hide Preview Chart"
@@ -10591,6 +10698,10 @@ msgstr "Скрыть график предпросмотра"
 #: src/ui/trade/panel_header.rs
 msgid "Hide trading on charts"
 msgstr "Скрыть торговлю на графиках"
+
+#: src/ui/workspace/tool_sidebar.rs
+msgid "Hide trading panel"
+msgstr "Скрыть панель торговли"
 
 #: src/native_bridge.rs
 msgid "Hide {app}"
@@ -11363,6 +11474,14 @@ msgstr "У индексных графиков нет рыночной коти�
 msgid "Indexed to 100"
 msgstr "Индексированная к 100"
 
+#: src/model/session_stats/mod.rs
+msgid "Indian exchange days"
+msgstr "Дни индийской биржи"
+
+#: src/ui/chart/symbol_picker/mod.rs
+msgid "Indian indices"
+msgstr "Индексы Индии"
+
 #: src/model/pine/script.rs src/pine_studio/drawer/mod.rs
 #: src/ui/chart/object_tree/mod.rs src/ui/chart/settings/scripts/rows.rs
 msgid "Indicator"
@@ -11485,6 +11604,10 @@ msgstr "Прерывания"
 #: src/ui/window/tab_link_menu/mod.rs
 msgid "Interval"
 msgstr "Интервал"
+
+#: src/ui/chart/session_menu.rs
+msgid "Intraday bars of this session may be 15 minutes late."
+msgstr "Внутридневные свечи этой сессии могут приходить с задержкой 15 минут."
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Intrinsic"
@@ -11917,9 +12040,21 @@ msgstr "Ключевые слова"
 msgid "KuCoin markets are written BASE-QUOTE, like BTC-USDT"
 msgstr "Рынки KuCoin записываются как БАЗОВАЯ-КОТИРУЕМАЯ, например BTC-USDT"
 
+#: src/ui/broker/chart_trading.rs
+msgid "LIQUIDATION"
+msgstr "ЛИКВИДАЦИЯ"
+
 #: src/ui/trade/venue_pill.rs
 msgid "LIVE"
 msgstr "LIVE"
+
+#: src/ui/broker/chart_trading.rs
+msgid "LIVE LONG"
+msgstr "РЕАЛ ЛОНГ"
+
+#: src/ui/broker/chart_trading.rs
+msgid "LIVE SHORT"
+msgstr "РЕАЛ ШОРТ"
 
 #: src/ui/broker/chart_trading.rs
 msgid "LIVE {tag}"
@@ -12184,6 +12319,17 @@ msgstr "Выйти из симулятора и вернуться к живом
 msgid "Leave the user name and password out of the address."
 msgstr "Не указывайте имя пользователя и пароль в адресе."
 
+#: src/ui/settings/broker_words.rs
+msgid ""
+"Leave trading, withdrawals and every transfer permission off. If BingX then "
+"refuses to show your futures account, enable perpetual futures trading for "
+"the key: BingX may require it even to read. DegenView still sends no order."
+msgstr ""
+"Оставьте торговлю, вывод и все права на переводы выключенными. Если тогда "
+"BingX не покажет фьючерсный счёт, включите для ключа торговлю бессрочными "
+"фьючерсами: BingX может требовать это даже для чтения. DegenView всё равно "
+"не отправляет заявки."
+
 #: src/model/drawings/style.rs src/ui/drawing/properties/forecast_pages.rs
 msgid "Left"
 msgstr "Слева"
@@ -12276,7 +12422,7 @@ msgstr "Уровни"
 msgid "Levels based on log scale"
 msgstr "Уровни по логарифмической шкале"
 
-#: src/ui/drawing/properties/forecast_pages.rs
+#: src/ui/broker/positions.rs src/ui/drawing/properties/forecast_pages.rs
 #: src/ui/drawing/properties/tests.rs src/ui/paper/account_sheet.rs
 msgid "Leverage"
 msgstr "Кредитное плечо"
@@ -12585,6 +12731,10 @@ msgstr "Связанная вкладка: {color} ({synced})"
 msgid "Links with a user name or port are not supported."
 msgstr "Ссылки с именем пользователя или портом не поддерживаются."
 
+#: src/ui/broker/positions.rs
+msgid "Liquidation"
+msgstr "Ликвидация"
+
 #: src/ui/market_flow/mod.rs src/ui/market_flow/tests.rs
 msgid "Liquidations"
 msgstr "Ликвидации"
@@ -12836,10 +12986,6 @@ msgstr "Загрузка «{name}»…"
 #: src/ui/fundamentals/summary/mod.rs
 msgid "Loading…"
 msgstr "Загрузка…"
-
-#: src/ui/replay/date_sheet.rs
-msgid "Local time"
-msgstr "Местное время"
 
 #: src/ui/settings/storage.rs
 msgid "Location"
@@ -13111,6 +13257,10 @@ msgid "Make your own"
 msgstr "Создать свою тему"
 
 #: src/trading/broker/backend.rs
+msgid "Maker / taker"
+msgstr "Мейкер / тейкер"
+
+#: src/trading/broker/backend.rs
 msgid "Maker / taker, {tier}"
 msgstr "Мейкер / тейкер, {tier}"
 
@@ -13147,7 +13297,7 @@ msgstr ""
 "Вручную: вы проверяете и применяете каждое изменение. Нажмите, чтобы "
 "автоматически применять компилируемые изменения."
 
-#: src/ui/trade/order_sheet/form.rs
+#: src/ui/broker/positions.rs src/ui/trade/order_sheet/form.rs
 msgid "Margin"
 msgstr "Маржа"
 
@@ -13163,7 +13313,7 @@ msgstr "Использовано маржи"
 msgid "Margins"
 msgstr "Отступы"
 
-#: src/ui/paper/tables.rs
+#: src/ui/broker/positions.rs src/ui/paper/tables.rs
 msgid "Mark"
 msgstr "Метка"
 
@@ -13180,8 +13330,8 @@ msgid "Marker size"
 msgstr "Размер маркера"
 
 #: src/model/app_theme/color.rs src/trading/confirm.rs src/trading/edit/mod.rs
-#: src/ui/alert/pine_editor.rs src/ui/broker/panel.rs src/ui/market_flow/mod.rs
-#: src/ui/trade/tables.rs
+#: src/ui/alert/pine_editor.rs src/ui/broker/panel.rs
+#: src/ui/broker/positions.rs src/ui/market_flow/mod.rs src/ui/trade/tables.rs
 msgid "Market"
 msgstr "Рынок"
 
@@ -14384,8 +14534,8 @@ msgid "No data available"
 msgstr "Нет доступных данных"
 
 #: src/service/provider_message.rs
-msgid "No data is available for {symbol} on Alpaca's free {feed} feed."
-msgstr "Нет данных по {symbol} в бесплатной ленте {feed} от Alpaca."
+msgid "No data is available for {symbol} on Alpaca's {feed} feed."
+msgstr "Нет данных по {symbol} в ленте {feed} от Alpaca."
 
 #: src/ui/chart/symbol_picker/results.rs
 msgid "No data series yet"
@@ -14570,7 +14720,7 @@ msgstr "Нет новых данных дольше ожидаемого"
 msgid "No open position — the transactions below net to zero."
 msgstr "Открытой позиции нет — транзакции ниже сводятся к нулю."
 
-#: src/ui/paper/tables.rs
+#: src/ui/broker/positions.rs src/ui/paper/tables.rs
 msgid "No open positions"
 msgstr "Нет открытых позиций"
 
@@ -14813,7 +14963,7 @@ msgid "Non-interest income"
 msgstr "Непроцентные доходы"
 
 #: src/model/chart/snapshot/studio.rs src/ui/paper/account_sheet.rs
-#: src/ui/settings/data_sources/sheet/mod.rs
+#: src/ui/pine/report.rs src/ui/settings/data_sources/sheet/mod.rs
 #: src/ui/settings/data_sources/words.rs
 #: src/ui/settings/mcp/permissions_sheet.rs
 msgid "None"
@@ -15876,11 +16026,19 @@ msgstr "Открыть ссылку"
 msgid "Open orders"
 msgstr "Открытые ордера"
 
+#: src/trading/broker/backend.rs
+msgid "Open positions"
+msgstr "Открытые позиции"
+
 #: src/ui/brokers/ibkr/expiries.rs
 msgid "Open sold options expiring within 30 days, soonest first."
 msgstr ""
 "Открытые проданные опционы с экспирацией в ближайшие 30 дней, сначала "
 "ближайшие."
+
+#: src/ui/settings/dxfeed.rs
+msgid "Open tastytrade"
+msgstr "Открыть tastytrade"
 
 #: src/ui/settings/api_keys.rs
 msgid "Open the API Keys section of the dashboard and generate a key."
@@ -16298,7 +16456,7 @@ msgstr "Разделители панелей"
 msgid "Panning one chart moves the others to the same point in time."
 msgstr "Перемещение одного графика сдвигает остальные к той же точке времени."
 
-#: src/model/mcp/mod.rs src/ui/workspace/tool_sidebar.rs
+#: src/model/mcp/mod.rs
 msgid "Paper Trading"
 msgstr "Демо-торговля"
 
@@ -16953,6 +17111,10 @@ msgid "Popular"
 msgstr "Популярные"
 
 #: src/ui/portfolio/asset_picker.rs
+msgid "Popular US stocks and ETFs"
+msgstr "Популярные акции США и ETF"
+
+#: src/ui/portfolio/asset_picker.rs
 msgid "Popular US stocks and ETFs · free IEX feed"
 msgstr "Популярные акции США и ETF · бесплатный фид IEX"
 
@@ -17043,13 +17205,28 @@ msgstr "Прогноз позиции"
 msgid "Position on screen"
 msgstr "Положение на экране"
 
-#: src/ui/paper/tables.rs
+#: src/trading/broker/backend.rs src/ui/broker/panel.rs src/ui/paper/tables.rs
 msgid "Positions"
 msgstr "Позиции"
 
 #: src/ui/portfolio/holdings.rs
 msgid "Positions appear once a transaction leaves you holding an asset."
 msgstr "Позиции появятся, когда после транзакции у вас останется актив."
+
+#: src/ui/broker/positions.rs
+msgid "Positions not read yet"
+msgstr "Позиции ещё не прочитаны"
+
+#: src/ui/broker/positions.rs
+msgid "Positions opened at the broker show up here."
+msgstr "Здесь появляются позиции, открытые у брокера."
+
+#: src/trading/broker/backend.rs
+msgid "Positions were last read {count} second ago."
+msgid_plural "Positions were last read {count} seconds ago."
+msgstr[0] "Позиции прочитаны {count} секунду назад."
+msgstr[1] "Позиции прочитаны {count} секунды назад."
+msgstr[2] "Позиции прочитаны {count} секунд назад."
 
 #: src/trading/paper/stats.rs
 msgid "Positions {positions} · Orders {orders}"
@@ -17482,6 +17659,10 @@ msgstr "Профилирование… {done} из {total} баров"
 #: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
 msgid "Profit factor"
 msgstr "Фактор прибыли"
+
+#: src/trading/broker/backend.rs
+msgid "Profit or loss of the open positions at the mark price"
+msgstr "Прибыль или убыток открытых позиций по цене маркировки"
 
 #: src/pine_studio/ai/panel.rs
 msgid "Proposed change"
@@ -18057,6 +18238,10 @@ msgstr "Переподключение"
 msgid "Reconnecting ({reason}). New orders are paused."
 msgstr "Переподключение ({reason}). Новые ордера приостановлены."
 
+#: src/trading/broker/backend.rs
+msgid "Reconnecting ({reason}). What is shown may be out of date."
+msgstr "Переподключение ({reason}). Показанные данные могли устареть."
+
 #: src/ui/market_flow/book/mod.rs
 msgid "Reconnecting to {exchange}"
 msgstr "Переподключение к {exchange}"
@@ -18112,6 +18297,10 @@ msgstr "Обновите, чтобы прочитать отчёт."
 #: src/ui/brokers/ibkr/data.rs
 msgid "Refresh to see every section and column the query carries."
 msgstr "Обновите, чтобы увидеть все разделы и столбцы запроса."
+
+#: src/ui/settings/dxfeed.rs
+msgid "Refresh token"
+msgstr "Токен обновления"
 
 #: src/ui/settings/data_sources/detail.rs
 msgid "Refused requests"
@@ -18296,6 +18485,10 @@ msgstr "Удалить график"
 #: src/model/mcp/mod.rs
 msgid "Remove charts"
 msgstr "Удалять графики"
+
+#: src/ui/settings/dxfeed.rs
+msgid "Remove credentials"
+msgstr "Удалить учётные данные"
 
 #: src/model/chart/context/mod.rs
 msgid "Remove drawings"
@@ -18594,7 +18787,7 @@ msgstr "Заменить пароль"
 msgid "Replace {market}"
 msgstr "Заменить {market}"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
 msgid "Replace “{name}”?"
 msgstr "Заменить «{name}»?"
 
@@ -19365,7 +19558,8 @@ msgstr "Биржевые дни Саудовской Аравии"
 #: src/native_bridge.rs src/pine_studio/library/unsaved.rs
 #: src/pine_studio/menu_bar/file.rs src/ui/alert/pine_editor.rs
 #: src/ui/chart/settings/templates/mod.rs
-#: src/ui/drawing/properties/templates.rs src/ui/settings/data_sources/push.rs
+#: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
+#: src/ui/settings/data_sources/push.rs
 #: src/ui/settings/data_sources/sheet/mod.rs src/ui/workspace/layout_prompts.rs
 msgid "Save"
 msgstr "Сохранить"
@@ -20446,6 +20640,10 @@ msgstr "Публикация выключена"
 msgid "Sharing to {host}"
 msgstr "Публикация на {host}"
 
+#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+msgid "Sharpe ratio"
+msgstr "Коэффициент Шарпа"
+
 #: src/model/app_theme/color.rs
 msgid "Sheets and dialogs"
 msgstr "Листы и диалоги"
@@ -20523,10 +20721,6 @@ msgstr "Рыночный поток"
 #: src/native_bridge.rs
 msgid "Show Next Tab"
 msgstr "Показать следующую вкладку"
-
-#: src/ui/workspace/tool_sidebar.rs
-msgid "Show Paper Trading panel"
-msgstr "Показать панель демо-торговли"
 
 #: src/pine_studio/menu_bar/view.rs
 msgid "Show Preview Chart"
@@ -20708,6 +20902,10 @@ msgstr "Показать эту линию"
 msgid "Show trading on charts"
 msgstr "Показывать торговлю на графиках"
 
+#: src/ui/workspace/tool_sidebar.rs
+msgid "Show trading panel"
+msgstr "Показать панель торговли"
+
 #: src/ui/settings/brokers.rs
 msgid "Show working orders on charts"
 msgstr "Показывать активные ордера на графиках"
@@ -20802,7 +21000,7 @@ msgstr "Свернуть в шарик"
 msgid "Shuffle"
 msgstr "Перемешать"
 
-#: src/trading/confirm.rs src/ui/broker/panel.rs
+#: src/trading/confirm.rs src/ui/broker/panel.rs src/ui/broker/positions.rs
 #: src/ui/brokers/ibkr/activity.rs src/ui/market_flow/book/tape.rs
 #: src/ui/market_flow/mod.rs src/ui/paper/tables.rs src/ui/trade/tables.rs
 msgid "Side"
@@ -20966,6 +21164,10 @@ msgstr "Вход отклонён"
 msgid "Signed in"
 msgstr "Вход выполнен"
 
+#: src/ui/settings/dxfeed.rs
+msgid "Signed in to tastytrade."
+msgstr "Выполнен вход в tastytrade."
+
 #: src/ui/settings/alpaca_sign_in.rs
 msgid "Signed in with Alpaca."
 msgstr "Вход через Alpaca выполнен."
@@ -20977,6 +21179,10 @@ msgstr "Вы вышли."
 #: src/service/alpaca_sign_in/loopback.rs
 msgid "Signing in with Alpaca was cancelled. You can close this tab."
 msgstr "Вход через Alpaca отменён. Эту вкладку можно закрыть."
+
+#: src/ui/settings/dxfeed.rs
+msgid "Signing in…"
+msgstr "Вход…"
 
 #: src/ui/settings/alpaca_sign_in.rs
 msgid ""
@@ -21027,8 +21233,9 @@ msgid "Six moving averages of increasing length."
 msgstr "Шесть скользящих средних возрастающей длины."
 
 #: src/trading/confirm.rs src/trading/edit/mod.rs src/ui/broker/panel.rs
-#: src/ui/market_flow/book/tape.rs src/ui/market_flow/mod.rs
-#: src/ui/paper/tables.rs src/ui/settings/data_sources/words.rs
+#: src/ui/broker/positions.rs src/ui/market_flow/book/tape.rs
+#: src/ui/market_flow/mod.rs src/ui/paper/tables.rs
+#: src/ui/settings/data_sources/words.rs
 msgid "Size"
 msgstr "Размер"
 
@@ -21090,6 +21297,10 @@ msgstr[2] ""
 msgid "Skull"
 msgstr "Череп"
 
+#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+msgid "Slippage"
+msgstr "Проскальзывание"
+
 #: src/pine_studio/profiler/marks.rs
 msgid "Slowest"
 msgstr "Самая медленная"
@@ -21121,6 +21332,10 @@ msgstr "Отзывчиво"
 #: src/ui/replay/date_sheet.rs
 msgid "Snaps to the bar at {date} {time}"
 msgstr "Привязывается к бару {date} {time}"
+
+#: src/ui/replay/date_sheet.rs
+msgid "Snaps to the bar on {date}"
+msgstr "Привязывается к бару {date}"
 
 #: src/ui/settings/window.rs
 msgid "Snapshots"
@@ -21651,6 +21866,10 @@ msgstr "Стоп сработал; активирован PAPER стоп-лим�
 msgid "Stop-limit"
 msgstr "Стоп-лимит"
 
+#: src/model/broker/ticket.rs
+msgid "Stop-market"
+msgstr "Стоп-маркет"
+
 #: src/pine_studio/debug/panel/mod.rs
 msgid "Stopped"
 msgstr "Остановлено"
@@ -22069,6 +22288,14 @@ msgstr "Тейк-профит / стоп-лосс"
 #: src/ui/settings/data_sources/words.rs
 msgid "Take the user and password out of the address and set them below."
 msgstr "Уберите имя и пароль из адреса и задайте их ниже."
+
+#: src/model/broker/ticket.rs
+msgid "Take-profit"
+msgstr "Тейк-профит"
+
+#: src/model/broker/ticket.rs
+msgid "Take-profit market"
+msgstr "Тейк-профит по рынку"
 
 #: src/ui/settings/provider_card.rs
 msgid "Taken from {variable}. Type one to use it instead."
@@ -22876,6 +23103,14 @@ msgstr ""
 msgid "The corner the arc is centred on"
 msgstr "Угол, в котором центрирована дуга"
 
+#: src/host/settings/forms.rs
+msgid "The credentials could not be removed: {error}"
+msgstr "Не удалось удалить учётные данные: {error}"
+
+#: src/host/settings/forms.rs
+msgid "The credentials could not be saved: {error}"
+msgstr "Не удалось сохранить учётные данные: {error}"
+
 #: src/ui/settings/data_sources/mod.rs
 msgid ""
 "The current token stops working at once. Programs that use it need the new "
@@ -23642,6 +23877,10 @@ msgstr ""
 "Сохранённые учётные данные MCP не совпадают с печатью в Keychain, значит они "
 "были изменены вне DegenView. Сервер остаётся выключенным."
 
+#: src/ui/settings/dxfeed.rs
+msgid "The saved credentials could not be read. Enter them again."
+msgstr "Не удалось прочитать сохранённые учётные данные. Введите их заново."
+
 #: src/ui/alert/pine_editor.rs
 msgid "The saved script is unavailable."
 msgstr "Сохранённый скрипт недоступен."
@@ -24180,6 +24419,10 @@ msgid "They keep their own copies and will offer to upload them again."
 msgstr ""
 "На них сохраняются собственные копии, и они предложат загрузить их снова."
 
+#: src/ui/broker/positions.rs
+msgid "They show up once the broker answers."
+msgstr "Они появятся, когда брокер ответит."
+
 #: src/ui/settings/sync.rs
 msgid ""
 "They stay on this Mac. Shortening a very long Pine script or a long trading "
@@ -24346,6 +24589,10 @@ msgstr ""
 #: src/ui/settings/graphics.rs
 msgid "This computer"
 msgstr "Этот компьютер"
+
+#: src/model/broker/chart.rs src/trading/broker/backend.rs
+msgid "This connection only reads. Orders are not placed from here."
+msgstr "Это подключение только читает данные. Заявки отсюда не выставляются."
 
 #: src/service/system/entitlements.rs
 msgid ""
@@ -24845,8 +25092,8 @@ msgstr ""
 "времени."
 
 #: src/ui/replay/bar.rs
-msgid "Time of the replay cursor, in your time zone"
-msgstr "Время курсора реплея в вашем часовом поясе"
+msgid "Time of the replay cursor"
+msgstr "Время курсора реплея"
 
 #: src/ui/drawing/properties/style.rs
 msgid "Time range"
@@ -24864,13 +25111,13 @@ msgstr "Временным окнам нужна дата начала."
 msgid "Time zone"
 msgstr "Часовой пояс"
 
+#: src/ui/settings/appearance.rs
+msgid "Time zone for charts, replay, order history and alerts."
+msgstr "Часовой пояс графиков, реплея, истории ордеров и оповещений."
+
 #: src/ui/settings/data_sources/sheet/mod.rs
 msgid "Time zone of the data"
 msgstr "Часовой пояс данных"
-
-#: src/ui/settings/appearance.rs
-msgid "Time zone shown on chart scales and tooltips."
-msgstr "Часовой пояс на шкалах и подсказках графика."
 
 #: src/ui/chart/table_view.rs
 msgid "Time, {order}"
@@ -25173,6 +25420,10 @@ msgstr "Торговая комиссия ({percent}%)"
 msgid "Trading hours"
 msgstr "Часы торгов"
 
+#: src/ui/workspace/tool_sidebar.rs
+msgid "Trading panel"
+msgstr "Панель торговли"
+
 #: src/model/chart/context/mod.rs
 msgid "Trading session"
 msgstr "Торговая сессия"
@@ -25330,6 +25581,10 @@ msgstr "Выключить синхронизацию"
 #: src/model/mcp/mod.rs
 msgid "Turn built-in indicators on a chart and set their period."
 msgstr "Включение встроенных индикаторов на графике и настройка их периода."
+
+#: src/ui/doji/transcript.rs
+msgid "Turn my trading strategy into a backtest"
+msgstr "Превратить мою торговую стратегию в бэктест"
 
 #: src/ui/settings/sync.rs
 msgid "Turn off anything you want to keep on this Mac only."
@@ -25662,11 +25917,13 @@ msgstr "Безымянный клиент"
 msgid "Unpacking and checking it…"
 msgstr "Распаковка и проверка…"
 
-#: src/ui/paper/tables.rs src/ui/portfolio/statistics/hero.rs
+#: src/ui/broker/positions.rs src/ui/paper/tables.rs
+#: src/ui/portfolio/statistics/hero.rs
 msgid "Unrealized"
 msgstr "Нереализованный"
 
-#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/overview/summary.rs
+#: src/trading/broker/backend.rs src/ui/portfolio/asset_detail.rs
+#: src/ui/portfolio/overview/summary.rs
 msgid "Unrealized P&L"
 msgstr "Нереализованный P&L"
 
@@ -25993,6 +26250,10 @@ msgid_plural "Used in {count} headers"
 msgstr[0] "Используется в {count} заголовке"
 msgstr[1] "Используется в {count} заголовках"
 msgstr[2] "Используется в {count} заголовках"
+
+#: src/trading/broker/backend.rs
+msgid "Used margin"
+msgstr "Использованная маржа"
 
 #: src/ui/doji/transcript.rs
 msgid "Used {count} tool"
@@ -27924,6 +28185,18 @@ msgstr[2] "символов сопоставлено"
 msgid "ta.sma, plot, input.int and the other functions Pine provides."
 msgstr "ta.sma, plot, input.int и другие функции, предоставляемые Pine."
 
+#: src/ui/settings/dxfeed.rs
+msgid "tastytrade could not be reached. It will be tried again."
+msgstr "Не удалось связаться с tastytrade. Будет повторная попытка."
+
+#: src/ui/settings/dxfeed.rs
+msgid "tastytrade did not accept the client secret or refresh token."
+msgstr "tastytrade не принял секрет клиента или токен обновления."
+
+#: src/ui/settings/dxfeed.rs
+msgid "tastytrade did not give a quote token."
+msgstr "tastytrade не выдал токен котировок."
+
 #: src/ui/settings/data_sources/words.rs
 msgid "the clock change makes this time unclear"
 msgstr "из-за перевода часов это время неоднозначно"
@@ -28076,6 +28349,14 @@ msgstr[0] "{amount} день"
 msgstr[1] "{amount} дня"
 msgstr[2] "{amount} дней"
 
+#: src/ui/pine/report.rs
+msgid "{amount} per contract"
+msgstr "{amount} за контракт"
+
+#: src/ui/pine/report.rs
+msgid "{amount} per order"
+msgstr "{amount} за ордер"
+
 #: src/ui/portfolio/cards/value_chart.rs
 msgid "{amount} vs invested"
 msgstr "{amount} к вложенному"
@@ -28103,6 +28384,10 @@ msgstr "{arrow} {change} ко вчерашнему дню"
 #: src/trading/broker/backend.rs
 msgid "{assets} · {unpriced} unpriced"
 msgstr "{assets} · {unpriced} без цены"
+
+#: src/trading/broker/backend.rs
+msgid "{asset} equity"
+msgstr "Средства в {asset}"
 
 #: src/ui/market_flow/flow.rs
 msgid ""
@@ -29206,6 +29491,13 @@ msgid_plural "{count} templates"
 msgstr[0] "{count} шаблон"
 msgstr[1] "{count} шаблона"
 msgstr[2] "{count} шаблонов"
+
+#: src/ui/pine/report.rs
+msgid "{count} tick"
+msgid_plural "{count} ticks"
+msgstr[0] "{count} тик"
+msgstr[1] "{count} тика"
+msgstr[2] "{count} тиков"
 
 #: src/model/alert/mod.rs
 msgid "{count} time"
@@ -30325,6 +30617,14 @@ msgstr ""
 #: src/model/alert/draft/mod.rs
 msgid "{signed} from the current price"
 msgstr "{signed} от текущей цены"
+
+#: src/ui/broker/chart_trading.rs
+msgid "{size} @ {price}"
+msgstr "{size} @ {price}"
+
+#: src/ui/broker/chart_trading.rs
+msgid "{size} @ {price} · out of date"
+msgstr "{size} @ {price} · устарело"
 
 #: src/ui/doji/transcript.rs
 msgid "{size} KB"
@@ -31450,6 +31750,16 @@ msgctxt "logpoint tag"
 msgid "log"
 msgstr "лог"
 
+#: src/ui/broker/positions.rs
+msgctxt "margin mode"
+msgid "Cross"
+msgstr "Кросс"
+
+#: src/ui/broker/positions.rs
+msgctxt "margin mode"
+msgid "Isolated"
+msgstr "Изолированная"
+
 #: src/ui/chart/symbol_picker/search.rs
 msgctxt "market kind"
 msgid "Option"
@@ -31726,6 +32036,16 @@ msgstr "стоп-лимит"
 msgctxt "overnight price tag"
 msgid "Overnight"
 msgstr "Ночь"
+
+#: src/ui/broker/positions.rs
+msgctxt "position side"
+msgid "LONG"
+msgstr "ЛОНГ"
+
+#: src/ui/broker/positions.rs
+msgctxt "position side"
+msgid "SHORT"
+msgstr "ШОРТ"
 
 #: src/model/labels.rs
 msgctxt "post-market price tag"

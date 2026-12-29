@@ -188,7 +188,7 @@ impl ChartCard {
 
     /// The calendar of the bars the chart draws, in the candles' own clock: what places anything
     /// dated on a bar, a release or a fill. `None` for a market whose bars are not clocked.
-    pub(super) fn calendar(&self, data: &FrameData) -> Option<Calendar> {
+    pub(super) fn data_calendar(&self, data: &FrameData) -> Option<Calendar> {
         let timeframe = self.timeframe?;
         let grid = data.source.bar_clock(data.symbol)?;
         Some(Calendar { grid, timeframe })

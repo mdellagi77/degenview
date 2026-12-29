@@ -76,7 +76,7 @@ impl ChartCard {
         if fills.is_empty() {
             return Vec::new();
         }
-        let Some(calendar) = self.calendar(data) else {
+        let Some(calendar) = self.data_calendar(data) else {
             return Vec::new();
         };
         // A type that closes its bars by price movement has bars of its own: a fill's moment names

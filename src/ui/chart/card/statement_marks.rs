@@ -66,7 +66,7 @@ pub(in crate::ui) fn paint(
 
 /// Where a statement moment falls on the bars this chart draws, in points.
 fn time_x(card: &ChartCard, data: &FrameData, view: &View, plot: Rect, at_ms: i64) -> Option<f32> {
-    let calendar = card.calendar(data)?;
+    let calendar = card.data_calendar(data)?;
     let (source, inside) = moment::bar_of_moment(at_ms, data.candles, calendar)?;
     let by_price = data
         .constructed

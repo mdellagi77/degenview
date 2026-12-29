@@ -465,6 +465,14 @@ msgstr "एक तारीख, डेटा आने तक {placeholder} म�
 
 #: src/ui/chart/session_stats_view/result.rs
 msgid ""
+"A day is a UTC date: India's National Stock Exchange trades from 09:15 to "
+"15:30 in Mumbai."
+msgstr ""
+"एक दिन एक UTC तारीख है: भारत का नेशनल स्टॉक एक्सचेंज मुंबई में 09:15 से 15:30 तक "
+"कारोबार करता है।"
+
+#: src/ui/chart/session_stats_view/result.rs
+msgid ""
 "A day is a UTC date: the Colombian exchange trades from 09:30 to 16:00 in "
 "New York time."
 msgstr ""
@@ -1235,6 +1243,10 @@ msgstr "{symbol} पर अलर्ट जोड़ें…"
 msgid "Add an API key to trade"
 msgstr "ट्रेड करने के लिए API कुंजी जोड़ें"
 
+#: src/ui/settings/brokers.rs
+msgid "Add an API key to view your account"
+msgstr "अपना खाता देखने के लिए API कुंजी जोड़ें"
+
 #: src/host/ibkr/mod.rs
 msgid ""
 "Add an Alpaca key in Settings ▸ Alpaca, or look the tickers up on Yahoo "
@@ -1991,7 +2003,7 @@ msgstr "Alpaca ने साइन इन अस्वीकार कर दि
 
 #: src/service/provider_message.rs
 msgid "Alpaca refused your login. Check it in Settings"
-msgstr "Alpaca ने आपका लॉगिन अस्वीकार कर दिया। इसे सेटिंग्स में जाँचें"
+msgstr "Alpaca ने आपका लॉगिन अस्वीकार कर दिया। इसे सेटिंग में जाँचें"
 
 #: src/ui/settings/broker_words.rs
 msgid ""
@@ -2791,9 +2803,17 @@ msgstr "उपलब्ध"
 msgid "Available funds as a share of equity"
 msgstr "इक्विटी के हिस्से के रूप में उपलब्ध फ़ंड"
 
+#: src/trading/broker/backend.rs
+msgid "Available margin"
+msgstr "उपलब्ध मार्जिन"
+
 #: src/ui/alert/pine_editor.rs
 msgid "Available placeholders: {placeholders}"
 msgstr "उपलब्ध प्लेसहोल्डर: {placeholders}"
+
+#: src/trading/broker/backend.rs
+msgid "Available {available}, used {used}"
+msgstr "उपलब्ध {available}, इस्तेमाल {used}"
 
 #: src/pine_studio/profiler/marks.rs
 msgid "Average"
@@ -3264,6 +3284,12 @@ msgstr "बॉर्डर की मोटाई"
 msgid "Borders"
 msgstr "बॉर्डर"
 
+#: src/ui/settings/dxfeed.rs
+msgid ""
+"Both are kept in the system's password storage. Leave empty to keep the "
+"saved ones."
+msgstr "दोनों सिस्टम के पासवर्ड स्टोरेज में रखे जाते हैं। सहेजे हुए रखने के लिए खाली छोड़ें।"
+
 #: src/model/drawings/style.rs src/ui/chart/settings/canvas.rs
 msgid "Bottom"
 msgstr "नीचे"
@@ -3503,6 +3529,10 @@ msgstr "बटन और स्टेपर"
 #: src/ui/trade/fields.rs
 msgid "Buy"
 msgstr "खरीदें"
+
+#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+msgid "Buy & hold"
+msgstr "खरीदें और रखें"
 
 #: src/ui/portfolio/empty.rs
 msgid "Buy BTC"
@@ -4183,10 +4213,11 @@ msgstr "चार्ट ग्रिड लाइनें"
 
 #: src/ui/settings/market_data.rs
 msgid ""
-"Chart markets from dxFeed: its public demo, or the data your own dxFeed "
-"account has."
+"Chart markets from dxFeed: its public demo, or the data your dxFeed or "
+"tastytrade account has."
 msgstr ""
-"dxFeed के बाज़ारों के चार्ट: उसका सार्वजनिक डेमो, या आपके अपने dxFeed खाते का डेटा।"
+"dxFeed के बाज़ारों के चार्ट: उसका सार्वजनिक डेमो, या आपके dxFeed या tastytrade खाते "
+"का डेटा।"
 
 #: src/model/drawings/tool.rs
 msgid "Chart patterns"
@@ -4204,7 +4235,7 @@ msgstr "चार्ट स्नैपशॉट"
 msgid "Chart template"
 msgstr "चार्ट टेम्पलेट"
 
-#: src/ui/settings/appearance.rs
+#: src/ui/replay/date_sheet.rs src/ui/settings/appearance.rs
 msgid "Chart time zone"
 msgstr "चार्ट का समय क्षेत्र"
 
@@ -4823,6 +4854,10 @@ msgstr ""
 msgid "Client name, e.g. Claude Desktop"
 msgstr "क्लाइंट का नाम, जैसे Claude Desktop"
 
+#: src/ui/settings/dxfeed.rs
+msgid "Client secret"
+msgstr "Client secret"
+
 #: src/ui/mcp/activity.rs
 msgid "Client: {name} ({id})"
 msgstr "क्लाइंट: {name} ({id})"
@@ -5143,7 +5178,8 @@ msgstr "टिप्पणी"
 msgid "Comments"
 msgstr "टिप्पणियाँ"
 
-#: src/ui/paper/account_sheet.rs
+#: src/pine_studio/drawer/figures.rs src/ui/paper/account_sheet.rs
+#: src/ui/pine/report.rs
 msgid "Commission"
 msgstr "कमीशन"
 
@@ -5374,6 +5410,10 @@ msgstr ""
 "अलग हैं।"
 
 #: src/ui/trade/order_sheet/mod.rs
+msgid "Connect it in Settings to see your account here."
+msgstr "अपना खाता यहाँ देखने के लिए इसे सेटिंग में कनेक्ट करें।"
+
+#: src/ui/trade/order_sheet/mod.rs
 msgid "Connect it in Settings to trade here."
 msgstr "यहाँ ट्रेड करने के लिए इसे सेटिंग में कनेक्ट करें।"
 
@@ -5381,6 +5421,10 @@ msgstr "यहाँ ट्रेड करने के लिए इसे स
 msgid ""
 "Connect the services DegenView reads market data and company filings from."
 msgstr "वे सेवाएँ जोड़ें जिनसे DegenView बाज़ार डेटा और कंपनी फ़ाइलिंग पढ़ता है।"
+
+#: src/ui/broker/panel.rs
+msgid "Connect this broker in Settings ▸ Brokers to see your account here."
+msgstr "अपना खाता यहाँ देखने के लिए सेटिंग ▸ ब्रोकर में इस ब्रोकर को कनेक्ट करें।"
 
 #: src/ui/broker/panel.rs
 msgid "Connect this broker in Settings ▸ Brokers to trade here."
@@ -6298,6 +6342,22 @@ msgstr ""
 
 #: src/ui/settings/broker_words.rs
 msgid ""
+"Create a new API key, preferably on a sub-account: BingX uses the same key "
+"for its demo and for real trading."
+msgstr ""
+"नई API कुंजी बनाएँ, बेहतर हो किसी उप-खाते पर: BingX डेमो और असली ट्रेडिंग के लिए एक ही "
+"कुंजी इस्तेमाल करता है।"
+
+#: src/ui/settings/broker_words.rs
+msgid ""
+"Create a new API key. BingX makes a new key read-only, and that is what "
+"DegenView needs: it only reads your futures account."
+msgstr ""
+"नई API कुंजी बनाएँ। BingX नई कुंजी को केवल पढ़ने के लिए बनाता है, और DegenView को यही "
+"चाहिए: वह सिर्फ़ आपका फ़्यूचर्स खाता पढ़ता है।"
+
+#: src/ui/settings/broker_words.rs
+msgid ""
 "Create a new API key. BingX makes a new key read-only: it can read balances "
 "and orders and nothing else."
 msgstr ""
@@ -6381,6 +6441,15 @@ msgid ""
 msgstr ""
 "एक API कुंजी बनाएँ। Query Funds, Query open orders & trades और Query closed "
 "orders & trades पर टिक करें: इनसे DegenView बैलेंस, ऑर्डर और फ़िल पढ़ता है।"
+
+#: src/ui/settings/dxfeed.rs
+msgid ""
+"Create an OAuth application with the read scope at tastytrade (Manage ▸ My "
+"Profile ▸ API), then a grant for it. DegenView fetches the daily quote token "
+"itself."
+msgstr ""
+"tastytrade पर read scope वाला OAuth ऐप्लिकेशन बनाएँ (Manage ▸ My Profile ▸ "
+"API), फिर उसके लिए एक grant बनाएँ। DegenView रोज़ का quote token खुद ले आता है।"
 
 #: src/ui/settings/api_keys.rs
 msgid "Create an Oanda account."
@@ -6772,9 +6841,9 @@ msgstr "डेटाबेस फ़ाइल"
 msgid "Database name"
 msgstr "डेटाबेस का नाम"
 
-#: src/ui/brokers/ibkr/expiries.rs src/ui/chart/settings/appearance.rs
-#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/import_preview.rs
-#: src/ui/portfolio/transactions.rs
+#: src/pine_studio/debug/panel/bar_break.rs src/ui/brokers/ibkr/expiries.rs
+#: src/ui/chart/settings/appearance.rs src/ui/portfolio/asset_detail.rs
+#: src/ui/portfolio/import_preview.rs src/ui/portfolio/transactions.rs
 msgid "Date"
 msgstr "तारीख"
 
@@ -6974,6 +7043,23 @@ msgstr "DegenView आपका Alpaca पासवर्ड कभी नही�
 #: src/native_bridge.rs
 msgid "DegenView on GitHub"
 msgstr "GitHub पर DegenView"
+
+#: src/ui/settings/broker_words.rs
+msgid ""
+"DegenView only reads the demo account. The same key also reaches your real "
+"account and may trade there, so restrict it to your IP address and keep it "
+"private."
+msgstr ""
+"DegenView डेमो खाते को केवल पढ़ता है। वही कुंजी आपके असली खाते तक भी पहुँचती है और वहाँ "
+"ट्रेड कर सकती है, इसलिए उसे अपने IP पते तक सीमित रखें और निजी रखें।"
+
+#: src/ui/settings/broker_words.rs
+msgid ""
+"DegenView only reads this account. Withdrawal and transfer permissions are "
+"never needed."
+msgstr ""
+"DegenView इस खाते को केवल पढ़ता है। निकासी और ट्रांसफ़र अनुमतियों की कभी ज़रूरत नहीं "
+"होती।"
 
 #: src/ui/setup/words.rs
 msgid "DegenView reads TradingView’s data only when you choose to import."
@@ -8375,6 +8461,15 @@ msgstr "लॉगिंग चालू करें"
 msgid "Enable logging."
 msgstr "लॉगिंग चालू करें।"
 
+#: src/ui/settings/broker_words.rs
+msgid ""
+"Enable reading and perpetual futures trading, which BingX asks for on its "
+"demo. Leave withdrawals and every transfer permission off. DegenView only "
+"reads your demo account."
+msgstr ""
+"रीडिंग और परपेचुअल फ़्यूचर्स ट्रेडिंग चालू करें, जो BingX अपने डेमो के लिए माँगता है। निकासी "
+"और हर ट्रांसफ़र अनुमति बंद रखें। DegenView आपका डेमो खाता केवल पढ़ता है।"
+
 #: src/ui/settings/data_sources/mod.rs src/ui/webhook/editor.rs
 msgid "Enabled"
 msgstr "चालू"
@@ -8584,7 +8679,8 @@ msgstr "एंटरप्राइज़ वैल्यू"
 msgid "Entire layout"
 msgstr "पूरा लेआउट"
 
-#: src/ui/drawing/properties/coordinates.rs src/ui/paper/tables.rs
+#: src/ui/broker/positions.rs src/ui/drawing/properties/coordinates.rs
+#: src/ui/paper/tables.rs
 msgid "Entry"
 msgstr "एंट्री"
 
@@ -8850,6 +8946,11 @@ msgstr "पेन फैलाएँ"
 #: src/ui/watchlist/rows.rs
 msgid "Expand section"
 msgstr "सेक्शन फैलाएँ"
+
+#: src/trading/broker/backend.rs
+msgid ""
+"Experimental: reads your {broker} account. Orders are not placed from here."
+msgstr "प्रायोगिक: आपका {broker} खाता पढ़ता है। यहाँ से ऑर्डर नहीं भेजे जाते।"
 
 #: src/trading/broker/backend.rs
 msgid ""
@@ -9742,6 +9843,10 @@ msgstr "मुफ़्त प्लान"
 msgid "Free practice account"
 msgstr "मुफ़्त प्रैक्टिस खाता"
 
+#: src/trading/broker/backend.rs
+msgid "Free to open new positions"
+msgstr "नई पोज़िशन खोलने के लिए खाली"
+
 #: src/ui/setup/words.rs
 msgid "Free with your Apple Account"
 msgstr "आपके Apple खाते के साथ मुफ़्त"
@@ -10222,6 +10327,10 @@ msgstr "रोका गया"
 msgid "Held back: the maximum does not allow this"
 msgstr "रुकी है: अधिकतम सीमा इसकी अनुमति नहीं देती"
 
+#: src/trading/broker/backend.rs
+msgid "Held by open positions and orders"
+msgstr "खुली पोज़िशन और ऑर्डर में फँसा"
+
 #: src/ui/settings/mcp/permissions_sheet.rs
 msgid "Held to the remote ceiling, and every change waits for your approval."
 msgstr "रिमोट सीमा तक सीमित, और हर बदलाव आपकी मंज़ूरी का इंतज़ार करता है।"
@@ -10268,14 +10377,6 @@ msgstr "मार्केट फ़्लो छिपाएँ"
 #: src/native_bridge.rs
 msgid "Hide Others"
 msgstr "अन्य छिपाएँ"
-
-#: src/ui/workspace/tool_sidebar.rs
-msgid "Hide Paper Trading"
-msgstr "पेपर ट्रेडिंग छिपाएँ"
-
-#: src/ui/workspace/tool_sidebar.rs
-msgid "Hide Paper Trading panel"
-msgstr "पेपर ट्रेडिंग पैनल छिपाएँ"
 
 #: src/pine_studio/menu_bar/view.rs
 msgid "Hide Preview Chart"
@@ -10356,6 +10457,10 @@ msgstr "प्रीव्यू चार्ट छिपाएँ"
 #: src/ui/trade/panel_header.rs
 msgid "Hide trading on charts"
 msgstr "चार्ट पर ट्रेडिंग छिपाएँ"
+
+#: src/ui/workspace/tool_sidebar.rs
+msgid "Hide trading panel"
+msgstr "ट्रेडिंग पैनल छिपाएँ"
 
 #: src/native_bridge.rs
 msgid "Hide {app}"
@@ -11108,6 +11213,14 @@ msgstr "इंडेक्स चार्ट का कोई मार्क�
 msgid "Indexed to 100"
 msgstr "100 पर इंडेक्स"
 
+#: src/model/session_stats/mod.rs
+msgid "Indian exchange days"
+msgstr "भारतीय एक्सचेंज के दिन"
+
+#: src/ui/chart/symbol_picker/mod.rs
+msgid "Indian indices"
+msgstr "भारतीय इंडेक्स"
+
 #: src/model/pine/script.rs src/pine_studio/drawer/mod.rs
 #: src/ui/chart/object_tree/mod.rs src/ui/chart/settings/scripts/rows.rs
 msgid "Indicator"
@@ -11230,6 +11343,10 @@ msgstr "रुकावटें"
 #: src/ui/window/tab_link_menu/mod.rs
 msgid "Interval"
 msgstr "इंटरवल"
+
+#: src/ui/chart/session_menu.rs
+msgid "Intraday bars of this session may be 15 minutes late."
+msgstr "इस सेशन की इंट्राडे बार 15 मिनट देर से आ सकती हैं।"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Intrinsic"
@@ -11647,9 +11764,21 @@ msgstr "कीवर्ड"
 msgid "KuCoin markets are written BASE-QUOTE, like BTC-USDT"
 msgstr "KuCoin के मार्केट BASE-QUOTE रूप में लिखे जाते हैं, जैसे BTC-USDT"
 
+#: src/ui/broker/chart_trading.rs
+msgid "LIQUIDATION"
+msgstr "लिक्विडेशन"
+
 #: src/ui/trade/venue_pill.rs
 msgid "LIVE"
 msgstr "लाइव"
+
+#: src/ui/broker/chart_trading.rs
+msgid "LIVE LONG"
+msgstr "लाइव लॉन्ग"
+
+#: src/ui/broker/chart_trading.rs
+msgid "LIVE SHORT"
+msgstr "लाइव शॉर्ट"
 
 #: src/ui/broker/chart_trading.rs
 msgid "LIVE {tag}"
@@ -11910,6 +12039,16 @@ msgstr "रीप्ले छोड़ें और लाइव मार्�
 msgid "Leave the user name and password out of the address."
 msgstr "पते में उपयोगकर्ता नाम और पासवर्ड न डालें।"
 
+#: src/ui/settings/broker_words.rs
+msgid ""
+"Leave trading, withdrawals and every transfer permission off. If BingX then "
+"refuses to show your futures account, enable perpetual futures trading for "
+"the key: BingX may require it even to read. DegenView still sends no order."
+msgstr ""
+"ट्रेडिंग, निकासी और हर ट्रांसफ़र अनुमति बंद रखें। अगर तब BingX आपका फ़्यूचर्स खाता न "
+"दिखाए, तो कुंजी के लिए परपेचुअल फ़्यूचर्स ट्रेडिंग चालू करें: पढ़ने के लिए भी BingX इसे माँग "
+"सकता है। DegenView फिर भी कोई ऑर्डर नहीं भेजता।"
+
 #: src/model/drawings/style.rs src/ui/drawing/properties/forecast_pages.rs
 msgid "Left"
 msgstr "बाएँ"
@@ -11998,7 +12137,7 @@ msgstr "लेवल"
 msgid "Levels based on log scale"
 msgstr "लॉग स्केल पर आधारित लेवल"
 
-#: src/ui/drawing/properties/forecast_pages.rs
+#: src/ui/broker/positions.rs src/ui/drawing/properties/forecast_pages.rs
 #: src/ui/drawing/properties/tests.rs src/ui/paper/account_sheet.rs
 msgid "Leverage"
 msgstr "लीवरेज"
@@ -12302,6 +12441,10 @@ msgstr "लिंक किया टैब: {color} ({synced})"
 msgid "Links with a user name or port are not supported."
 msgstr "उपयोगकर्ता नाम या पोर्ट वाले लिंक समर्थित नहीं हैं।"
 
+#: src/ui/broker/positions.rs
+msgid "Liquidation"
+msgstr "लिक्विडेशन"
+
 #: src/ui/market_flow/mod.rs src/ui/market_flow/tests.rs
 msgid "Liquidations"
 msgstr "लिक्विडेशन"
@@ -12546,10 +12689,6 @@ msgstr "“{name}” लोड हो रहा है…"
 #: src/ui/fundamentals/summary/mod.rs
 msgid "Loading…"
 msgstr "लोड हो रहा है…"
-
-#: src/ui/replay/date_sheet.rs
-msgid "Local time"
-msgstr "स्थानीय समय"
 
 #: src/ui/settings/storage.rs
 msgid "Location"
@@ -12814,6 +12953,10 @@ msgid "Make your own"
 msgstr "अपनी थीम बनाएँ"
 
 #: src/trading/broker/backend.rs
+msgid "Maker / taker"
+msgstr "मेकर / टेकर"
+
+#: src/trading/broker/backend.rs
 msgid "Maker / taker, {tier}"
 msgstr "मेकर / टेकर, {tier}"
 
@@ -12850,7 +12993,7 @@ msgstr ""
 "मैन्युअल: हर बदलाव आप जाँचकर लागू करते हैं। कंपाइल होने वाले बदलाव अपने-आप लागू करने के लिए "
 "क्लिक करें।"
 
-#: src/ui/trade/order_sheet/form.rs
+#: src/ui/broker/positions.rs src/ui/trade/order_sheet/form.rs
 msgid "Margin"
 msgstr "मार्जिन"
 
@@ -12866,7 +13009,7 @@ msgstr "लगा हुआ मार्जिन"
 msgid "Margins"
 msgstr "मार्जिन"
 
-#: src/ui/paper/tables.rs
+#: src/ui/broker/positions.rs src/ui/paper/tables.rs
 msgid "Mark"
 msgstr "मार्क"
 
@@ -12883,8 +13026,8 @@ msgid "Marker size"
 msgstr "मार्कर साइज़"
 
 #: src/model/app_theme/color.rs src/trading/confirm.rs src/trading/edit/mod.rs
-#: src/ui/alert/pine_editor.rs src/ui/broker/panel.rs src/ui/market_flow/mod.rs
-#: src/ui/trade/tables.rs
+#: src/ui/alert/pine_editor.rs src/ui/broker/panel.rs
+#: src/ui/broker/positions.rs src/ui/market_flow/mod.rs src/ui/trade/tables.rs
 msgid "Market"
 msgstr "मार्केट"
 
@@ -14073,8 +14216,8 @@ msgid "No data available"
 msgstr "कोई डेटा उपलब्ध नहीं है"
 
 #: src/service/provider_message.rs
-msgid "No data is available for {symbol} on Alpaca's free {feed} feed."
-msgstr "Alpaca के मुफ़्त {feed} फ़ीड पर {symbol} का कोई डेटा उपलब्ध नहीं है।"
+msgid "No data is available for {symbol} on Alpaca's {feed} feed."
+msgstr "Alpaca के {feed} फ़ीड पर {symbol} का कोई डेटा उपलब्ध नहीं है।"
 
 #: src/ui/chart/symbol_picker/results.rs
 msgid "No data series yet"
@@ -14257,7 +14400,7 @@ msgstr "अपेक्षा से अधिक समय से नया ड
 msgid "No open position — the transactions below net to zero."
 msgstr "कोई खुली पोज़िशन नहीं — नीचे के लेन-देन का शुद्ध जोड़ शून्य है।"
 
-#: src/ui/paper/tables.rs
+#: src/ui/broker/positions.rs src/ui/paper/tables.rs
 msgid "No open positions"
 msgstr "कोई खुली पोज़िशन नहीं"
 
@@ -14494,7 +14637,7 @@ msgid "Non-interest income"
 msgstr "गैर-ब्याज आय"
 
 #: src/model/chart/snapshot/studio.rs src/ui/paper/account_sheet.rs
-#: src/ui/settings/data_sources/sheet/mod.rs
+#: src/ui/pine/report.rs src/ui/settings/data_sources/sheet/mod.rs
 #: src/ui/settings/data_sources/words.rs
 #: src/ui/settings/mcp/permissions_sheet.rs
 msgid "None"
@@ -15527,9 +15670,17 @@ msgstr "लिंक खोलें"
 msgid "Open orders"
 msgstr "खुले ऑर्डर"
 
+#: src/trading/broker/backend.rs
+msgid "Open positions"
+msgstr "खुली पोज़िशन"
+
 #: src/ui/brokers/ibkr/expiries.rs
 msgid "Open sold options expiring within 30 days, soonest first."
 msgstr "30 दिनों में समाप्त होने वाले खुले बेचे विकल्प, सबसे पहले समाप्त होने वाले पहले।"
+
+#: src/ui/settings/dxfeed.rs
+msgid "Open tastytrade"
+msgstr "tastytrade खोलें"
 
 #: src/ui/settings/api_keys.rs
 msgid "Open the API Keys section of the dashboard and generate a key."
@@ -15946,7 +16097,7 @@ msgstr "पेन विभाजक"
 msgid "Panning one chart moves the others to the same point in time."
 msgstr "एक चार्ट को खिसकाने पर बाकी भी समय के उसी बिंदु पर चले जाते हैं।"
 
-#: src/model/mcp/mod.rs src/ui/workspace/tool_sidebar.rs
+#: src/model/mcp/mod.rs
 msgid "Paper Trading"
 msgstr "पेपर ट्रेडिंग"
 
@@ -16596,6 +16747,10 @@ msgid "Popular"
 msgstr "लोकप्रिय"
 
 #: src/ui/portfolio/asset_picker.rs
+msgid "Popular US stocks and ETFs"
+msgstr "लोकप्रिय US स्टॉक और ETF"
+
+#: src/ui/portfolio/asset_picker.rs
 msgid "Popular US stocks and ETFs · free IEX feed"
 msgstr "लोकप्रिय US स्टॉक और ETF · मुफ़्त IEX फ़ीड"
 
@@ -16684,13 +16839,27 @@ msgstr "पोज़िशन पूर्वानुमान"
 msgid "Position on screen"
 msgstr "स्क्रीन पर स्थिति"
 
-#: src/ui/paper/tables.rs
+#: src/trading/broker/backend.rs src/ui/broker/panel.rs src/ui/paper/tables.rs
 msgid "Positions"
 msgstr "पोज़िशन"
 
 #: src/ui/portfolio/holdings.rs
 msgid "Positions appear once a transaction leaves you holding an asset."
 msgstr "जब किसी लेन-देन के बाद कोई एसेट आपके पास रहता है, तो पोज़िशन यहाँ दिखती हैं।"
+
+#: src/ui/broker/positions.rs
+msgid "Positions not read yet"
+msgstr "पोज़िशन अभी पढ़ी नहीं गईं"
+
+#: src/ui/broker/positions.rs
+msgid "Positions opened at the broker show up here."
+msgstr "ब्रोकर पर खोली गई पोज़िशन यहाँ दिखती हैं।"
+
+#: src/trading/broker/backend.rs
+msgid "Positions were last read {count} second ago."
+msgid_plural "Positions were last read {count} seconds ago."
+msgstr[0] "पोज़िशन आख़िरी बार {count} सेकंड पहले पढ़ी गईं।"
+msgstr[1] "पोज़िशन आख़िरी बार {count} सेकंड पहले पढ़ी गईं।"
 
 #: src/trading/paper/stats.rs
 msgid "Positions {positions} · Orders {orders}"
@@ -17108,6 +17277,10 @@ msgstr "प्रोफ़ाइलिंग… {total} में से {done} 
 #: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
 msgid "Profit factor"
 msgstr "प्रॉफ़िट फ़ैक्टर"
+
+#: src/trading/broker/backend.rs
+msgid "Profit or loss of the open positions at the mark price"
+msgstr "मार्क प्राइस पर खुली पोज़िशन का लाभ या हानि"
 
 #: src/pine_studio/ai/panel.rs
 msgid "Proposed change"
@@ -17675,6 +17848,10 @@ msgstr "फिर कनेक्ट हो रहा है"
 msgid "Reconnecting ({reason}). New orders are paused."
 msgstr "फिर से कनेक्ट हो रहा है ({reason})। नए ऑर्डर रुके हुए हैं।"
 
+#: src/trading/broker/backend.rs
+msgid "Reconnecting ({reason}). What is shown may be out of date."
+msgstr "फिर से जुड़ रहा है ({reason})। दिख रही जानकारी पुरानी हो सकती है।"
+
 #: src/ui/market_flow/book/mod.rs
 msgid "Reconnecting to {exchange}"
 msgstr "{exchange} से फिर कनेक्ट हो रहा है"
@@ -17730,6 +17907,10 @@ msgstr "विवरण पढ़ने के लिए रीफ़्रे�
 #: src/ui/brokers/ibkr/data.rs
 msgid "Refresh to see every section and column the query carries."
 msgstr "क्वेरी के हर अनुभाग और कॉलम को देखने के लिए रीफ़्रेश करें।"
+
+#: src/ui/settings/dxfeed.rs
+msgid "Refresh token"
+msgstr "Refresh token"
 
 #: src/ui/settings/data_sources/detail.rs
 msgid "Refused requests"
@@ -17912,6 +18093,10 @@ msgstr "चार्ट हटाएँ"
 #: src/model/mcp/mod.rs
 msgid "Remove charts"
 msgstr "चार्ट हटाएँ"
+
+#: src/ui/settings/dxfeed.rs
+msgid "Remove credentials"
+msgstr "क्रेडेंशियल हटाएँ"
 
 #: src/model/chart/context/mod.rs
 msgid "Remove drawings"
@@ -18207,7 +18392,7 @@ msgstr "पासवर्ड बदलें"
 msgid "Replace {market}"
 msgstr "{market} को बदलें"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
 msgid "Replace “{name}”?"
 msgstr "“{name}” बदलें?"
 
@@ -18967,7 +19152,8 @@ msgstr "सऊदी एक्सचेंज के दिन"
 #: src/native_bridge.rs src/pine_studio/library/unsaved.rs
 #: src/pine_studio/menu_bar/file.rs src/ui/alert/pine_editor.rs
 #: src/ui/chart/settings/templates/mod.rs
-#: src/ui/drawing/properties/templates.rs src/ui/settings/data_sources/push.rs
+#: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
+#: src/ui/settings/data_sources/push.rs
 #: src/ui/settings/data_sources/sheet/mod.rs src/ui/workspace/layout_prompts.rs
 msgid "Save"
 msgstr "सहेजें"
@@ -20024,6 +20210,10 @@ msgstr "शेयरिंग बंद है"
 msgid "Sharing to {host}"
 msgstr "{host} पर शेयरिंग"
 
+#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+msgid "Sharpe ratio"
+msgstr "शार्प अनुपात"
+
 #: src/model/app_theme/color.rs
 msgid "Sheets and dialogs"
 msgstr "शीट और डायलॉग"
@@ -20101,10 +20291,6 @@ msgstr "मार्केट फ़्लो दिखाएँ"
 #: src/native_bridge.rs
 msgid "Show Next Tab"
 msgstr "अगला टैब दिखाएँ"
-
-#: src/ui/workspace/tool_sidebar.rs
-msgid "Show Paper Trading panel"
-msgstr "पेपर ट्रेडिंग पैनल दिखाएँ"
 
 #: src/pine_studio/menu_bar/view.rs
 msgid "Show Preview Chart"
@@ -20283,6 +20469,10 @@ msgstr "यह लाइन दिखाएँ"
 msgid "Show trading on charts"
 msgstr "चार्ट पर ट्रेडिंग दिखाएँ"
 
+#: src/ui/workspace/tool_sidebar.rs
+msgid "Show trading panel"
+msgstr "ट्रेडिंग पैनल दिखाएँ"
+
 #: src/ui/settings/brokers.rs
 msgid "Show working orders on charts"
 msgstr "चार्ट पर सक्रिय ऑर्डर दिखाएँ"
@@ -20374,7 +20564,7 @@ msgstr "गेंद में छोटा करें"
 msgid "Shuffle"
 msgstr "शफ़ल"
 
-#: src/trading/confirm.rs src/ui/broker/panel.rs
+#: src/trading/confirm.rs src/ui/broker/panel.rs src/ui/broker/positions.rs
 #: src/ui/brokers/ibkr/activity.rs src/ui/market_flow/book/tape.rs
 #: src/ui/market_flow/mod.rs src/ui/paper/tables.rs src/ui/trade/tables.rs
 msgid "Side"
@@ -20535,6 +20725,10 @@ msgstr "साइन-इन अस्वीकार किया गया"
 msgid "Signed in"
 msgstr "साइन इन है"
 
+#: src/ui/settings/dxfeed.rs
+msgid "Signed in to tastytrade."
+msgstr "tastytrade में साइन इन है।"
+
 #: src/ui/settings/alpaca_sign_in.rs
 msgid "Signed in with Alpaca."
 msgstr "Alpaca से साइन इन हो गया।"
@@ -20546,6 +20740,10 @@ msgstr "साइन आउट हो गया।"
 #: src/service/alpaca_sign_in/loopback.rs
 msgid "Signing in with Alpaca was cancelled. You can close this tab."
 msgstr "Alpaca से साइन इन रद्द कर दिया गया। आप यह टैब बंद कर सकते हैं।"
+
+#: src/ui/settings/dxfeed.rs
+msgid "Signing in…"
+msgstr "साइन इन हो रहा है…"
 
 #: src/ui/settings/alpaca_sign_in.rs
 msgid ""
@@ -20594,8 +20792,9 @@ msgid "Six moving averages of increasing length."
 msgstr "बढ़ती लंबाई वाले छह मूविंग एवरेज।"
 
 #: src/trading/confirm.rs src/trading/edit/mod.rs src/ui/broker/panel.rs
-#: src/ui/market_flow/book/tape.rs src/ui/market_flow/mod.rs
-#: src/ui/paper/tables.rs src/ui/settings/data_sources/words.rs
+#: src/ui/broker/positions.rs src/ui/market_flow/book/tape.rs
+#: src/ui/market_flow/mod.rs src/ui/paper/tables.rs
+#: src/ui/settings/data_sources/words.rs
 msgid "Size"
 msgstr "साइज़"
 
@@ -20653,6 +20852,10 @@ msgstr[1] ""
 msgid "Skull"
 msgstr "खोपड़ी"
 
+#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+msgid "Slippage"
+msgstr "स्लिपेज"
+
 #: src/pine_studio/profiler/marks.rs
 msgid "Slowest"
 msgstr "सबसे धीमा"
@@ -20684,6 +20887,10 @@ msgstr "फुर्तीला"
 #: src/ui/replay/date_sheet.rs
 msgid "Snaps to the bar at {date} {time}"
 msgstr "{date} {time} वाले बार पर सेट होगा"
+
+#: src/ui/replay/date_sheet.rs
+msgid "Snaps to the bar on {date}"
+msgstr "{date} वाले बार पर सेट होगा"
 
 #: src/ui/settings/window.rs
 msgid "Snapshots"
@@ -21210,6 +21417,10 @@ msgstr "स्टॉप ट्रिगर हुआ; पेपर स्टॉ�
 msgid "Stop-limit"
 msgstr "स्टॉप-लिमिट"
 
+#: src/model/broker/ticket.rs
+msgid "Stop-market"
+msgstr "स्टॉप-मार्केट"
+
 #: src/pine_studio/debug/panel/mod.rs
 msgid "Stopped"
 msgstr "रोका गया"
@@ -21621,6 +21832,14 @@ msgstr "टेक प्रॉफ़िट / स्टॉप लॉस"
 #: src/ui/settings/data_sources/words.rs
 msgid "Take the user and password out of the address and set them below."
 msgstr "पते से उपयोगकर्ता और पासवर्ड हटाएँ और नीचे भरें।"
+
+#: src/model/broker/ticket.rs
+msgid "Take-profit"
+msgstr "टेक-प्रॉफ़िट"
+
+#: src/model/broker/ticket.rs
+msgid "Take-profit market"
+msgstr "टेक-प्रॉफ़िट मार्केट"
 
 #: src/ui/settings/provider_card.rs
 msgid "Taken from {variable}. Type one to use it instead."
@@ -22393,6 +22612,14 @@ msgstr "कॉपी में वही रहता है जो आप अ�
 msgid "The corner the arc is centred on"
 msgstr "वह कोना जिस पर आर्क का केंद्र है"
 
+#: src/host/settings/forms.rs
+msgid "The credentials could not be removed: {error}"
+msgstr "क्रेडेंशियल हटाए नहीं जा सके: {error}"
+
+#: src/host/settings/forms.rs
+msgid "The credentials could not be saved: {error}"
+msgstr "क्रेडेंशियल सहेजे नहीं जा सके: {error}"
+
 #: src/ui/settings/data_sources/mod.rs
 msgid ""
 "The current token stops working at once. Programs that use it need the new "
@@ -23131,6 +23358,10 @@ msgstr ""
 "सहेजे हुए MCP क्रेडेंशियल Keychain में रखी सील से मेल नहीं खाते, यानी उन्हें DegenView के "
 "बाहर बदला गया है। सर्वर बंद रहेगा।"
 
+#: src/ui/settings/dxfeed.rs
+msgid "The saved credentials could not be read. Enter them again."
+msgstr "सहेजे गए क्रेडेंशियल पढ़े नहीं जा सके। उन्हें फिर से डालें।"
+
 #: src/ui/alert/pine_editor.rs
 msgid "The saved script is unavailable."
 msgstr "सेव की गई स्क्रिप्ट उपलब्ध नहीं है।"
@@ -23648,6 +23879,10 @@ msgstr "ट्रेड होते ही यहाँ दिखाए जा�
 msgid "They keep their own copies and will offer to upload them again."
 msgstr "उनकी अपनी कॉपी बनी रहती हैं और वे उन्हें फिर अपलोड करने की पेशकश करेंगे।"
 
+#: src/ui/broker/positions.rs
+msgid "They show up once the broker answers."
+msgstr "ब्रोकर का जवाब आते ही ये दिखेंगी।"
+
 #: src/ui/settings/sync.rs
 msgid ""
 "They stay on this Mac. Shortening a very long Pine script or a long trading "
@@ -23806,6 +24041,10 @@ msgstr ""
 #: src/ui/settings/graphics.rs
 msgid "This computer"
 msgstr "यह कंप्यूटर"
+
+#: src/model/broker/chart.rs src/trading/broker/backend.rs
+msgid "This connection only reads. Orders are not placed from here."
+msgstr "यह कनेक्शन केवल पढ़ता है। यहाँ से ऑर्डर नहीं भेजे जाते।"
 
 #: src/service/system/entitlements.rs
 msgid ""
@@ -24267,8 +24506,8 @@ msgid "Time not linked: {charts}. Price-based chart types have no shared time."
 msgstr "समय लिंक नहीं: {charts}। कीमत पर आधारित चार्ट प्रकारों में साझा समय नहीं होता।"
 
 #: src/ui/replay/bar.rs
-msgid "Time of the replay cursor, in your time zone"
-msgstr "रीप्ले कर्सर का समय, आपके समय क्षेत्र में"
+msgid "Time of the replay cursor"
+msgstr "रीप्ले कर्सर का समय"
 
 #: src/ui/drawing/properties/style.rs
 msgid "Time range"
@@ -24286,13 +24525,13 @@ msgstr "समय-खिड़कियों को आरंभ तारी�
 msgid "Time zone"
 msgstr "समय क्षेत्र"
 
+#: src/ui/settings/appearance.rs
+msgid "Time zone for charts, replay, order history and alerts."
+msgstr "चार्ट, रीप्ले, ऑर्डर इतिहास और अलर्ट का समय क्षेत्र।"
+
 #: src/ui/settings/data_sources/sheet/mod.rs
 msgid "Time zone of the data"
 msgstr "डेटा का समय क्षेत्र"
-
-#: src/ui/settings/appearance.rs
-msgid "Time zone shown on chart scales and tooltips."
-msgstr "चार्ट के स्केल और टूलटिप पर दिखने वाला समय क्षेत्र।"
 
 #: src/ui/chart/table_view.rs
 msgid "Time, {order}"
@@ -24591,6 +24830,10 @@ msgstr "ट्रेडिंग शुल्क ({percent}%)"
 msgid "Trading hours"
 msgstr "कारोबार के घंटे"
 
+#: src/ui/workspace/tool_sidebar.rs
+msgid "Trading panel"
+msgstr "ट्रेडिंग पैनल"
+
 #: src/model/chart/context/mod.rs
 msgid "Trading session"
 msgstr "ट्रेडिंग सेशन"
@@ -24748,6 +24991,10 @@ msgstr "सिंक बंद करें"
 #: src/model/mcp/mod.rs
 msgid "Turn built-in indicators on a chart and set their period."
 msgstr "चार्ट पर बिल्ट-इन इंडिकेटर चालू करें और उनकी अवधि तय करें।"
+
+#: src/ui/doji/transcript.rs
+msgid "Turn my trading strategy into a backtest"
+msgstr "मेरी ट्रेडिंग रणनीति का बैकटेस्ट बनाएँ"
 
 #: src/ui/settings/sync.rs
 msgid "Turn off anything you want to keep on this Mac only."
@@ -25076,11 +25323,13 @@ msgstr "बिना नाम का क्लाइंट"
 msgid "Unpacking and checking it…"
 msgstr "अनपैक और जाँच हो रही है…"
 
-#: src/ui/paper/tables.rs src/ui/portfolio/statistics/hero.rs
+#: src/ui/broker/positions.rs src/ui/paper/tables.rs
+#: src/ui/portfolio/statistics/hero.rs
 msgid "Unrealized"
 msgstr "अनरियलाइज़्ड"
 
-#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/overview/summary.rs
+#: src/trading/broker/backend.rs src/ui/portfolio/asset_detail.rs
+#: src/ui/portfolio/overview/summary.rs
 msgid "Unrealized P&L"
 msgstr "अनरियलाइज़्ड P&L"
 
@@ -25402,6 +25651,10 @@ msgid "Used in {count} header"
 msgid_plural "Used in {count} headers"
 msgstr[0] "{count} हेडर में इस्तेमाल"
 msgstr[1] "{count} हेडर में इस्तेमाल"
+
+#: src/trading/broker/backend.rs
+msgid "Used margin"
+msgstr "इस्तेमाल हुआ मार्जिन"
 
 #: src/ui/doji/transcript.rs
 msgid "Used {count} tool"
@@ -26922,7 +27175,7 @@ msgstr "dxFeed से संपर्क नहीं हो सका"
 
 #: src/service/provider_message.rs
 msgid "dxFeed refused your token. Check it in Settings"
-msgstr "dxFeed ने आपका टोकन अस्वीकार कर दिया। इसे सेटिंग्स में जाँचें"
+msgstr "dxFeed ने आपका टोकन अस्वीकार कर दिया। इसे सेटिंग में जाँचें"
 
 #: src/model/watchlist/text.rs
 msgid "dxFeed symbols are written like AAPL, SPX or BTC/USD:CXDXF"
@@ -27294,6 +27547,18 @@ msgstr[1] "सिंबल का मिलान हुआ"
 msgid "ta.sma, plot, input.int and the other functions Pine provides."
 msgstr "ta.sma, plot, input.int और Pine के दिए अन्य फ़ंक्शन।"
 
+#: src/ui/settings/dxfeed.rs
+msgid "tastytrade could not be reached. It will be tried again."
+msgstr "tastytrade से संपर्क नहीं हो सका। फिर कोशिश की जाएगी।"
+
+#: src/ui/settings/dxfeed.rs
+msgid "tastytrade did not accept the client secret or refresh token."
+msgstr "tastytrade ने client secret या refresh token स्वीकार नहीं किया।"
+
+#: src/ui/settings/dxfeed.rs
+msgid "tastytrade did not give a quote token."
+msgstr "tastytrade ने quote token नहीं दिया।"
+
 #: src/ui/settings/data_sources/words.rs
 msgid "the clock change makes this time unclear"
 msgstr "घड़ी बदलने से यह समय अस्पष्ट है"
@@ -27441,6 +27706,14 @@ msgid_plural "{amount} days"
 msgstr[0] "{amount} दिन"
 msgstr[1] "{amount} दिन"
 
+#: src/ui/pine/report.rs
+msgid "{amount} per contract"
+msgstr "{amount} प्रति कॉन्ट्रैक्ट"
+
+#: src/ui/pine/report.rs
+msgid "{amount} per order"
+msgstr "{amount} प्रति ऑर्डर"
+
 #: src/ui/portfolio/cards/value_chart.rs
 msgid "{amount} vs invested"
 msgstr "निवेश की तुलना में {amount}"
@@ -27468,6 +27741,10 @@ msgstr "{arrow} कल के मुकाबले {change}"
 #: src/trading/broker/backend.rs
 msgid "{assets} · {unpriced} unpriced"
 msgstr "{assets} · {unpriced} बिना कीमत"
+
+#: src/trading/broker/backend.rs
+msgid "{asset} equity"
+msgstr "{asset} इक्विटी"
 
 #: src/ui/market_flow/flow.rs
 msgid ""
@@ -28407,6 +28684,12 @@ msgid "{count} template"
 msgid_plural "{count} templates"
 msgstr[0] "{count} टेम्पलेट"
 msgstr[1] "{count} टेम्पलेट"
+
+#: src/ui/pine/report.rs
+msgid "{count} tick"
+msgid_plural "{count} ticks"
+msgstr[0] "{count} टिक"
+msgstr[1] "{count} टिक"
 
 #: src/model/alert/mod.rs
 msgid "{count} time"
@@ -29488,6 +29771,14 @@ msgstr ""
 #: src/model/alert/draft/mod.rs
 msgid "{signed} from the current price"
 msgstr "मौजूदा कीमत से {signed}"
+
+#: src/ui/broker/chart_trading.rs
+msgid "{size} @ {price}"
+msgstr "{size} @ {price}"
+
+#: src/ui/broker/chart_trading.rs
+msgid "{size} @ {price} · out of date"
+msgstr "{size} @ {price} · पुराना"
 
 #: src/ui/doji/transcript.rs
 msgid "{size} KB"
@@ -30587,6 +30878,16 @@ msgctxt "logpoint tag"
 msgid "log"
 msgstr "लॉग"
 
+#: src/ui/broker/positions.rs
+msgctxt "margin mode"
+msgid "Cross"
+msgstr "क्रॉस"
+
+#: src/ui/broker/positions.rs
+msgctxt "margin mode"
+msgid "Isolated"
+msgstr "आइसोलेटेड"
+
 #: src/ui/chart/symbol_picker/search.rs
 msgctxt "market kind"
 msgid "Option"
@@ -30863,6 +31164,16 @@ msgstr "स्टॉप-लिमिट"
 msgctxt "overnight price tag"
 msgid "Overnight"
 msgstr "ओवरनाइट"
+
+#: src/ui/broker/positions.rs
+msgctxt "position side"
+msgid "LONG"
+msgstr "लॉन्ग"
+
+#: src/ui/broker/positions.rs
+msgctxt "position side"
+msgid "SHORT"
+msgstr "शॉर्ट"
 
 #: src/model/labels.rs
 msgctxt "post-market price tag"

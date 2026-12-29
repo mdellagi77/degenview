@@ -460,6 +460,13 @@ msgstr "一個日期，在有資料之前用於 {placeholder}。"
 
 #: src/ui/chart/session_stats_view/result.rs
 msgid ""
+"A day is a UTC date: India's National Stock Exchange trades from 09:15 to "
+"15:30 in Mumbai."
+msgstr ""
+"一天是一個 UTC 日期：印度國家證券交易所在孟買時間 09:15 至 15:30 交易。"
+
+#: src/ui/chart/session_stats_view/result.rs
+msgid ""
 "A day is a UTC date: the Colombian exchange trades from 09:30 to 16:00 in "
 "New York time."
 msgstr "一天即一個 UTC 日期：哥倫比亞交易所在紐約時間 09:30 至 16:00 交易。"
@@ -1206,6 +1213,10 @@ msgstr "為 {symbol} 新增提醒…"
 #: src/ui/settings/brokers.rs
 msgid "Add an API key to trade"
 msgstr "新增 API 金鑰以進行交易"
+
+#: src/ui/settings/brokers.rs
+msgid "Add an API key to view your account"
+msgstr "新增 API 金鑰以查看你的帳戶"
 
 #: src/host/ibkr/mod.rs
 msgid ""
@@ -2730,9 +2741,17 @@ msgstr "可用"
 msgid "Available funds as a share of equity"
 msgstr "可用資金佔淨值的比例"
 
+#: src/trading/broker/backend.rs
+msgid "Available margin"
+msgstr "可用保證金"
+
 #: src/ui/alert/pine_editor.rs
 msgid "Available placeholders: {placeholders}"
 msgstr "可用的預留位置：{placeholders}"
+
+#: src/trading/broker/backend.rs
+msgid "Available {available}, used {used}"
+msgstr "可用 {available}，已用 {used}"
 
 #: src/pine_studio/profiler/marks.rs
 msgid "Average"
@@ -3200,6 +3219,12 @@ msgstr "邊框粗細"
 msgid "Borders"
 msgstr "邊框"
 
+#: src/ui/settings/dxfeed.rs
+msgid ""
+"Both are kept in the system's password storage. Leave empty to keep the "
+"saved ones."
+msgstr "兩者都儲存在系統的密碼儲存區。留空則保留已儲存的內容。"
+
 #: src/model/drawings/style.rs src/ui/chart/settings/canvas.rs
 msgid "Bottom"
 msgstr "底部"
@@ -3437,6 +3462,10 @@ msgstr "按鈕和步進器"
 #: src/ui/trade/fields.rs
 msgid "Buy"
 msgstr "買進"
+
+#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+msgid "Buy & hold"
+msgstr "買入並持有"
 
 #: src/ui/portfolio/empty.rs
 msgid "Buy BTC"
@@ -4105,9 +4134,11 @@ msgstr "圖表格線"
 
 #: src/ui/settings/market_data.rs
 msgid ""
-"Chart markets from dxFeed: its public demo, or the data your own dxFeed "
-"account has."
-msgstr "檢視 dxFeed 的市場圖表：使用其公開示範，或你自己的 dxFeed 帳戶資料。"
+"Chart markets from dxFeed: its public demo, or the data your dxFeed or "
+"tastytrade account has."
+msgstr ""
+"檢視 dxFeed 的市場圖表：使用其公開示範，或你的 dxFeed 或 tastytrade 帳戶資"
+"料。"
 
 #: src/model/drawings/tool.rs
 msgid "Chart patterns"
@@ -4125,7 +4156,7 @@ msgstr "圖表快照"
 msgid "Chart template"
 msgstr "圖表範本"
 
-#: src/ui/settings/appearance.rs
+#: src/ui/replay/date_sheet.rs src/ui/settings/appearance.rs
 msgid "Chart time zone"
 msgstr "圖表時區"
 
@@ -4735,6 +4766,10 @@ msgstr "點按色票即可變更。取色器支援 #RRGGBB、#RRGGBBAA、RGB 值
 msgid "Client name, e.g. Claude Desktop"
 msgstr "用戶端名稱，例如 Claude Desktop"
 
+#: src/ui/settings/dxfeed.rs
+msgid "Client secret"
+msgstr "用戶端密鑰"
+
 #: src/ui/mcp/activity.rs
 msgid "Client: {name} ({id})"
 msgstr "用戶端：{name}（{id}）"
@@ -5049,7 +5084,8 @@ msgstr "評論"
 msgid "Comments"
 msgstr "註解"
 
-#: src/ui/paper/account_sheet.rs
+#: src/pine_studio/drawer/figures.rs src/ui/paper/account_sheet.rs
+#: src/ui/pine/report.rs
 msgid "Commission"
 msgstr "手續費"
 
@@ -5275,6 +5311,10 @@ msgid ""
 msgstr "連接券商，直接在圖表上進行實盤交易。只讀的券商報表和模擬交易另行設置。"
 
 #: src/ui/trade/order_sheet/mod.rs
+msgid "Connect it in Settings to see your account here."
+msgstr "在設定中連線後，即可在此查看帳戶。"
+
+#: src/ui/trade/order_sheet/mod.rs
 msgid "Connect it in Settings to trade here."
 msgstr "在設定中連線後即可在此交易。"
 
@@ -5282,6 +5322,10 @@ msgstr "在設定中連線後即可在此交易。"
 msgid ""
 "Connect the services DegenView reads market data and company filings from."
 msgstr "連接 DegenView 用來讀取行情資料和公司文件的服務。"
+
+#: src/ui/broker/panel.rs
+msgid "Connect this broker in Settings ▸ Brokers to see your account here."
+msgstr "在「設定 ▸ 券商」中連線此券商，即可在此查看帳戶。"
 
 #: src/ui/broker/panel.rs
 msgid "Connect this broker in Settings ▸ Brokers to trade here."
@@ -6190,6 +6234,22 @@ msgstr ""
 
 #: src/ui/settings/broker_words.rs
 msgid ""
+"Create a new API key, preferably on a sub-account: BingX uses the same key "
+"for its demo and for real trading."
+msgstr ""
+"建立新的 API 金鑰，最好在子帳戶上建立：BingX 的模擬交易和真實交易使用同一把金"
+"鑰。"
+
+#: src/ui/settings/broker_words.rs
+msgid ""
+"Create a new API key. BingX makes a new key read-only, and that is what "
+"DegenView needs: it only reads your futures account."
+msgstr ""
+"建立新的 API 金鑰。BingX 新建的金鑰預設為唯讀，而這正是 DegenView 所需要的："
+"它只讀取你的合約帳戶。"
+
+#: src/ui/settings/broker_words.rs
+msgid ""
 "Create a new API key. BingX makes a new key read-only: it can read balances "
 "and orders and nothing else."
 msgstr ""
@@ -6271,6 +6331,15 @@ msgid ""
 msgstr ""
 "建立一組 API 金鑰。勾選 Query Funds、Query open orders & trades 和 Query "
 "closed orders & trades：DegenView 會用它們讀取餘額、委託單和成交。"
+
+#: src/ui/settings/dxfeed.rs
+msgid ""
+"Create an OAuth application with the read scope at tastytrade (Manage ▸ My "
+"Profile ▸ API), then a grant for it. DegenView fetches the daily quote token "
+"itself."
+msgstr ""
+"在 tastytrade 建立一個 read 權限的 OAuth 應用程式（Manage ▸ My Profile ▸ "
+"API），再為它建立一個 grant。DegenView 會自行取得每日行情權杖。"
 
 #: src/ui/settings/api_keys.rs
 msgid "Create an Oanda account."
@@ -6657,9 +6726,9 @@ msgstr "資料庫檔案"
 msgid "Database name"
 msgstr "資料庫名稱"
 
-#: src/ui/brokers/ibkr/expiries.rs src/ui/chart/settings/appearance.rs
-#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/import_preview.rs
-#: src/ui/portfolio/transactions.rs
+#: src/pine_studio/debug/panel/bar_break.rs src/ui/brokers/ibkr/expiries.rs
+#: src/ui/chart/settings/appearance.rs src/ui/portfolio/asset_detail.rs
+#: src/ui/portfolio/import_preview.rs src/ui/portfolio/transactions.rs
 msgid "Date"
 msgstr "日期"
 
@@ -6853,6 +6922,21 @@ msgstr "DegenView 永遠看不到你的 Alpaca 密碼。"
 #: src/native_bridge.rs
 msgid "DegenView on GitHub"
 msgstr "GitHub 上的 DegenView"
+
+#: src/ui/settings/broker_words.rs
+msgid ""
+"DegenView only reads the demo account. The same key also reaches your real "
+"account and may trade there, so restrict it to your IP address and keep it "
+"private."
+msgstr ""
+"DegenView 只讀取模擬帳戶。同一金鑰也能存取你的真實帳戶並可能在那裡交易，因此"
+"請將其限制為你的 IP 位址並妥善保密。"
+
+#: src/ui/settings/broker_words.rs
+msgid ""
+"DegenView only reads this account. Withdrawal and transfer permissions are "
+"never needed."
+msgstr "DegenView 只讀取此帳戶。永遠不需要提領和劃轉權限。"
 
 #: src/ui/setup/words.rs
 msgid "DegenView reads TradingView’s data only when you choose to import."
@@ -8240,6 +8324,15 @@ msgstr "啟用日誌"
 msgid "Enable logging."
 msgstr "啟用日誌。"
 
+#: src/ui/settings/broker_words.rs
+msgid ""
+"Enable reading and perpetual futures trading, which BingX asks for on its "
+"demo. Leave withdrawals and every transfer permission off. DegenView only "
+"reads your demo account."
+msgstr ""
+"請開啟讀取和永續合約交易權限，BingX 的模擬帳戶要求此權限。請保持提領和所有劃"
+"轉權限關閉。DegenView 只讀取你的模擬帳戶。"
+
 #: src/ui/settings/data_sources/mod.rs src/ui/webhook/editor.rs
 msgid "Enabled"
 msgstr "已啟用"
@@ -8448,7 +8541,8 @@ msgstr "企業價值"
 msgid "Entire layout"
 msgstr "整個版面配置"
 
-#: src/ui/drawing/properties/coordinates.rs src/ui/paper/tables.rs
+#: src/ui/broker/positions.rs src/ui/drawing/properties/coordinates.rs
+#: src/ui/paper/tables.rs
 msgid "Entry"
 msgstr "進場價"
 
@@ -8712,6 +8806,11 @@ msgstr "展開窗格"
 #: src/ui/watchlist/rows.rs
 msgid "Expand section"
 msgstr "展開分組"
+
+#: src/trading/broker/backend.rs
+msgid ""
+"Experimental: reads your {broker} account. Orders are not placed from here."
+msgstr "實驗性功能：讀取你的 {broker} 帳戶。此處不下單。"
 
 #: src/trading/broker/backend.rs
 msgid ""
@@ -9595,6 +9694,10 @@ msgstr "免費方案"
 msgid "Free practice account"
 msgstr "免費模擬帳戶"
 
+#: src/trading/broker/backend.rs
+msgid "Free to open new positions"
+msgstr "可用於開立新倉位"
+
 #: src/ui/setup/words.rs
 msgid "Free with your Apple Account"
 msgstr "使用你的 Apple 帳號即可免費"
@@ -10073,6 +10176,10 @@ msgstr "待核准"
 msgid "Held back: the maximum does not allow this"
 msgstr "受限：最大權限不允許此項"
 
+#: src/trading/broker/backend.rs
+msgid "Held by open positions and orders"
+msgstr "被持倉和掛單佔用"
+
 #: src/ui/settings/mcp/permissions_sheet.rs
 msgid "Held to the remote ceiling, and every change waits for your approval."
 msgstr "受遠端權限上限限制，每項變更都需等待你核准。"
@@ -10119,14 +10226,6 @@ msgstr "隱藏市場流向"
 #: src/native_bridge.rs
 msgid "Hide Others"
 msgstr "隱藏其他"
-
-#: src/ui/workspace/tool_sidebar.rs
-msgid "Hide Paper Trading"
-msgstr "隱藏模擬交易"
-
-#: src/ui/workspace/tool_sidebar.rs
-msgid "Hide Paper Trading panel"
-msgstr "隱藏模擬交易面板"
 
 #: src/pine_studio/menu_bar/view.rs
 msgid "Hide Preview Chart"
@@ -10207,6 +10306,10 @@ msgstr "隱藏預覽圖表"
 #: src/ui/trade/panel_header.rs
 msgid "Hide trading on charts"
 msgstr "在圖表上隱藏交易"
+
+#: src/ui/workspace/tool_sidebar.rs
+msgid "Hide trading panel"
+msgstr "隱藏交易面板"
 
 #: src/native_bridge.rs
 msgid "Hide {app}"
@@ -10941,6 +11044,14 @@ msgstr "指數圖表沒有市場報價"
 msgid "Indexed to 100"
 msgstr "以 100 為基準"
 
+#: src/model/session_stats/mod.rs
+msgid "Indian exchange days"
+msgstr "印度交易所交易日"
+
+#: src/ui/chart/symbol_picker/mod.rs
+msgid "Indian indices"
+msgstr "印度指數"
+
 #: src/model/pine/script.rs src/pine_studio/drawer/mod.rs
 #: src/ui/chart/object_tree/mod.rs src/ui/chart/settings/scripts/rows.rs
 msgid "Indicator"
@@ -11061,6 +11172,10 @@ msgstr "中斷次數"
 #: src/ui/window/tab_link_menu/mod.rs
 msgid "Interval"
 msgstr "週期"
+
+#: src/ui/chart/session_menu.rs
+msgid "Intraday bars of this session may be 15 minutes late."
+msgstr "本時段的日內 K 線可能延遲 15 分鐘。"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Intrinsic"
@@ -11462,9 +11577,21 @@ msgstr "關鍵字"
 msgid "KuCoin markets are written BASE-QUOTE, like BTC-USDT"
 msgstr "KuCoin 市場的寫法為 基礎幣-計價幣，例如 BTC-USDT"
 
+#: src/ui/broker/chart_trading.rs
+msgid "LIQUIDATION"
+msgstr "強平"
+
 #: src/ui/trade/venue_pill.rs
 msgid "LIVE"
 msgstr "實盤"
+
+#: src/ui/broker/chart_trading.rs
+msgid "LIVE LONG"
+msgstr "實盤多"
+
+#: src/ui/broker/chart_trading.rs
+msgid "LIVE SHORT"
+msgstr "實盤空"
 
 #: src/ui/broker/chart_trading.rs
 msgid "LIVE {tag}"
@@ -11721,6 +11848,16 @@ msgstr "結束回放，回到即時市場"
 msgid "Leave the user name and password out of the address."
 msgstr "位址中不要包含使用者名稱和密碼。"
 
+#: src/ui/settings/broker_words.rs
+msgid ""
+"Leave trading, withdrawals and every transfer permission off. If BingX then "
+"refuses to show your futures account, enable perpetual futures trading for "
+"the key: BingX may require it even to read. DegenView still sends no order."
+msgstr ""
+"請保持交易、提領和所有劃轉權限關閉。如果 BingX 因此不顯示你的合約帳戶，請為該"
+"金鑰開啟永續合約交易權限：BingX 可能連讀取也要求此權限。DegenView 仍然不會下"
+"任何訂單。"
+
 #: src/model/drawings/style.rs src/ui/drawing/properties/forecast_pages.rs
 msgid "Left"
 msgstr "左側"
@@ -11807,7 +11944,7 @@ msgstr "層級"
 msgid "Levels based on log scale"
 msgstr "層級以對數刻度為基準"
 
-#: src/ui/drawing/properties/forecast_pages.rs
+#: src/ui/broker/positions.rs src/ui/drawing/properties/forecast_pages.rs
 #: src/ui/drawing/properties/tests.rs src/ui/paper/account_sheet.rs
 msgid "Leverage"
 msgstr "槓桿"
@@ -12108,6 +12245,10 @@ msgstr "已連結的分頁：{color}（{synced}）"
 msgid "Links with a user name or port are not supported."
 msgstr "不支援包含使用者名稱或連接埠的連結。"
 
+#: src/ui/broker/positions.rs
+msgid "Liquidation"
+msgstr "強平價"
+
 #: src/ui/market_flow/mod.rs src/ui/market_flow/tests.rs
 msgid "Liquidations"
 msgstr "強制平倉"
@@ -12344,10 +12485,6 @@ msgstr "正在載入「{name}」…"
 #: src/ui/fundamentals/summary/mod.rs
 msgid "Loading…"
 msgstr "正在載入…"
-
-#: src/ui/replay/date_sheet.rs
-msgid "Local time"
-msgstr "當地時間"
 
 #: src/ui/settings/storage.rs
 msgid "Location"
@@ -12607,6 +12744,10 @@ msgid "Make your own"
 msgstr "建立你自己的主題"
 
 #: src/trading/broker/backend.rs
+msgid "Maker / taker"
+msgstr "掛單 / 吃單"
+
+#: src/trading/broker/backend.rs
 msgid "Maker / taker, {tier}"
 msgstr "Maker / Taker，{tier}"
 
@@ -12641,7 +12782,7 @@ msgid ""
 "compile automatically."
 msgstr "手動：由你審閱並套用每項變更。點擊改為自動套用能通過編譯的變更。"
 
-#: src/ui/trade/order_sheet/form.rs
+#: src/ui/broker/positions.rs src/ui/trade/order_sheet/form.rs
 msgid "Margin"
 msgstr "保證金"
 
@@ -12657,7 +12798,7 @@ msgstr "已用保證金"
 msgid "Margins"
 msgstr "邊距"
 
-#: src/ui/paper/tables.rs
+#: src/ui/broker/positions.rs src/ui/paper/tables.rs
 msgid "Mark"
 msgstr "標記價"
 
@@ -12674,8 +12815,8 @@ msgid "Marker size"
 msgstr "標記大小"
 
 #: src/model/app_theme/color.rs src/trading/confirm.rs src/trading/edit/mod.rs
-#: src/ui/alert/pine_editor.rs src/ui/broker/panel.rs src/ui/market_flow/mod.rs
-#: src/ui/trade/tables.rs
+#: src/ui/alert/pine_editor.rs src/ui/broker/panel.rs
+#: src/ui/broker/positions.rs src/ui/market_flow/mod.rs src/ui/trade/tables.rs
 msgid "Market"
 msgstr "市場"
 
@@ -13860,8 +14001,8 @@ msgid "No data available"
 msgstr "沒有可用資料"
 
 #: src/service/provider_message.rs
-msgid "No data is available for {symbol} on Alpaca's free {feed} feed."
-msgstr "Alpaca 免費的 {feed} 資料來源中沒有 {symbol} 的資料。"
+msgid "No data is available for {symbol} on Alpaca's {feed} feed."
+msgstr "Alpaca 的 {feed} 資料來源中沒有 {symbol} 的資料。"
 
 #: src/ui/chart/symbol_picker/results.rs
 msgid "No data series yet"
@@ -14040,7 +14181,7 @@ msgstr "超過預期時間沒有新資料"
 msgid "No open position — the transactions below net to zero."
 msgstr "沒有持倉——下方交易紀錄互相抵銷，淨額為零。"
 
-#: src/ui/paper/tables.rs
+#: src/ui/broker/positions.rs src/ui/paper/tables.rs
 msgid "No open positions"
 msgstr "無未平倉部位"
 
@@ -14277,7 +14418,7 @@ msgid "Non-interest income"
 msgstr "非利息收入"
 
 #: src/model/chart/snapshot/studio.rs src/ui/paper/account_sheet.rs
-#: src/ui/settings/data_sources/sheet/mod.rs
+#: src/ui/pine/report.rs src/ui/settings/data_sources/sheet/mod.rs
 #: src/ui/settings/data_sources/words.rs
 #: src/ui/settings/mcp/permissions_sheet.rs
 msgid "None"
@@ -15295,9 +15436,17 @@ msgstr "開啟連結"
 msgid "Open orders"
 msgstr "未成交委託單"
 
+#: src/trading/broker/backend.rs
+msgid "Open positions"
+msgstr "持倉"
+
 #: src/ui/brokers/ibkr/expiries.rs
 msgid "Open sold options expiring within 30 days, soonest first."
 msgstr "未來 30 天內到期的未平倉賣出期權，最早到期的在前。"
+
+#: src/ui/settings/dxfeed.rs
+msgid "Open tastytrade"
+msgstr "開啟 tastytrade"
 
 #: src/ui/settings/api_keys.rs
 msgid "Open the API Keys section of the dashboard and generate a key."
@@ -15709,7 +15858,7 @@ msgstr "窗格分隔線"
 msgid "Panning one chart moves the others to the same point in time."
 msgstr "平移一個圖表時，其他圖表會移到同一時間點。"
 
-#: src/model/mcp/mod.rs src/ui/workspace/tool_sidebar.rs
+#: src/model/mcp/mod.rs
 msgid "Paper Trading"
 msgstr "模擬交易"
 
@@ -16352,6 +16501,10 @@ msgid "Popular"
 msgstr "熱門"
 
 #: src/ui/portfolio/asset_picker.rs
+msgid "Popular US stocks and ETFs"
+msgstr "熱門美股和 ETF"
+
+#: src/ui/portfolio/asset_picker.rs
 msgid "Popular US stocks and ETFs · free IEX feed"
 msgstr "熱門美股和 ETF · 免費 IEX 行情"
 
@@ -16440,13 +16593,26 @@ msgstr "部位預測"
 msgid "Position on screen"
 msgstr "螢幕位置"
 
-#: src/ui/paper/tables.rs
+#: src/trading/broker/backend.rs src/ui/broker/panel.rs src/ui/paper/tables.rs
 msgid "Positions"
 msgstr "部位"
 
 #: src/ui/portfolio/holdings.rs
 msgid "Positions appear once a transaction leaves you holding an asset."
 msgstr "交易後持有某項資產時，持倉會顯示在這裡。"
+
+#: src/ui/broker/positions.rs
+msgid "Positions not read yet"
+msgstr "尚未讀取倉位"
+
+#: src/ui/broker/positions.rs
+msgid "Positions opened at the broker show up here."
+msgstr "在券商處開立的倉位會顯示在這裡。"
+
+#: src/trading/broker/backend.rs
+msgid "Positions were last read {count} second ago."
+msgid_plural "Positions were last read {count} seconds ago."
+msgstr[0] "倉位上次讀取於 {count} 秒前。"
 
 #: src/trading/paper/stats.rs
 msgid "Positions {positions} · Orders {orders}"
@@ -16850,6 +17016,10 @@ msgstr "正在分析… {done} / {total} 根 K 線"
 #: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
 msgid "Profit factor"
 msgstr "獲利因子"
+
+#: src/trading/broker/backend.rs
+msgid "Profit or loss of the open positions at the mark price"
+msgstr "按標記價格計算的持倉損益"
 
 #: src/pine_studio/ai/panel.rs
 msgid "Proposed change"
@@ -17407,6 +17577,10 @@ msgstr "重新連線中"
 msgid "Reconnecting ({reason}). New orders are paused."
 msgstr "正在重新連線（{reason}）。新委託單已暫停。"
 
+#: src/trading/broker/backend.rs
+msgid "Reconnecting ({reason}). What is shown may be out of date."
+msgstr "正在重新連線（{reason}）。顯示的內容可能已過時。"
+
 #: src/ui/market_flow/book/mod.rs
 msgid "Reconnecting to {exchange}"
 msgstr "正在重新連線至 {exchange}"
@@ -17462,6 +17636,10 @@ msgstr "刷新以讀取報表。"
 #: src/ui/brokers/ibkr/data.rs
 msgid "Refresh to see every section and column the query carries."
 msgstr "刷新以查看查詢的所有分區和列。"
+
+#: src/ui/settings/dxfeed.rs
+msgid "Refresh token"
+msgstr "更新權杖"
 
 #: src/ui/settings/data_sources/detail.rs
 msgid "Refused requests"
@@ -17643,6 +17821,10 @@ msgstr "移除圖表"
 #: src/model/mcp/mod.rs
 msgid "Remove charts"
 msgstr "移除圖表"
+
+#: src/ui/settings/dxfeed.rs
+msgid "Remove credentials"
+msgstr "移除憑證"
 
 #: src/model/chart/context/mod.rs
 msgid "Remove drawings"
@@ -17935,7 +18117,7 @@ msgstr "更換密碼"
 msgid "Replace {market}"
 msgstr "取代 {market}"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
 msgid "Replace “{name}”?"
 msgstr "取代「{name}」？"
 
@@ -18688,7 +18870,8 @@ msgstr "沙烏地交易所交易日"
 #: src/native_bridge.rs src/pine_studio/library/unsaved.rs
 #: src/pine_studio/menu_bar/file.rs src/ui/alert/pine_editor.rs
 #: src/ui/chart/settings/templates/mod.rs
-#: src/ui/drawing/properties/templates.rs src/ui/settings/data_sources/push.rs
+#: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
+#: src/ui/settings/data_sources/push.rs
 #: src/ui/settings/data_sources/sheet/mod.rs src/ui/workspace/layout_prompts.rs
 msgid "Save"
 msgstr "儲存"
@@ -19735,6 +19918,10 @@ msgstr "分享已關閉"
 msgid "Sharing to {host}"
 msgstr "分享到 {host}"
 
+#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+msgid "Sharpe ratio"
+msgstr "夏普比率"
+
 #: src/model/app_theme/color.rs
 msgid "Sheets and dialogs"
 msgstr "面板和對話框"
@@ -19812,10 +19999,6 @@ msgstr "顯示市場流向"
 #: src/native_bridge.rs
 msgid "Show Next Tab"
 msgstr "顯示下一個分頁"
-
-#: src/ui/workspace/tool_sidebar.rs
-msgid "Show Paper Trading panel"
-msgstr "顯示模擬交易面板"
 
 #: src/pine_studio/menu_bar/view.rs
 msgid "Show Preview Chart"
@@ -19994,6 +20177,10 @@ msgstr "顯示這一行"
 msgid "Show trading on charts"
 msgstr "在圖表上顯示交易"
 
+#: src/ui/workspace/tool_sidebar.rs
+msgid "Show trading panel"
+msgstr "顯示交易面板"
+
 #: src/ui/settings/brokers.rs
 msgid "Show working orders on charts"
 msgstr "在圖表上顯示掛單"
@@ -20084,7 +20271,7 @@ msgstr "縮小為圓球"
 msgid "Shuffle"
 msgstr "隨機"
 
-#: src/trading/confirm.rs src/ui/broker/panel.rs
+#: src/trading/confirm.rs src/ui/broker/panel.rs src/ui/broker/positions.rs
 #: src/ui/brokers/ibkr/activity.rs src/ui/market_flow/book/tape.rs
 #: src/ui/market_flow/mod.rs src/ui/paper/tables.rs src/ui/trade/tables.rs
 msgid "Side"
@@ -20240,6 +20427,10 @@ msgstr "登入被拒絕"
 msgid "Signed in"
 msgstr "已登入"
 
+#: src/ui/settings/dxfeed.rs
+msgid "Signed in to tastytrade."
+msgstr "已登入 tastytrade。"
+
 #: src/ui/settings/alpaca_sign_in.rs
 msgid "Signed in with Alpaca."
 msgstr "已透過 Alpaca 登入。"
@@ -20251,6 +20442,10 @@ msgstr "已登出。"
 #: src/service/alpaca_sign_in/loopback.rs
 msgid "Signing in with Alpaca was cancelled. You can close this tab."
 msgstr "已取消使用 Alpaca 登入。你可以關閉此分頁。"
+
+#: src/ui/settings/dxfeed.rs
+msgid "Signing in…"
+msgstr "正在登入…"
 
 #: src/ui/settings/alpaca_sign_in.rs
 msgid ""
@@ -20299,8 +20494,9 @@ msgid "Six moving averages of increasing length."
 msgstr "六條長度遞增的移動平均線。"
 
 #: src/trading/confirm.rs src/trading/edit/mod.rs src/ui/broker/panel.rs
-#: src/ui/market_flow/book/tape.rs src/ui/market_flow/mod.rs
-#: src/ui/paper/tables.rs src/ui/settings/data_sources/words.rs
+#: src/ui/broker/positions.rs src/ui/market_flow/book/tape.rs
+#: src/ui/market_flow/mod.rs src/ui/paper/tables.rs
+#: src/ui/settings/data_sources/words.rs
 msgid "Size"
 msgstr "數量"
 
@@ -20353,6 +20549,10 @@ msgstr[0] ""
 msgid "Skull"
 msgstr "骷髏"
 
+#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+msgid "Slippage"
+msgstr "滑價"
+
 #: src/pine_studio/profiler/marks.rs
 msgid "Slowest"
 msgstr "最慢"
@@ -20384,6 +20584,10 @@ msgstr "靈敏"
 #: src/ui/replay/date_sheet.rs
 msgid "Snaps to the bar at {date} {time}"
 msgstr "對齊到 {date} {time} 的 K 線"
+
+#: src/ui/replay/date_sheet.rs
+msgid "Snaps to the bar on {date}"
+msgstr "對齊到 {date} 的 K 線"
 
 #: src/ui/settings/window.rs
 msgid "Snapshots"
@@ -20907,6 +21111,10 @@ msgstr "停損已觸發，模擬停損限價單已啟用"
 msgid "Stop-limit"
 msgstr "停損限價"
 
+#: src/model/broker/ticket.rs
+msgid "Stop-market"
+msgstr "停損市價"
+
 #: src/pine_studio/debug/panel/mod.rs
 msgid "Stopped"
 msgstr "已停止"
@@ -21315,6 +21523,14 @@ msgstr "停利 / 停損"
 #: src/ui/settings/data_sources/words.rs
 msgid "Take the user and password out of the address and set them below."
 msgstr "請把使用者名稱和密碼從網址中移除，在下方設定。"
+
+#: src/model/broker/ticket.rs
+msgid "Take-profit"
+msgstr "停利"
+
+#: src/model/broker/ticket.rs
+msgid "Take-profit market"
+msgstr "停利市價"
 
 #: src/ui/settings/provider_card.rs
 msgid "Taken from {variable}. Type one to use it instead."
@@ -22073,6 +22289,14 @@ msgstr "副本會保留你現在看到的內容，並與原本的版面配置分
 msgid "The corner the arc is centred on"
 msgstr "圓弧圓心所在的角"
 
+#: src/host/settings/forms.rs
+msgid "The credentials could not be removed: {error}"
+msgstr "無法移除憑證：{error}"
+
+#: src/host/settings/forms.rs
+msgid "The credentials could not be saved: {error}"
+msgstr "無法儲存憑證：{error}"
+
 #: src/ui/settings/data_sources/mod.rs
 msgid ""
 "The current token stops working at once. Programs that use it need the new "
@@ -22788,6 +23012,10 @@ msgstr ""
 "已儲存的 MCP 憑證與鑰匙圈中保存的校驗標記不符，表示它們在 DegenView 之外被修"
 "改過。伺服器維持關閉。"
 
+#: src/ui/settings/dxfeed.rs
+msgid "The saved credentials could not be read. Enter them again."
+msgstr "無法讀取已儲存的憑證，請重新輸入。"
+
 #: src/ui/alert/pine_editor.rs
 msgid "The saved script is unavailable."
 msgstr "已儲存的腳本無法使用。"
@@ -23299,6 +23527,10 @@ msgstr "成交發生時會即時列在這裡。"
 msgid "They keep their own copies and will offer to upload them again."
 msgstr "它們保留各自的副本，並會提示重新上傳。"
 
+#: src/ui/broker/positions.rs
+msgid "They show up once the broker answers."
+msgstr "券商回應後即會顯示。"
+
 #: src/ui/settings/sync.rs
 msgid ""
 "They stay on this Mac. Shortening a very long Pine script or a long trading "
@@ -23453,6 +23685,10 @@ msgstr "此圖表的價格是建構生成的，並非市場價格。請改用 K 
 #: src/ui/settings/graphics.rs
 msgid "This computer"
 msgstr "這台電腦"
+
+#: src/model/broker/chart.rs src/trading/broker/backend.rs
+msgid "This connection only reads. Orders are not placed from here."
+msgstr "此連線為唯讀。此處不下單。"
 
 #: src/service/system/entitlements.rs
 msgid ""
@@ -23886,8 +24122,8 @@ msgid "Time not linked: {charts}. Price-based chart types have no shared time."
 msgstr "時間未連結：{charts}。以價格為基礎的圖表類型沒有共同的時間軸。"
 
 #: src/ui/replay/bar.rs
-msgid "Time of the replay cursor, in your time zone"
-msgstr "回放游標所在時間（你的時區）"
+msgid "Time of the replay cursor"
+msgstr "回放游標所在時間"
 
 #: src/ui/drawing/properties/style.rs
 msgid "Time range"
@@ -23905,13 +24141,13 @@ msgstr "時間視窗需要起始日期。"
 msgid "Time zone"
 msgstr "時區"
 
+#: src/ui/settings/appearance.rs
+msgid "Time zone for charts, replay, order history and alerts."
+msgstr "圖表、回放、訂單記錄和提醒使用的時區。"
+
 #: src/ui/settings/data_sources/sheet/mod.rs
 msgid "Time zone of the data"
 msgstr "資料的時區"
-
-#: src/ui/settings/appearance.rs
-msgid "Time zone shown on chart scales and tooltips."
-msgstr "圖表刻度和提示中顯示的時區。"
 
 #: src/ui/chart/table_view.rs
 msgid "Time, {order}"
@@ -24207,6 +24443,10 @@ msgstr "手續費（{percent}%）"
 msgid "Trading hours"
 msgstr "交易時間"
 
+#: src/ui/workspace/tool_sidebar.rs
+msgid "Trading panel"
+msgstr "交易面板"
+
 #: src/model/chart/context/mod.rs
 msgid "Trading session"
 msgstr "交易時段"
@@ -24362,6 +24602,10 @@ msgstr "關閉同步"
 #: src/model/mcp/mod.rs
 msgid "Turn built-in indicators on a chart and set their period."
 msgstr "在圖表上開啟內建指標並設定其週期。"
+
+#: src/ui/doji/transcript.rs
+msgid "Turn my trading strategy into a backtest"
+msgstr "把我的交易策略做成回測"
 
 #: src/ui/settings/sync.rs
 msgid "Turn off anything you want to keep on this Mac only."
@@ -24688,11 +24932,13 @@ msgstr "未命名的用戶端"
 msgid "Unpacking and checking it…"
 msgstr "正在解壓縮並檢查…"
 
-#: src/ui/paper/tables.rs src/ui/portfolio/statistics/hero.rs
+#: src/ui/broker/positions.rs src/ui/paper/tables.rs
+#: src/ui/portfolio/statistics/hero.rs
 msgid "Unrealized"
 msgstr "未實現"
 
-#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/overview/summary.rs
+#: src/trading/broker/backend.rs src/ui/portfolio/asset_detail.rs
+#: src/ui/portfolio/overview/summary.rs
 msgid "Unrealized P&L"
 msgstr "未實現損益"
 
@@ -25010,6 +25256,10 @@ msgstr[0] "用於 URL 和 {count} 個請求標頭"
 msgid "Used in {count} header"
 msgid_plural "Used in {count} headers"
 msgstr[0] "用於 {count} 個請求標頭"
+
+#: src/trading/broker/backend.rs
+msgid "Used margin"
+msgstr "已用保證金"
 
 #: src/ui/doji/transcript.rs
 msgid "Used {count} tool"
@@ -26871,6 +27121,18 @@ msgstr[0] "個標的已對應"
 msgid "ta.sma, plot, input.int and the other functions Pine provides."
 msgstr "ta.sma、plot、input.int 及 Pine 提供的其他函式。"
 
+#: src/ui/settings/dxfeed.rs
+msgid "tastytrade could not be reached. It will be tried again."
+msgstr "無法連上 tastytrade，將會重試。"
+
+#: src/ui/settings/dxfeed.rs
+msgid "tastytrade did not accept the client secret or refresh token."
+msgstr "tastytrade 未接受用戶端密鑰或更新權杖。"
+
+#: src/ui/settings/dxfeed.rs
+msgid "tastytrade did not give a quote token."
+msgstr "tastytrade 未提供行情權杖。"
+
 #: src/ui/settings/data_sources/words.rs
 msgid "the clock change makes this time unclear"
 msgstr "夏令時間切換使該時間不明確"
@@ -27015,6 +27277,14 @@ msgid "{amount} day"
 msgid_plural "{amount} days"
 msgstr[0] "{amount} 天"
 
+#: src/ui/pine/report.rs
+msgid "{amount} per contract"
+msgstr "每口合約 {amount}"
+
+#: src/ui/pine/report.rs
+msgid "{amount} per order"
+msgstr "每筆訂單 {amount}"
+
 #: src/ui/portfolio/cards/value_chart.rs
 msgid "{amount} vs invested"
 msgstr "較投入 {amount}"
@@ -27042,6 +27312,10 @@ msgstr "{arrow} {change}，較昨日"
 #: src/trading/broker/backend.rs
 msgid "{assets} · {unpriced} unpriced"
 msgstr "{assets} · {unpriced} 項無報價"
+
+#: src/trading/broker/backend.rs
+msgid "{asset} equity"
+msgstr "{asset} 權益"
 
 #: src/ui/market_flow/flow.rs
 msgid ""
@@ -27829,6 +28103,11 @@ msgstr[0] "{count} 個沒有對應市場的標的"
 msgid "{count} template"
 msgid_plural "{count} templates"
 msgstr[0] "{count} 個範本"
+
+#: src/ui/pine/report.rs
+msgid "{count} tick"
+msgid_plural "{count} ticks"
+msgstr[0] "{count} 個最小跳動點"
 
 #: src/model/alert/mod.rs
 msgid "{count} time"
@@ -28866,6 +29145,14 @@ msgstr "較目前 {signed}。價格已低於該價位，需先漲破再重新向
 #: src/model/alert/draft/mod.rs
 msgid "{signed} from the current price"
 msgstr "較目前價格 {signed}"
+
+#: src/ui/broker/chart_trading.rs
+msgid "{size} @ {price}"
+msgstr "{size} @ {price}"
+
+#: src/ui/broker/chart_trading.rs
+msgid "{size} @ {price} · out of date"
+msgstr "{size} @ {price} · 已過時"
 
 #: src/ui/doji/transcript.rs
 msgid "{size} KB"
@@ -29944,6 +30231,16 @@ msgctxt "logpoint tag"
 msgid "log"
 msgstr "記錄"
 
+#: src/ui/broker/positions.rs
+msgctxt "margin mode"
+msgid "Cross"
+msgstr "全倉"
+
+#: src/ui/broker/positions.rs
+msgctxt "margin mode"
+msgid "Isolated"
+msgstr "逐倉"
+
 #: src/ui/chart/symbol_picker/search.rs
 msgctxt "market kind"
 msgid "Option"
@@ -30220,6 +30517,16 @@ msgstr "停損限價"
 msgctxt "overnight price tag"
 msgid "Overnight"
 msgstr "夜盤"
+
+#: src/ui/broker/positions.rs
+msgctxt "position side"
+msgid "LONG"
+msgstr "多"
+
+#: src/ui/broker/positions.rs
+msgctxt "position side"
+msgid "SHORT"
+msgstr "空"
 
 #: src/model/labels.rs
 msgctxt "post-market price tag"

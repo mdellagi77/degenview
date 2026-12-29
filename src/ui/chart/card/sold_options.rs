@@ -115,7 +115,7 @@ impl ChartCard {
         if options.is_empty() {
             return Vec::new();
         }
-        let calendar = self.calendar(data);
+        let calendar = self.data_calendar(data);
         // A type that closes its bars by price movement has bars of its own: a moment names a
         // candle, which went into one of them.
         let by_price = data
