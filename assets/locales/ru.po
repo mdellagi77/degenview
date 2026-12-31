@@ -49,22 +49,6 @@ msgstr "«{key}» не является цветом раздела {section} в
 msgid "\"{section}\" is not an object, so none of it was read."
 msgstr "«{section}» не является объектом, поэтому ничего не было прочитано."
 
-#: src/model/labels.rs
-msgid "$100K and up"
-msgstr "От $100K"
-
-#: src/model/labels.rs
-msgid "$10K and up"
-msgstr "От $10K"
-
-#: src/model/labels.rs
-msgid "$1K and up"
-msgstr "От $1K"
-
-#: src/model/labels.rs
-msgid "$1M and up"
-msgstr "От $1M"
-
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "% of account"
 msgstr "% от счёта"
@@ -311,7 +295,7 @@ msgstr "500 баров"
 msgid "56 characters, ending in a letter or digit"
 msgstr "56 символов, оканчивающихся буквой или цифрой"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "5th percentile"
 msgstr "5-й процентиль"
 
@@ -339,7 +323,7 @@ msgstr "90% в диапазоне от {low} до {high}"
 msgid "95% interval"
 msgstr "95% интервал"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "95th percentile"
 msgstr "95-й процентиль"
 
@@ -833,7 +817,15 @@ msgstr "Метка со временем на шкале времени."
 msgid "A template with that name already exists."
 msgstr "Шаблон с таким именем уже существует."
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/chart/settings/templates/mod.rs
+msgid ""
+"A template with that name already exists. Replacing it gives it this chart's "
+"current look. Charts that already use it keep theirs."
+msgstr ""
+"Шаблон с таким именем уже существует. После замены он получит текущий вид "
+"этого графика. Графики, которые уже его используют, сохранят свой вид."
+
+#: src/ui/drawing/template_save.rs
 msgid ""
 "A template with that name already exists. Replacing it gives it this "
 "drawing's style and text. Drawings that already use it keep theirs."
@@ -842,7 +834,7 @@ msgstr ""
 "этого рисунка. Рисунки, которые уже его используют, сохранят свой стиль и "
 "текст."
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/template_save.rs
 msgid ""
 "A template with that name already exists. Replacing it gives it this "
 "drawing's style. Drawings that already use it keep theirs."
@@ -881,6 +873,10 @@ msgstr "Скользящий стоп, ускоряющийся по напра�
 #: src/model/pine/bundled/mod.rs
 msgid "A volume-weighted RSI, 0 to 100."
 msgstr "Взвешенный по объёму RSI от 0 до 100."
+
+#: src/pine_studio/drawer/intro.rs
+msgid "A warning lets it run."
+msgstr "С предупреждением он запускается."
 
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid ""
@@ -981,6 +977,18 @@ msgstr "Период ATR"
 #: src/ui/settings/window.rs
 msgid "About"
 msgstr "О программе"
+
+#: src/ui/pine/metric_help.rs
+msgid "About 5% of the runs ended at this result or better."
+msgstr "Около 5% прогонов закончились таким результатом или лучше."
+
+#: src/ui/pine/metric_help.rs
+msgid "About 5% of the runs ended at this result or worse."
+msgstr "Около 5% прогонов закончились таким результатом или хуже."
+
+#: src/ui/pine/metric_help.rs
+msgid "About 5% of the runs fell deeper than this at some point."
+msgstr "Около 5% прогонов в какой-то момент падали глубже."
 
 #: src/ui/settings/brokers.rs
 msgid "About this key"
@@ -2185,6 +2193,10 @@ msgstr "Уровень оповещения должен быть больше �
 msgid "An alert that fires once waits here until you re-enable it."
 msgstr "Оповещение, сработавшее один раз, ожидает здесь повторной активации."
 
+#: src/pine_studio/drawer/intro.rs
+msgid "An error stops the script from running."
+msgstr "Ошибка не даёт скрипту запуститься."
+
 #: src/trading/broker/backend.rs
 msgid "An estimate: {assets} could not be priced and is left out."
 msgstr "Оценка: активы {assets} не удалось оценить, и они исключены."
@@ -2254,6 +2266,10 @@ msgstr "Годовые"
 #: src/ui/fundamentals/event_popover.rs
 msgid "Annual report"
 msgstr "Годовой отчёт"
+
+#: src/ui/pine/metric_help.rs
+msgid "Annual volatility"
+msgstr "Волатильность за год"
 
 #: src/mcp/transport/tls.rs
 msgid ""
@@ -2904,6 +2920,10 @@ msgstr "Доступные подстановки: {placeholders}"
 msgid "Available {available}, used {used}"
 msgstr "Доступно {available}, использовано {used}"
 
+#: src/ui/drawing/content/sheet.rs
+msgid "Avatars provided by Unavatar"
+msgstr "Аватары предоставлены Unavatar"
+
 #: src/pine_studio/profiler/marks.rs
 msgid "Average"
 msgstr "Среднее"
@@ -2924,6 +2944,16 @@ msgstr "Средняя цена"
 msgid "Average high-low"
 msgstr "Средний диапазон High–Low"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Average monthly return of the trades above the risk-free rate, divided by "
+"how much the returns vary. Runs under three months use daily returns. Needs "
+"at least two trades. Higher is better."
+msgstr ""
+"Средняя месячная доходность сделок сверх безрисковой ставки, делённая на "
+"разброс доходностей. Если прогон короче трёх месяцев, берутся дневные "
+"доходности. Нужны минимум две сделки. Чем выше, тем лучше."
+
 #: src/ui/chart/settings/style.rs
 msgid "Averaged over the market's bars, as of the newest."
 msgstr "Усреднено по барам рынка на момент самого нового бара."
@@ -2932,9 +2962,13 @@ msgstr "Усреднено по барам рынка на момент само
 msgid "Avg Cost"
 msgstr "Ср. цена покупки"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Avg trade"
 msgstr "Ср. сделка"
+
+#: src/ui/pine/metric_help.rs
+msgid "Avg win / avg loss"
+msgstr "Ср. прибыль / ср. убыток"
 
 #: src/ui/watchlist/sidebar/detail.rs
 msgid "Avg. volume (30D)"
@@ -3635,7 +3669,7 @@ msgstr "Кнопки и счётчики"
 msgid "Buy"
 msgstr "Покупка"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Buy & hold"
 msgstr "Купить и держать"
 
@@ -3706,6 +3740,18 @@ msgstr "Автор: {author} · {license}"
 #: src/ui/drawing/properties/coordinates.rs
 msgid "C"
 msgstr "C"
+
+#: src/ui/pine/metric_help.rs
+msgid "CAGR"
+msgstr "CAGR"
+
+#: src/pine_studio/drawer/figures.rs
+msgid ""
+"CAGR and Calmar need a run of 30 days, Omega and annual volatility 30 daily "
+"returns."
+msgstr ""
+"Для CAGR и коэффициента Кальмара нужен прогон в 30 дней, для Омеги и "
+"волатильности за год — 30 дневных доходностей."
 
 #: src/model/pine/bundled/mod.rs
 msgid "CCI"
@@ -3787,6 +3833,10 @@ msgstr "Выноска"
 msgid "Calls"
 msgstr "Коллы"
 
+#: src/ui/pine/metric_help.rs
+msgid "Calmar"
+msgstr "Коэф. Кальмара"
+
 #: src/ui/settings/mcp/clients.rs
 msgid "Can be used from other machines"
 msgstr "Может использоваться с других устройств"
@@ -3822,6 +3872,7 @@ msgstr "Канадский доллар"
 
 #: src/pine_studio/profiler/ui.rs src/pine_studio/sheets.rs
 #: src/ui/alert/editor.rs src/ui/alert/pine_editor.rs src/ui/broker/panel.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/go_to_sheet/tests.rs
 #: src/ui/chart/settings/compare.rs src/ui/chart/settings/templates/mod.rs
 #: src/ui/drawing/content/sheet.rs src/ui/drawing/properties/mod.rs
 #: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
@@ -3838,6 +3889,7 @@ msgstr "Канадский доллар"
 #: src/ui/tradingview/welcome/mod.rs src/ui/watchlist/sidebar/modals.rs
 #: src/ui/webhook/editor.rs src/ui/window/update_sheet/mod.rs
 #: src/ui/workspace/layout_prompts.rs src/workspace/chart/snapshot/mod.rs
+#: src/workspace/mod.rs
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -4088,7 +4140,7 @@ msgstr "Сертификат"
 msgid "Chaikin Money Flow"
 msgstr "Денежный поток Чайкина"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "Chance of a loss"
 msgstr "Вероятность убытка"
 
@@ -5014,11 +5066,12 @@ msgid "Clock resolution"
 msgstr "Точность таймера"
 
 #: src/pine_studio/editor/diff_view.rs src/pine_studio/editor/find.rs
-#: src/ui/chart/symbol_picker/footer.rs src/ui/indicator_picker/footer.rs
-#: src/ui/kit/dialog/mod.rs src/ui/paper/tables.rs
-#: src/ui/pine/settings_popover.rs src/ui/settings/data_sources/words.rs
-#: src/ui/setup/mod.rs src/ui/snapshot_studio/window/mod.rs
-#: src/ui/tradingview/done.rs src/ui/window/chrome.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/symbol_picker/footer.rs
+#: src/ui/indicator_picker/footer.rs src/ui/kit/dialog/mod.rs
+#: src/ui/paper/tables.rs src/ui/pine/settings_popover.rs
+#: src/ui/settings/data_sources/words.rs src/ui/setup/mod.rs
+#: src/ui/snapshot_studio/window/mod.rs src/ui/tradingview/done.rs
+#: src/ui/window/chrome.rs
 msgid "Close"
 msgstr "Закрыть"
 
@@ -5158,7 +5211,7 @@ msgstr "Зафиксированный P&L: {amount}"
 msgid "Closed options"
 msgstr "Закрытые опционы"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Closed trades"
 msgstr "Закрытые сделки"
 
@@ -5188,6 +5241,13 @@ msgstr "Клевер"
 #: src/pine_studio/profiler/marks.rs
 msgid "Code block: lines {first}–{last}"
 msgstr "Блок кода: строки {first}–{last}"
+
+#: src/model/watchlist/text.rs
+msgid ""
+"CoinGecko coins are written by their id, like bitcoin or wrapped-bitcoin"
+msgstr ""
+"Монеты CoinGecko записываются их идентификатором, например bitcoin или "
+"wrapped-bitcoin"
 
 #: src/trading/paper/backend.rs
 msgid ""
@@ -5315,8 +5375,7 @@ msgstr "Комментарий"
 msgid "Comments"
 msgstr "Комментарии"
 
-#: src/pine_studio/drawer/figures.rs src/ui/paper/account_sheet.rs
-#: src/ui/pine/report.rs
+#: src/ui/paper/account_sheet.rs src/ui/pine/metric_help.rs
 msgid "Commission"
 msgstr "Комиссия"
 
@@ -5770,9 +5829,9 @@ msgstr "Скопировано: {text}"
 
 #: src/native_bridge.rs src/pine_studio/editor/navigation.rs
 #: src/pine_studio/menu_bar/edit.rs src/ui/chart/object_tree/mod.rs
-#: src/ui/drawing/layer/menu.rs src/ui/kit/text_edit/menu.rs
-#: src/ui/settings/about.rs src/ui/settings/mcp/server.rs
-#: src/ui/watchlist/sidebar/mod.rs
+#: src/ui/doji/transcript.rs src/ui/drawing/layer/menu.rs
+#: src/ui/kit/text_edit/menu.rs src/ui/settings/about.rs
+#: src/ui/settings/mcp/server.rs src/ui/watchlist/sidebar/mod.rs
 msgid "Copy"
 msgstr "Копировать"
 
@@ -6901,6 +6960,10 @@ msgstr "Свои источники"
 msgid "Custom pattern"
 msgstr "Свой шаблон"
 
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "Custom range"
+msgstr "Свой период"
+
 #: src/model/mcp/activity.rs
 msgid "Custom range…"
 msgstr "Свой диапазон…"
@@ -6952,6 +7015,10 @@ msgstr "DEX"
 #: src/ui/chart/symbol_picker/search.rs
 msgid "DEX & aggregators"
 msgstr "DEX и агрегаторы"
+
+#: src/model/watchlist/text.rs
+msgid "DEXScreener markets are written as a pool address, like solana/ADDRESS"
+msgstr "Рынки DEXScreener записываются адресом пула, например solana/АДРЕС"
 
 #: src/ui/settings/network/dns.rs
 msgid "DNS over HTTPS"
@@ -7015,8 +7082,9 @@ msgid "Database name"
 msgstr "Имя базы данных"
 
 #: src/pine_studio/debug/panel/bar_break.rs src/ui/brokers/ibkr/expiries.rs
-#: src/ui/chart/settings/appearance.rs src/ui/portfolio/asset_detail.rs
-#: src/ui/portfolio/import_preview.rs src/ui/portfolio/transactions.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/settings/appearance.rs
+#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/import_preview.rs
+#: src/ui/portfolio/transactions.rs
 msgid "Date"
 msgstr "Дата"
 
@@ -8122,7 +8190,7 @@ msgid ""
 msgstr ""
 "Нарисуйте инструментом слева или добавьте индикатор, и он появится здесь."
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "Drawdown, worst 5%"
 msgstr "Просадка, худшие 5%"
 
@@ -8834,6 +8902,14 @@ msgstr "Введите адрес этого компьютера для про�
 #: src/model/chart/snapshot/mod.rs
 msgid "Enter the address uploads are sent to."
 msgstr "Введите адрес, на который отправляются загрузки."
+
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "Enter the date as YYYY-MM-DD and the time as HH:MM."
+msgstr "Введите дату в формате ГГГГ-ММ-ДД, а время — ЧЧ:ММ."
+
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "Введите дату в формате ГГГГ-ММ-ДД."
 
 #: src/ui/settings/network/mod.rs
 msgid "Enter the proxy's host name or address."
@@ -9682,7 +9758,7 @@ msgstr "Фильтр или ввод имени модели"
 msgid "Filters"
 msgstr "Фильтры"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Final equity"
 msgstr "Итоговый капитал"
 
@@ -10094,7 +10170,7 @@ msgstr "Бесплатно, без аккаунта"
 msgid "Frequency"
 msgstr "Периодичность"
 
-#: src/ui/mcp/activity.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/mcp/activity.rs
 msgid "From"
 msgstr "От"
 
@@ -10190,6 +10266,14 @@ msgstr "GMT+2/+3, лето США"
 #: src/ui/settings/graphics.rs
 msgid "GPU"
 msgstr "GPU"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Gain or loss of the positions still open at the last bar. It is not final "
+"until they close."
+msgstr ""
+"Прибыль или убыток позиций, ещё открытых на последнем баре. До их закрытия "
+"результат не окончательный."
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Gamma"
@@ -10361,6 +10445,10 @@ msgstr ""
 msgid "Global (okx.com)"
 msgstr "Глобальный (okx.com)"
 
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/go_to_sheet/tests.rs
+msgid "Go to"
+msgstr "Перейти"
+
 #: src/ui/settings/broker_words.rs
 msgid ""
 "Go to API keys and create a Secret API key for the portfolio you want to "
@@ -10373,6 +10461,14 @@ msgstr ""
 #: src/pine_studio/menu_bar/edit.rs
 msgid "Go to Definition"
 msgstr "Перейти к определению"
+
+#: src/ui/chart/buttons.rs
+msgid "Go to date"
+msgstr "Перейти к дате"
+
+#: src/model/chart/context/mod.rs
+msgid "Go to date…"
+msgstr "Перейти к дате…"
 
 #: src/pine_studio/drawer/mod.rs
 msgid "Go to line {line}"
@@ -10469,6 +10565,14 @@ msgstr "Группа {number}"
 #: src/workspace/chart/context/mod.rs
 msgid "Groups nest up to {number} deep."
 msgstr "Группы можно вкладывать не глубже {number} уровней."
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Growth of the account per year, compounded, over all the bars of the run, "
+"those before the first trade included."
+msgstr ""
+"Рост счёта за год с учётом сложного процента, по всем барам прогона, включая "
+"бары до первой сделки."
 
 #: src/ui/fundamentals/financials/dividends.rs
 msgid "Growth, last full year"
@@ -10727,6 +10831,18 @@ msgstr ""
 #: src/ui/portfolio/statistics/range.rs src/ui/settings/data_sources/words.rs
 msgid "High"
 msgstr "Макс"
+
+#: src/ui/chart/settings/canvas.rs
+msgid "High and low"
+msgstr "Максимум и минимум"
+
+#: src/model/chart/context/mod.rs
+msgid "High and low price labels"
+msgstr "Метки максимальной и минимальной цены"
+
+#: src/model/chart/context/mod.rs
+msgid "High and low price lines"
+msgstr "Линии максимальной и минимальной цены"
 
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "High column"
@@ -10991,6 +11107,23 @@ msgstr ""
 msgid "How many rows the range is cut into."
 msgstr "На сколько строк разбит диапазон."
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"How many ticks worse market and stop orders fill, as the script sets it. "
+"With none, the result assumes perfect fills."
+msgstr ""
+"На сколько тиков хуже исполняются рыночные и стоп-ордера, как задано в "
+"скрипте. Если проскальзывания нет, результат предполагает идеальное "
+"исполнение."
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"How many trades were closed. The fewer there are, the less the other figures "
+"prove. A partial exit counts as a trade of its own."
+msgstr ""
+"Сколько сделок закрыто. Чем их меньше, тем меньше доказывают остальные "
+"показатели. Частичный выход считается отдельной сделкой."
+
 #: src/pine_studio/bar.rs
 msgid "How much history the script runs over"
 msgstr "Сколько истории обрабатывает скрипт"
@@ -11010,6 +11143,14 @@ msgid ""
 msgstr ""
 "Какая часть шкалы времени видна на изображении. Перетащите линейку влево для "
 "приближения, вправо для отдаления; двойной клик — сброс."
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"How much the daily returns vary, scaled to a year, open positions included. "
+"Lower means a steadier account. A bar longer than a day gives one return."
+msgstr ""
+"Насколько меняются дневные доходности, в пересчёте на год, с учётом открытых "
+"позиций. Чем меньше, тем ровнее счёт. Бар длиннее дня даёт одну доходность."
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "How much the ranges and the path wander, in percent."
@@ -12064,7 +12205,7 @@ msgstr "LIVE {tag}"
 msgid "LIVE · {name}"
 msgstr "LIVE · {name}"
 
-#: src/ui/drawing/properties/forecast_pages.rs
+#: src/ui/chart/settings/canvas.rs src/ui/drawing/properties/forecast_pages.rs
 msgid "Label"
 msgstr "Метка"
 
@@ -12176,15 +12317,15 @@ msgid "Last payment date"
 msgstr "Последняя дата выплаты"
 
 #: src/model/watchlist/mod.rs src/ui/brokers/ibkr/cards.rs
-#: src/ui/fundamentals/financials/overview.rs
+#: src/ui/chart/settings/canvas.rs src/ui/fundamentals/financials/overview.rs
 msgid "Last price"
 msgstr "Последняя цена"
 
-#: src/model/chart/context/mod.rs src/ui/chart/settings/canvas.rs
+#: src/model/chart/context/mod.rs
 msgid "Last price label"
 msgstr "Метка последней цены"
 
-#: src/model/chart/context/mod.rs src/ui/chart/settings/canvas.rs
+#: src/model/chart/context/mod.rs
 msgid "Last price line"
 msgstr "Линия последней цены"
 
@@ -12470,6 +12611,14 @@ msgstr ""
 "80 — перекупленность, ниже 20 — перепроданность; новый экстремум цены, не "
 "подтверждённый MFI, указывает на дивергенцию. Требует данных об объёме."
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Like the Sharpe ratio, but only returns below the risk-free rate count as "
+"risk. Higher is better."
+msgstr ""
+"Как коэффициент Шарпа, но риском считаются только доходности ниже "
+"безрисковой ставки. Чем выше, тем лучше."
+
 #: src/model/broker/ticket.rs
 msgid "Limit"
 msgstr "Лимит"
@@ -12487,7 +12636,8 @@ msgstr "Лимит, только мейкер (post-only)"
 msgid "Limited"
 msgstr "Ограничено"
 
-#: src/ui/chart/settings/overlay.rs src/ui/drawing/properties/style.rs
+#: src/ui/chart/settings/canvas.rs src/ui/chart/settings/overlay.rs
+#: src/ui/drawing/properties/style.rs
 msgid "Line"
 msgstr "Линия"
 
@@ -12961,6 +13111,10 @@ msgstr "Загрузка моделей…"
 msgid "Loading older candles for the replay…"
 msgstr "Загрузка более ранних свечей для воспроизведения…"
 
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "Loading older history…"
+msgstr "Загрузка более ранней истории…"
+
 #: src/ui/portfolio/overview/hero.rs
 msgid "Loading portfolio value…"
 msgstr "Загрузка стоимости портфеля…"
@@ -13044,6 +13198,10 @@ msgstr ""
 #: src/ui/replay/overlay.rs
 msgid "Logs"
 msgstr "Логи"
+
+#: src/ui/pine/logs_view/mod.rs
+msgid "Logs cleared"
+msgstr "Журналы очищены"
 
 #: src/ui/chart/card/logs_range.rs
 msgid "Logs · drag over the bars"
@@ -13455,7 +13613,7 @@ msgstr "Сопоставить…"
 msgid "Max"
 msgstr "Макс."
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Max drawdown"
 msgstr "Макс. просадка"
 
@@ -13517,11 +13675,11 @@ msgstr "Медиана"
 msgid "Median color"
 msgstr "Цвет медианы"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "Median drawdown"
 msgstr "Медианная просадка"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "Median result"
 msgstr "Медианный результат"
 
@@ -13704,6 +13862,10 @@ msgstr "Пропуски и пересмотры считаются по пос�
 #: src/model/portfolio/csv.rs
 msgid "Missing columns: {columns}."
 msgstr "Отсутствуют столбцы: {columns}."
+
+#: src/ui/drawing/layer/menu.rs
+msgid "Mixed"
+msgstr "Разные"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Mode"
@@ -13979,7 +14141,7 @@ msgstr "Моя серия"
 msgid "My templates"
 msgstr "Мои шаблоны"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/properties/templates.rs src/ui/drawing/template_save.rs
 msgid "My {tool}"
 msgstr "Мой инструмент: {tool}"
 
@@ -14119,9 +14281,15 @@ msgstr "Чистая маржа"
 msgid "Net proceeds"
 msgstr "Чистая выручка"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Net profit"
 msgstr "Чистая прибыль"
+
+#: src/ui/pine/metric_help.rs
+msgid "Net profit per closed trade. A small one can vanish with higher costs."
+msgstr ""
+"Чистая прибыль на одну закрытую сделку. Небольшая может исчезнуть при более "
+"высоких издержках."
 
 #: src/pine_studio/drawer/figures.rs
 msgid "Net profit {net}, {ret}"
@@ -14252,6 +14420,10 @@ msgstr "Новое в DegenView"
 #: src/ui/workspace/toolbar.rs
 msgid "New layout"
 msgstr "Новый макет"
+
+#: src/ui/pine/logs_view/mod.rs
+msgid "New messages appear here as the script writes them."
+msgstr "Новые сообщения появляются здесь по мере того, как скрипт их пишет."
 
 #: src/ui/trade/panel_header.rs
 msgid "New order"
@@ -14843,7 +15015,7 @@ msgstr "Сохранённых чатов пока нет."
 msgid "No saved scripts yet. Open Pine Studio to write one."
 msgstr "Нет сохранённых скриптов. Откройте Pine Studio для написания."
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/layer/menu.rs src/ui/drawing/properties/templates.rs
 msgid "No saved templates yet"
 msgstr "Сохранённых шаблонов пока нет"
 
@@ -15582,6 +15754,10 @@ msgid "Older half {older} · newer half {newer} · the halves differ"
 msgstr ""
 "Старая половина {older} · новая половина {newer} · половины различаются"
 
+#: src/ui/chart/go_to_sheet/tests.rs src/workspace/go_to/mod.rs
+msgid "Older history could not be loaded. Try again."
+msgstr "Не удалось загрузить более раннюю историю. Повторите попытку."
+
 #: src/ui/window/update_sheet/mod.rs
 msgid "Older versions are not listed here."
 msgstr "Более старые версии здесь не показаны."
@@ -15597,6 +15773,10 @@ msgstr "Сначала старые: нажмите, чтобы показать
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "Oldest rows come first"
 msgstr "Сначала идут самые старые строки"
+
+#: src/ui/pine/metric_help.rs
+msgid "Omega"
+msgstr "Коэф. Омега"
 
 #: src/ui/settings/market_data.rs
 msgid "On"
@@ -15937,7 +16117,7 @@ msgstr "Открыть макет"
 msgid "Open MetaTrader 5 and sign in to see its prices"
 msgstr "Откройте MetaTrader 5 и войдите в аккаунт, чтобы увидеть цены"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Open P&L"
 msgstr "Нереализ. P&L"
 
@@ -17656,9 +17836,16 @@ msgstr "Профилирование…"
 msgid "Profiling… {done} of {total} bars"
 msgstr "Профилирование… {done} из {total} баров"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Profit factor"
 msgstr "Фактор прибыли"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Profit of the closed trades after costs. The percentage also counts open "
+"positions."
+msgstr ""
+"Прибыль закрытых сделок после издержек. Процент учитывает и открытые позиции."
 
 #: src/trading/broker/backend.rs
 msgid "Profit or loss of the open positions at the mark price"
@@ -18258,6 +18445,10 @@ msgstr "Записать покупку, продажу или перевод э
 msgid "Record date"
 msgstr "Дата фиксации реестра"
 
+#: src/ui/pine/metric_help.rs
+msgid "Recovery factor"
+msgstr "Фактор восстановления"
+
 #: src/model/drawings/tool.rs
 msgid "Rectangle"
 msgstr "Прямоугольник"
@@ -18754,8 +18945,8 @@ msgstr "Ренко"
 msgid "Repeat"
 msgstr "Повторения"
 
-#: src/ui/drawing/content/sheet.rs src/ui/drawing/layer/menu.rs
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/chart/settings/templates/mod.rs src/ui/drawing/content/sheet.rs
+#: src/ui/drawing/layer/menu.rs src/ui/drawing/template_save.rs
 msgid "Replace"
 msgstr "Заменить"
 
@@ -18787,13 +18978,18 @@ msgstr "Заменить пароль"
 msgid "Replace {market}"
 msgstr "Заменить {market}"
 
-#: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
+#: src/ui/chart/settings/templates/mod.rs src/ui/drawing/properties/tests.rs
+#: src/ui/drawing/template_save.rs
 msgid "Replace “{name}”?"
 msgstr "Заменить «{name}»?"
 
 #: src/ui/drawing/properties/templates.rs
 msgid "Replaced “{name}”"
 msgstr "«{name}» заменён"
+
+#: src/ui/chart/settings/templates/mod.rs
+msgid "Replaced “{name}”."
+msgstr "«{name}» заменён."
 
 #: src/ui/chart/settings/templates/mod.rs
 msgid ""
@@ -18984,7 +19180,7 @@ msgstr "Сбросить к значениям по умолчанию"
 msgid "Reset to default"
 msgstr "Сбросить по умолчанию"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/layer/menu.rs src/ui/drawing/properties/templates.rs
 msgid "Reset to the default style"
 msgstr "Сбросить к стилю по умолчанию"
 
@@ -19168,6 +19364,14 @@ msgstr "Повторить регистрацию"
 msgid "Return"
 msgstr "Return"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Return from buying at the first trade's entry price and holding to the last "
+"bar, without costs."
+msgstr ""
+"Доходность, если купить по цене входа первой сделки и держать до последнего "
+"бара, без издержек."
+
 #: src/ui/fundamentals/labels.rs
 msgid "Return of capital"
 msgstr "Возврат капитала"
@@ -19198,6 +19402,16 @@ msgstr ""
 #: src/ui/fundamentals/financials/overview.rs
 msgid "Returns and debt"
 msgstr "Рентабельность и долг"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Returns of the good days added up, divided by those of the bad days, open "
+"positions included. Above 1 the good days outweigh the bad. A bar longer "
+"than a day counts as one."
+msgstr ""
+"Сумма доходностей хороших дней, делённая на сумму доходностей плохих, с "
+"учётом открытых позиций. Выше 1 перевешивают хорошие дни. Бар длиннее дня "
+"считается за один день."
 
 #: src/ui/portfolio/tab/bar.rs
 msgid "Reveal portfolio values"
@@ -19368,6 +19582,10 @@ msgstr "Растущий объём"
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Risk"
 msgstr "Риск"
+
+#: src/pine_studio/drawer/figures.rs
+msgid "Risk and return"
+msgstr "Риск и доходность"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Risk first"
@@ -19559,7 +19777,7 @@ msgstr "Биржевые дни Саудовской Аравии"
 #: src/pine_studio/menu_bar/file.rs src/ui/alert/pine_editor.rs
 #: src/ui/chart/settings/templates/mod.rs
 #: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
-#: src/ui/settings/data_sources/push.rs
+#: src/ui/drawing/template_save.rs src/ui/settings/data_sources/push.rs
 #: src/ui/settings/data_sources/sheet/mod.rs src/ui/workspace/layout_prompts.rs
 msgid "Save"
 msgstr "Сохранить"
@@ -19585,11 +19803,11 @@ msgstr "Сохраните макет через меню макетов, и о�
 msgid "Save a script over its saved version"
 msgstr "Сохранить скрипт поверх сохранённой версии"
 
-#: src/ui/chart/settings/templates/mod.rs
+#: src/ui/chart/settings/templates/mod.rs src/ui/drawing/template_save.rs
 msgid "Save as Template"
 msgstr "Сохранить как шаблон"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/layer/menu.rs src/ui/drawing/properties/templates.rs
 msgid "Save as template…"
 msgstr "Сохранить как шаблон…"
 
@@ -20607,6 +20825,22 @@ msgstr "Поделитесь изображением графика и выбе
 msgid "Share count unknown"
 msgstr "Число акций неизвестно"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Share of the closed trades that made money. How large the wins and losses "
+"are matters as much."
+msgstr ""
+"Доля закрытых сделок с прибылью. Не менее важно, насколько велики выигрыши и "
+"убытки."
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Share of the runs that ended with less than the starting capital. Zero does "
+"not rule out a loss in trading."
+msgstr ""
+"Доля прогонов, которые закончились с капиталом ниже начального. Ноль не "
+"исключает убытка в торговле."
+
 #: src/ui/fundamentals/labels.rs
 msgid "Share repurchases"
 msgstr "Выкуп акций"
@@ -20640,9 +20874,9 @@ msgstr "Публикация выключена"
 msgid "Sharing to {host}"
 msgstr "Публикация на {host}"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
-msgid "Sharpe ratio"
-msgstr "Коэффициент Шарпа"
+#: src/ui/pine/metric_help.rs
+msgid "Sharpe"
+msgstr "Коэф. Шарпа"
 
 #: src/model/app_theme/color.rs
 msgid "Sheets and dialogs"
@@ -20753,6 +20987,14 @@ msgstr "Показать все рисунки"
 #: src/ui/drawing/properties/style.rs
 msgid "Show an emoji on the marker at the anchor."
 msgstr "Показывать эмодзи на маркере в точке привязки."
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "Show as heatmap"
+msgstr "Показать тепловой картой"
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "Show as list"
+msgstr "Показать списком"
 
 #: src/ui/brokers/ibkr/data.rs
 msgid "Show as table"
@@ -21297,7 +21539,7 @@ msgstr[2] ""
 msgid "Skull"
 msgstr "Череп"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Slippage"
 msgstr "Проскальзывание"
 
@@ -21400,6 +21642,10 @@ msgstr "Ближайшая экспирация"
 #: src/ui/watchlist/sidebar/header.rs src/ui/watchlist/sidebar/menus.rs
 msgid "Sort By"
 msgstr "Сортировка"
+
+#: src/ui/pine/metric_help.rs
+msgid "Sortino"
+msgstr "Коэф. Сортино"
 
 #: src/ui/alert/editor.rs src/ui/alert/pine_editor.rs src/ui/settings/window.rs
 msgid "Sound"
@@ -22355,11 +22601,11 @@ msgid "Template"
 msgstr "Шаблон"
 
 #: src/ui/chart/settings/templates/mod.rs
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/properties/templates.rs src/ui/drawing/template_save.rs
 msgid "Template name"
 msgstr "Название шаблона"
 
-#: src/ui/chart/settings/templates/mod.rs
+#: src/ui/chart/settings/templates/mod.rs src/ui/drawing/layer/menu.rs
 msgid "Templates"
 msgstr "Шаблоны"
 
@@ -22773,6 +23019,10 @@ msgstr "Не удаётся прочитать ключ TLS: {error}"
 msgid "The TradingView app’s data wasn’t found on this computer."
 msgstr "Данные приложения TradingView на этом компьютере не найдены."
 
+#: src/ui/pine/metric_help.rs
+msgid "The account at the last bar, open positions included."
+msgstr "Счёт на последнем баре вместе с открытыми позициями."
+
 #: src/ui/trade/order_sheet/form.rs
 msgid "The account cannot afford the smallest order here."
 msgstr "На счёте недостаточно средств для минимального ордера здесь."
@@ -22839,6 +23089,14 @@ msgstr ""
 "Средневзвешенная по объёму цена с начала дня с полосами на расстоянии, "
 "кратном стандартному отклонению по объёму. Трейдеры используют её как "
 "справедливую цену сессии. Требуются данные об объёме."
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"The average winning trade divided by the average losing one. Below 1 the "
+"strategy has to win more often than it loses."
+msgstr ""
+"Средняя прибыльная сделка, делённая на среднюю убыточную. Ниже 1 стратегии "
+"нужно выигрывать чаще, чем проигрывать."
 
 #: src/ui/chart/settings/appearance.rs
 msgid "The axis reads prices; equal price differences are equally tall."
@@ -22990,7 +23248,7 @@ msgstr "График за этим окном обновляется по мер
 msgid "The chart changed while the menu was open, so nothing was done."
 msgstr "График изменился, пока меню было открыто, поэтому ничего не выполнено."
 
-#: src/workspace/pine/logs/mod.rs
+#: src/workspace/go_to/mod.rs src/workspace/pine/logs/mod.rs
 msgid "The chart has no bars to scroll to."
 msgstr "На графике нет баров для прокрутки."
 
@@ -23169,10 +23427,6 @@ msgstr ""
 "гистограмма расхождения. Гистограмма темнее при росте импульса. Пересечение "
 "линии MACD и её сигнала — классический триггер."
 
-#: src/ui/chart/settings/canvas.rs
-msgid "The dotted line across the chart at the last price."
-msgstr "Точечная линия через весь график на уровне последней цены."
-
 #: src/service/update/archive.rs
 msgid "The download contains an unsafe file path."
 msgstr "Загруженный файл содержит небезопасный путь."
@@ -23302,6 +23556,14 @@ msgid ""
 msgstr ""
 "Для heartbeat нужны сообщение без ключа и целое число секунд от 1 до 3600."
 
+#: src/ui/chart/settings/canvas.rs
+msgid ""
+"The highest and lowest prices in view: their labels on the price axis and "
+"their lines across the chart."
+msgstr ""
+"Самая высокая и самая низкая цена в видимой области: их метки на ценовой "
+"шкале и линии через весь график."
+
 #: src/model/pine/bundled/mod.rs
 msgid "The highest high and lowest low of the last N bars."
 msgstr "Максимум и минимум за последние N баров."
@@ -23396,6 +23658,14 @@ msgstr "Ключ остаётся в Связке ключей этого Mac."
 msgid "The key stays in this computer's secure storage."
 msgstr "Ключ остаётся в защищённом хранилище этого компьютера."
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"The largest fall of the equity from a peak, in percent of that peak and in "
+"money. Smaller is better."
+msgstr ""
+"Самое большое падение капитала от пика, в процентах от этого пика и в "
+"деньгах. Чем меньше, тем лучше."
+
 #: src/ui/workspace/toolbar.rs
 msgid "The last autosave could not be written. Choose Save layout."
 msgstr "Не удалось записать автосохранение. Выберите «Сохранить макет»."
@@ -23403,10 +23673,6 @@ msgstr "Не удалось записать автосохранение. Вы�
 #: src/ui/brokers/ibkr/activity.rs
 msgid "The last fills the statement carries, newest first."
 msgstr "Последние исполнения из отчёта, сначала новые."
-
-#: src/ui/chart/settings/canvas.rs
-msgid "The last price's tag on the price axis."
-msgstr "Метка последней цены на шкале цен."
 
 #: src/ui/chart/settings/canvas.rs
 msgid "The last price's tag shows the price alone."
@@ -23490,6 +23756,18 @@ msgstr "Совпадение, на котором находится панел�
 msgid "The messages hold no rows that can be read: {error}"
 msgstr "В сообщениях нет строк, которые можно прочитать: {error}"
 
+#: src/ui/pine/metric_help.rs
+msgid "The middle of the runs' largest drawdowns: half of them fell deeper."
+msgstr "Середина наибольших просадок по прогонам: половина падала глубже."
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"The middle result of the simulation: half the runs ended above it, half "
+"below."
+msgstr ""
+"Середина результатов симуляции: половина прогонов закончилась выше, половина "
+"ниже."
+
 #: src/pine_studio/ai/mod.rs src/ui/settings/ai.rs
 msgid "The model list stopped unexpectedly."
 msgstr "Загрузка списка моделей неожиданно прервалась."
@@ -23523,6 +23801,14 @@ msgstr "Множитель должен быть числом, отличным 
 #: src/ui/workspace/layout_prompts.rs
 msgid "The name is also the tab title."
 msgstr "Имя также является заголовком вкладки."
+
+#: src/ui/chart/settings/canvas.rs
+msgid ""
+"The newest price: its label on the price axis and its line across the chart. "
+"It takes the color of the price change."
+msgstr ""
+"Последняя цена: её метка на ценовой шкале и линия через весь график. "
+"Принимает цвет изменения цены."
 
 #: src/ui/chart/session_menu.rs
 msgid "The night is Blue Ocean's, one overnight venue."
@@ -24109,6 +24395,10 @@ msgstr "Межстрочный интервал в коде."
 msgid "The start is after the end, so nothing matches."
 msgstr "Начало позже конца, поэтому совпадений нет."
 
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "The start of the range is after its end."
+msgstr "Начало периода позже его конца."
+
 #: src/ui/brokers/ibkr/activity.rs
 msgid "The statement carries no fills."
 msgstr "В отчёте нет исполнений."
@@ -24435,8 +24725,9 @@ msgstr ""
 msgid "Thick line"
 msgstr "Толстая линия"
 
-#: src/ui/drawing/properties/fib_pages.rs src/ui/drawing/properties/levels.rs
-#: src/ui/drawing/properties/style.rs src/ui/drawing/properties/tests.rs
+#: src/ui/chart/settings/canvas.rs src/ui/drawing/properties/fib_pages.rs
+#: src/ui/drawing/properties/levels.rs src/ui/drawing/properties/style.rs
+#: src/ui/drawing/properties/tests.rs
 msgid "Thickness"
 msgstr "Толщина"
 
@@ -24561,6 +24852,11 @@ msgstr "Этот график нельзя сохранить как изобр�
 #: src/model/chart/context/mod.rs
 msgid "This chart has no bars that close on a clock"
 msgstr "На этом графике нет баров, закрывающихся по времени"
+
+#: src/workspace/go_to/mod.rs
+msgid "This chart has no bars that far back, so it went to the oldest one."
+msgstr ""
+"У этого графика нет столь ранних свечей, поэтому он перешёл к самой старой."
 
 #: src/model/broker/chart.rs
 msgid "This chart has no market to trade."
@@ -25163,7 +25459,7 @@ msgstr "Оттенки и тонкие линии"
 msgid "Tiny"
 msgstr "Малые"
 
-#: src/ui/mcp/activity.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/mcp/activity.rs
 msgid "To"
 msgstr "До"
 
@@ -25201,18 +25497,19 @@ msgstr ""
 #: src/ui/drawing/content/sheet.rs
 msgid ""
 "To show its text and the author's picture, DegenView sends this post's link "
-"to {host}, asks X's embed service for the author's picture and downloads it "
-"from X's image server. The few lines and the picture it gets back are kept "
-"on the card. Nothing else is sent: no account, no cookies, nothing about "
-"your charts."
+"to {host} and the author's handle to {avatar_host}, a service not run by X. "
+"Both see your IP address. The few lines and the picture they send back are "
+"kept on the card. Nothing else is sent: no account, no cookies, nothing "
+"about your charts."
 msgstr ""
-"Чтобы показать текст и аватар автора, DegenView отправляет ссылку на этот "
-"пост на {host}, запрашивает аватар через сервис встраивания X и скачивает "
-"его с сервера изображений X. Эти несколько строк и полученное изображение "
-"сохраняются на карточке. Больше ничего не отправляется: ни аккаунт, ни "
-"cookies, ни данные о ваших графиках."
+"Чтобы показать текст и фото автора, DegenView отправляет ссылку на эту "
+"публикацию на {host}, а имя пользователя автора — на {avatar_host}, сервис, "
+"не принадлежащий X. Оба видят ваш IP-адрес. Несколько строк и фото, которые "
+"они возвращают, сохраняются на карточке. Больше ничего не отправляется: ни "
+"учётная запись, ни cookie, ни сведения о ваших графиках."
 
 #: src/model/alert/feed.rs src/model/mcp/activity.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/go_to_sheet/tests.rs
 #: src/ui/chart/symbol_picker/options/rows.rs src/ui/kit/date_picker.rs
 msgid "Today"
 msgstr "Сегодня"
@@ -25330,6 +25627,14 @@ msgstr "Общая стоимость"
 #: src/ui/fundamentals/labels.rs
 msgid "Total debt"
 msgstr "Общий долг"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Total gains divided by total losses. Above 1 the trades made money, below 1 "
+"they lost it."
+msgstr ""
+"Сумма прибылей, делённая на сумму убытков. Выше 1 сделки заработали, ниже 1 "
+"потеряли."
 
 #: src/ui/fundamentals/labels.rs
 msgid "Total liabilities"
@@ -26944,6 +27249,14 @@ msgstr ""
 msgid "What could go wrong with this logic?"
 msgstr "Что может пойти не так с этой логикой?"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"What each order is charged, as the script sets it. With none, the result "
+"leaves out fees a real account pays."
+msgstr ""
+"Сколько берётся с каждого ордера, как задано в скрипте. Если комиссии нет, "
+"результат не учитывает расходы, которые несёт реальный счёт."
+
 #: src/ui/settings/network/mod.rs
 msgid "What goes through the proxy"
 msgstr "Что идёт через прокси"
@@ -26963,6 +27276,14 @@ msgstr "Что нужно спланировать?"
 #: src/ui/settings/sync.rs
 msgid "What syncs"
 msgstr "Что синхронизируется"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"What the account made, divided by its largest drawdown in money. Above 1 it "
+"made more than that fall, below 0 it lost."
+msgstr ""
+"Сколько заработал счёт, делённое на его наибольшую просадку в деньгах. Выше "
+"1 он заработал больше этого падения, ниже 0 потерял."
 
 #: src/ui/brokers/ibkr/data.rs
 msgid "What this query carries"
@@ -27192,7 +27513,7 @@ msgstr "Фракталы Вильямса"
 msgid "Win Rate"
 msgstr "Винрейт"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Win rate"
 msgstr "Винрейт"
 
@@ -27383,6 +27704,14 @@ msgstr "Годовой минимум"
 msgid "Yearly candles"
 msgstr "Годовые свечи"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Yearly growth divided by the deepest fall from a peak in percent. Above 1 a "
+"year's growth exceeds that fall, below 0 the account shrank."
+msgstr ""
+"Годовой рост, делённый на самое глубокое падение от пика в процентах. Выше 1 "
+"рост за год больше этого падения, ниже 0 счёт уменьшился."
+
 #: src/model/tab/link/mod.rs src/model/watchlist/mod.rs
 msgid "Yellow"
 msgstr "Жёлтый"
@@ -27529,26 +27858,26 @@ msgstr "Ваши списки и их разделы, сопоставленны
 #: src/ui/doji/transcript.rs
 msgid ""
 "Your messages, and what Doji reads to answer them (prices, drawings, scripts "
-"and chart pictures), are sent to Anthropic by the Claude Code on this "
-"computer, under your own Claude sign-in, which Doji never sees or keeps. "
-"Anthropic decides what a subscription may be used for: if in doubt, use an "
-"API key instead."
-msgstr ""
-"Ваши сообщения и то, что Doji читает для ответа (цены, рисунки, скрипты и "
-"изображения графиков), отправляются в Anthropic программой Claude Code на "
-"этом компьютере с вашим собственным входом в Claude, который Doji никогда не "
-"видит и не хранит. Anthropic решает, для чего можно использовать подписку: "
-"если сомневаетесь, используйте ключ API."
-
-#: src/ui/doji/transcript.rs
-msgid ""
-"Your messages, and what Doji reads to answer them (prices, drawings, scripts "
 "and chart pictures), are sent to the AI provider you chose in Settings ▸ AI. "
 "{stored}"
 msgstr ""
 "Ваши сообщения и то, что Doji читает для ответа (цены, рисунки, скрипты и "
 "изображения графиков), отправляются выбранному вами в «Настройки ▸ ИИ» "
 "поставщику ИИ. {stored}"
+
+#: src/ui/doji/transcript.rs
+msgid ""
+"Your messages, and what Doji reads to answer them (prices, drawings, scripts "
+"and chart pictures), go to whoever answers: your AI provider from Settings ▸ "
+"AI, or Anthropic through Claude Code under your own Claude sign-in, which "
+"Doji never sees or keeps. Anthropic decides what a subscription may be used "
+"for: if in doubt, use an API key."
+msgstr ""
+"Ваши сообщения и всё, что Doji читает для ответа (цены, рисунки, скрипты и "
+"изображения графиков), получает тот, кто отвечает: ваш провайдер ИИ из "
+"Настройки ▸ ИИ или, через Claude Code под вашим собственным входом в Claude, "
+"который Doji не видит и не хранит, компания Anthropic. Anthropic решает, для "
+"чего можно использовать подписку: если сомневаетесь, используйте ключ API."
 
 #: src/ui/settings/ai.rs
 msgid ""
@@ -28334,6 +28663,10 @@ msgstr "{amount} (трата)"
 #: src/ui/brokers/ibkr/cards.rs
 msgid "{amount} ({percent})"
 msgstr "{amount} ({percent})"
+
+#: src/model/labels.rs
+msgid "{amount} and up"
+msgstr "От {amount}"
 
 #: src/ui/chart/table_view.rs
 msgid "{amount} bar"
@@ -29952,6 +30285,7 @@ msgid "{label}: no limit. Set one"
 msgstr "{label}: без лимита. Задать"
 
 #: src/pine_studio/drawer/figures.rs src/ui/chart/session_stats_view/parts.rs
+#: src/ui/pine/metric_help.rs
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
 
@@ -31700,6 +32034,11 @@ msgctxt "fill with the market price"
 msgid "Market"
 msgstr "Рынок"
 
+#: src/model/labels.rs
+msgctxt "highest price tag"
+msgid "High"
+msgstr "Макс"
+
 #: src/pine_studio/debug/panel/lists.rs
 msgctxt "hit count field"
 msgid "n"
@@ -31749,6 +32088,11 @@ msgstr "Запись"
 msgctxt "logpoint tag"
 msgid "log"
 msgstr "лог"
+
+#: src/model/labels.rs
+msgctxt "lowest price tag"
+msgid "Low"
+msgstr "Мин"
 
 #: src/ui/broker/positions.rs
 msgctxt "margin mode"
@@ -32031,6 +32375,16 @@ msgstr "стоп"
 msgctxt "order type in a sentence"
 msgid "StopLimit"
 msgstr "стоп-лимит"
+
+#: src/model/paper/ticket.rs
+msgctxt "order unit"
+msgid "shares"
+msgstr "доли"
+
+#: src/model/paper/ticket.rs
+msgctxt "order unit"
+msgid "units"
+msgstr "ед."
 
 #: src/model/labels.rs
 msgctxt "overnight price tag"

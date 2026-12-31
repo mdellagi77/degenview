@@ -148,6 +148,12 @@ impl ChartWorkspace {
         let mut drawing_select: Option<(u64, Vec<u64>)> = None;
         let plus_held = self.open_plus_level();
         let mut drawing_put_down = false;
+        // The Ruler's measurement is the tab's, not one chart's: with Keep drawing off, the next
+        // press on any plot puts the tool down.
+        let ruler_on_tab = self
+            .charts
+            .iter()
+            .any(|chart| chart.drawings.iter().any(Drawing::is_ruler));
         let mut pressed_chart: Option<u64> = None;
         let picture_work = self.content.work_snapshot(self.focused);
         let mut picture_used = false;
@@ -171,6 +177,8 @@ impl ChartWorkspace {
         // The chart a script's point is being picked on answers with a crosshair.
         let asking_chart = self.script_setups.asking_chart();
         let drawing_defaults = self.drawing_templates().defaults().clone();
+        let drawing_templates = self.drawing_templates().book().clone();
+        let mut drawing_to_template: Option<Drawing> = None;
         let drawing_preview: Option<(u64, Drawing)> = self.tools.previewed_draft();
         let mut drawing_escape = false;
         // A click on an empty part of a plot lets go of the selected indicator.
@@ -437,6 +445,7 @@ impl ChartWorkspace {
                             .with_selection(selected)
                             .with_view(timeframe, hide_all_drawings)
                             .with_behavior(magnet, keep_drawing)
+                            .with_ruler_on_tab(ruler_on_tab)
                             .with_style_clipboard(style_clipboard)
                             .with_keys_blocked(dialog_open)
                             .with_price_step(chart.candles.last().and_then(|last| {
@@ -445,6 +454,7 @@ impl ChartWorkspace {
                             .with_daily(daily)
                             .with_cursor(cursor)
                             .with_defaults(&drawing_defaults)
+                            .with_templates(&drawing_templates)
                             .with_preview(
                                 drawing_preview
                                     .as_ref()
@@ -553,6 +563,9 @@ impl ChartWorkspace {
                         }
                         if let Some(price) = frame.alert_price {
                             drawing_alert = Some((chart_id, price));
+                        }
+                        if frame.save_template.is_some() {
+                            drawing_to_template = frame.save_template.take();
                         }
                         if frame.style_copied.is_some() {
                             drawing_style_copied = frame.style_copied;
@@ -754,6 +767,9 @@ impl ChartWorkspace {
             self.start_replay_on(Some(chart_id), picked_ms, &symbol, timeline);
         }
 
+        if let Some(drawing) = drawing_to_template {
+            self.ask_to_save_template(&drawing);
+        }
         for (chart_id, drawing) in drawing_commands {
             self.apply_drawing_commands(chart_id, drawing);
         }
@@ -796,10 +812,15 @@ impl ChartWorkspace {
         if drawing_put_down {
             self.put_down_tool();
         }
-        // One measurement at a time: the next press on another chart takes it off.
+        // One measurement at a time: the next press on another chart takes it off. The Ruler's goes
+        // with it while Keep drawing is on; off, it stays until the press that puts the tool down
+        // (`ends_measurement` in the drawing layer).
         if let Some(pressed) = pressed_chart {
-            for chart in &mut self.charts {
-                if chart.id != pressed {
+            let keep_drawing = self.tools.keeps_drawing();
+            for chart in self.charts.iter_mut().filter(|chart| chart.id != pressed) {
+                if keep_drawing {
+                    chart.drop_rulers();
+                } else {
                     chart.chart.end_measure();
                 }
             }
@@ -854,7 +875,7 @@ impl ChartWorkspace {
         if let Some((chart_id, drawing_id)) = drawing_properties_request {
             self.open_drawing_properties(chart_id, drawing_id);
         }
-        let esc_pressed = ui::kit::focus::escape_below_popups(ui.ctx());
+        let esc_pressed = ui::kit::focus::escape_uncovered(ui.ctx());
         if esc_pressed
             && !drawing_escape
             && !self.replay.is_choosing_date()

@@ -47,22 +47,6 @@ msgstr "\"{key}\" इस वर्शन में मौजूद कोई {se
 msgid "\"{section}\" is not an object, so none of it was read."
 msgstr "\"{section}\" कोई ऑब्जेक्ट नहीं है, इसलिए इसका कुछ भी नहीं पढ़ा गया।"
 
-#: src/model/labels.rs
-msgid "$100K and up"
-msgstr "$100K और अधिक"
-
-#: src/model/labels.rs
-msgid "$10K and up"
-msgstr "$10K और अधिक"
-
-#: src/model/labels.rs
-msgid "$1K and up"
-msgstr "$1K और अधिक"
-
-#: src/model/labels.rs
-msgid "$1M and up"
-msgstr "$1M और अधिक"
-
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "% of account"
 msgstr "खाते का %"
@@ -306,7 +290,7 @@ msgstr "500 बार"
 msgid "56 characters, ending in a letter or digit"
 msgstr "56 अक्षर, जो किसी अक्षर या अंक पर समाप्त होते हैं"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "5th percentile"
 msgstr "5वाँ पर्सेंटाइल"
 
@@ -334,7 +318,7 @@ msgstr "90% {low} से {high} के बीच"
 msgid "95% interval"
 msgstr "95% अंतराल"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "95th percentile"
 msgstr "95वाँ पर्सेंटाइल"
 
@@ -806,7 +790,15 @@ msgstr "समय अक्ष पर समय वाला टैग।"
 msgid "A template with that name already exists."
 msgstr "इस नाम का टेम्पलेट पहले से मौजूद है।"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/chart/settings/templates/mod.rs
+msgid ""
+"A template with that name already exists. Replacing it gives it this chart's "
+"current look. Charts that already use it keep theirs."
+msgstr ""
+"इस नाम का टेम्पलेट पहले से मौजूद है। बदलने पर उसे इस चार्ट का मौजूदा लुक मिल जाता है। जो "
+"चार्ट पहले से इसका इस्तेमाल करते हैं, उनका लुक वैसा ही रहता है।"
+
+#: src/ui/drawing/template_save.rs
 msgid ""
 "A template with that name already exists. Replacing it gives it this "
 "drawing's style and text. Drawings that already use it keep theirs."
@@ -814,7 +806,7 @@ msgstr ""
 "इस नाम का टेम्पलेट पहले से मौजूद है। बदलने पर उसे इस ड्रॉइंग की स्टाइल और टेक्स्ट मिल जाते "
 "हैं। जो ड्रॉइंग पहले से इसका इस्तेमाल करती हैं, उनकी स्टाइल और टेक्स्ट वैसे ही रहते हैं।"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/template_save.rs
 msgid ""
 "A template with that name already exists. Replacing it gives it this "
 "drawing's style. Drawings that already use it keep theirs."
@@ -850,6 +842,10 @@ msgstr "एक ट्रेलिंग स्टॉप जो तेज़ी �
 #: src/model/pine/bundled/mod.rs
 msgid "A volume-weighted RSI, 0 to 100."
 msgstr "वॉल्यूम-भारित RSI, 0 से 100 तक।"
+
+#: src/pine_studio/drawer/intro.rs
+msgid "A warning lets it run."
+msgstr "चेतावनी होने पर भी वह चलती है।"
 
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid ""
@@ -949,6 +945,18 @@ msgstr "ATR अवधि"
 #: src/ui/settings/window.rs
 msgid "About"
 msgstr "परिचय"
+
+#: src/ui/pine/metric_help.rs
+msgid "About 5% of the runs ended at this result or better."
+msgstr "लगभग 5% रन इस नतीजे या इससे बेहतर पर खत्म हुए।"
+
+#: src/ui/pine/metric_help.rs
+msgid "About 5% of the runs ended at this result or worse."
+msgstr "लगभग 5% रन इस नतीजे या इससे बुरे पर खत्म हुए।"
+
+#: src/ui/pine/metric_help.rs
+msgid "About 5% of the runs fell deeper than this at some point."
+msgstr "लगभग 5% रन किसी समय इससे ज़्यादा गिरे।"
 
 #: src/ui/settings/brokers.rs
 msgid "About this key"
@@ -2125,6 +2133,10 @@ msgstr "अलर्ट का स्तर शून्य से ऊपर ह
 msgid "An alert that fires once waits here until you re-enable it."
 msgstr "एक बार वाला अलर्ट ट्रिगर होने के बाद, आपके फिर चालू करने तक यहाँ रहता है।"
 
+#: src/pine_studio/drawer/intro.rs
+msgid "An error stops the script from running."
+msgstr "गड़बड़ी होने पर स्क्रिप्ट नहीं चलती।"
+
 #: src/trading/broker/backend.rs
 msgid "An estimate: {assets} could not be priced and is left out."
 msgstr "यह अनुमान है: {assets} की कीमत नहीं मिल सकी, इसलिए इसे शामिल नहीं किया गया।"
@@ -2194,6 +2206,10 @@ msgstr "वार्षिक"
 #: src/ui/fundamentals/event_popover.rs
 msgid "Annual report"
 msgstr "वार्षिक रिपोर्ट"
+
+#: src/ui/pine/metric_help.rs
+msgid "Annual volatility"
+msgstr "वार्षिक अस्थिरता"
 
 #: src/mcp/transport/tls.rs
 msgid ""
@@ -2815,6 +2831,10 @@ msgstr "उपलब्ध प्लेसहोल्डर: {placeholders}"
 msgid "Available {available}, used {used}"
 msgstr "उपलब्ध {available}, इस्तेमाल {used}"
 
+#: src/ui/drawing/content/sheet.rs
+msgid "Avatars provided by Unavatar"
+msgstr "अवतार Unavatar की ओर से"
+
 #: src/pine_studio/profiler/marks.rs
 msgid "Average"
 msgstr "औसत"
@@ -2835,6 +2855,15 @@ msgstr "औसत लागत"
 msgid "Average high-low"
 msgstr "औसत हाई-लो"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Average monthly return of the trades above the risk-free rate, divided by "
+"how much the returns vary. Runs under three months use daily returns. Needs "
+"at least two trades. Higher is better."
+msgstr ""
+"जोखिम-मुक्त दर से ऊपर ट्रेडों का औसत मासिक रिटर्न, रिटर्न के उतार-चढ़ाव से विभाजित। तीन "
+"महीने से छोटे रन में दैनिक रिटर्न लिए जाते हैं। कम से कम दो ट्रेड चाहिए। अधिक बेहतर है।"
+
 #: src/ui/chart/settings/style.rs
 msgid "Averaged over the market's bars, as of the newest."
 msgstr "मार्केट के बार का औसत, सबसे नए बार तक।"
@@ -2843,9 +2872,13 @@ msgstr "मार्केट के बार का औसत, सबसे �
 msgid "Avg Cost"
 msgstr "औसत लागत"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Avg trade"
 msgstr "औसत ट्रेड"
+
+#: src/ui/pine/metric_help.rs
+msgid "Avg win / avg loss"
+msgstr "औसत लाभ / औसत हानि"
 
 #: src/ui/watchlist/sidebar/detail.rs
 msgid "Avg. volume (30D)"
@@ -3530,7 +3563,7 @@ msgstr "बटन और स्टेपर"
 msgid "Buy"
 msgstr "खरीदें"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Buy & hold"
 msgstr "खरीदें और रखें"
 
@@ -3601,6 +3634,18 @@ msgstr "लेखक {author} · {license}"
 #: src/ui/drawing/properties/coordinates.rs
 msgid "C"
 msgstr "C"
+
+#: src/ui/pine/metric_help.rs
+msgid "CAGR"
+msgstr "CAGR"
+
+#: src/pine_studio/drawer/figures.rs
+msgid ""
+"CAGR and Calmar need a run of 30 days, Omega and annual volatility 30 daily "
+"returns."
+msgstr ""
+"CAGR और कैल्मर के लिए 30 दिनों का रन चाहिए, ओमेगा और वार्षिक अस्थिरता के लिए 30 दैनिक "
+"रिटर्न।"
 
 #: src/model/pine/bundled/mod.rs
 msgid "CCI"
@@ -3682,6 +3727,10 @@ msgstr "कॉलआउट"
 msgid "Calls"
 msgstr "कॉल"
 
+#: src/ui/pine/metric_help.rs
+msgid "Calmar"
+msgstr "कैल्मर"
+
 #: src/ui/settings/mcp/clients.rs
 msgid "Can be used from other machines"
 msgstr "दूसरी मशीनों से उपयोग हो सकता है"
@@ -3716,6 +3765,7 @@ msgstr "कनाडाई डॉलर"
 
 #: src/pine_studio/profiler/ui.rs src/pine_studio/sheets.rs
 #: src/ui/alert/editor.rs src/ui/alert/pine_editor.rs src/ui/broker/panel.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/go_to_sheet/tests.rs
 #: src/ui/chart/settings/compare.rs src/ui/chart/settings/templates/mod.rs
 #: src/ui/drawing/content/sheet.rs src/ui/drawing/properties/mod.rs
 #: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
@@ -3732,6 +3782,7 @@ msgstr "कनाडाई डॉलर"
 #: src/ui/tradingview/welcome/mod.rs src/ui/watchlist/sidebar/modals.rs
 #: src/ui/webhook/editor.rs src/ui/window/update_sheet/mod.rs
 #: src/ui/workspace/layout_prompts.rs src/workspace/chart/snapshot/mod.rs
+#: src/workspace/mod.rs
 msgid "Cancel"
 msgstr "रद्द करें"
 
@@ -3970,7 +4021,7 @@ msgstr "सर्टिफ़िकेट"
 msgid "Chaikin Money Flow"
 msgstr "चाइकिन मनी फ़्लो"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "Chance of a loss"
 msgstr "घाटे की संभावना"
 
@@ -4880,11 +4931,12 @@ msgid "Clock resolution"
 msgstr "क्लॉक रिज़ॉल्यूशन"
 
 #: src/pine_studio/editor/diff_view.rs src/pine_studio/editor/find.rs
-#: src/ui/chart/symbol_picker/footer.rs src/ui/indicator_picker/footer.rs
-#: src/ui/kit/dialog/mod.rs src/ui/paper/tables.rs
-#: src/ui/pine/settings_popover.rs src/ui/settings/data_sources/words.rs
-#: src/ui/setup/mod.rs src/ui/snapshot_studio/window/mod.rs
-#: src/ui/tradingview/done.rs src/ui/window/chrome.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/symbol_picker/footer.rs
+#: src/ui/indicator_picker/footer.rs src/ui/kit/dialog/mod.rs
+#: src/ui/paper/tables.rs src/ui/pine/settings_popover.rs
+#: src/ui/settings/data_sources/words.rs src/ui/setup/mod.rs
+#: src/ui/snapshot_studio/window/mod.rs src/ui/tradingview/done.rs
+#: src/ui/window/chrome.rs
 msgid "Close"
 msgstr "बंद करें"
 
@@ -5022,7 +5074,7 @@ msgstr "क्लोज़्ड P&L: {amount}"
 msgid "Closed options"
 msgstr "बंद विकल्प"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Closed trades"
 msgstr "बंद ट्रेड"
 
@@ -5051,6 +5103,11 @@ msgstr "क्लोवर"
 #: src/pine_studio/profiler/marks.rs
 msgid "Code block: lines {first}–{last}"
 msgstr "कोड ब्लॉक: लाइनें {first}–{last}"
+
+#: src/model/watchlist/text.rs
+msgid ""
+"CoinGecko coins are written by their id, like bitcoin or wrapped-bitcoin"
+msgstr "CoinGecko के कॉइन उनकी ID से लिखे जाते हैं, जैसे bitcoin या wrapped-bitcoin"
 
 #: src/trading/paper/backend.rs
 msgid ""
@@ -5178,8 +5235,7 @@ msgstr "टिप्पणी"
 msgid "Comments"
 msgstr "टिप्पणियाँ"
 
-#: src/pine_studio/drawer/figures.rs src/ui/paper/account_sheet.rs
-#: src/ui/pine/report.rs
+#: src/ui/paper/account_sheet.rs src/ui/pine/metric_help.rs
 msgid "Commission"
 msgstr "कमीशन"
 
@@ -5620,9 +5676,9 @@ msgstr "{text} कॉपी किया गया"
 
 #: src/native_bridge.rs src/pine_studio/editor/navigation.rs
 #: src/pine_studio/menu_bar/edit.rs src/ui/chart/object_tree/mod.rs
-#: src/ui/drawing/layer/menu.rs src/ui/kit/text_edit/menu.rs
-#: src/ui/settings/about.rs src/ui/settings/mcp/server.rs
-#: src/ui/watchlist/sidebar/mod.rs
+#: src/ui/doji/transcript.rs src/ui/drawing/layer/menu.rs
+#: src/ui/kit/text_edit/menu.rs src/ui/settings/about.rs
+#: src/ui/settings/mcp/server.rs src/ui/watchlist/sidebar/mod.rs
 msgid "Copy"
 msgstr "कॉपी"
 
@@ -6729,6 +6785,10 @@ msgstr "कस्टम स्रोत"
 msgid "Custom pattern"
 msgstr "कस्टम पैटर्न"
 
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "Custom range"
+msgstr "कस्टम रेंज"
+
 #: src/model/mcp/activity.rs
 msgid "Custom range…"
 msgstr "कस्टम रेंज…"
@@ -6779,6 +6839,10 @@ msgstr "DEX"
 #: src/ui/chart/symbol_picker/search.rs
 msgid "DEX & aggregators"
 msgstr "DEX और एग्रीगेटर"
+
+#: src/model/watchlist/text.rs
+msgid "DEXScreener markets are written as a pool address, like solana/ADDRESS"
+msgstr "DEXScreener के बाज़ार पूल एड्रेस के रूप में लिखे जाते हैं, जैसे solana/ADDRESS"
 
 #: src/ui/settings/network/dns.rs
 msgid "DNS over HTTPS"
@@ -6842,8 +6906,9 @@ msgid "Database name"
 msgstr "डेटाबेस का नाम"
 
 #: src/pine_studio/debug/panel/bar_break.rs src/ui/brokers/ibkr/expiries.rs
-#: src/ui/chart/settings/appearance.rs src/ui/portfolio/asset_detail.rs
-#: src/ui/portfolio/import_preview.rs src/ui/portfolio/transactions.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/settings/appearance.rs
+#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/import_preview.rs
+#: src/ui/portfolio/transactions.rs
 msgid "Date"
 msgstr "तारीख"
 
@@ -7924,7 +7989,7 @@ msgid ""
 "Draw with the tools on the left or add an indicator, and it is listed here."
 msgstr "बाईं ओर के टूल से ड्रॉ करें या कोई इंडिकेटर जोड़ें, वह यहाँ सूचीबद्ध होगा।"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "Drawdown, worst 5%"
 msgstr "ड्रॉडाउन, सबसे खराब 5%"
 
@@ -8624,6 +8689,14 @@ msgstr "सुनने के लिए इस कंप्यूटर का 
 #: src/model/chart/snapshot/mod.rs
 msgid "Enter the address uploads are sent to."
 msgstr "वह पता डालें जहाँ अपलोड भेजे जाते हैं।"
+
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "Enter the date as YYYY-MM-DD and the time as HH:MM."
+msgstr "तारीख YYYY-MM-DD और समय HH:MM के रूप में लिखें।"
+
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "तारीख YYYY-MM-DD के रूप में लिखें।"
 
 #: src/ui/settings/network/mod.rs
 msgid "Enter the proxy's host name or address."
@@ -9453,7 +9526,7 @@ msgstr "फ़िल्टर करें या मॉडल का नाम 
 msgid "Filters"
 msgstr "फ़िल्टर"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Final equity"
 msgstr "अंतिम इक्विटी"
 
@@ -9859,7 +9932,7 @@ msgstr "मुफ़्त, बिना खाते के"
 msgid "Frequency"
 msgstr "आवृत्ति"
 
-#: src/ui/mcp/activity.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/mcp/activity.rs
 msgid "From"
 msgstr "से"
 
@@ -9954,6 +10027,12 @@ msgstr "GMT+2/+3, अमेरिकी गर्मी"
 #: src/ui/settings/graphics.rs
 msgid "GPU"
 msgstr "GPU"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Gain or loss of the positions still open at the last bar. It is not final "
+"until they close."
+msgstr "आखिरी बार पर खुली पोज़िशन का मुनाफ़ा या नुकसान। बंद होने तक यह अंतिम नहीं है।"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Gamma"
@@ -10123,6 +10202,10 @@ msgstr ""
 msgid "Global (okx.com)"
 msgstr "वैश्विक (okx.com)"
 
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/go_to_sheet/tests.rs
+msgid "Go to"
+msgstr "यहाँ जाएँ"
+
 #: src/ui/settings/broker_words.rs
 msgid ""
 "Go to API keys and create a Secret API key for the portfolio you want to "
@@ -10134,6 +10217,14 @@ msgstr ""
 #: src/pine_studio/menu_bar/edit.rs
 msgid "Go to Definition"
 msgstr "परिभाषा पर जाएँ"
+
+#: src/ui/chart/buttons.rs
+msgid "Go to date"
+msgstr "तारीख पर जाएँ"
+
+#: src/model/chart/context/mod.rs
+msgid "Go to date…"
+msgstr "तारीख पर जाएँ…"
 
 #: src/pine_studio/drawer/mod.rs
 msgid "Go to line {line}"
@@ -10229,6 +10320,13 @@ msgstr "ग्रुप {number}"
 #: src/workspace/chart/context/mod.rs
 msgid "Groups nest up to {number} deep."
 msgstr "ग्रुप के अंदर ग्रुप {number} स्तर तक ही बन सकते हैं।"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Growth of the account per year, compounded, over all the bars of the run, "
+"those before the first trade included."
+msgstr ""
+"खाते की सालाना चक्रवृद्धि वृद्धि, रन के सभी बारों पर, पहले ट्रेड से पहले वाले भी शामिल।"
 
 #: src/ui/fundamentals/financials/dividends.rs
 msgid "Growth, last full year"
@@ -10486,6 +10584,18 @@ msgstr ""
 msgid "High"
 msgstr "हाई"
 
+#: src/ui/chart/settings/canvas.rs
+msgid "High and low"
+msgstr "हाई और लो"
+
+#: src/model/chart/context/mod.rs
+msgid "High and low price labels"
+msgstr "हाई और लो कीमत के टैग"
+
+#: src/model/chart/context/mod.rs
+msgid "High and low price lines"
+msgstr "हाई और लो कीमत की लाइनें"
+
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "High column"
 msgstr "ऊँचा कॉलम"
@@ -10742,6 +10852,22 @@ msgstr "ट्रेंड पलटने के लिए क्लोज़ �
 msgid "How many rows the range is cut into."
 msgstr "रेंज को कितनी पंक्तियों में बाँटा जाए।"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"How many ticks worse market and stop orders fill, as the script sets it. "
+"With none, the result assumes perfect fills."
+msgstr ""
+"मार्केट और स्टॉप ऑर्डर कितने टिक खराब कीमत पर पूरे होते हैं, जैसा स्क्रिप्ट में तय है। न होने "
+"पर नतीजा एकदम सही कीमत मानकर चलता है।"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"How many trades were closed. The fewer there are, the less the other figures "
+"prove. A partial exit counts as a trade of its own."
+msgstr ""
+"कितने ट्रेड बंद हुए। ये जितने कम हों, बाकी आँकड़े उतना ही कम साबित करते हैं। आंशिक निकास "
+"अलग ट्रेड गिना जाता है।"
+
 #: src/pine_studio/bar.rs
 msgid "How much history the script runs over"
 msgstr "स्क्रिप्ट कितने इतिहास पर चलती है"
@@ -10761,6 +10887,14 @@ msgid ""
 msgstr ""
 "इमेज में समय अक्ष का कितना हिस्सा दिखे। ज़ूम इन के लिए रूलर को बाएँ और ज़ूम आउट के लिए दाएँ "
 "ड्रैग करें; रीसेट के लिए डबल-क्लिक करें।"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"How much the daily returns vary, scaled to a year, open positions included. "
+"Lower means a steadier account. A bar longer than a day gives one return."
+msgstr ""
+"दैनिक रिटर्न कितना बदलते हैं, सालाना पैमाने पर, खुली पोज़िशन सहित। कम यानी खाता अधिक "
+"स्थिर। एक दिन से लंबा बार एक रिटर्न देता है।"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "How much the ranges and the path wander, in percent."
@@ -11788,7 +11922,7 @@ msgstr "लाइव {tag}"
 msgid "LIVE · {name}"
 msgstr "लाइव · {name}"
 
-#: src/ui/drawing/properties/forecast_pages.rs
+#: src/ui/chart/settings/canvas.rs src/ui/drawing/properties/forecast_pages.rs
 msgid "Label"
 msgstr "लेबल"
 
@@ -11900,15 +12034,15 @@ msgid "Last payment date"
 msgstr "पिछली भुगतान तारीख"
 
 #: src/model/watchlist/mod.rs src/ui/brokers/ibkr/cards.rs
-#: src/ui/fundamentals/financials/overview.rs
+#: src/ui/chart/settings/canvas.rs src/ui/fundamentals/financials/overview.rs
 msgid "Last price"
 msgstr "अंतिम कीमत"
 
-#: src/model/chart/context/mod.rs src/ui/chart/settings/canvas.rs
+#: src/model/chart/context/mod.rs
 msgid "Last price label"
 msgstr "आखिरी कीमत का टैग"
 
-#: src/model/chart/context/mod.rs src/ui/chart/settings/canvas.rs
+#: src/model/chart/context/mod.rs
 msgid "Last price line"
 msgstr "आखिरी कीमत की लाइन"
 
@@ -12185,6 +12319,14 @@ msgstr ""
 "ओवरसोल्ड; कीमत का नया चरम जिसकी MFI पुष्टि न करे, डायवर्जेंस है। इसके लिए वॉल्यूम ज़रूरी "
 "है।"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Like the Sharpe ratio, but only returns below the risk-free rate count as "
+"risk. Higher is better."
+msgstr ""
+"शार्प अनुपात जैसा, पर केवल जोखिम-मुक्त दर से कम रिटर्न ही जोखिम गिने जाते हैं। अधिक बेहतर "
+"है।"
+
 #: src/model/broker/ticket.rs
 msgid "Limit"
 msgstr "लिमिट"
@@ -12202,7 +12344,8 @@ msgstr "लिमिट, post-only"
 msgid "Limited"
 msgstr "सीमित"
 
-#: src/ui/chart/settings/overlay.rs src/ui/drawing/properties/style.rs
+#: src/ui/chart/settings/canvas.rs src/ui/chart/settings/overlay.rs
+#: src/ui/drawing/properties/style.rs
 msgid "Line"
 msgstr "लाइन"
 
@@ -12664,6 +12807,10 @@ msgstr "मॉडल लोड हो रहे हैं…"
 msgid "Loading older candles for the replay…"
 msgstr "रीप्ले के लिए पुरानी कैंडल लोड हो रही हैं…"
 
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "Loading older history…"
+msgstr "पुराना इतिहास लोड हो रहा है…"
+
 #: src/ui/portfolio/overview/hero.rs
 msgid "Loading portfolio value…"
 msgstr "पोर्टफ़ोलियो वैल्यू लोड हो रही है…"
@@ -12743,6 +12890,10 @@ msgstr "इस कंप्यूटर पर सहेजे गए लोग�
 #: src/ui/replay/overlay.rs
 msgid "Logs"
 msgstr "लॉग"
+
+#: src/ui/pine/logs_view/mod.rs
+msgid "Logs cleared"
+msgstr "लॉग साफ़ किए गए"
 
 #: src/ui/chart/card/logs_range.rs
 msgid "Logs · drag over the bars"
@@ -13148,7 +13299,7 @@ msgstr "मिलान करें…"
 msgid "Max"
 msgstr "अधिकतम"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Max drawdown"
 msgstr "अधिकतम ड्रॉडाउन"
 
@@ -13209,11 +13360,11 @@ msgstr "मीडियन"
 msgid "Median color"
 msgstr "मीडियन का रंग"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "Median drawdown"
 msgstr "मीडियन ड्रॉडाउन"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "Median result"
 msgstr "मीडियन नतीजा"
 
@@ -13391,6 +13542,10 @@ msgstr "गायब और संशोधित डेटा नवीनत�
 #: src/model/portfolio/csv.rs
 msgid "Missing columns: {columns}."
 msgstr "ये कॉलम मौजूद नहीं हैं: {columns}।"
+
+#: src/ui/drawing/layer/menu.rs
+msgid "Mixed"
+msgstr "मिश्रित"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Mode"
@@ -13663,7 +13818,7 @@ msgstr "मेरी श्रृंखला"
 msgid "My templates"
 msgstr "मेरे टेम्पलेट"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/properties/templates.rs src/ui/drawing/template_save.rs
 msgid "My {tool}"
 msgstr "मेरा टेम्पलेट: {tool}"
 
@@ -13803,9 +13958,13 @@ msgstr "शुद्ध मार्जिन"
 msgid "Net proceeds"
 msgstr "शुद्ध प्राप्ति"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Net profit"
 msgstr "शुद्ध मुनाफ़ा"
+
+#: src/ui/pine/metric_help.rs
+msgid "Net profit per closed trade. A small one can vanish with higher costs."
+msgstr "हर बंद ट्रेड पर शुद्ध मुनाफ़ा। छोटा मुनाफ़ा अधिक लागत में खत्म हो सकता है।"
 
 #: src/pine_studio/drawer/figures.rs
 msgid "Net profit {net}, {ret}"
@@ -13935,6 +14094,10 @@ msgstr "DegenView में नया"
 #: src/ui/workspace/toolbar.rs
 msgid "New layout"
 msgstr "नया लेआउट"
+
+#: src/ui/pine/logs_view/mod.rs
+msgid "New messages appear here as the script writes them."
+msgstr "स्क्रिप्ट के लिखते ही नए संदेश यहाँ दिखाई देते हैं।"
 
 #: src/ui/trade/panel_header.rs
 msgid "New order"
@@ -14519,7 +14682,7 @@ msgstr "अभी कोई सहेजी हुई चैट नहीं ह
 msgid "No saved scripts yet. Open Pine Studio to write one."
 msgstr "अभी कोई सहेजी हुई स्क्रिप्ट नहीं। स्क्रिप्ट लिखने के लिए Pine Studio खोलें।"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/layer/menu.rs src/ui/drawing/properties/templates.rs
 msgid "No saved templates yet"
 msgstr "अभी कोई सहेजा गया टेम्पलेट नहीं"
 
@@ -15244,6 +15407,10 @@ msgstr "पुराना हिस्सा {older} · नया हिस्�
 msgid "Older half {older} · newer half {newer} · the halves differ"
 msgstr "पुराना हिस्सा {older} · नया हिस्सा {newer} · दोनों हिस्से अलग हैं"
 
+#: src/ui/chart/go_to_sheet/tests.rs src/workspace/go_to/mod.rs
+msgid "Older history could not be loaded. Try again."
+msgstr "पुराना इतिहास लोड नहीं हो सका। फिर कोशिश करें।"
+
 #: src/ui/window/update_sheet/mod.rs
 msgid "Older versions are not listed here."
 msgstr "पुराने वर्शन यहाँ सूचीबद्ध नहीं हैं।"
@@ -15259,6 +15426,10 @@ msgstr "पुराने पहले: नए पहले देखने क
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "Oldest rows come first"
 msgstr "सबसे पुरानी पंक्तियाँ पहले आती हैं"
+
+#: src/ui/pine/metric_help.rs
+msgid "Omega"
+msgstr "ओमेगा"
 
 #: src/ui/settings/market_data.rs
 msgid "On"
@@ -15581,7 +15752,7 @@ msgstr "लेआउट खोलें"
 msgid "Open MetaTrader 5 and sign in to see its prices"
 msgstr "भाव देखने के लिए MetaTrader 5 खोलें और साइन इन करें"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Open P&L"
 msgstr "ओपन P&L"
 
@@ -17274,9 +17445,15 @@ msgstr "प्रोफ़ाइलिंग जारी है…"
 msgid "Profiling… {done} of {total} bars"
 msgstr "प्रोफ़ाइलिंग… {total} में से {done} बार"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Profit factor"
 msgstr "प्रॉफ़िट फ़ैक्टर"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Profit of the closed trades after costs. The percentage also counts open "
+"positions."
+msgstr "लागत घटाने के बाद बंद ट्रेडों का मुनाफ़ा। प्रतिशत में खुली पोज़िशन भी गिनी जाती हैं।"
 
 #: src/trading/broker/backend.rs
 msgid "Profit or loss of the open positions at the mark price"
@@ -17868,6 +18045,10 @@ msgstr "इस एसेट की खरीद, बिक्री या ट�
 msgid "Record date"
 msgstr "रिकॉर्ड तारीख"
 
+#: src/ui/pine/metric_help.rs
+msgid "Recovery factor"
+msgstr "रिकवरी फ़ैक्टर"
+
 #: src/model/drawings/tool.rs
 msgid "Rectangle"
 msgstr "आयत"
@@ -18359,8 +18540,8 @@ msgstr "Renko"
 msgid "Repeat"
 msgstr "दोहराव"
 
-#: src/ui/drawing/content/sheet.rs src/ui/drawing/layer/menu.rs
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/chart/settings/templates/mod.rs src/ui/drawing/content/sheet.rs
+#: src/ui/drawing/layer/menu.rs src/ui/drawing/template_save.rs
 msgid "Replace"
 msgstr "बदलें"
 
@@ -18392,13 +18573,18 @@ msgstr "पासवर्ड बदलें"
 msgid "Replace {market}"
 msgstr "{market} को बदलें"
 
-#: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
+#: src/ui/chart/settings/templates/mod.rs src/ui/drawing/properties/tests.rs
+#: src/ui/drawing/template_save.rs
 msgid "Replace “{name}”?"
 msgstr "“{name}” बदलें?"
 
 #: src/ui/drawing/properties/templates.rs
 msgid "Replaced “{name}”"
 msgstr "“{name}” बदला गया"
+
+#: src/ui/chart/settings/templates/mod.rs
+msgid "Replaced “{name}”."
+msgstr "“{name}” बदला गया।"
 
 #: src/ui/chart/settings/templates/mod.rs
 msgid ""
@@ -18588,7 +18774,7 @@ msgstr "डिफ़ॉल्ट पर रीसेट करें"
 msgid "Reset to default"
 msgstr "डिफ़ॉल्ट पर रीसेट करें"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/layer/menu.rs src/ui/drawing/properties/templates.rs
 msgid "Reset to the default style"
 msgstr "डिफ़ॉल्ट स्टाइल पर रीसेट करें"
 
@@ -18770,6 +18956,12 @@ msgstr "रजिस्ट्रेशन फिर करें"
 msgid "Return"
 msgstr "रिटर्न"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Return from buying at the first trade's entry price and holding to the last "
+"bar, without costs."
+msgstr "पहले ट्रेड की एंट्री कीमत पर खरीदकर आखिरी बार तक रखने का रिटर्न, बिना लागत के।"
+
 #: src/ui/fundamentals/labels.rs
 msgid "Return of capital"
 msgstr "पूँजी वापसी"
@@ -18798,6 +18990,15 @@ msgstr ""
 #: src/ui/fundamentals/financials/overview.rs
 msgid "Returns and debt"
 msgstr "रिटर्न और कर्ज़"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Returns of the good days added up, divided by those of the bad days, open "
+"positions included. Above 1 the good days outweigh the bad. A bar longer "
+"than a day counts as one."
+msgstr ""
+"अच्छे दिनों के रिटर्न का योग, बुरे दिनों के रिटर्न के योग से विभाजित, खुली पोज़िशन सहित। 1 "
+"से ऊपर अच्छे दिन भारी पड़ते हैं। एक दिन से लंबा बार एक दिन गिना जाता है।"
 
 #: src/ui/portfolio/tab/bar.rs
 msgid "Reveal portfolio values"
@@ -18965,6 +19166,10 @@ msgstr "बढ़ता वॉल्यूम"
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Risk"
 msgstr "जोखिम"
+
+#: src/pine_studio/drawer/figures.rs
+msgid "Risk and return"
+msgstr "जोखिम और रिटर्न"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Risk first"
@@ -19153,7 +19358,7 @@ msgstr "सऊदी एक्सचेंज के दिन"
 #: src/pine_studio/menu_bar/file.rs src/ui/alert/pine_editor.rs
 #: src/ui/chart/settings/templates/mod.rs
 #: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
-#: src/ui/settings/data_sources/push.rs
+#: src/ui/drawing/template_save.rs src/ui/settings/data_sources/push.rs
 #: src/ui/settings/data_sources/sheet/mod.rs src/ui/workspace/layout_prompts.rs
 msgid "Save"
 msgstr "सहेजें"
@@ -19179,11 +19384,11 @@ msgstr "लेआउट मेनू से कोई लेआउट सहे�
 msgid "Save a script over its saved version"
 msgstr "स्क्रिप्ट के सहेजे वर्शन के ऊपर सहेजें"
 
-#: src/ui/chart/settings/templates/mod.rs
+#: src/ui/chart/settings/templates/mod.rs src/ui/drawing/template_save.rs
 msgid "Save as Template"
 msgstr "टेम्पलेट के रूप में सहेजें"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/layer/menu.rs src/ui/drawing/properties/templates.rs
 msgid "Save as template…"
 msgstr "टेम्पलेट के रूप में सहेजें…"
 
@@ -20177,6 +20382,22 @@ msgstr "चार्ट की तस्वीर शेयर करें औ�
 msgid "Share count unknown"
 msgstr "शेयर संख्या अज्ञात"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Share of the closed trades that made money. How large the wins and losses "
+"are matters as much."
+msgstr ""
+"बंद ट्रेडों में मुनाफ़े वाले ट्रेडों का हिस्सा। मुनाफ़े और नुकसान कितने बड़े हैं, यह भी उतना ही "
+"मायने रखता है।"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Share of the runs that ended with less than the starting capital. Zero does "
+"not rule out a loss in trading."
+msgstr ""
+"उन रनों का हिस्सा जो शुरुआती पूँजी से कम पर खत्म हुए। शून्य होने पर भी असली ट्रेडिंग में "
+"नुकसान हो सकता है।"
+
 #: src/ui/fundamentals/labels.rs
 msgid "Share repurchases"
 msgstr "शेयर पुनर्खरीद"
@@ -20210,9 +20431,9 @@ msgstr "शेयरिंग बंद है"
 msgid "Sharing to {host}"
 msgstr "{host} पर शेयरिंग"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
-msgid "Sharpe ratio"
-msgstr "शार्प अनुपात"
+#: src/ui/pine/metric_help.rs
+msgid "Sharpe"
+msgstr "शार्प"
 
 #: src/model/app_theme/color.rs
 msgid "Sheets and dialogs"
@@ -20323,6 +20544,14 @@ msgstr "सभी ड्रॉइंग दिखाएँ"
 #: src/ui/drawing/properties/style.rs
 msgid "Show an emoji on the marker at the anchor."
 msgstr "एंकर वाले मार्कर पर इमोजी दिखाएँ।"
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "Show as heatmap"
+msgstr "हीटमैप के रूप में दिखाएँ"
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "Show as list"
+msgstr "सूची के रूप में दिखाएँ"
 
 #: src/ui/brokers/ibkr/data.rs
 msgid "Show as table"
@@ -20852,7 +21081,7 @@ msgstr[1] ""
 msgid "Skull"
 msgstr "खोपड़ी"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Slippage"
 msgstr "स्लिपेज"
 
@@ -20955,6 +21184,10 @@ msgstr "सबसे निकट समाप्ति"
 #: src/ui/watchlist/sidebar/header.rs src/ui/watchlist/sidebar/menus.rs
 msgid "Sort By"
 msgstr "क्रम लगाएँ"
+
+#: src/ui/pine/metric_help.rs
+msgid "Sortino"
+msgstr "सॉर्टिनो"
 
 #: src/ui/alert/editor.rs src/ui/alert/pine_editor.rs src/ui/settings/window.rs
 msgid "Sound"
@@ -21898,11 +22131,11 @@ msgid "Template"
 msgstr "टेम्पलेट"
 
 #: src/ui/chart/settings/templates/mod.rs
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/properties/templates.rs src/ui/drawing/template_save.rs
 msgid "Template name"
 msgstr "टेम्पलेट का नाम"
 
-#: src/ui/chart/settings/templates/mod.rs
+#: src/ui/chart/settings/templates/mod.rs src/ui/drawing/layer/menu.rs
 msgid "Templates"
 msgstr "टेम्पलेट"
 
@@ -22304,6 +22537,10 @@ msgstr "TLS कुंजी पढ़ी नहीं जा सकती: {erro
 msgid "The TradingView app’s data wasn’t found on this computer."
 msgstr "इस कंप्यूटर पर TradingView ऐप का डेटा नहीं मिला।"
 
+#: src/ui/pine/metric_help.rs
+msgid "The account at the last bar, open positions included."
+msgstr "आखिरी बार पर खाता, खुली पोज़िशन सहित।"
+
 #: src/ui/trade/order_sheet/form.rs
 msgid "The account cannot afford the smallest order here."
 msgstr "खाते में यहाँ के सबसे छोटे ऑर्डर के लिए भी पर्याप्त रकम नहीं है।"
@@ -22365,6 +22602,14 @@ msgid ""
 msgstr ""
 "दिन की शुरुआत से वॉल्यूम-भारित औसत कीमत, जिसके बैंड वॉल्यूम-भारित मानक विचलन के गुणज की "
 "दूरी पर होते हैं। ट्रेडर इसे सेशन की उचित कीमत मानते हैं। इसके लिए वॉल्यूम ज़रूरी है।"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"The average winning trade divided by the average losing one. Below 1 the "
+"strategy has to win more often than it loses."
+msgstr ""
+"औसत मुनाफ़े वाले ट्रेड को औसत नुकसान वाले ट्रेड से भाग। 1 से नीचे रणनीति को हारने से ज़्यादा "
+"बार जीतना होगा।"
 
 #: src/ui/chart/settings/appearance.rs
 msgid "The axis reads prices; equal price differences are equally tall."
@@ -22508,7 +22753,7 @@ msgstr "आप जैसे-जैसे चुनते हैं, इस व�
 msgid "The chart changed while the menu was open, so nothing was done."
 msgstr "मेनू खुला रहने के दौरान चार्ट बदल गया, इसलिए कुछ नहीं किया गया।"
 
-#: src/workspace/pine/logs/mod.rs
+#: src/workspace/go_to/mod.rs src/workspace/pine/logs/mod.rs
 msgid "The chart has no bars to scroll to."
 msgstr "चार्ट में स्क्रोल करके जाने के लिए कोई बार नहीं है।"
 
@@ -22678,10 +22923,6 @@ msgstr ""
 "मोमेंटम बढ़ते समय हिस्टोग्राम गहरा होता है। MACD लाइन का अपनी सिग्नल लाइन को पार "
 "करना क्लासिक ट्रिगर है।"
 
-#: src/ui/chart/settings/canvas.rs
-msgid "The dotted line across the chart at the last price."
-msgstr "आखिरी कीमत पर चार्ट के आर-पार बिंदीदार लाइन।"
-
 #: src/service/update/archive.rs
 msgid "The download contains an unsafe file path."
 msgstr "डाउनलोड में एक असुरक्षित फ़ाइल पाथ है।"
@@ -22800,6 +23041,14 @@ msgid ""
 "from 1 to 3600."
 msgstr "हार्टबीट के लिए कुंजी के बिना एक संदेश और 1 से 3600 के बीच पूर्णांक सेकंड चाहिए।"
 
+#: src/ui/chart/settings/canvas.rs
+msgid ""
+"The highest and lowest prices in view: their labels on the price axis and "
+"their lines across the chart."
+msgstr ""
+"दिख रही सबसे ऊँची और सबसे नीची कीमत: कीमत अक्ष पर उनके लेबल और चार्ट के आर-पार उनकी "
+"लाइनें।"
+
 #: src/model/pine/bundled/mod.rs
 msgid "The highest high and lowest low of the last N bars."
 msgstr "पिछली N कैंडल का सबसे ऊँचा हाई और सबसे नीचा लो।"
@@ -22892,6 +23141,13 @@ msgstr "कुंजी इस Mac के Keychain में रहती है
 msgid "The key stays in this computer's secure storage."
 msgstr "कुंजी इस कंप्यूटर के सुरक्षित स्टोरेज में रहती है।"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"The largest fall of the equity from a peak, in percent of that peak and in "
+"money. Smaller is better."
+msgstr ""
+"शिखर से इक्विटी की सबसे बड़ी गिरावट, उस शिखर के प्रतिशत में और पैसे में। कम बेहतर है।"
+
 #: src/ui/workspace/toolbar.rs
 msgid "The last autosave could not be written. Choose Save layout."
 msgstr "पिछला ऑटोसेव लिखा नहीं जा सका। “लेआउट सहेजें” चुनें।"
@@ -22899,10 +23155,6 @@ msgstr "पिछला ऑटोसेव लिखा नहीं जा स�
 #: src/ui/brokers/ibkr/activity.rs
 msgid "The last fills the statement carries, newest first."
 msgstr "विवरण में मौजूद अंतिम फ़िल, नए पहले।"
-
-#: src/ui/chart/settings/canvas.rs
-msgid "The last price's tag on the price axis."
-msgstr "कीमत अक्ष पर आखिरी कीमत का टैग।"
 
 #: src/ui/chart/settings/canvas.rs
 msgid "The last price's tag shows the price alone."
@@ -22985,6 +23237,16 @@ msgstr "वह परिणाम जिस पर खोज बार अभी
 msgid "The messages hold no rows that can be read: {error}"
 msgstr "संदेशों में पढ़ी जा सकने वाली कोई पंक्ति नहीं है: {error}"
 
+#: src/ui/pine/metric_help.rs
+msgid "The middle of the runs' largest drawdowns: half of them fell deeper."
+msgstr "सभी रनों के सबसे बड़े ड्रॉडाउन का बीच का मान: आधे रन इससे ज़्यादा गिरे।"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"The middle result of the simulation: half the runs ended above it, half "
+"below."
+msgstr "सिमुलेशन का बीच का नतीजा: आधे रन इससे ऊपर खत्म हुए, आधे नीचे।"
+
 #: src/pine_studio/ai/mod.rs src/ui/settings/ai.rs
 msgid "The model list stopped unexpectedly."
 msgstr "मॉडल सूची लाने का काम अचानक रुक गया।"
@@ -23014,6 +23276,14 @@ msgstr "गुणक शून्य से अलग संख्या हो�
 #: src/ui/workspace/layout_prompts.rs
 msgid "The name is also the tab title."
 msgstr "यही नाम टैब का शीर्षक भी होता है।"
+
+#: src/ui/chart/settings/canvas.rs
+msgid ""
+"The newest price: its label on the price axis and its line across the chart. "
+"It takes the color of the price change."
+msgstr ""
+"सबसे नई कीमत: कीमत अक्ष पर उसका लेबल और चार्ट के आर-पार उसकी लाइन। इसका रंग कीमत के "
+"बदलाव के अनुसार होता है।"
 
 #: src/ui/chart/session_menu.rs
 msgid "The night is Blue Ocean's, one overnight venue."
@@ -23583,6 +23853,10 @@ msgstr "कोड की हर लाइन को मिलने वाली
 msgid "The start is after the end, so nothing matches."
 msgstr "शुरुआत, अंत के बाद है, इसलिए कुछ भी मेल नहीं खाता।"
 
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "The start of the range is after its end."
+msgstr "रेंज की शुरुआत उसके अंत के बाद है।"
+
 #: src/ui/brokers/ibkr/activity.rs
 msgid "The statement carries no fills."
 msgstr "विवरण में कोई फ़िल नहीं है।"
@@ -23895,8 +24169,9 @@ msgstr ""
 msgid "Thick line"
 msgstr "मोटी लाइन"
 
-#: src/ui/drawing/properties/fib_pages.rs src/ui/drawing/properties/levels.rs
-#: src/ui/drawing/properties/style.rs src/ui/drawing/properties/tests.rs
+#: src/ui/chart/settings/canvas.rs src/ui/drawing/properties/fib_pages.rs
+#: src/ui/drawing/properties/levels.rs src/ui/drawing/properties/style.rs
+#: src/ui/drawing/properties/tests.rs
 msgid "Thickness"
 msgstr "मोटाई"
 
@@ -24013,6 +24288,10 @@ msgstr "यह चार्ट इमेज के रूप में सहे
 #: src/model/chart/context/mod.rs
 msgid "This chart has no bars that close on a clock"
 msgstr "इस चार्ट में घड़ी के हिसाब से बंद होने वाले बार नहीं हैं"
+
+#: src/workspace/go_to/mod.rs
+msgid "This chart has no bars that far back, so it went to the oldest one."
+msgstr "इस चार्ट में इतनी पुरानी कैंडल नहीं हैं, इसलिए यह सबसे पुरानी पर गया।"
 
 #: src/model/broker/chart.rs
 msgid "This chart has no market to trade."
@@ -24577,7 +24856,7 @@ msgstr "टिंट और बारीक लाइनें"
 msgid "Tiny"
 msgstr "बहुत छोटी"
 
-#: src/ui/mcp/activity.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/mcp/activity.rs
 msgid "To"
 msgstr "तक"
 
@@ -24612,17 +24891,18 @@ msgstr ""
 #: src/ui/drawing/content/sheet.rs
 msgid ""
 "To show its text and the author's picture, DegenView sends this post's link "
-"to {host}, asks X's embed service for the author's picture and downloads it "
-"from X's image server. The few lines and the picture it gets back are kept "
-"on the card. Nothing else is sent: no account, no cookies, nothing about "
-"your charts."
+"to {host} and the author's handle to {avatar_host}, a service not run by X. "
+"Both see your IP address. The few lines and the picture they send back are "
+"kept on the card. Nothing else is sent: no account, no cookies, nothing "
+"about your charts."
 msgstr ""
 "पोस्ट का टेक्स्ट और लेखक की तस्वीर दिखाने के लिए DegenView इस पोस्ट का लिंक {host} को "
-"भेजता है, X की एम्बेड सेवा से लेखक की तस्वीर माँगता है और उसे X के इमेज सर्वर से डाउनलोड "
-"करता है। जवाब में मिली कुछ पंक्तियाँ और तस्वीर कार्ड पर रखी जाती हैं। और कुछ नहीं भेजा "
-"जाता: न खाता, न कुकी, न आपके चार्ट की कोई जानकारी।"
+"और लेखक का हैंडल {avatar_host} को भेजता है, जो X की सेवा नहीं है। दोनों को आपका IP "
+"पता दिखता है। वापस आई कुछ पंक्तियाँ और तस्वीर कार्ड पर रखी जाती हैं। और कुछ नहीं भेजा "
+"जाता: न कोई खाता, न कुकी, न आपके चार्ट के बारे में कुछ।"
 
 #: src/model/alert/feed.rs src/model/mcp/activity.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/go_to_sheet/tests.rs
 #: src/ui/chart/symbol_picker/options/rows.rs src/ui/kit/date_picker.rs
 msgid "Today"
 msgstr "आज"
@@ -24740,6 +25020,12 @@ msgstr "कुल लागत"
 #: src/ui/fundamentals/labels.rs
 msgid "Total debt"
 msgstr "कुल कर्ज़"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Total gains divided by total losses. Above 1 the trades made money, below 1 "
+"they lost it."
+msgstr "कुल मुनाफ़े को कुल नुकसान से भाग। 1 से ऊपर ट्रेडों ने पैसा कमाया, 1 से नीचे गँवाया।"
 
 #: src/ui/fundamentals/labels.rs
 msgid "Total liabilities"
@@ -26331,6 +26617,14 @@ msgstr ""
 msgid "What could go wrong with this logic?"
 msgstr "इस लॉजिक में क्या गलत हो सकता है?"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"What each order is charged, as the script sets it. With none, the result "
+"leaves out fees a real account pays."
+msgstr ""
+"हर ऑर्डर पर लगने वाला शुल्क, जैसा स्क्रिप्ट में तय है। शुल्क न होने पर नतीजे में वह लागत नहीं "
+"होती जो असली खाता चुकाता है।"
+
 #: src/ui/settings/network/mod.rs
 msgid "What goes through the proxy"
 msgstr "प्रॉक्सी से क्या-क्या जाता है"
@@ -26350,6 +26644,14 @@ msgstr "किसकी योजना बनानी है?"
 #: src/ui/settings/sync.rs
 msgid "What syncs"
 msgstr "क्या सिंक होता है"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"What the account made, divided by its largest drawdown in money. Above 1 it "
+"made more than that fall, below 0 it lost."
+msgstr ""
+"खाते की कमाई को पैसे में उसके सबसे बड़े ड्रॉडाउन से भाग। 1 से ऊपर कमाई उस गिरावट से अधिक "
+"है, 0 से नीचे खाते ने गँवाया।"
 
 #: src/ui/brokers/ibkr/data.rs
 msgid "What this query carries"
@@ -26576,7 +26878,7 @@ msgstr "विलियम्स फ़्रैक्टल"
 msgid "Win Rate"
 msgstr "विन रेट"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Win rate"
 msgstr "जीत दर"
 
@@ -26763,6 +27065,14 @@ msgstr "सालाना लो"
 msgid "Yearly candles"
 msgstr "वार्षिक कैंडल"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Yearly growth divided by the deepest fall from a peak in percent. Above 1 a "
+"year's growth exceeds that fall, below 0 the account shrank."
+msgstr ""
+"वार्षिक वृद्धि को शिखर से प्रतिशत में सबसे गहरी गिरावट से भाग। 1 से ऊपर साल भर की वृद्धि "
+"उस गिरावट से अधिक है, 0 से नीचे खाता घटा है।"
+
 #: src/model/tab/link/mod.rs src/model/watchlist/mod.rs
 msgid "Yellow"
 msgstr "पीला"
@@ -26903,24 +27213,25 @@ msgstr "आपकी सूचियाँ और उनके सेक्श�
 #: src/ui/doji/transcript.rs
 msgid ""
 "Your messages, and what Doji reads to answer them (prices, drawings, scripts "
-"and chart pictures), are sent to Anthropic by the Claude Code on this "
-"computer, under your own Claude sign-in, which Doji never sees or keeps. "
-"Anthropic decides what a subscription may be used for: if in doubt, use an "
-"API key instead."
-msgstr ""
-"आपके संदेश और उनका उत्तर देने के लिए Doji जो पढ़ता है (कीमतें, ड्रॉइंग, स्क्रिप्ट और चार्ट "
-"चित्र), इस कंप्यूटर के Claude Code द्वारा आपके अपने Claude साइन-इन से Anthropic को भेजे "
-"जाते हैं; Doji उसे कभी न देखता है न रखता है। सब्सक्रिप्शन का उपयोग किसलिए हो सकता है, "
-"यह Anthropic तय करता है: संदेह हो तो इसके बजाय API कुंजी का उपयोग करें।"
-
-#: src/ui/doji/transcript.rs
-msgid ""
-"Your messages, and what Doji reads to answer them (prices, drawings, scripts "
 "and chart pictures), are sent to the AI provider you chose in Settings ▸ AI. "
 "{stored}"
 msgstr ""
 "आपके संदेश और जवाब देने के लिए Doji जो पढ़ता है (कीमतें, ड्रॉइंग, स्क्रिप्ट और चार्ट की "
 "तस्वीरें) उस AI प्रदाता को भेजे जाते हैं जिसे आपने सेटिंग्स ▸ AI में चुना है। {stored}"
+
+#: src/ui/doji/transcript.rs
+msgid ""
+"Your messages, and what Doji reads to answer them (prices, drawings, scripts "
+"and chart pictures), go to whoever answers: your AI provider from Settings ▸ "
+"AI, or Anthropic through Claude Code under your own Claude sign-in, which "
+"Doji never sees or keeps. Anthropic decides what a subscription may be used "
+"for: if in doubt, use an API key."
+msgstr ""
+"आपके संदेश, और उनका उत्तर देने के लिए Doji जो पढ़ता है (कीमतें, ड्रॉइंग, स्क्रिप्ट और चार्ट "
+"की तस्वीरें), उत्तर देने वाले के पास जाते हैं: सेटिंग्स ▸ AI वाला आपका AI प्रदाता, या "
+"Claude Code के ज़रिए आपके अपने Claude साइन-इन से Anthropic, जिसे Doji कभी नहीं देखता "
+"और न रखता है। सब्सक्रिप्शन किस काम में लिया जा सकता है, यह Anthropic तय करता है: संदेह "
+"हो तो API कुंजी इस्तेमाल करें।"
 
 #: src/ui/settings/ai.rs
 msgid ""
@@ -27693,6 +28004,10 @@ msgstr "{amount} (खर्च)"
 #: src/ui/brokers/ibkr/cards.rs
 msgid "{amount} ({percent})"
 msgstr "{amount} ({percent})"
+
+#: src/model/labels.rs
+msgid "{amount} and up"
+msgstr "{amount} और अधिक"
 
 #: src/ui/chart/table_view.rs
 msgid "{amount} bar"
@@ -29118,6 +29433,7 @@ msgid "{label}: no limit. Set one"
 msgstr "{label}: कोई सीमा नहीं। सीमा तय करें"
 
 #: src/pine_studio/drawer/figures.rs src/ui/chart/session_stats_view/parts.rs
+#: src/ui/pine/metric_help.rs
 msgid "{label}: {value}"
 msgstr "{label}: {value}"
 
@@ -30828,6 +31144,11 @@ msgctxt "fill with the market price"
 msgid "Market"
 msgstr "मार्केट"
 
+#: src/model/labels.rs
+msgctxt "highest price tag"
+msgid "High"
+msgstr "हाई"
+
 #: src/pine_studio/debug/panel/lists.rs
 msgctxt "hit count field"
 msgid "n"
@@ -30877,6 +31198,11 @@ msgstr "प्रविष्टि"
 msgctxt "logpoint tag"
 msgid "log"
 msgstr "लॉग"
+
+#: src/model/labels.rs
+msgctxt "lowest price tag"
+msgid "Low"
+msgstr "लो"
 
 #: src/ui/broker/positions.rs
 msgctxt "margin mode"
@@ -31159,6 +31485,16 @@ msgstr "स्टॉप"
 msgctxt "order type in a sentence"
 msgid "StopLimit"
 msgstr "स्टॉप-लिमिट"
+
+#: src/model/paper/ticket.rs
+msgctxt "order unit"
+msgid "shares"
+msgstr "शेयर"
+
+#: src/model/paper/ticket.rs
+msgctxt "order unit"
+msgid "units"
+msgstr "इकाइयाँ"
 
 #: src/model/labels.rs
 msgctxt "overnight price tag"

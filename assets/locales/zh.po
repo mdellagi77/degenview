@@ -48,22 +48,6 @@ msgstr "“{key}”不是此版本支持的 {section} 颜色。"
 msgid "\"{section}\" is not an object, so none of it was read."
 msgstr "“{section}”不是对象，因此没有读取其中任何内容。"
 
-#: src/model/labels.rs
-msgid "$100K and up"
-msgstr "$100K 及以上"
-
-#: src/model/labels.rs
-msgid "$10K and up"
-msgstr "$10K 及以上"
-
-#: src/model/labels.rs
-msgid "$1K and up"
-msgstr "$1K 及以上"
-
-#: src/model/labels.rs
-msgid "$1M and up"
-msgstr "$1M 及以上"
-
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "% of account"
 msgstr "占账户 %"
@@ -304,7 +288,7 @@ msgstr "500 根K线"
 msgid "56 characters, ending in a letter or digit"
 msgstr "56 个字符，以字母或数字结尾"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "5th percentile"
 msgstr "第 5 百分位"
 
@@ -332,7 +316,7 @@ msgstr "90% 落在 {low} 至 {high} 之间"
 msgid "95% interval"
 msgstr "95% 区间"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "95th percentile"
 msgstr "第 95 百分位"
 
@@ -779,7 +763,15 @@ msgstr "在时间轴上显示带时间的标签。"
 msgid "A template with that name already exists."
 msgstr "已存在同名模板。"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/chart/settings/templates/mod.rs
+msgid ""
+"A template with that name already exists. Replacing it gives it this chart's "
+"current look. Charts that already use it keep theirs."
+msgstr ""
+"已存在同名模板。替换后，它会采用此图表当前的外观。已使用该模板的图表保持各自"
+"的外观。"
+
+#: src/ui/drawing/template_save.rs
 msgid ""
 "A template with that name already exists. Replacing it gives it this "
 "drawing's style and text. Drawings that already use it keep theirs."
@@ -787,7 +779,7 @@ msgstr ""
 "已存在同名模板。替换后，它会采用此绘图的样式和文本。已使用该模板的绘图保持各"
 "自的样式和文本。"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/template_save.rs
 msgid ""
 "A template with that name already exists. Replacing it gives it this "
 "drawing's style. Drawings that already use it keep theirs."
@@ -822,6 +814,10 @@ msgstr "向价格加速靠拢的移动止损。"
 #: src/model/pine/bundled/mod.rs
 msgid "A volume-weighted RSI, 0 to 100."
 msgstr "成交量加权的 RSI，范围 0 到 100。"
+
+#: src/pine_studio/drawer/intro.rs
+msgid "A warning lets it run."
+msgstr "只有警告时脚本仍可运行。"
 
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid ""
@@ -920,6 +916,18 @@ msgstr "ATR 长度"
 #: src/ui/settings/window.rs
 msgid "About"
 msgstr "关于"
+
+#: src/ui/pine/metric_help.rs
+msgid "About 5% of the runs ended at this result or better."
+msgstr "约 5% 的模拟以此结果或更好的结果结束。"
+
+#: src/ui/pine/metric_help.rs
+msgid "About 5% of the runs ended at this result or worse."
+msgstr "约 5% 的模拟以此结果或更差的结果结束。"
+
+#: src/ui/pine/metric_help.rs
+msgid "About 5% of the runs fell deeper than this at some point."
+msgstr "约 5% 的模拟曾跌得比这更深。"
 
 #: src/ui/settings/brokers.rs
 msgid "About this key"
@@ -2082,6 +2090,10 @@ msgstr "提醒价位必须大于零。"
 msgid "An alert that fires once waits here until you re-enable it."
 msgstr "只触发一次的提醒会停在这里，直到你重新启用。"
 
+#: src/pine_studio/drawer/intro.rs
+msgid "An error stops the script from running."
+msgstr "有错误时脚本无法运行。"
+
 #: src/trading/broker/backend.rs
 msgid "An estimate: {assets} could not be priced and is left out."
 msgstr "估算值：{assets} 无法定价，已排除在外。"
@@ -2150,6 +2162,10 @@ msgstr "年度"
 #: src/ui/fundamentals/event_popover.rs
 msgid "Annual report"
 msgstr "年报"
+
+#: src/ui/pine/metric_help.rs
+msgid "Annual volatility"
+msgstr "年化波动率"
 
 #: src/mcp/transport/tls.rs
 msgid ""
@@ -2748,6 +2764,10 @@ msgstr "可用占位符：{placeholders}"
 msgid "Available {available}, used {used}"
 msgstr "可用 {available}，已用 {used}"
 
+#: src/ui/drawing/content/sheet.rs
+msgid "Avatars provided by Unavatar"
+msgstr "头像由 Unavatar 提供"
+
 #: src/pine_studio/profiler/marks.rs
 msgid "Average"
 msgstr "平均"
@@ -2768,6 +2788,15 @@ msgstr "平均成本"
 msgid "Average high-low"
 msgstr "平均高低差"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Average monthly return of the trades above the risk-free rate, divided by "
+"how much the returns vary. Runs under three months use daily returns. Needs "
+"at least two trades. Higher is better."
+msgstr ""
+"交易的月均收益率超出无风险利率的部分，除以收益率的波动。运行不足三个月时使用"
+"日收益率。至少需要两笔交易。越高越好。"
+
 #: src/ui/chart/settings/style.rs
 msgid "Averaged over the market's bars, as of the newest."
 msgstr "对市场的K线取平均，截至最新一根。"
@@ -2776,9 +2805,13 @@ msgstr "对市场的K线取平均，截至最新一根。"
 msgid "Avg Cost"
 msgstr "平均成本"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Avg trade"
 msgstr "平均每笔交易"
+
+#: src/ui/pine/metric_help.rs
+msgid "Avg win / avg loss"
+msgstr "平均盈利 / 平均亏损"
 
 #: src/ui/watchlist/sidebar/detail.rs
 msgid "Avg. volume (30D)"
@@ -3456,7 +3489,7 @@ msgstr "按钮和步进器"
 msgid "Buy"
 msgstr "买入"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Buy & hold"
 msgstr "买入并持有"
 
@@ -3526,6 +3559,18 @@ msgstr "作者 {author} · {license}"
 #: src/ui/drawing/properties/coordinates.rs
 msgid "C"
 msgstr "C"
+
+#: src/ui/pine/metric_help.rs
+msgid "CAGR"
+msgstr "复合年增长率"
+
+#: src/pine_studio/drawer/figures.rs
+msgid ""
+"CAGR and Calmar need a run of 30 days, Omega and annual volatility 30 daily "
+"returns."
+msgstr ""
+"复合年增长率和卡玛比率需要 30 天的运行，欧米伽比率和年化波动率需要 30 个日收"
+"益率。"
 
 #: src/model/pine/bundled/mod.rs
 msgid "CCI"
@@ -3605,6 +3650,10 @@ msgstr "标注"
 msgid "Calls"
 msgstr "看涨"
 
+#: src/ui/pine/metric_help.rs
+msgid "Calmar"
+msgstr "卡玛比率"
+
 #: src/ui/settings/mcp/clients.rs
 msgid "Can be used from other machines"
 msgstr "可从其他设备使用"
@@ -3639,6 +3688,7 @@ msgstr "加元"
 
 #: src/pine_studio/profiler/ui.rs src/pine_studio/sheets.rs
 #: src/ui/alert/editor.rs src/ui/alert/pine_editor.rs src/ui/broker/panel.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/go_to_sheet/tests.rs
 #: src/ui/chart/settings/compare.rs src/ui/chart/settings/templates/mod.rs
 #: src/ui/drawing/content/sheet.rs src/ui/drawing/properties/mod.rs
 #: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
@@ -3655,6 +3705,7 @@ msgstr "加元"
 #: src/ui/tradingview/welcome/mod.rs src/ui/watchlist/sidebar/modals.rs
 #: src/ui/webhook/editor.rs src/ui/window/update_sheet/mod.rs
 #: src/ui/workspace/layout_prompts.rs src/workspace/chart/snapshot/mod.rs
+#: src/workspace/mod.rs
 msgid "Cancel"
 msgstr "取消"
 
@@ -3887,7 +3938,7 @@ msgstr "证书"
 msgid "Chaikin Money Flow"
 msgstr "佳庆资金流"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "Chance of a loss"
 msgstr "亏损概率"
 
@@ -4783,11 +4834,12 @@ msgid "Clock resolution"
 msgstr "时钟精度"
 
 #: src/pine_studio/editor/diff_view.rs src/pine_studio/editor/find.rs
-#: src/ui/chart/symbol_picker/footer.rs src/ui/indicator_picker/footer.rs
-#: src/ui/kit/dialog/mod.rs src/ui/paper/tables.rs
-#: src/ui/pine/settings_popover.rs src/ui/settings/data_sources/words.rs
-#: src/ui/setup/mod.rs src/ui/snapshot_studio/window/mod.rs
-#: src/ui/tradingview/done.rs src/ui/window/chrome.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/symbol_picker/footer.rs
+#: src/ui/indicator_picker/footer.rs src/ui/kit/dialog/mod.rs
+#: src/ui/paper/tables.rs src/ui/pine/settings_popover.rs
+#: src/ui/settings/data_sources/words.rs src/ui/setup/mod.rs
+#: src/ui/snapshot_studio/window/mod.rs src/ui/tradingview/done.rs
+#: src/ui/window/chrome.rs
 msgid "Close"
 msgstr "关闭"
 
@@ -4924,7 +4976,7 @@ msgstr "已平仓盈亏：{amount}"
 msgid "Closed options"
 msgstr "已平仓期权"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Closed trades"
 msgstr "已平仓交易"
 
@@ -4952,6 +5004,11 @@ msgstr "四叶草"
 #: src/pine_studio/profiler/marks.rs
 msgid "Code block: lines {first}–{last}"
 msgstr "代码块：第 {first}–{last} 行"
+
+#: src/model/watchlist/text.rs
+msgid ""
+"CoinGecko coins are written by their id, like bitcoin or wrapped-bitcoin"
+msgstr "CoinGecko 币种按其 ID 书写，例如 bitcoin 或 wrapped-bitcoin"
 
 #: src/trading/paper/backend.rs
 msgid ""
@@ -5075,8 +5132,7 @@ msgstr "评论"
 msgid "Comments"
 msgstr "注释"
 
-#: src/pine_studio/drawer/figures.rs src/ui/paper/account_sheet.rs
-#: src/ui/pine/report.rs
+#: src/ui/paper/account_sheet.rs src/ui/pine/metric_help.rs
 msgid "Commission"
 msgstr "手续费"
 
@@ -5508,9 +5564,9 @@ msgstr "已复制 {text}"
 
 #: src/native_bridge.rs src/pine_studio/editor/navigation.rs
 #: src/pine_studio/menu_bar/edit.rs src/ui/chart/object_tree/mod.rs
-#: src/ui/drawing/layer/menu.rs src/ui/kit/text_edit/menu.rs
-#: src/ui/settings/about.rs src/ui/settings/mcp/server.rs
-#: src/ui/watchlist/sidebar/mod.rs
+#: src/ui/doji/transcript.rs src/ui/drawing/layer/menu.rs
+#: src/ui/kit/text_edit/menu.rs src/ui/settings/about.rs
+#: src/ui/settings/mcp/server.rs src/ui/watchlist/sidebar/mod.rs
 msgid "Copy"
 msgstr "复制"
 
@@ -6605,6 +6661,10 @@ msgstr "自定义数据源"
 msgid "Custom pattern"
 msgstr "自定义格式"
 
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "Custom range"
+msgstr "自定义范围"
+
 #: src/model/mcp/activity.rs
 msgid "Custom range…"
 msgstr "自定义范围…"
@@ -6654,6 +6714,10 @@ msgstr "DEX"
 #: src/ui/chart/symbol_picker/search.rs
 msgid "DEX & aggregators"
 msgstr "DEX 与聚合器"
+
+#: src/model/watchlist/text.rs
+msgid "DEXScreener markets are written as a pool address, like solana/ADDRESS"
+msgstr "DEXScreener 市场按资金池地址书写，例如 solana/地址"
 
 #: src/ui/settings/network/dns.rs
 msgid "DNS over HTTPS"
@@ -6717,8 +6781,9 @@ msgid "Database name"
 msgstr "数据库名称"
 
 #: src/pine_studio/debug/panel/bar_break.rs src/ui/brokers/ibkr/expiries.rs
-#: src/ui/chart/settings/appearance.rs src/ui/portfolio/asset_detail.rs
-#: src/ui/portfolio/import_preview.rs src/ui/portfolio/transactions.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/settings/appearance.rs
+#: src/ui/portfolio/asset_detail.rs src/ui/portfolio/import_preview.rs
+#: src/ui/portfolio/transactions.rs
 msgid "Date"
 msgstr "日期"
 
@@ -7783,7 +7848,7 @@ msgid ""
 "Draw with the tools on the left or add an indicator, and it is listed here."
 msgstr "用左侧的工具绘图或添加指标，它们会列在这里。"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "Drawdown, worst 5%"
 msgstr "回撤，最差 5%"
 
@@ -8474,6 +8539,14 @@ msgstr "输入本机要监听的地址"
 #: src/model/chart/snapshot/mod.rs
 msgid "Enter the address uploads are sent to."
 msgstr "输入上传地址。"
+
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "Enter the date as YYYY-MM-DD and the time as HH:MM."
+msgstr "请按 YYYY-MM-DD 格式输入日期，按 HH:MM 格式输入时间。"
+
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "Enter the date as YYYY-MM-DD."
+msgstr "请按 YYYY-MM-DD 格式输入日期。"
 
 #: src/ui/settings/network/mod.rs
 msgid "Enter the proxy's host name or address."
@@ -9296,7 +9369,7 @@ msgstr "筛选，或输入模型名称"
 msgid "Filters"
 msgstr "筛选"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Final equity"
 msgstr "最终权益"
 
@@ -9696,7 +9769,7 @@ msgstr "免费，无需账户"
 msgid "Frequency"
 msgstr "派息频率"
 
-#: src/ui/mcp/activity.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/mcp/activity.rs
 msgid "From"
 msgstr "从"
 
@@ -9791,6 +9864,12 @@ msgstr "GMT+2/+3，美国夏令时"
 #: src/ui/settings/graphics.rs
 msgid "GPU"
 msgstr "GPU"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Gain or loss of the positions still open at the last bar. It is not final "
+"until they close."
+msgstr "最后一根K线时仍未平仓的持仓盈亏。平仓之前并非最终结果。"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Gamma"
@@ -9959,6 +10038,10 @@ msgstr ""
 msgid "Global (okx.com)"
 msgstr "全球站（okx.com）"
 
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/go_to_sheet/tests.rs
+msgid "Go to"
+msgstr "跳转"
+
 #: src/ui/settings/broker_words.rs
 msgid ""
 "Go to API keys and create a Secret API key for the portfolio you want to "
@@ -9969,6 +10052,14 @@ msgstr "进入 API keys，为你要交易的投资组合创建一个 Secret API 
 #: src/pine_studio/menu_bar/edit.rs
 msgid "Go to Definition"
 msgstr "转到定义"
+
+#: src/ui/chart/buttons.rs
+msgid "Go to date"
+msgstr "跳转到日期"
+
+#: src/model/chart/context/mod.rs
+msgid "Go to date…"
+msgstr "跳转到日期…"
 
 #: src/pine_studio/drawer/mod.rs
 msgid "Go to line {line}"
@@ -10064,6 +10155,12 @@ msgstr "分组 {number}"
 #: src/workspace/chart/context/mod.rs
 msgid "Groups nest up to {number} deep."
 msgstr "分组最多嵌套 {number} 层。"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Growth of the account per year, compounded, over all the bars of the run, "
+"those before the first trade included."
+msgstr "账户每年的复合增长率，按运行的全部K线计算，包括首笔交易之前的K线。"
 
 #: src/ui/fundamentals/financials/dividends.rs
 msgid "Growth, last full year"
@@ -10320,6 +10417,18 @@ msgstr "隐藏按钮组只会隐藏按钮：滚轮、触控板和键盘仍然可
 msgid "High"
 msgstr "高"
 
+#: src/ui/chart/settings/canvas.rs
+msgid "High and low"
+msgstr "最高价和最低价"
+
+#: src/model/chart/context/mod.rs
+msgid "High and low price labels"
+msgstr "最高价和最低价标签"
+
+#: src/model/chart/context/mod.rs
+msgid "High and low price lines"
+msgstr "最高价和最低价线"
+
 #: src/ui/brokers/ibkr/rule_editor.rs
 msgid "High column"
 msgstr "最高值列"
@@ -10573,6 +10682,20 @@ msgstr "收盘价需突破多少条前面的线才算趋势反转。"
 msgid "How many rows the range is cut into."
 msgstr "区间划分的行数。"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"How many ticks worse market and stop orders fill, as the script sets it. "
+"With none, the result assumes perfect fills."
+msgstr ""
+"脚本设定的市价单和止损单成交价变差的跳数。若为无，结果假设成交价完全理想。"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"How many trades were closed. The fewer there are, the less the other figures "
+"prove. A partial exit counts as a trade of its own."
+msgstr ""
+"已平仓的交易数量。数量越少，其他数据的说服力越弱。部分平仓算作单独一笔交易。"
+
 #: src/pine_studio/bar.rs
 msgid "How much history the script runs over"
 msgstr "脚本运行所覆盖的历史长度"
@@ -10588,6 +10711,14 @@ msgid ""
 "How much of the time axis the image shows. Drag the ruler left to zoom in, "
 "right to zoom out; double-click to reset."
 msgstr "图片显示的时间轴范围。向左拖动标尺放大，向右拖动缩小；双击重置。"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"How much the daily returns vary, scaled to a year, open positions included. "
+"Lower means a steadier account. A bar longer than a day gives one return."
+msgstr ""
+"日收益率的波动幅度，折算为全年，包含未平仓持仓。越低表示账户越平稳。长于一天"
+"的K线产生一个收益率。"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "How much the ranges and the path wander, in percent."
@@ -11583,7 +11714,7 @@ msgstr "实盘 {tag}"
 msgid "LIVE · {name}"
 msgstr "实盘 · {name}"
 
-#: src/ui/drawing/properties/forecast_pages.rs
+#: src/ui/chart/settings/canvas.rs src/ui/drawing/properties/forecast_pages.rs
 msgid "Label"
 msgstr "标签"
 
@@ -11695,15 +11826,15 @@ msgid "Last payment date"
 msgstr "最近派息日"
 
 #: src/model/watchlist/mod.rs src/ui/brokers/ibkr/cards.rs
-#: src/ui/fundamentals/financials/overview.rs
+#: src/ui/chart/settings/canvas.rs src/ui/fundamentals/financials/overview.rs
 msgid "Last price"
 msgstr "最新价"
 
-#: src/model/chart/context/mod.rs src/ui/chart/settings/canvas.rs
+#: src/model/chart/context/mod.rs
 msgid "Last price label"
 msgstr "最新价标签"
 
-#: src/model/chart/context/mod.rs src/ui/chart/settings/canvas.rs
+#: src/model/chart/context/mod.rs
 msgid "Last price line"
 msgstr "最新价线"
 
@@ -11973,6 +12104,12 @@ msgstr ""
 "类似 RSI，但由典型价格乘以成交量构成。高于 80 为超买，低于 20 为超卖；价格创"
 "出新极值而 MFI 没有确认，即为背离。需要成交量数据。"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Like the Sharpe ratio, but only returns below the risk-free rate count as "
+"risk. Higher is better."
+msgstr "与夏普比率类似，但只有低于无风险利率的收益率才算作风险。越高越好。"
+
 #: src/model/broker/ticket.rs
 msgid "Limit"
 msgstr "限价"
@@ -11990,7 +12127,8 @@ msgstr "限价（只做 Maker）"
 msgid "Limited"
 msgstr "已限流"
 
-#: src/ui/chart/settings/overlay.rs src/ui/drawing/properties/style.rs
+#: src/ui/chart/settings/canvas.rs src/ui/chart/settings/overlay.rs
+#: src/ui/drawing/properties/style.rs
 msgid "Line"
 msgstr "线条"
 
@@ -12442,6 +12580,10 @@ msgstr "正在加载模型…"
 msgid "Loading older candles for the replay…"
 msgstr "正在加载回放所需的更早K线…"
 
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "Loading older history…"
+msgstr "正在加载更早的历史数据…"
+
 #: src/ui/portfolio/overview/hero.rs
 msgid "Loading portfolio value…"
 msgstr "正在加载投资组合价值…"
@@ -12521,6 +12663,10 @@ msgstr "标志和查询结果保存在这台电脑上，以便即时显示。"
 #: src/ui/replay/overlay.rs
 msgid "Logs"
 msgstr "日志"
+
+#: src/ui/pine/logs_view/mod.rs
+msgid "Logs cleared"
+msgstr "日志已清除"
 
 #: src/ui/chart/card/logs_range.rs
 msgid "Logs · drag over the bars"
@@ -12918,7 +13064,7 @@ msgstr "匹配…"
 msgid "Max"
 msgstr "最大"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Max drawdown"
 msgstr "最大回撤"
 
@@ -12979,11 +13125,11 @@ msgstr "中位线"
 msgid "Median color"
 msgstr "中线颜色"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "Median drawdown"
 msgstr "回撤中位数"
 
-#: src/pine_studio/drawer/simulation.rs
+#: src/ui/pine/metric_help.rs
 msgid "Median result"
 msgstr "结果中位数"
 
@@ -13158,6 +13304,10 @@ msgstr "缺失和修订的数据按最新的 {count} 个数据点统计。"
 #: src/model/portfolio/csv.rs
 msgid "Missing columns: {columns}."
 msgstr "缺少列：{columns}。"
+
+#: src/ui/drawing/layer/menu.rs
+msgid "Mixed"
+msgstr "混合"
 
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Mode"
@@ -13430,7 +13580,7 @@ msgstr "我的序列"
 msgid "My templates"
 msgstr "我的模板"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/properties/templates.rs src/ui/drawing/template_save.rs
 msgid "My {tool}"
 msgstr "我的 {tool}"
 
@@ -13570,9 +13720,13 @@ msgstr "净利率"
 msgid "Net proceeds"
 msgstr "净收入"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Net profit"
 msgstr "净利润"
+
+#: src/ui/pine/metric_help.rs
+msgid "Net profit per closed trade. A small one can vanish with higher costs."
+msgstr "每笔已平仓交易的净利润。数额较小时，成本一高就可能消失。"
 
 #: src/pine_studio/drawer/figures.rs
 msgid "Net profit {net}, {ret}"
@@ -13701,6 +13855,10 @@ msgstr "DegenView 新增"
 #: src/ui/workspace/toolbar.rs
 msgid "New layout"
 msgstr "新建布局"
+
+#: src/ui/pine/logs_view/mod.rs
+msgid "New messages appear here as the script writes them."
+msgstr "脚本写入新消息后，会显示在这里。"
 
 #: src/ui/trade/panel_header.rs
 msgid "New order"
@@ -14278,7 +14436,7 @@ msgstr "还没有保存的聊天。"
 msgid "No saved scripts yet. Open Pine Studio to write one."
 msgstr "还没有保存的脚本。打开 Pine Studio 编写一个。"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/layer/menu.rs src/ui/drawing/properties/templates.rs
 msgid "No saved templates yet"
 msgstr "还没有已保存的模板"
 
@@ -14994,6 +15152,10 @@ msgstr "较早一半 {older} · 较新一半 {newer} · 两半一致"
 msgid "Older half {older} · newer half {newer} · the halves differ"
 msgstr "较早一半 {older} · 较新一半 {newer} · 两半不一致"
 
+#: src/ui/chart/go_to_sheet/tests.rs src/workspace/go_to/mod.rs
+msgid "Older history could not be loaded. Try again."
+msgstr "无法加载更早的历史数据。请重试。"
+
 #: src/ui/window/update_sheet/mod.rs
 msgid "Older versions are not listed here."
 msgstr "此处未列出更早的版本。"
@@ -15009,6 +15171,10 @@ msgstr "最早在前：点击切换为最新在前"
 #: src/ui/settings/data_sources/sheet/request.rs
 msgid "Oldest rows come first"
 msgstr "最早的数据行排在最前"
+
+#: src/ui/pine/metric_help.rs
+msgid "Omega"
+msgstr "欧米伽比率"
 
 #: src/ui/settings/market_data.rs
 msgid "On"
@@ -15324,7 +15490,7 @@ msgstr "打开布局"
 msgid "Open MetaTrader 5 and sign in to see its prices"
 msgstr "打开 MetaTrader 5 并登录即可查看价格"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Open P&L"
 msgstr "未平仓盈亏"
 
@@ -16990,9 +17156,15 @@ msgstr "正在分析…"
 msgid "Profiling… {done} of {total} bars"
 msgstr "正在分析… {done} / {total} 根K线"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Profit factor"
 msgstr "利润因子"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Profit of the closed trades after costs. The percentage also counts open "
+"positions."
+msgstr "已平仓交易扣除成本后的利润。百分比还计入未平仓持仓。"
 
 #: src/trading/broker/backend.rs
 msgid "Profit or loss of the open positions at the mark price"
@@ -17574,6 +17746,10 @@ msgstr "记录此资产的买入、卖出或转账。"
 msgid "Record date"
 msgstr "股权登记日"
 
+#: src/ui/pine/metric_help.rs
+msgid "Recovery factor"
+msgstr "恢复因子"
+
 #: src/model/drawings/tool.rs
 msgid "Rectangle"
 msgstr "矩形"
@@ -18059,8 +18235,8 @@ msgstr "砖形图"
 msgid "Repeat"
 msgstr "重复"
 
-#: src/ui/drawing/content/sheet.rs src/ui/drawing/layer/menu.rs
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/chart/settings/templates/mod.rs src/ui/drawing/content/sheet.rs
+#: src/ui/drawing/layer/menu.rs src/ui/drawing/template_save.rs
 msgid "Replace"
 msgstr "替换"
 
@@ -18092,13 +18268,18 @@ msgstr "替换密码"
 msgid "Replace {market}"
 msgstr "替换 {market}"
 
-#: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
+#: src/ui/chart/settings/templates/mod.rs src/ui/drawing/properties/tests.rs
+#: src/ui/drawing/template_save.rs
 msgid "Replace “{name}”?"
 msgstr "替换“{name}”？"
 
 #: src/ui/drawing/properties/templates.rs
 msgid "Replaced “{name}”"
 msgstr "已替换“{name}”"
+
+#: src/ui/chart/settings/templates/mod.rs
+msgid "Replaced “{name}”."
+msgstr "已替换“{name}”。"
 
 #: src/ui/chart/settings/templates/mod.rs
 msgid ""
@@ -18284,7 +18465,7 @@ msgstr "恢复默认值"
 msgid "Reset to default"
 msgstr "恢复默认"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/layer/menu.rs src/ui/drawing/properties/templates.rs
 msgid "Reset to the default style"
 msgstr "重置为默认样式"
 
@@ -18464,6 +18645,12 @@ msgstr "重试注册"
 msgid "Return"
 msgstr "收益率"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Return from buying at the first trade's entry price and holding to the last "
+"bar, without costs."
+msgstr "按首笔交易的入场价买入并持有到最后一根K线的收益，不计成本。"
+
 #: src/ui/fundamentals/labels.rs
 msgid "Return of capital"
 msgstr "资本返还"
@@ -18491,6 +18678,15 @@ msgstr "按回车键保存，按 Esc 键取消。留空则恢复默认值。"
 #: src/ui/fundamentals/financials/overview.rs
 msgid "Returns and debt"
 msgstr "回报与债务"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Returns of the good days added up, divided by those of the bad days, open "
+"positions included. Above 1 the good days outweigh the bad. A bar longer "
+"than a day counts as one."
+msgstr ""
+"盈利日的收益率之和除以亏损日的收益率之和，包含未平仓持仓。大于 1 表示盈利日占"
+"优。长于一天的K线按一天计算。"
 
 #: src/ui/portfolio/tab/bar.rs
 msgid "Reveal portfolio values"
@@ -18657,6 +18853,10 @@ msgstr "上涨成交量"
 #: src/ui/drawing/properties/forecast_pages.rs
 msgid "Risk"
 msgstr "风险"
+
+#: src/pine_studio/drawer/figures.rs
+msgid "Risk and return"
+msgstr "风险与收益"
 
 #: src/ui/brokers/ibkr/cards.rs
 msgid "Risk first"
@@ -18844,7 +19044,7 @@ msgstr "沙特交易所交易日"
 #: src/pine_studio/menu_bar/file.rs src/ui/alert/pine_editor.rs
 #: src/ui/chart/settings/templates/mod.rs
 #: src/ui/drawing/properties/templates.rs src/ui/drawing/properties/tests.rs
-#: src/ui/settings/data_sources/push.rs
+#: src/ui/drawing/template_save.rs src/ui/settings/data_sources/push.rs
 #: src/ui/settings/data_sources/sheet/mod.rs src/ui/workspace/layout_prompts.rs
 msgid "Save"
 msgstr "保存"
@@ -18870,11 +19070,11 @@ msgstr "在布局菜单中保存布局后，会显示在这里。"
 msgid "Save a script over its saved version"
 msgstr "覆盖脚本的已保存版本"
 
-#: src/ui/chart/settings/templates/mod.rs
+#: src/ui/chart/settings/templates/mod.rs src/ui/drawing/template_save.rs
 msgid "Save as Template"
 msgstr "保存为模板"
 
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/layer/menu.rs src/ui/drawing/properties/templates.rs
 msgid "Save as template…"
 msgstr "另存为模板…"
 
@@ -19857,6 +20057,18 @@ msgstr "分享图表图片，并选择其中显示的内容。"
 msgid "Share count unknown"
 msgstr "股数未知"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Share of the closed trades that made money. How large the wins and losses "
+"are matters as much."
+msgstr "已平仓交易中盈利交易的占比。盈利和亏损的大小同样重要。"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Share of the runs that ended with less than the starting capital. Zero does "
+"not rule out a loss in trading."
+msgstr "结束时低于初始资金的模拟占比。为零也不能排除实际交易亏损。"
+
 #: src/ui/fundamentals/labels.rs
 msgid "Share repurchases"
 msgstr "股票回购"
@@ -19890,8 +20102,8 @@ msgstr "分享已关闭"
 msgid "Sharing to {host}"
 msgstr "分享到 {host}"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
-msgid "Sharpe ratio"
+#: src/ui/pine/metric_help.rs
+msgid "Sharpe"
 msgstr "夏普比率"
 
 #: src/model/app_theme/color.rs
@@ -20003,6 +20215,14 @@ msgstr "显示所有绘图"
 #: src/ui/drawing/properties/style.rs
 msgid "Show an emoji on the marker at the anchor."
 msgstr "在锚点的标记上显示表情符号。"
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "Show as heatmap"
+msgstr "以热力图显示"
+
+#: src/ui/watchlist/sidebar/header.rs
+msgid "Show as list"
+msgstr "以列表显示"
 
 #: src/ui/brokers/ibkr/data.rs
 msgid "Show as table"
@@ -20520,7 +20740,7 @@ msgstr[0] ""
 msgid "Skull"
 msgstr "骷髅"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Slippage"
 msgstr "滑点"
 
@@ -20623,6 +20843,10 @@ msgstr "最先到期"
 #: src/ui/watchlist/sidebar/header.rs src/ui/watchlist/sidebar/menus.rs
 msgid "Sort By"
 msgstr "排序方式"
+
+#: src/ui/pine/metric_help.rs
+msgid "Sortino"
+msgstr "索提诺比率"
 
 #: src/ui/alert/editor.rs src/ui/alert/pine_editor.rs src/ui/settings/window.rs
 msgid "Sound"
@@ -21558,11 +21782,11 @@ msgid "Template"
 msgstr "模板"
 
 #: src/ui/chart/settings/templates/mod.rs
-#: src/ui/drawing/properties/templates.rs
+#: src/ui/drawing/properties/templates.rs src/ui/drawing/template_save.rs
 msgid "Template name"
 msgstr "模板名称"
 
-#: src/ui/chart/settings/templates/mod.rs
+#: src/ui/chart/settings/templates/mod.rs src/ui/drawing/layer/menu.rs
 msgid "Templates"
 msgstr "模板"
 
@@ -21955,6 +22179,10 @@ msgstr "无法读取 TLS 密钥：{error}"
 msgid "The TradingView app’s data wasn’t found on this computer."
 msgstr "在本机未找到 TradingView 应用的数据。"
 
+#: src/ui/pine/metric_help.rs
+msgid "The account at the last bar, open positions included."
+msgstr "最后一根K线时的账户权益，包含未平仓持仓。"
+
 #: src/ui/trade/order_sheet/form.rs
 msgid "The account cannot afford the smallest order here."
 msgstr "账户资金不足以下最小订单。"
@@ -22016,6 +22244,13 @@ msgid ""
 msgstr ""
 "自当日开盘起按成交量加权的平均价，带有相距若干倍成交量加权标准差的通道带。交"
 "易者把它当作当日的公允价格。需要成交量数据。"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"The average winning trade divided by the average losing one. Below 1 the "
+"strategy has to win more often than it loses."
+msgstr ""
+"平均盈利交易除以平均亏损交易。小于 1 时，策略赢的次数必须多于输的次数。"
 
 #: src/ui/chart/settings/appearance.rs
 msgid "The axis reads prices; equal price differences are equally tall."
@@ -22158,7 +22393,7 @@ msgstr "你每次选择，窗口后面的图表都会随之更新。"
 msgid "The chart changed while the menu was open, so nothing was done."
 msgstr "菜单打开期间图表发生了变化，未执行任何操作。"
 
-#: src/workspace/pine/logs/mod.rs
+#: src/workspace/go_to/mod.rs src/workspace/pine/logs/mod.rs
 msgid "The chart has no bars to scroll to."
 msgstr "图表没有可滚动到的K线。"
 
@@ -22322,10 +22557,6 @@ msgstr ""
 "快速 EMA 与慢速 EMA 之差、该差值的信号线，以及两者差距的柱状图。动能增强时柱"
 "状图颜色更深。MACD 线上穿或下穿信号线是经典的触发信号。"
 
-#: src/ui/chart/settings/canvas.rs
-msgid "The dotted line across the chart at the last price."
-msgstr "图表上最新价位置的横向点线。"
-
 #: src/service/update/archive.rs
 msgid "The download contains an unsafe file path."
 msgstr "下载内容包含不安全的文件路径。"
@@ -22444,6 +22675,12 @@ msgid ""
 "from 1 to 3600."
 msgstr "心跳需要一条不含密钥的消息，以及 1 到 3600 的整数秒数。"
 
+#: src/ui/chart/settings/canvas.rs
+msgid ""
+"The highest and lowest prices in view: their labels on the price axis and "
+"their lines across the chart."
+msgstr "可见范围内的最高价和最低价：价格轴上的标签和横贯图表的线。"
+
 #: src/model/pine/bundled/mod.rs
 msgid "The highest high and lowest low of the last N bars."
 msgstr "最近 N 根K线的最高价和最低价。"
@@ -22534,6 +22771,12 @@ msgstr "密钥保留在这台 Mac 的钥匙串中。"
 msgid "The key stays in this computer's secure storage."
 msgstr "密钥保留在这台电脑的安全存储中。"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"The largest fall of the equity from a peak, in percent of that peak and in "
+"money. Smaller is better."
+msgstr "权益从峰值的最大跌幅，以该峰值的百分比和金额表示。越小越好。"
+
 #: src/ui/workspace/toolbar.rs
 msgid "The last autosave could not be written. Choose Save layout."
 msgstr "上次自动保存写入失败。选择“保存布局”。"
@@ -22541,10 +22784,6 @@ msgstr "上次自动保存写入失败。选择“保存布局”。"
 #: src/ui/brokers/ibkr/activity.rs
 msgid "The last fills the statement carries, newest first."
 msgstr "报表中的最近成交，最新的在前。"
-
-#: src/ui/chart/settings/canvas.rs
-msgid "The last price's tag on the price axis."
-msgstr "价格轴上的最新价标签。"
 
 #: src/ui/chart/settings/canvas.rs
 msgid "The last price's tag shows the price alone."
@@ -22625,6 +22864,16 @@ msgstr "查找栏当前所在的匹配项。"
 msgid "The messages hold no rows that can be read: {error}"
 msgstr "消息中没有可读取的行：{error}"
 
+#: src/ui/pine/metric_help.rs
+msgid "The middle of the runs' largest drawdowns: half of them fell deeper."
+msgstr "各次模拟最大回撤的中位数：一半的模拟跌得更深。"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"The middle result of the simulation: half the runs ended above it, half "
+"below."
+msgstr "模拟的中位结果：一半的模拟高于它，一半低于它。"
+
 #: src/pine_studio/ai/mod.rs src/ui/settings/ai.rs
 msgid "The model list stopped unexpectedly."
 msgstr "模型列表加载意外中断。"
@@ -22652,6 +22901,12 @@ msgstr "乘数必须是非零数字。"
 #: src/ui/workspace/layout_prompts.rs
 msgid "The name is also the tab title."
 msgstr "名称同时也是标签页标题。"
+
+#: src/ui/chart/settings/canvas.rs
+msgid ""
+"The newest price: its label on the price axis and its line across the chart. "
+"It takes the color of the price change."
+msgstr "最新价：价格轴上的标签和横贯图表的线。颜色随价格涨跌变化。"
 
 #: src/ui/chart/session_menu.rs
 msgid "The night is Blue Ocean's, one overnight venue."
@@ -23203,6 +23458,10 @@ msgstr "每行代码占用的空间。"
 msgid "The start is after the end, so nothing matches."
 msgstr "起始时间晚于结束时间，因此没有匹配项。"
 
+#: src/ui/chart/go_to_sheet/mod.rs
+msgid "The start of the range is after its end."
+msgstr "范围的开始时间晚于结束时间。"
+
 #: src/ui/brokers/ibkr/activity.rs
 msgid "The statement carries no fills."
 msgstr "报表中没有成交。"
@@ -23510,8 +23769,9 @@ msgstr "它们保留在本机。缩短过长的 Pine 脚本或过长的交易历
 msgid "Thick line"
 msgstr "粗线"
 
-#: src/ui/drawing/properties/fib_pages.rs src/ui/drawing/properties/levels.rs
-#: src/ui/drawing/properties/style.rs src/ui/drawing/properties/tests.rs
+#: src/ui/chart/settings/canvas.rs src/ui/drawing/properties/fib_pages.rs
+#: src/ui/drawing/properties/levels.rs src/ui/drawing/properties/style.rs
+#: src/ui/drawing/properties/tests.rs
 msgid "Thickness"
 msgstr "粗细"
 
@@ -23627,6 +23887,10 @@ msgstr "这个图表无法保存为图片。"
 #: src/model/chart/context/mod.rs
 msgid "This chart has no bars that close on a clock"
 msgstr "此图表没有按时间收盘的K线"
+
+#: src/workspace/go_to/mod.rs
+msgid "This chart has no bars that far back, so it went to the oldest one."
+msgstr "此图表没有那么早的 K 线，因此已跳到最早的一根。"
 
 #: src/model/broker/chart.rs
 msgid "This chart has no market to trade."
@@ -24159,7 +24423,7 @@ msgstr "底色和细线"
 msgid "Tiny"
 msgstr "极小"
 
-#: src/ui/mcp/activity.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/mcp/activity.rs
 msgid "To"
 msgstr "至"
 
@@ -24193,16 +24457,18 @@ msgstr "要分享此图表，DegenView 会把它的图片上传到 {destination}
 #: src/ui/drawing/content/sheet.rs
 msgid ""
 "To show its text and the author's picture, DegenView sends this post's link "
-"to {host}, asks X's embed service for the author's picture and downloads it "
-"from X's image server. The few lines and the picture it gets back are kept "
-"on the card. Nothing else is sent: no account, no cookies, nothing about "
-"your charts."
+"to {host} and the author's handle to {avatar_host}, a service not run by X. "
+"Both see your IP address. The few lines and the picture they send back are "
+"kept on the card. Nothing else is sent: no account, no cookies, nothing "
+"about your charts."
 msgstr ""
-"为了显示帖子文字和作者头像，DegenView 会把此帖子的链接发送到 {host}，向 X 的"
-"嵌入服务请求作者头像，并从 X 的图片服务器下载。获取到的几行文字和头像会保存在"
-"卡片上。除此之外不会发送任何内容：没有账户、没有 Cookie，也不涉及你的图表。"
+"为了显示帖子文字和作者头像，DegenView 会把此帖子的链接发送到 {host}，并把作者"
+"的用户名发送到 {avatar_host}（并非由 X 运营的服务）。两者都能看到你的 IP 地"
+"址。返回的几行文字和头像会保存在卡片上。除此之外不会发送任何内容：没有账户、"
+"没有 Cookie，也没有任何与你的图表有关的信息。"
 
 #: src/model/alert/feed.rs src/model/mcp/activity.rs
+#: src/ui/chart/go_to_sheet/mod.rs src/ui/chart/go_to_sheet/tests.rs
 #: src/ui/chart/symbol_picker/options/rows.rs src/ui/kit/date_picker.rs
 msgid "Today"
 msgstr "今天"
@@ -24320,6 +24586,12 @@ msgstr "总成本"
 #: src/ui/fundamentals/labels.rs
 msgid "Total debt"
 msgstr "总债务"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Total gains divided by total losses. Above 1 the trades made money, below 1 "
+"they lost it."
+msgstr "总盈利除以总亏损。大于 1 表示交易赚钱，小于 1 表示亏钱。"
 
 #: src/ui/fundamentals/labels.rs
 msgid "Total liabilities"
@@ -25895,6 +26167,12 @@ msgstr ""
 msgid "What could go wrong with this logic?"
 msgstr "这段逻辑可能出什么问题？"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"What each order is charged, as the script sets it. With none, the result "
+"leaves out fees a real account pays."
+msgstr "脚本设定的每笔订单费用。若为无，结果未计入真实账户要支付的费用。"
+
 #: src/ui/settings/network/mod.rs
 msgid "What goes through the proxy"
 msgstr "经过代理的内容"
@@ -25914,6 +26192,13 @@ msgstr "要规划什么？"
 #: src/ui/settings/sync.rs
 msgid "What syncs"
 msgstr "同步内容"
+
+#: src/ui/pine/metric_help.rs
+msgid ""
+"What the account made, divided by its largest drawdown in money. Above 1 it "
+"made more than that fall, below 0 it lost."
+msgstr ""
+"账户的盈利除以其最大回撤金额。大于 1 表示盈利超过该跌幅，小于 0 表示亏损。"
 
 #: src/ui/brokers/ibkr/data.rs
 msgid "What this query carries"
@@ -26132,7 +26417,7 @@ msgstr "威廉分形"
 msgid "Win Rate"
 msgstr "胜率"
 
-#: src/pine_studio/drawer/figures.rs src/ui/pine/report.rs
+#: src/ui/pine/metric_help.rs
 msgid "Win rate"
 msgstr "胜率"
 
@@ -26316,6 +26601,14 @@ msgstr "年度最低"
 msgid "Yearly candles"
 msgstr "年K线"
 
+#: src/ui/pine/metric_help.rs
+msgid ""
+"Yearly growth divided by the deepest fall from a peak in percent. Above 1 a "
+"year's growth exceeds that fall, below 0 the account shrank."
+msgstr ""
+"年增长率除以从峰值的最深百分比跌幅。大于 1 表示一年的增长超过该跌幅，小于 0 "
+"表示账户缩水。"
+
 #: src/model/tab/link/mod.rs src/model/watchlist/mod.rs
 msgid "Yellow"
 msgstr "黄色"
@@ -26452,23 +26745,24 @@ msgstr "您的列表及其分组，并匹配到这里的市场。"
 #: src/ui/doji/transcript.rs
 msgid ""
 "Your messages, and what Doji reads to answer them (prices, drawings, scripts "
-"and chart pictures), are sent to Anthropic by the Claude Code on this "
-"computer, under your own Claude sign-in, which Doji never sees or keeps. "
-"Anthropic decides what a subscription may be used for: if in doubt, use an "
-"API key instead."
-msgstr ""
-"你的消息以及 Doji 为回答而读取的内容（价格、绘图、脚本和图表图片）会由这台电"
-"脑上的 Claude Code 使用你自己的 Claude 登录发送给 Anthropic，Doji 不会看到也"
-"不会保存该登录。订阅可用于什么由 Anthropic 决定：如有疑问，请改用 API 密钥。"
-
-#: src/ui/doji/transcript.rs
-msgid ""
-"Your messages, and what Doji reads to answer them (prices, drawings, scripts "
 "and chart pictures), are sent to the AI provider you chose in Settings ▸ AI. "
 "{stored}"
 msgstr ""
 "你的消息以及 Doji 为回答而读取的内容（价格、绘图、脚本和图表图片）会发送给你"
 "在“设置 ▸ AI”中选择的 AI 提供商。{stored}"
+
+#: src/ui/doji/transcript.rs
+msgid ""
+"Your messages, and what Doji reads to answer them (prices, drawings, scripts "
+"and chart pictures), go to whoever answers: your AI provider from Settings ▸ "
+"AI, or Anthropic through Claude Code under your own Claude sign-in, which "
+"Doji never sees or keeps. Anthropic decides what a subscription may be used "
+"for: if in doubt, use an API key."
+msgstr ""
+"您的消息，以及 Doji 为回答而读取的内容（价格、绘图、脚本和图表图片），会发给"
+"回答方：设置 ▸ AI 中的 AI 提供商，或通过 Claude Code、以您自己的 Claude 登录"
+"发给 Anthropic；Doji 从不查看或保存该登录信息。订阅可用于什么由 Anthropic 决"
+"定：如有疑问，请使用 API 密钥。"
 
 #: src/ui/settings/ai.rs
 msgid ""
@@ -27229,6 +27523,10 @@ msgstr "{amount}（花费）"
 #: src/ui/brokers/ibkr/cards.rs
 msgid "{amount} ({percent})"
 msgstr "{amount}（{percent}）"
+
+#: src/model/labels.rs
+msgid "{amount} and up"
+msgstr "{amount} 及以上"
 
 #: src/ui/chart/table_view.rs
 msgid "{amount} bar"
@@ -28471,6 +28769,7 @@ msgid "{label}: no limit. Set one"
 msgstr "{label}：不限。设置限制"
 
 #: src/pine_studio/drawer/figures.rs src/ui/chart/session_stats_view/parts.rs
+#: src/ui/pine/metric_help.rs
 msgid "{label}: {value}"
 msgstr "{label}：{value}"
 
@@ -30141,6 +30440,11 @@ msgctxt "fill with the market price"
 msgid "Market"
 msgstr "市价"
 
+#: src/model/labels.rs
+msgctxt "highest price tag"
+msgid "High"
+msgstr "高"
+
 #: src/pine_studio/debug/panel/lists.rs
 msgctxt "hit count field"
 msgid "n"
@@ -30190,6 +30494,11 @@ msgstr "条目"
 msgctxt "logpoint tag"
 msgid "log"
 msgstr "日志"
+
+#: src/model/labels.rs
+msgctxt "lowest price tag"
+msgid "Low"
+msgstr "低"
 
 #: src/ui/broker/positions.rs
 msgctxt "margin mode"
@@ -30472,6 +30781,16 @@ msgstr "止损"
 msgctxt "order type in a sentence"
 msgid "StopLimit"
 msgstr "止损限价"
+
+#: src/model/paper/ticket.rs
+msgctxt "order unit"
+msgid "shares"
+msgstr "份"
+
+#: src/model/paper/ticket.rs
+msgctxt "order unit"
+msgid "units"
+msgstr "单位"
 
 #: src/model/labels.rs
 msgctxt "overnight price tag"
