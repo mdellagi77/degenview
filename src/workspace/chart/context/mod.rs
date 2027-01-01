@@ -63,7 +63,8 @@ pub(in crate::workspace) struct OpenMenu {
 pub(in crate::workspace) struct Notice {
     pub(in crate::workspace) text: String,
     pub(in crate::workspace) error: bool,
-    at: Instant,
+    /// Since when it is on screen: one said to a tab nobody looks at waits for them.
+    seen_at: Option<Instant>,
 }
 
 /// Everything the chart menus keep between frames.
@@ -323,7 +324,7 @@ impl ChartWorkspace {
         self.context.notice = Some(Notice {
             text: text.into(),
             error,
-            at: Instant::now(),
+            seen_at: None,
         });
     }
 
@@ -331,10 +332,10 @@ impl ChartWorkspace {
         if let Some((text, error)) = self.context.templates.take_notice() {
             self.say(text, error);
         }
-        let Some(notice) = &self.context.notice else {
+        let Some(notice) = &mut self.context.notice else {
             return;
         };
-        if notice.at.elapsed() > NOTICE_LIFETIME {
+        if notice.seen_at.get_or_insert_with(Instant::now).elapsed() > NOTICE_LIFETIME {
             self.context.notice = None;
             return;
         }
@@ -791,15 +792,7 @@ impl ChartWorkspace {
                 };
                 self.apply_indicator_action(chart_id, &action);
             }
-            Command::IndicatorSettings(IndicatorKey::Script(instance)) => {
-                // The popover stands beside the menu row that asked for it.
-                let at = ctx.pointer_latest_pos().unwrap_or_default();
-                let anchor = Rect::from_min_size(at, Vec2::ZERO);
-                self.apply_indicator_action(chart_id, &Action::ConfigureScript(instance, anchor));
-            }
-            Command::IndicatorSettings(IndicatorKey::BuiltIn(_)) => {
-                self.apply_indicator_action(chart_id, &Action::OpenIndicatorSettings);
-            }
+            Command::IndicatorSettings(key) => self.open_indicator_settings(ctx, chart_id, key),
             Command::IndicatorSource(instance) => {
                 self.apply_indicator_action(chart_id, &Action::OpenSource(instance));
             }
@@ -1456,19 +1449,13 @@ impl ChartWorkspace {
             TreeAction::Settings(TreeKey::Drawing(id)) => {
                 self.open_drawing_properties(chart_id, id);
             }
+            // An indicator's and a compared market's are what their legend rows open.
             TreeAction::Settings(TreeKey::Indicator(key)) => {
-                self.settings_state = ChartSettingsState::default();
-                self.settings_state.tab = match key {
-                    IndicatorKey::BuiltIn(_) => chart_settings::Tab::Indicators,
-                    IndicatorKey::Script(_) => chart_settings::Tab::Scripts,
-                };
-                self.settings_chart = Some(chart_id);
+                self.open_indicator_settings(ctx, chart_id, key);
             }
-            TreeAction::Settings(TreeKey::Overlay(_)) => {
-                // The Compare page, as from the legend's pill.
-                self.settings_state = ChartSettingsState::default();
-                self.settings_state.tab = chart_settings::Tab::Overlays;
-                self.settings_chart = Some(chart_id);
+            TreeAction::Settings(TreeKey::Overlay(id)) => {
+                let action = Action::ConfigureOverlay(id, pointer_anchor(ctx));
+                self.apply_indicator_action(chart_id, &action);
             }
             TreeAction::Settings(_) => {}
             TreeAction::ToggleShown(TreeKey::Indicator(IndicatorKey::BuiltIn(indicator))) => {
@@ -1590,6 +1577,16 @@ impl ChartWorkspace {
         }
     }
 
+    /// Opens an indicator's settings as its legend row does: a script's own popover, beside what
+    /// asked for it, or the chart settings' Indicators page.
+    fn open_indicator_settings(&mut self, ctx: &Context, chart_id: u64, key: IndicatorKey) {
+        let action = match key {
+            IndicatorKey::Script(id) => Action::ConfigureScript(id, pointer_anchor(ctx)),
+            IndicatorKey::BuiltIn(_) => Action::OpenIndicatorSettings,
+        };
+        self.apply_indicator_action(chart_id, &action);
+    }
+
     /// Changes each of the drawings `ids` as one undo step.
     fn change_drawings(&mut self, chart_id: u64, ids: &[u64], change: impl Fn(&mut Drawing)) {
         let Some(index) = self.chart_index(chart_id) else {
@@ -1639,7 +1636,12 @@ impl ChartWorkspace {
         let Some(chart) = self.charts.iter().find(|chart| chart.id == chart_id) else {
             return;
         };
-        let mut parts = vec![Snapshot::built_ins_of(chart), Snapshot::scripts_of(chart)];
+        // A chart that takes no indicators has none on it, and those that wait are not removed.
+        let mut parts = if chart.takes_indicators() {
+            vec![Snapshot::built_ins_of(chart), Snapshot::scripts_of(chart)]
+        } else {
+            Vec::new()
+        };
         // With no compared markets left the axis goes back to Regular, and undo puts it back.
         let reverts = reverts_to_regular(chart.scale_mode);
         if !chart.overlays.is_empty() {
@@ -1722,6 +1724,11 @@ impl ChartWorkspace {
             None => {}
         }
     }
+}
+
+/// An anchor where the pointer is, for a popover asked for by a menu row or a button elsewhere.
+fn pointer_anchor(ctx: &Context) -> Rect {
+    Rect::from_min_size(ctx.pointer_latest_pos().unwrap_or_default(), Vec2::ZERO)
 }
 
 /// `current` with `id` toggled in or out.

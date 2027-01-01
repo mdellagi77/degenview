@@ -178,15 +178,15 @@ pub(super) struct AngleMark {
 pub(super) enum LabelLook {
     /// On a plate in the drawing's line colour, in the text colour: a chart pattern's.
     Pill,
-    /// The text alone, in the text colour, with a halo so it reads over the candles: a wave's.
+    /// The text alone, straight on the chart in the text colour: a wave's.
     Plain,
     /// On a plate of the chart's own surface, ringed and written in the drawing's line colour: a
     /// ratio, which must not be mistaken for the name of a pivot (a drive of 2 is not wave 2).
     Ratio,
     /// On a plate of its own colour, in an ink of its own: a position's stats, a measurement.
     Plate { fill: Rgba, ink: Rgba },
-    /// The text alone in a colour of its own, with a halo: a Fibonacci level's ratio, written in
-    /// the level's colour.
+    /// The text alone in a colour of its own: a Fibonacci level's ratio, written in the level's
+    /// colour.
     Ink(Rgba),
 }
 
@@ -308,6 +308,9 @@ pub(super) struct Screen {
     pub labels: Vec<PivotLabel>,
     /// Solid rectangles in their own colours (see [`ColorBox`]).
     pub boxes: Vec<ColorBox>,
+    /// The boxes as one mesh, made when the shape is built. Its edges are not softened: boxes that
+    /// share an edge would each fade out along it, and show as a slit or a darker line there.
+    pub box_mesh: Option<Arc<Mesh>>,
     /// Candles and bars (see [`Candle`]).
     pub candles: Vec<Candle>,
     /// Filled regions that are painted whether or not the drawing has a fill (the shade between a
@@ -386,6 +389,7 @@ impl Screen {
             readout: None,
             labels: Vec::new(),
             boxes: Vec::new(),
+            box_mesh: None,
             candles: Vec::new(),
             shades: Vec::new(),
             shade_meshes: Vec::new(),
@@ -697,6 +701,13 @@ fn finished(mut screen: Screen, style: &DrawingStyle) -> Option<Screen> {
         .filter(|shade| shade.polygon.len() >= 3)
         .map(|shade| Arc::new(geo::fill_mesh(&shade.polygon, series::color(shade.color))))
         .collect();
+    if !screen.boxes.is_empty() {
+        let mut mesh = Mesh::default();
+        for color_box in &screen.boxes {
+            mesh.add_colored_rect(color_box.rect, series::color(color_box.color));
+        }
+        screen.box_mesh = Some(Arc::new(mesh));
+    }
     if style.fill.enabled {
         screen.band_meshes = screen
             .bands

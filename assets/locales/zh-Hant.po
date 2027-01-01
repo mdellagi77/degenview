@@ -610,6 +610,12 @@ msgstr "程式庫只匯出函式，沒有可執行的內容。"
 msgid "A library function: it is stepped over, not into."
 msgstr "程式庫函式：單步跳過，不會進入。"
 
+#: src/ui/chart/settings/events.rs
+msgid ""
+"A lightning bolt on the newest bar when a story about the market is less "
+"than a day old."
+msgstr "當有不到一天的市場相關新聞時，最新的 K 線上會顯示閃電圖示。"
+
 #: src/model/editor_theme/roles.rs
 msgid "A line between the gutter and the code. Fully transparent draws none."
 msgstr "行號欄與程式碼之間的分隔線。完全透明則不繪製。"
@@ -1741,6 +1747,10 @@ msgstr "所有指標"
 #: src/ui/mcp/activity.rs
 msgid "All outcomes"
 msgstr "所有結果"
+
+#: src/ui/news/panel/mod.rs
+msgid "All providers"
+msgstr "所有供應商"
 
 #: src/ui/alert/pine_editor.rs src/ui/alert/script_list.rs
 msgid "All script alerts (legacy)"
@@ -2876,6 +2886,10 @@ msgstr "返回聊天"
 #: src/ui/drawing/properties/templates.rs
 msgid "Back to the default style"
 msgstr "恢復預設樣式"
+
+#: src/ui/news/story.rs
+msgid "Back to the news"
+msgstr "返回新聞"
 
 #: src/ui/settings/theme_parts.rs
 msgid "Back to the themes"
@@ -4908,6 +4922,10 @@ msgstr "收盤線"
 msgid "Close market flow"
 msgstr "關閉市場流向"
 
+#: src/ui/news/panel/mod.rs src/ui/news/story.rs
+msgid "Close news"
+msgstr "關閉新聞"
+
 #: src/ui/chart/object_tree/mod.rs
 msgid "Close object tree"
 msgstr "關閉物件樹"
@@ -5666,7 +5684,7 @@ msgid "Copy it now. It is not stored and cannot be shown again."
 msgstr "現在就複製。它不會被儲存，也無法再次顯示。"
 
 #: src/model/chart/snapshot/mod.rs src/ui/drawing/layer/menu.rs
-#: src/ui/drawing/properties/content.rs
+#: src/ui/drawing/properties/content.rs src/ui/news/story.rs
 msgid "Copy link"
 msgstr "複製連結"
 
@@ -10320,6 +10338,10 @@ msgstr "隱藏底部面板"
 msgid "Hide Market Flow"
 msgstr "隱藏市場流向"
 
+#: src/ui/workspace/toolbar.rs
+msgid "Hide News"
+msgstr "隱藏新聞"
+
 #: src/native_bridge.rs
 msgid "Hide Others"
 msgstr "隱藏其他"
@@ -10371,6 +10393,10 @@ msgstr "隱藏我的最愛工具列"
 #: src/ui/chart/legend/mod.rs
 msgid "Hide indicators legend"
 msgstr "隱藏指標圖例"
+
+#: src/ui/chart/card/events.rs
+msgid "Hide news on chart"
+msgstr "在圖表上隱藏新聞"
 
 #: src/ui/workspace/toolbar.rs
 msgid "Hide object tree ({shortcut})"
@@ -11894,6 +11920,10 @@ msgstr "最新"
 msgid "Latest message"
 msgstr "最新訊息"
 
+#: src/ui/chart/card/events.rs src/ui/chart/settings/events.rs
+msgid "Latest news"
+msgstr "最新消息"
+
 #: src/ui/settings/data_sources/detail.rs
 msgid "Latest observations"
 msgstr "最新資料點"
@@ -11901,6 +11931,10 @@ msgstr "最新資料點"
 #: src/ui/fundamentals/financials/overview.rs
 msgid "Latest results"
 msgstr "最新財報"
+
+#: src/ui/news/popover.rs
+msgid "Latest updates"
+msgstr "最新動態"
 
 #: src/ui/settings/sync.rs
 msgid "Latest {when}"
@@ -12552,7 +12586,7 @@ msgstr "請先載入有資料的圖表。"
 msgid "Load earnings dates and company filings from the SEC."
 msgstr "從美國證券交易委員會載入財報日期和公司申報文件。"
 
-#: src/ui/broker/panel.rs
+#: src/ui/broker/panel.rs src/ui/news/panel/mod.rs
 msgid "Load more"
 msgstr "載入更多"
 
@@ -12595,6 +12629,10 @@ msgstr "正在載入市值…"
 msgid "Loading models…"
 msgstr "正在載入模型…"
 
+#: src/ui/news/panel/mod.rs
+msgid "Loading news…"
+msgstr "正在載入新聞…"
+
 #: src/ui/chart/card/body.rs
 msgid "Loading older candles for the replay…"
 msgstr "正在載入回放所需的更早 K 線…"
@@ -12602,6 +12640,10 @@ msgstr "正在載入回放所需的更早 K 線…"
 #: src/ui/chart/go_to_sheet/mod.rs
 msgid "Loading older history…"
 msgstr "正在載入更早的歷史資料…"
+
+#: src/ui/news/panel/mod.rs
+msgid "Loading older stories…"
+msgstr "正在載入較早的新聞…"
 
 #: src/ui/portfolio/overview/hero.rs
 msgid "Loading portfolio value…"
@@ -12953,6 +12995,10 @@ msgstr "標記價"
 msgid "Mark events along the bottom of the chart. Prices are not changed."
 msgstr "在圖表底部標示事件。價格不會改變。"
 
+#: src/ui/chart/settings/events.rs
+msgid "Marked in amber; the important ones are red."
+msgstr "以琥珀色標示；重要的以紅色標示。"
+
 #: src/ui/drawing/properties/style.rs
 msgid "Marker"
 msgstr "標記"
@@ -13160,6 +13206,10 @@ msgstr "中位數 {value}"
 #: src/ui/calendar/mod.rs
 msgid "Medium importance"
 msgstr "中重要性"
+
+#: src/ui/chart/settings/events.rs
+msgid "Medium-importance releases"
+msgstr "中重要性公布"
 
 #: src/model/app_theme/color.rs
 msgid "Menus"
@@ -13928,6 +13978,14 @@ msgstr "最新在前"
 msgid "Newest first: click for oldest first"
 msgstr "最新在前：點一下切換為最早在前"
 
+#: src/ui/news/panel/mod.rs
+msgid "News"
+msgstr "新聞"
+
+#: src/ui/news/panel/mod.rs
+msgid "News could not be loaded."
+msgstr "無法載入新聞。"
+
 #: src/ui/brokers/ibkr/expiries.rs
 msgid "Next 30 days"
 msgstr "未來 30 天"
@@ -13964,6 +14022,10 @@ msgstr "下一個符合項目"
 #: src/ui/mcp/activity.rs
 msgid "Next page (Page Down)"
 msgstr "下一頁（Page Down）"
+
+#: src/ui/news/story.rs
+msgid "Next story"
+msgstr "下一則新聞"
 
 #: src/ui/chart/session_stats_view/result.rs
 msgid "Nine in ten by"
@@ -14336,6 +14398,14 @@ msgstr "沒有符合的模型。"
 msgid "No new data for longer than expected"
 msgstr "超過預期時間沒有新資料"
 
+#: src/ui/news/panel/mod.rs
+msgid "No news for the markets of this watchlist."
+msgstr "此自選清單中的市場沒有新聞。"
+
+#: src/ui/news/panel/mod.rs
+msgid "No news for this market."
+msgstr "此市場沒有新聞。"
+
 #: src/ui/portfolio/asset_detail.rs
 msgid "No open position — the transactions below net to zero."
 msgstr "沒有持倉——下方交易紀錄互相抵銷，淨額為零。"
@@ -14503,6 +14573,14 @@ msgstr "尚未讀取任何報表。"
 #: src/ui/brokers/ibkr/mod.rs
 msgid "No statement yet"
 msgstr "尚無報表"
+
+#: src/ui/news/panel/mod.rs
+msgid "No stories from the chosen providers."
+msgstr "所選供應商沒有新聞。"
+
+#: src/ui/news/panel/mod.rs
+msgid "No stories yet."
+msgstr "尚無新聞。"
 
 #: src/ui/chart/symbol_picker/results.rs
 msgid "No strike starts with “{query}”."
@@ -16928,6 +17006,10 @@ msgstr "上一個符合項目"
 msgid "Previous page (Page Up)"
 msgstr "上一頁（Page Up）"
 
+#: src/ui/news/story.rs
+msgid "Previous story"
+msgstr "上一則新聞"
+
 #: src/trading/confirm.rs src/trading/edit/mod.rs src/ui/broker/panel.rs
 #: src/ui/brokers/ibkr/activity.rs src/ui/chart/settings/overlay.rs
 #: src/ui/drawing/properties/coordinates.rs
@@ -17206,6 +17288,10 @@ msgstr "保護性的停利和停損委託單也會一併取消。"
 msgid "Provider"
 msgstr "供應商"
 
+#: src/ui/news/panel/mod.rs
+msgid "Providers"
+msgstr "供應商"
+
 #: src/ui/fundamentals/labels.rs
 msgid "Provision for credit losses"
 msgstr "信用損失準備"
@@ -17434,6 +17520,10 @@ msgstr "讀取 MetaTrader 5"
 msgid "Read a data source again"
 msgstr "重新讀取資料來源"
 
+#: src/ui/settings/data_sources/mod.rs
+msgid "Read all"
+msgstr "全部讀取"
+
 #: src/model/mcp/mod.rs
 msgid "Read chart candles"
 msgstr "讀取圖表 K 線"
@@ -17533,6 +17623,10 @@ msgstr "讀取策略報告"
 #: src/ui/settings/data_sources/sheet/mod.rs
 msgid "Read the file"
 msgstr "讀取檔案"
+
+#: src/ui/news/story.rs
+msgid "Read the full story at {publisher}"
+msgstr "到 {publisher} 閱讀全文"
 
 #: src/model/mcp/mod.rs
 msgid ""
@@ -19603,6 +19697,10 @@ msgstr "安全性"
 msgid "See all economic events"
 msgstr "查看所有財經事件"
 
+#: src/ui/news/popover.rs
+msgid "See all news"
+msgstr "查看所有新聞"
+
 #: src/ui/fundamentals/event_popover.rs
 msgid "See all {symbol} earnings"
 msgstr "檢視 {symbol} 全部財報"
@@ -20038,8 +20136,8 @@ msgid ""
 msgstr "使用 Twelve Data 圖表之前，請先在設定中設定你的 Twelve Data API 金鑰。"
 
 #: src/app/window.rs src/ui/chart/card/overlay_card.rs
-#: src/ui/chart/legend/mod.rs src/ui/drawing/layer/menu.rs
-#: src/ui/window/tab_bar/mod.rs
+#: src/ui/chart/legend/mod.rs src/ui/chart/object_tree/mod.rs
+#: src/ui/drawing/layer/menu.rs src/ui/window/tab_bar/mod.rs
 msgid "Settings"
 msgstr "設定"
 
@@ -20208,6 +20306,10 @@ msgstr "顯示 Flex 令牌"
 #: src/ui/workspace/toolbar.rs
 msgid "Show Market Flow"
 msgstr "顯示市場流向"
+
+#: src/ui/workspace/toolbar.rs
+msgid "Show News"
+msgstr "顯示新聞"
 
 #: src/native_bridge.rs
 msgid "Show Next Tab"
@@ -21557,8 +21659,8 @@ msgstr "雙劍"
 #: src/model/chart/canvas/mod.rs src/model/chart/object_tree/mod.rs
 #: src/model/watchlist/mod.rs src/ui/brokers/ibkr/activity.rs
 #: src/ui/brokers/ibkr/expiries.rs src/ui/chart/object_tree/mod.rs
-#: src/ui/chart/symbol_picker/results.rs src/ui/paper/tables.rs
-#: src/ui/settings/data_sources/detail.rs
+#: src/ui/chart/symbol_picker/results.rs src/ui/news/panel/mod.rs
+#: src/ui/paper/tables.rs src/ui/settings/data_sources/detail.rs
 #: src/ui/settings/data_sources/sheet/mod.rs src/ui/watchlist/rows.rs
 #: src/ui/window/tab_link_menu/mod.rs
 msgid "Symbol"
@@ -25984,7 +26086,8 @@ msgstr "監看中"
 msgid "Watching the market."
 msgstr "正在監控市場。"
 
-#: src/ui/settings/appearance.rs src/workspace/watchlist.rs
+#: src/ui/news/panel/mod.rs src/ui/settings/appearance.rs
+#: src/workspace/watchlist.rs
 msgid "Watchlist"
 msgstr "自選清單"
 
@@ -28089,6 +28192,11 @@ msgid "{count} min delayed"
 msgid_plural "{count} min delayed"
 msgstr[0] "延遲 {count} 分鐘"
 
+#: src/ui/news/story.rs
+msgid "{count} min read"
+msgid_plural "{count} min read"
+msgstr[0] "閱讀時間 {count} 分鐘"
+
 #: src/ui/kit/time_text.rs
 msgid "{count} min. ago"
 msgid_plural "{count} min. ago"
@@ -28573,6 +28681,10 @@ msgstr "每筆委託單 {currency}"
 #: src/pine_studio/editor/find.rs
 msgid "{current} of {count}"
 msgstr "{current}/{count}"
+
+#: src/ui/news/story.rs
+msgid "{date} · {length}"
+msgstr "{date} · {length}"
 
 #: src/ui/chart/cmc_gauge.rs
 msgid "{date} · {value} {zone}"
@@ -29566,6 +29678,10 @@ msgstr "{symbol} 上漲 {price}"
 msgid "{symbol} · {industry}"
 msgstr "{symbol} · {industry}"
 
+#: src/ui/news/panel/mod.rs
+msgid "{symbol} • News"
+msgstr "{symbol} • 新聞"
+
 #: src/ui/market_flow/book/mod.rs
 msgid ""
 "{symbol}, {venue}. Sizes are in the base coin. No trades yet. Stack is size "
@@ -29652,6 +29768,10 @@ msgstr "{time} UTC"
 #: src/pine_studio/profiler/marks.rs
 msgid "{time} per execution"
 msgstr "每次執行 {time}"
+
+#: src/ui/news/mod.rs
+msgid "{time} · {publisher}"
+msgstr "{time} · {publisher}"
 
 #: src/ui/market_flow/book/tape.rs
 msgid "{time}: buy {amount} at {price}, {worth}"
@@ -30600,6 +30720,11 @@ msgstr "1h"
 msgctxt "net over the last minute, column head"
 msgid "1m"
 msgstr "1m"
+
+#: src/ui/news/panel/mod.rs
+msgctxt "news scope"
+msgid "All"
+msgstr "全部"
 
 #: src/pine_studio/profiler/ui.rs src/ui/drawing/properties/forecast_pages.rs
 #: src/ui/drawing/properties/style.rs src/ui/replay/bar.rs

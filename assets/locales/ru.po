@@ -647,6 +647,13 @@ msgstr "Библиотека экспортирует функции; запус
 msgid "A library function: it is stepped over, not into."
 msgstr "Функция библиотеки: шаг с обходом, без захода внутрь."
 
+#: src/ui/chart/settings/events.rs
+msgid ""
+"A lightning bolt on the newest bar when a story about the market is less "
+"than a day old."
+msgstr ""
+"Молния на последнем баре, когда есть новость о рынке, которой меньше суток."
+
 #: src/model/editor_theme/roles.rs
 msgid "A line between the gutter and the code. Fully transparent draws none."
 msgstr ""
@@ -1830,6 +1837,10 @@ msgstr "Все индикаторы"
 #: src/ui/mcp/activity.rs
 msgid "All outcomes"
 msgstr "Все результаты"
+
+#: src/ui/news/panel/mod.rs
+msgid "All providers"
+msgstr "Все источники"
 
 #: src/ui/alert/pine_editor.rs src/ui/alert/script_list.rs
 msgid "All script alerts (legacy)"
@@ -3028,6 +3039,10 @@ msgstr "Назад к чату"
 #: src/ui/drawing/properties/templates.rs
 msgid "Back to the default style"
 msgstr "Вернуться к стилю по умолчанию"
+
+#: src/ui/news/story.rs
+msgid "Back to the news"
+msgstr "Назад к новостям"
 
 #: src/ui/settings/theme_parts.rs
 msgid "Back to the themes"
@@ -5131,6 +5146,10 @@ msgstr "Линия закрытия"
 msgid "Close market flow"
 msgstr "Закрыть поток рынка"
 
+#: src/ui/news/panel/mod.rs src/ui/news/story.rs
+msgid "Close news"
+msgstr "Закрыть новости"
+
 #: src/ui/chart/object_tree/mod.rs
 msgid "Close object tree"
 msgstr "Закрыть дерево объектов"
@@ -5922,7 +5941,7 @@ msgid "Copy it now. It is not stored and cannot be shown again."
 msgstr "Скопируйте сейчас. Он не сохраняется и не может быть показан снова."
 
 #: src/model/chart/snapshot/mod.rs src/ui/drawing/layer/menu.rs
-#: src/ui/drawing/properties/content.rs
+#: src/ui/drawing/properties/content.rs src/ui/news/story.rs
 msgid "Copy link"
 msgstr "Копировать ссылку"
 
@@ -10719,6 +10738,10 @@ msgstr "Скрыть боковую панель"
 msgid "Hide Market Flow"
 msgstr "Скрыть рыночный поток"
 
+#: src/ui/workspace/toolbar.rs
+msgid "Hide News"
+msgstr "Скрыть новости"
+
 #: src/native_bridge.rs
 msgid "Hide Others"
 msgstr "Скрыть остальные"
@@ -10770,6 +10793,10 @@ msgstr "Скрыть панель избранного"
 #: src/ui/chart/legend/mod.rs
 msgid "Hide indicators legend"
 msgstr "Скрыть легенду индикаторов"
+
+#: src/ui/chart/card/events.rs
+msgid "Hide news on chart"
+msgstr "Скрыть новости на графике"
 
 #: src/ui/workspace/toolbar.rs
 msgid "Hide object tree ({shortcut})"
@@ -12366,6 +12393,10 @@ msgstr "Последние"
 msgid "Latest message"
 msgstr "Последнее сообщение"
 
+#: src/ui/chart/card/events.rs src/ui/chart/settings/events.rs
+msgid "Latest news"
+msgstr "Последние новости"
+
 #: src/ui/settings/data_sources/detail.rs
 msgid "Latest observations"
 msgstr "Последние наблюдения"
@@ -12373,6 +12404,10 @@ msgstr "Последние наблюдения"
 #: src/ui/fundamentals/financials/overview.rs
 msgid "Latest results"
 msgstr "Последние результаты"
+
+#: src/ui/news/popover.rs
+msgid "Latest updates"
+msgstr "Последние обновления"
 
 #: src/ui/settings/sync.rs
 msgid "Latest {when}"
@@ -13064,7 +13099,7 @@ msgstr "Сначала загрузите график с данными."
 msgid "Load earnings dates and company filings from the SEC."
 msgstr "Загружать даты отчётностей и документы компаний из SEC."
 
-#: src/ui/broker/panel.rs
+#: src/ui/broker/panel.rs src/ui/news/panel/mod.rs
 msgid "Load more"
 msgstr "Загрузить ещё"
 
@@ -13107,6 +13142,10 @@ msgstr "Загрузка рыночной стоимости…"
 msgid "Loading models…"
 msgstr "Загрузка моделей…"
 
+#: src/ui/news/panel/mod.rs
+msgid "Loading news…"
+msgstr "Загрузка новостей…"
+
 #: src/ui/chart/card/body.rs
 msgid "Loading older candles for the replay…"
 msgstr "Загрузка более ранних свечей для воспроизведения…"
@@ -13114,6 +13153,10 @@ msgstr "Загрузка более ранних свечей для воспр�
 #: src/ui/chart/go_to_sheet/mod.rs
 msgid "Loading older history…"
 msgstr "Загрузка более ранней истории…"
+
+#: src/ui/news/panel/mod.rs
+msgid "Loading older stories…"
+msgstr "Загрузка более ранних новостей…"
 
 #: src/ui/portfolio/overview/hero.rs
 msgid "Loading portfolio value…"
@@ -13479,6 +13522,10 @@ msgstr "Метка"
 msgid "Mark events along the bottom of the chart. Prices are not changed."
 msgstr "Отмечать события вдоль нижнего края графика. Цены не изменяются."
 
+#: src/ui/chart/settings/events.rs
+msgid "Marked in amber; the important ones are red."
+msgstr "Отмечаются янтарным цветом, а важные — красным."
+
 #: src/ui/drawing/properties/style.rs
 msgid "Marker"
 msgstr "Маркер"
@@ -13690,6 +13737,10 @@ msgstr "Медиана {value}"
 #: src/ui/calendar/mod.rs
 msgid "Medium importance"
 msgstr "Средняя важность"
+
+#: src/ui/chart/settings/events.rs
+msgid "Medium-importance releases"
+msgstr "Публикации средней важности"
 
 #: src/model/app_theme/color.rs
 msgid "Menus"
@@ -14473,6 +14524,14 @@ msgstr "Сначала новые"
 msgid "Newest first: click for oldest first"
 msgstr "Сначала новые: нажмите, чтобы показать сначала старые"
 
+#: src/ui/news/panel/mod.rs
+msgid "News"
+msgstr "Новости"
+
+#: src/ui/news/panel/mod.rs
+msgid "News could not be loaded."
+msgstr "Не удалось загрузить новости."
+
 #: src/ui/brokers/ibkr/expiries.rs
 msgid "Next 30 days"
 msgstr "Следующие 30 дней"
@@ -14509,6 +14568,10 @@ msgstr "Следующее совпадение"
 #: src/ui/mcp/activity.rs
 msgid "Next page (Page Down)"
 msgstr "Следующая страница (Page Down)"
+
+#: src/ui/news/story.rs
+msgid "Next story"
+msgstr "Следующая новость"
 
 #: src/ui/chart/session_stats_view/result.rs
 msgid "Nine in ten by"
@@ -14888,6 +14951,14 @@ msgstr "Подходящая модель не найдена."
 msgid "No new data for longer than expected"
 msgstr "Нет новых данных дольше ожидаемого"
 
+#: src/ui/news/panel/mod.rs
+msgid "No news for the markets of this watchlist."
+msgstr "Нет новостей по рынкам этого списка наблюдения."
+
+#: src/ui/news/panel/mod.rs
+msgid "No news for this market."
+msgstr "Нет новостей по этому рынку."
+
 #: src/ui/portfolio/asset_detail.rs
 msgid "No open position — the transactions below net to zero."
 msgstr "Открытой позиции нет — транзакции ниже сводятся к нулю."
@@ -15059,6 +15130,14 @@ msgstr "Отчёт ещё не прочитан."
 #: src/ui/brokers/ibkr/mod.rs
 msgid "No statement yet"
 msgstr "Отчёта пока нет"
+
+#: src/ui/news/panel/mod.rs
+msgid "No stories from the chosen providers."
+msgstr "Нет новостей от выбранных источников."
+
+#: src/ui/news/panel/mod.rs
+msgid "No stories yet."
+msgstr "Новостей пока нет."
 
 #: src/ui/chart/symbol_picker/results.rs
 msgid "No strike starts with “{query}”."
@@ -17561,6 +17640,10 @@ msgstr "Предыдущее совпадение"
 msgid "Previous page (Page Up)"
 msgstr "Предыдущая страница (Page Up)"
 
+#: src/ui/news/story.rs
+msgid "Previous story"
+msgstr "Предыдущая новость"
+
 #: src/trading/confirm.rs src/trading/edit/mod.rs src/ui/broker/panel.rs
 #: src/ui/brokers/ibkr/activity.rs src/ui/chart/settings/overlay.rs
 #: src/ui/drawing/properties/coordinates.rs
@@ -17863,6 +17946,10 @@ msgstr "Защитные ордера тейк-профит и стоп-лосс
 msgid "Provider"
 msgstr "Провайдер"
 
+#: src/ui/news/panel/mod.rs
+msgid "Providers"
+msgstr "Источники"
+
 #: src/ui/fundamentals/labels.rs
 msgid "Provision for credit losses"
 msgstr "Резервы на потери по кредитам"
@@ -18097,6 +18184,10 @@ msgstr "Читать MetaTrader 5"
 msgid "Read a data source again"
 msgstr "Заново прочитать источник данных"
 
+#: src/ui/settings/data_sources/mod.rs
+msgid "Read all"
+msgstr "Прочитать все"
+
 #: src/model/mcp/mod.rs
 msgid "Read chart candles"
 msgstr "Читать свечи графика"
@@ -18199,6 +18290,10 @@ msgstr "Читать отчёты стратегий"
 #: src/ui/settings/data_sources/sheet/mod.rs
 msgid "Read the file"
 msgstr "Прочитать файл"
+
+#: src/ui/news/story.rs
+msgid "Read the full story at {publisher}"
+msgstr "Читать полностью на {publisher}"
 
 #: src/model/mcp/mod.rs
 msgid ""
@@ -20326,6 +20421,10 @@ msgstr "Безопасность"
 msgid "See all economic events"
 msgstr "Все экономические события"
 
+#: src/ui/news/popover.rs
+msgid "See all news"
+msgstr "Все новости"
+
 #: src/ui/fundamentals/event_popover.rs
 msgid "See all {symbol} earnings"
 msgstr "Все отчёты {symbol}"
@@ -20777,8 +20876,8 @@ msgstr ""
 "графиками Twelve Data."
 
 #: src/app/window.rs src/ui/chart/card/overlay_card.rs
-#: src/ui/chart/legend/mod.rs src/ui/drawing/layer/menu.rs
-#: src/ui/window/tab_bar/mod.rs
+#: src/ui/chart/legend/mod.rs src/ui/chart/object_tree/mod.rs
+#: src/ui/drawing/layer/menu.rs src/ui/window/tab_bar/mod.rs
 msgid "Settings"
 msgstr "Настройки"
 
@@ -20951,6 +21050,10 @@ msgstr "Показать Токен Flex"
 #: src/ui/workspace/toolbar.rs
 msgid "Show Market Flow"
 msgstr "Рыночный поток"
+
+#: src/ui/workspace/toolbar.rs
+msgid "Show News"
+msgstr "Показать новости"
 
 #: src/native_bridge.rs
 msgid "Show Next Tab"
@@ -22342,8 +22445,8 @@ msgstr "Мечи"
 #: src/model/chart/canvas/mod.rs src/model/chart/object_tree/mod.rs
 #: src/model/watchlist/mod.rs src/ui/brokers/ibkr/activity.rs
 #: src/ui/brokers/ibkr/expiries.rs src/ui/chart/object_tree/mod.rs
-#: src/ui/chart/symbol_picker/results.rs src/ui/paper/tables.rs
-#: src/ui/settings/data_sources/detail.rs
+#: src/ui/chart/symbol_picker/results.rs src/ui/news/panel/mod.rs
+#: src/ui/paper/tables.rs src/ui/settings/data_sources/detail.rs
 #: src/ui/settings/data_sources/sheet/mod.rs src/ui/watchlist/rows.rs
 #: src/ui/window/tab_link_menu/mod.rs
 msgid "Symbol"
@@ -27023,7 +27126,8 @@ msgstr "Отслеживается"
 msgid "Watching the market."
 msgstr "Наблюдение за рынком."
 
-#: src/ui/settings/appearance.rs src/workspace/watchlist.rs
+#: src/ui/news/panel/mod.rs src/ui/settings/appearance.rs
+#: src/workspace/watchlist.rs
 msgid "Watchlist"
 msgstr "Список наблюдения"
 
@@ -29381,6 +29485,13 @@ msgstr[0] "задержка {count} мин"
 msgstr[1] "задержка {count} мин"
 msgstr[2] "задержка {count} мин"
 
+#: src/ui/news/story.rs
+msgid "{count} min read"
+msgid_plural "{count} min read"
+msgstr[0] "{count} мин чтения"
+msgstr[1] "{count} мин чтения"
+msgstr[2] "{count} мин чтения"
+
 #: src/ui/kit/time_text.rs
 msgid "{count} min. ago"
 msgid_plural "{count} min. ago"
@@ -30041,6 +30152,10 @@ msgstr "{currency} за ордер"
 #: src/pine_studio/editor/find.rs
 msgid "{current} of {count}"
 msgstr "{current} из {count}"
+
+#: src/ui/news/story.rs
+msgid "{date} · {length}"
+msgstr "{date} · {length}"
 
 #: src/ui/chart/cmc_gauge.rs
 msgid "{date} · {value} {zone}"
@@ -31072,6 +31187,10 @@ msgstr "{symbol} растёт на {price}"
 msgid "{symbol} · {industry}"
 msgstr "{symbol} · {industry}"
 
+#: src/ui/news/panel/mod.rs
+msgid "{symbol} • News"
+msgstr "{symbol} • Новости"
+
 #: src/ui/market_flow/book/mod.rs
 msgid ""
 "{symbol}, {venue}. Sizes are in the base coin. No trades yet. Stack is size "
@@ -31159,6 +31278,10 @@ msgstr "{time} UTC"
 #: src/pine_studio/profiler/marks.rs
 msgid "{time} per execution"
 msgstr "{time} за выполнение"
+
+#: src/ui/news/mod.rs
+msgid "{time} · {publisher}"
+msgstr "{time} · {publisher}"
 
 #: src/ui/market_flow/book/tape.rs
 msgid "{time}: buy {amount} at {price}, {worth}"
@@ -32153,6 +32276,11 @@ msgstr "1ч"
 msgctxt "net over the last minute, column head"
 msgid "1m"
 msgstr "1м"
+
+#: src/ui/news/panel/mod.rs
+msgctxt "news scope"
+msgid "All"
+msgstr "Все"
 
 #: src/pine_studio/profiler/ui.rs src/ui/drawing/properties/forecast_pages.rs
 #: src/ui/drawing/properties/style.rs src/ui/replay/bar.rs

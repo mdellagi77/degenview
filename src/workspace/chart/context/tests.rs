@@ -3,6 +3,7 @@ use crate::model::chart;
 use crate::model::chart::context::{QuickOrder, Target};
 use crate::model::paper::{PaperOrderSide, PaperOrderType};
 use crate::model::pine::command::NewScript;
+use crate::model::watchlist::WatchlistInstrument;
 use crate::model::{Anchor, IndicatorKey, MarkStyle, RuleId, StatementMark, Tool};
 use degenview_market_core::Kline;
 use eframe::egui::{OutputCommand, pos2, vec2};
@@ -778,6 +779,33 @@ fn remove_indicators_counts_and_takes_the_compared_markets_in_one_undo_step() {
 }
 
 #[test]
+fn remove_indicators_on_a_gauge_leaves_the_waiting_ones_out_of_its_step() {
+    use degenview_market_core::{DataSource, InstrumentId};
+    let mut rig = Rig::new();
+    let chart = rig.chart("BTCUSDT", 100.0);
+    BuiltIn::Ema.set_applied(&mut rig.chart_mut(chart).indicators, true);
+    rig.workspace.add_overlay(
+        chart,
+        InstrumentId::new(DataSource::Binance, "ETHUSDT"),
+        None,
+    );
+    let market = |source, symbol| WatchlistInstrument::from_market(source, symbol, symbol);
+    let gauge = market(DataSource::CoinMarketCap, "fear-greed");
+    let bitcoin = market(DataSource::Binance, "BTCUSDT");
+
+    // Changed as Tab Linking changes them, which is no undo step.
+    rig.workspace.switch_chart_for_fuzz(chart, &gauge, &rig.ctx);
+    rig.workspace.remove_all_indicators(chart);
+    rig.workspace
+        .switch_chart_for_fuzz(chart, &bitcoin, &rig.ctx);
+    assert!(BuiltIn::Ema.applied(&rig.chart_mut(chart).indicators));
+
+    rig.workspace.undo(&rig.ctx);
+    assert_eq!(rig.chart_mut(chart).overlays.len(), 1, "the market is back");
+    assert!(BuiltIn::Ema.applied(&rig.chart_mut(chart).indicators));
+}
+
+#[test]
 fn indicator_history_and_drawing_history_share_one_stack_in_order() {
     let mut rig = Rig::new();
     let chart = rig.chart("BTCUSDT", 100.0);
@@ -1389,10 +1417,9 @@ fn the_tree_hides_one_statement_mark_and_keeps_its_data_and_the_other_marks() {
 }
 
 #[test]
-fn the_tree_opens_the_compare_page_for_a_compared_market_and_leaves_the_drawing_selection() {
+fn the_tree_opens_a_compared_markets_own_settings_and_leaves_the_drawing_selection() {
     use crate::model::chart::object_tree::Key as TreeKey;
     use crate::ui::chart::object_tree::TreeAction;
-    use crate::ui::chart::settings::Tab;
     let (mut rig, chart) = tree_rig();
     let id = compared(&mut rig, chart);
     rig.workspace.tools.select(chart, vec![2]);
@@ -1404,8 +1431,36 @@ fn the_tree_opens_the_compare_page_for_a_compared_market_and_leaves_the_drawing_
     );
     rig.workspace
         .apply_tree_action(&rig.ctx, chart, TreeAction::Settings(TreeKey::Overlay(id)));
-    assert_eq!(rig.workspace.settings_chart, Some(chart));
-    assert_eq!(rig.workspace.settings_state.tab, Tab::Overlays);
+    assert!(
+        rig.workspace
+            .overlay_popover
+            .as_ref()
+            .is_some_and(|popover| popover.is_for(chart, id))
+    );
+    assert_eq!(rig.workspace.settings_chart, None);
+}
+
+/// As from the legend row's gear: not the chart settings' list of scripts.
+#[test]
+fn the_tree_opens_a_scripts_own_settings() {
+    use crate::model::chart::object_tree::Key as TreeKey;
+    use crate::ui::chart::object_tree::TreeAction;
+    let (mut rig, chart) = tree_rig();
+    rig.workspace.add_script(
+        chart,
+        NewScript::new(None, "Len", "//@version=6\nindicator(\"Len\")\nplot(close)"),
+    );
+    let script = rig.chart_mut(chart).chart.pine_instances()[0].id;
+    let key = TreeKey::Indicator(IndicatorKey::Script(script));
+    rig.workspace
+        .apply_tree_action(&rig.ctx, chart, TreeAction::Settings(key));
+    assert!(
+        rig.workspace
+            .script_popover
+            .as_ref()
+            .is_some_and(|popover| popover.is_for(chart, script))
+    );
+    assert_eq!(rig.workspace.settings_chart, None);
 }
 
 #[test]

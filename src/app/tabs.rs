@@ -109,6 +109,7 @@ pub(super) fn show_tab(
             workspace.set_fundamentals(env.fundamentals.as_ref());
             workspace.set_ibkr(&env.ibkr_host);
             workspace.set_calendar(&env.calendar);
+            workspace.set_news(&env.news);
             workspace.set_link_host(env.tabs.links());
             let actions = workspace.ui(ui, &env.paper_host);
             if workspace.has_link_signals() {
